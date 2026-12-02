@@ -29,6 +29,8 @@ public class ConceptFullSnapshot implements Serializable {
     private List<ConceptTermLabel> altLabelTraduction;
     private List<ConceptTermLabel> hiddenLabelTraduction;
     private List<ConceptHierarchicalRelation> narrowers;
+    /** Nombre total de termes spécifiques lus par la fiche (plafonné à 4 000), au-delà de la première page. */
+    private int narrowerTotal;
     private List<ConceptHierarchicalRelation> broaders;
     private List<ConceptHierarchicalRelation> relateds;
     private List<ConceptSnapshotNote> notes;

@@ -526,7 +526,6 @@ html.is-tree-dnd #panelTree .tn-label{cursor:grabbing}
 #panelCollection .tn[hidden]{display:none!important}
 .col-detail-loading{display:flex;align-items:center;justify-content:center;min-height:180px}
 .col-detail-loading[hidden]{display:none!important}
-.cv-status.is-collection{background:var(--accent-soft);color:var(--accent)}
 
 /* ── Paramètres de vue : pattern A (popover) & B (barre) ── */
 .vo-pop-wrap{position:relative;margin-left:auto;display:flex;align-items:center}

@@ -155,8 +155,7 @@
           or conceptIdentifierEditorBean.arkDeletionAvailable
           or conceptIdentifierEditorBean.arkBatchGenerationAvailable
           or conceptIdentifierEditorBean.handleGenerationAvailable
-          or conceptIdentifierEditorBean.handleDeletionAvailable
-          or conceptListCsvImportBean.importAvailable}">
+          or conceptIdentifierEditorBean.handleDeletionAvailable}">
         <div class="th-create-menu-h">#{localeBean.getMsg('concept.menu.ids')}</div>
         <h:commandLink styleClass="th-create-item" role="menuitem"
                        rendered="#{conceptIdentifierEditorBean.arkGenerationAvailable}"
@@ -251,6 +250,20 @@
             <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l1.91-1.91a5 5 0 0 0-7.07-7.07L10.7 6.23"/><path d="M14 11a5 5 0 0 0-7.54-.54L4.55 12.4a5 5 0 0 0 7.07 7.07l1.67-1.67"/></svg>
           </span>
           <span class="th-create-name">#{localeBean.getMsg('rightbody.concept.generate_all_handle')}</span>
+        </h:commandLink>
+      </ui:fragment>
+
+      <ui:fragment rendered="#{conceptListCsvImportBean.importAvailable or conceptSkosImportBean.importAvailable}">
+        <div class="th-create-menu-h">#{localeBean.getMsg('concept.menu.import')}</div>
+        <h:commandLink styleClass="th-create-item" role="menuitem"
+                       rendered="#{conceptSkosImportBean.importAvailable}"
+                       action="#{conceptFicheMenuBean.prepareImportSkos}"
+                       title="#{localeBean.getMsg('concept.skosTooltip')}">
+          <ui:include src="/includes/cv-menu-ajax.xhtml"/>
+          <span class="th-create-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7l7.4.7M7 8.3l1.4 7.3M16.6 10.1l-5.9 6.2"/></svg>
+          </span>
+          <span class="th-create-name">#{localeBean.getMsg('concept.skosImport')}</span>
         </h:commandLink>
         <h:commandLink styleClass="th-create-item" role="menuitem"
                        rendered="#{conceptListCsvImportBean.importAvailable}"

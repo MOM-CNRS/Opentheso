@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.ws.openapi.v1.routes.concept;
 
+import static fr.cnrs.opentheso.ws.openapi.helper.HeaderHelper.negotiate;
 import fr.cnrs.opentheso.ws.api.RestRDFHelper;
 import fr.cnrs.opentheso.ws.openapi.helper.CustomMediaType;
 
@@ -53,6 +54,7 @@ public class ConceptHandleController {
                                              @RequestParam(name = "idHandle") String idHandle,
                                              @RequestHeader(value = "accept", required = false) String acceptHeader) {
 
+        acceptHeader = negotiate(acceptHeader);
         var datas = restRDFHelper.exportConceptHdl(handle + "/" + idHandle, acceptHeader);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(acceptHeader)).body(datas);
     }    

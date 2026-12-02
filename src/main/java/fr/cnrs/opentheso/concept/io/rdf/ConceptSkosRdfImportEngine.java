@@ -26,6 +26,18 @@ public class ConceptSkosRdfImportEngine {
         conceptSkosImportPersistence.configureImport(dateFormat, userId, groupId, sourceLang, preferences);
     }
 
+    public void useLocalIdentifiers() {
+        conceptSkosImportPersistence.useLocalIdentifiers();
+    }
+
+    public String resolveConceptId(SKOSResource resource) {
+        return conceptSkosImportPersistence.resolveConceptId(resource);
+    }
+
+    public String resolveTargetId(String uri) {
+        return conceptSkosImportPersistence.resolveTargetId(uri);
+    }
+
     public void setImportDocument(SKOSXmlDocument document) {
         conceptSkosImportPersistence.setImportDocument(document);
     }

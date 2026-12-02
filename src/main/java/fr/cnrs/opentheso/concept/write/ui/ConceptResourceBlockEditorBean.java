@@ -83,16 +83,21 @@ public class ConceptResourceBlockEditorBean implements Serializable {
         return editing && isResourceCard(thesaurusViewBean.getFicheEditCard());
     }
 
+    /** Section en cours d'édition : une seule (crayon de la ligne), ou les trois (crayon du bloc). */
     public boolean isEditingLinks() {
-        return isEditing();
+        return isEditing() && editsSection(CARD_LINKS);
     }
 
     public boolean isEditingImages() {
-        return isEditing();
+        return isEditing() && editsSection(CARD_IMAGES);
     }
 
     public boolean isEditingGps() {
-        return isEditing();
+        return isEditing() && editsSection(CARD_GPS);
+    }
+
+    private boolean editsSection(String section) {
+        return CARD_BLOCK.equals(editingSection) || section.equals(editingSection);
     }
 
     public boolean isCanClosePolygon() {
@@ -129,15 +134,15 @@ public class ConceptResourceBlockEditorBean implements Serializable {
     }
 
     public void startEditingLinks() {
-        startEditing();
+        beginEditing(CARD_LINKS);
     }
 
     public void startEditingImages() {
-        startEditing();
+        beginEditing(CARD_IMAGES);
     }
 
     public void startEditingGps() {
-        startEditing();
+        beginEditing(CARD_GPS);
     }
 
     public void cancel() {
@@ -229,13 +234,14 @@ public class ConceptResourceBlockEditorBean implements Serializable {
         String conceptId = current.getSummary().getConceptId();
         String contributor = org.apache.commons.lang3.StringUtils.defaultString(userSession.getCurrentUsername());
         applyPayloads();
-        if (!persistLinks(current, thesaurusId, conceptId, userId, contributor)) {
+        // Seule la section ouverte est enregistrée : les autres ne sont pas affichées, donc pas modifiées
+        if (isEditingLinks() && !persistLinks(current, thesaurusId, conceptId, userId, contributor)) {
             return;
         }
-        if (!persistImages(current, thesaurusId, conceptId, userId, contributor)) {
+        if (isEditingImages() && !persistImages(current, thesaurusId, conceptId, userId, contributor)) {
             return;
         }
-        if (!persistGps(current, thesaurusId, conceptId, userId, contributor)) {
+        if (isEditingGps() && !persistGps(current, thesaurusId, conceptId, userId, contributor)) {
             return;
         }
         finishSuccess();
@@ -250,7 +256,7 @@ public class ConceptResourceBlockEditorBean implements Serializable {
             return;
         }
         editingConceptId = detail.getSummary().getConceptId();
-        editingSection = CARD_BLOCK;
+        editingSection = isResourceCard(card) ? card : CARD_BLOCK;
         resourceRows = copyResources(detail);
         imageRows = copyImages(detail);
         gpsRows = copyGps(detail);
@@ -545,7 +551,7 @@ public class ConceptResourceBlockEditorBean implements Serializable {
     }
 
     private String serializeGps() {
-        List<String> pairs = new ArrayList<>();
+        List<GpsGroupItem> items = new ArrayList<>();
         for (GpsEditRow row : gpsRows) {
             if (row == null) {
                 continue;
@@ -555,13 +561,42 @@ public class ConceptResourceBlockEditorBean implements Serializable {
                 return null;
             }
             if (!pair.isEmpty()) {
-                pairs.add(pair);
+                items.add(new GpsGroupItem(pair, row.getPart(), row.getShape()));
             }
         }
-        if (pairs.isEmpty()) {
+        return groupGps(items);
+    }
+
+    private record GpsGroupItem(String pair, int part, String shape) {
+    }
+
+    /**
+     * Texte envoyé à l'enregistrement : {@code (lat lng, …)} pour une donnée historique sans forme,
+     * sinon une partie par groupe, précédée de sa forme : {@code line(lat lng, …) polygon(lat lng, …)}.
+     */
+    private static String groupGps(List<GpsGroupItem> items) {
+        if (items.isEmpty()) {
             return "";
         }
-        return "(" + String.join(", ", pairs) + ")";
+        boolean shaped = items.stream().anyMatch(item -> fr.cnrs.opentheso.shared.geo.GpsShape.normalize(item.shape()) != null);
+        if (!shaped) {
+            return "(" + String.join(", ", items.stream().map(GpsGroupItem::pair).toList()) + ")";
+        }
+        java.util.Map<Integer, List<GpsGroupItem>> byPart = new java.util.TreeMap<>();
+        for (GpsGroupItem item : items) {
+            byPart.computeIfAbsent(item.part(), k -> new ArrayList<>()).add(item);
+        }
+        List<String> groups = new ArrayList<>();
+        for (List<GpsGroupItem> group : byPart.values()) {
+            String shape = group.stream()
+                    .map(item -> fr.cnrs.opentheso.shared.geo.GpsShape.normalize(item.shape()))
+                    .filter(java.util.Objects::nonNull)
+                    .findFirst()
+                    .orElse(fr.cnrs.opentheso.shared.geo.GpsShape.POINT);
+            String keyword = fr.cnrs.opentheso.shared.geo.GpsShape.POINT.equals(shape) ? "points" : shape;
+            groups.add(keyword + "(" + String.join(", ", group.stream().map(GpsGroupItem::pair).toList()) + ")");
+        }
+        return String.join(" ", groups);
     }
 
     private String formatGpsPair(GpsEditRow row) {
@@ -608,7 +643,13 @@ public class ConceptResourceBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Ressources enregistrées";
+        flashMessage = switch (org.apache.commons.lang3.StringUtils.defaultString(editingSection)) {
+            case CARD_LINKS -> "Liens enregistrés";
+            case CARD_IMAGES -> "Images enregistrées";
+            case CARD_GPS -> "Coordonnées GPS enregistrées";
+            default -> "Ressources enregistrées";
+        };
+        editingSection = null;
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());
@@ -727,8 +768,14 @@ public class ConceptResourceBlockEditorBean implements Serializable {
                 continue;
             }
             String[] parts = line.split("\\t", -1);
-            gpsRows.add(new GpsEditRow(decodePart(parts, 0), decodePart(parts, 1)));
+            gpsRows.add(new GpsEditRow(decodePart(parts, 0), decodePart(parts, 1),
+                    parsePart(decodePart(parts, 2)), decodePart(parts, 3)));
         }
+    }
+
+    private static int parsePart(String raw) {
+        String value = org.apache.commons.lang3.StringUtils.trimToEmpty(raw);
+        return value.matches("\\d{1,6}") ? Integer.parseInt(value) : 0;
     }
 
     private static String decodePart(String[] parts, int index) {
@@ -781,7 +828,7 @@ public class ConceptResourceBlockEditorBean implements Serializable {
             return copied;
         }
         for (ConceptGpsPoint point : detail.getGpsPoints()) {
-            copied.add(new GpsEditRow(point.latText(), point.lngText()));
+            copied.add(new GpsEditRow(point.latText(), point.lngText(), point.part(), point.getShape()));
         }
         return copied;
     }
@@ -849,11 +896,11 @@ public class ConceptResourceBlockEditorBean implements Serializable {
         if (points == null || points.isEmpty()) {
             return "";
         }
-        List<String> pairs = new ArrayList<>();
+        List<GpsGroupItem> items = new ArrayList<>();
         for (ConceptGpsPoint point : points) {
-            pairs.add(point.latText() + " " + point.lngText());
+            items.add(new GpsGroupItem(point.latText() + " " + point.lngText(), point.part(), point.getShape()));
         }
-        return "(" + String.join(", ", pairs) + ")";
+        return groupGps(items);
     }
 
     static String normalizeCoord(String raw) {

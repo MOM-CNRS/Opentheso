@@ -904,13 +904,23 @@ public class ConceptService {
                             .position(element.getPosition() != null ? element.getPosition() : 0)
                             .longitude(element.getLongitude())
                             .latitude(element.getLatitude())
+                            .part(element.getPart())
+                            .shape(element.getShape())
                             .build())
                     .toList());
         }
 
-        List<NodeImage> nodeImages = imageService.getAllExternalImages(idConcept, idThesaurus);
+        List<NodeImage> nodeImages = imageService.getAllExternalImages(idThesaurus, idConcept);
         if (nodeImages != null) {
             nodeConceptExport.setNodeImages(nodeImages);
+        }
+
+        var externalResources = externalResourcesRepository.findAllByIdConceptAndIdThesaurus(idConcept, idThesaurus);
+        if (CollectionUtils.isNotEmpty(externalResources)) {
+            nodeConceptExport.setExternalResources(externalResources.stream()
+                    .map(element -> element.getExternalUri())
+                    .filter(StringUtils::isNotBlank)
+                    .toList());
         }
 
         if (isCandidatExport) {
@@ -1070,7 +1080,7 @@ public class ConceptService {
 
         nodeConcept.setNodeAlignments(alignmentService.getAllAlignmentOfConcept(idConcept, idThesaurus));
 
-        nodeConcept.setNodeimages(imageService.getAllExternalImages(idConcept, idThesaurus));
+        nodeConcept.setNodeimages(imageService.getAllExternalImages(idThesaurus, idConcept));
 
         //gestion des ressources externes
         var externalResources = externalResourcesRepository.findAllByIdConceptAndIdThesaurus(idConcept, idThesaurus);

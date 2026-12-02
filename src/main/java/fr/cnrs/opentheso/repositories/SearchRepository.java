@@ -757,8 +757,8 @@ public interface SearchRepository extends JpaRepository<Concept, Integer> {
     List<String> searchConceptWithoutGroup(@Param("idThesaurus") String idThesaurus);
 
     @Query(value = "SELECT id_concept1 FROM hierarchical_relationship " +
-            "WHERE role = 'BT' AND id_thesaurus = :idThesaurus " +
-            "GROUP BY id_concept1 HAVING COUNT(id_concept1) > 1 LIMIT 200",
+            "WHERE role IN ('BT', 'BTG', 'BTP', 'BTI') AND id_thesaurus = :idThesaurus " +
+            "GROUP BY id_concept1 HAVING COUNT(DISTINCT id_concept2) > 1 ORDER BY id_concept1 LIMIT 200",
             nativeQuery = true)
     List<String> searchAllPolyHierarchy(@Param("idThesaurus") String idThesaurus);
 

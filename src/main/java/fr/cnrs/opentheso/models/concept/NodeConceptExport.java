@@ -73,6 +73,9 @@ public class NodeConceptExport {
     
     //images (permet de gérer plusieurs images
     private List<NodeImage> nodeImages;    
+
+    // URI des ressources externes (dcterms:source)
+    private List<String> externalResources = new ArrayList<>();
     
     private List<String> listFacetsOfConcept;
     

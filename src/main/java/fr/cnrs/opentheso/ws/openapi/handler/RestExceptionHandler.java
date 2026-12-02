@@ -20,6 +20,8 @@ import fr.cnrs.opentheso.publicapi.exception.PublicResourceNotFoundException;
 import fr.cnrs.opentheso.ws.openapi.exception.*;
 import fr.cnrs.opentheso.ws.openapi.helper.ApiKeyState;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -339,7 +341,26 @@ public class RestExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    public ProblemDetail handleGeneric(Exception ex, HttpServletRequest request) {
+    public ProblemDetail handleGeneric(Exception ex, HttpServletRequest request, HttpServletResponse response)
+            throws java.io.IOException {
+        // Erreurs ordinaires de Spring MVC (ressource introuvable, méthode ou format non supportés…) : elles
+        // portent leur propre statut (404, 405, 415…). Ce ne sont pas des pannes : pas de pile dans le journal.
+        if (ex instanceof ErrorResponse standard) {
+            int status = standard.getStatusCode().value();
+            org.slf4j.LoggerFactory.getLogger(RestExceptionHandler.class)
+                    .debug("{} sur {} {} : {}", status, request.getMethod(), request.getRequestURI(), ex.getMessage());
+            if (!isApiRequest(request)) {
+                // Page ou fichier du site : la page d'erreur de l'application (AppErrorController) répond
+                response.sendError(status);
+                return null;
+            }
+            ProblemDetail problem = ProblemDetail.forStatus(status);
+            problem.setTitle(HttpStatus.resolve(status) == null ? "Error" : HttpStatus.valueOf(status).getReasonPhrase());
+            problem.setDetail(standard.getBody().getDetail());
+            problem.setInstance(URI.create(request.getRequestURI()));
+            problem.setProperty("timestamp", OffsetDateTime.now());
+            return problem;
+        }
         // Réponse générique pour l'appelant ; la cause reste dans le journal pour le diagnostic
         org.slf4j.LoggerFactory.getLogger(RestExceptionHandler.class)
                 .error("Erreur API non gérée sur {} {}", request.getMethod(), request.getRequestURI(), ex);
@@ -349,5 +370,11 @@ public class RestExceptionHandler {
         problem.setInstance(URI.create(request.getRequestURI()));
         problem.setProperty("timestamp", OffsetDateTime.now());
         return problem;
+    }
+
+    /** Appel d'API (JSON attendu) plutôt que page ou fichier du site. */
+    static boolean isApiRequest(HttpServletRequest request) {
+        String uri = request.getRequestURI() == null ? "" : request.getRequestURI();
+        return uri.contains("/api/") || uri.contains("/openapi/") || uri.contains("/graphql");
     }
 }

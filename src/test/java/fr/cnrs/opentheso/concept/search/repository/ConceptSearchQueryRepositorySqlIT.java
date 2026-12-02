@@ -7,6 +7,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.jdbc.SqlMergeMode;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -130,5 +132,26 @@ class ConceptSearchQueryRepositorySqlIT {
 
         assertEquals(1, statuses.size(), "Only existing concept must be returned");
         assertEquals("D", statuses.get("C_ACTIVE"));
+    }
+
+    // -------------------------------------------------------------------------
+    // findPolyhierarchyConceptIds
+    // -------------------------------------------------------------------------
+
+    @Test
+    @SqlMergeMode(SqlMergeMode.MergeMode.MERGE)
+    @Sql(statements = {
+            "INSERT INTO hierarchical_relationship (id_concept1, id_thesaurus, role, id_concept2) VALUES "
+                    + "('C_TYPED', 'TH1', 'BTG', 'B_ACTIVE'), ('C_TYPED', 'TH1', 'BTP', 'B_CA'), "
+                    + "('C_SAME', 'TH1', 'BT', 'B_ACTIVE'), ('C_SAME', 'TH1', 'BTG', 'B_ACTIVE'), "
+                    + "('C_ONE', 'TH1', 'BTI', 'B_ACTIVE')"
+    })
+    void findPolyhierarchyConceptIds_countsTypedBroadersAndDistinctParents() {
+        List<String> ids = repository.findPolyhierarchyConceptIds("TH1");
+
+        assertTrue(ids.contains("C_CHILD"), "deux BT");
+        assertTrue(ids.contains("C_TYPED"), "BTG + BTP vers deux parents");
+        assertFalse(ids.contains("C_SAME"), "deux lignes vers le même parent");
+        assertFalse(ids.contains("C_ONE"), "un seul parent");
     }
 }

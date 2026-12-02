@@ -421,6 +421,8 @@ window.appHandleLaterAct = function (e, t, act) {
     persistTableCols();
   } else if (act === "cblock-expand") {
     expandConceptBlock(t);
+  } else if (act === "cblock-fold-all") {
+    if (typeof toggleAllConceptBlocks === "function") toggleAllConceptBlocks();
   } else if (act === "cblock-fold") {
     if (typeof toggleConceptBlockFold === "function") toggleConceptBlockFold(t);
   } else if (act === "cblock-collapse") {
@@ -596,6 +598,23 @@ window.appHandleLaterAct = function (e, t, act) {
     const dlg = t.closest(".confirm-overlay");
     if (!dlg || dlg.classList.contains("is-busy") || dlg.classList.contains("is-done")) return;
     const file = csvFileInput(dlg);
+    if (file) file.click();
+  } else if (act === "skos-attach" || act === "skos-source") {
+    e.preventDefault();
+    const dlg = t.closest(".confirm-overlay");
+    if (!dlg || dlg.classList.contains("is-busy") || dlg.classList.contains("is-done")) return;
+    const hidden = skosHidden(dlg, act === "skos-attach" ? "cvSkosAttach" : "cvSkosSource");
+    if (hidden) hidden.value = t.getAttribute("data-val") || "";
+    paintSkosChoices(dlg);
+    if (act === "skos-source") {
+      const field = dlg.querySelector(t.getAttribute("data-val") === "paste" ? "[id$='cvSkosPaste']" : ".cv-skos-pane[data-pane='file'] .cv-csv-drop");
+      if (field) field.focus();
+    }
+  } else if (act === "skos-browse") {
+    e.preventDefault();
+    const dlg = t.closest(".confirm-overlay");
+    if (!dlg || dlg.classList.contains("is-busy") || dlg.classList.contains("is-done")) return;
+    const file = skosHidden(dlg, "cvSkosFile");
     if (file) file.click();
   } else if (act === "cv-dlg-dismiss") {
     e.preventDefault();

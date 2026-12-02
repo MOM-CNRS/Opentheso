@@ -113,6 +113,15 @@
                 </div>
               </div>
               <div class="tp-form-row">
+                <label class="tp-form-l" for="tpEditDomain">Domaine</label>
+                <div class="tp-domain-field">
+                  <h:inputText id="tpEditDomain"
+                               styleClass="tp-form-i"
+                               value="#{thesaurusPickerBean.editSubject}"
+                               pt:placeholder="Archéologie, Peuples, Architecture…"/>
+                </div>
+              </div>
+              <div class="tp-form-row">
                 <span class="tp-form-l">Langues possibles</span>
                 <div class="tp-lang-multi" id="tpEditLangsUi">
                   <h:inputHidden id="tpEditLangs" styleClass="tp-lang-multi-value" value="#{thesaurusPickerBean.editPossibleLanguagesCsv}"/>

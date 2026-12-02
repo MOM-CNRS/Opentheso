@@ -4,8 +4,28 @@ const CARD_LAYOUT_VERSION = 2;
 /** Blocs gouvernance candidat : toujours juste après la bannière (hors réordonnancement fiche). */
 const GOVERNANCE_CARD_ORDER = { candVotes: -2, candDiscussion: -1 };
 
+/**
+ * Tout le monde peut plier et réordonner les blocs de la fiche.
+ * Connecté : la disposition est enregistrée dans le compte (base de données).
+ * Anonyme : elle est gardée dans ce navigateur (localStorage), d'une visite à l'autre, sans rien écrire côté serveur.
+ */
 function isCardLayoutEditable() {
+  return true;
+}
+
+function isCardLayoutInAccount() {
   return document.body.getAttribute("data-logged-in") === "1";
+}
+
+const ANON_CARD_LAYOUT_KEY = "ot.cardLayout.anon";
+
+function storedCardLayoutText() {
+  if (isCardLayoutInAccount()) return document.body.getAttribute("data-card-layout") || "";
+  try {
+    return localStorage.getItem(ANON_CARD_LAYOUT_KEY) || "";
+  } catch (ex) {
+    return ""; // navigation privée, stockage bloqué : disposition par défaut
+  }
 }
 
 function defaultCardLayout() {
@@ -15,8 +35,9 @@ function defaultCardLayout() {
 function parseCardLayout() {
   const layout = defaultCardLayout();
   try {
-    const raw = JSON.parse(document.body.getAttribute("data-card-layout") || "");
-    if (raw.v === CARD_LAYOUT_VERSION && Array.isArray(raw.order)) {
+    const raw = JSON.parse(storedCardLayoutText());
+    // Le compte renvoie une disposition déjà normalisée par le serveur (sans numéro de version).
+    if ((raw.v === CARD_LAYOUT_VERSION || isCardLayoutInAccount()) && Array.isArray(raw.order)) {
       const next = raw.order.filter((id) => CARD_IDS.indexOf(id) >= 0);
       CARD_IDS.forEach((id) => {
         if (next.indexOf(id) >= 0) return;
@@ -66,6 +87,14 @@ function persistCardLayout() {
     order: layout.order,
     collapsed: Object.keys(layout.collapsed)
   };
+  if (!isCardLayoutInAccount()) {
+    try {
+      localStorage.setItem(ANON_CARD_LAYOUT_KEY, JSON.stringify(payload));
+    } catch (ex) {
+      // stockage indisponible : la disposition vaut pour la page en cours seulement
+    }
+    return;
+  }
   try {
     body.setAttribute("data-card-layout", JSON.stringify(payload));
   } catch (ex) {}
@@ -360,6 +389,49 @@ function applyConceptCardFold(root) {
     el.classList.toggle("is-collapsed", collapsed);
     syncFoldButton(el, collapsed);
   });
+  syncFoldAllButton();
+}
+
+/** Blocs de la fiche concernés par « tout replier » : ceux de la disposition, hors bloc en cours d'édition. */
+function foldableConceptBlocks() {
+  return $$("#viewLive .cv-blocks .cblock[data-card-id]").filter((el) =>
+    CARD_IDS.indexOf(el.getAttribute("data-card-id")) >= 0 && !el.classList.contains("is-editing"));
+}
+
+function syncFoldAllButton() {
+  const btn = document.querySelector("#viewLive .cv-fold-all");
+  if (!btn) return;
+  const blocks = foldableConceptBlocks();
+  const allFolded = blocks.length > 0 && blocks.every((el) => el.classList.contains("is-collapsed"));
+  const label = btn.getAttribute(allFolded ? "data-msg-unfold-all" : "data-msg-fold-all") || "";
+  btn.setAttribute("title", label);
+  btn.setAttribute("aria-label", label);
+  btn.classList.toggle("is-folded", allFolded);
+  btn.setAttribute("aria-expanded", allFolded ? "false" : "true");
+  btn.hidden = blocks.length < 2;
+}
+
+/** Replie tous les blocs (pour les réordonner facilement), ou les déplie tous s'ils sont déjà repliés. */
+function toggleAllConceptBlocks() {
+  const blocks = foldableConceptBlocks();
+  if (!blocks.length) return;
+  const collapse = !blocks.every((el) => el.classList.contains("is-collapsed"));
+  const layout = currentCardLayout();
+  blocks.forEach((el) => {
+    const id = el.getAttribute("data-card-id");
+    if (collapse) layout.collapsed[id] = true;
+    else delete layout.collapsed[id];
+    el.classList.toggle("is-collapsed", collapse);
+    syncFoldButton(el, collapse);
+  });
+  persistCardLayout();
+  syncFoldAllButton();
+  if (!collapse) {
+    requestAnimationFrame(() => {
+      if (typeof bindGpsMap === "function") bindGpsMap();
+    });
+  }
+  if (window.syncViewRail) window.syncViewRail();
 }
 
 function toggleConceptBlockFold(el) {
@@ -375,6 +447,7 @@ function toggleConceptBlockFold(el) {
   persistCardLayout();
   block.classList.toggle("is-collapsed", collapsed);
   syncFoldButton(block, collapsed);
+  syncFoldAllButton();
   if (!collapsed && id === "ressources") {
     requestAnimationFrame(() => {
       if (typeof bindGpsMap === "function") bindGpsMap();
@@ -487,6 +560,7 @@ function bindConceptCardOrder() {
 window.applyConceptCardOrder = applyConceptCardOrder;
 window.applyConceptCardFold = applyConceptCardFold;
 window.toggleConceptBlockFold = toggleConceptBlockFold;
+window.toggleAllConceptBlocks = toggleAllConceptBlocks;
 window.bindConceptCardOrder = bindConceptCardOrder;
 window.applyConceptLabelUi = applyConceptLabelUi;
 window.closeImgLightbox = closeImgLightbox;
@@ -529,10 +603,15 @@ document.addEventListener("click", (e) => {
     openGpsLightbox();
     return;
   }
+  if (action === "gps-geo-copy") {
+    e.preventDefault();
+    if (typeof copyGpsGeoText === "function") copyGpsGeoText(act);
+    return;
+  }
   if (action === "gps-map-goto") {
     e.preventDefault();
     const idx = parseInt(act.getAttribute("data-index") || "0", 10);
-    selectGpsPoint(Number.isFinite(idx) ? idx : 0);
+    selectGpsPointByRow(Number.isFinite(idx) ? idx : 0);
     return;
   }
   if (action === "gps-lightbox-modal") {
@@ -590,8 +669,10 @@ document.addEventListener("click", (e) => {
       syncLabelFacetClear();
       input.focus();
     }
-    labelFacetPicker.showAll = false;
-    renderLabelFacetMenu("");
+    // Après un choix, la liste se ferme : elle ne se rouvre qu'à la saisie
+    closeLabelFacetPicker();
+    const combo = $("#labelFacetCombo");
+    if (combo) combo.classList.add("is-focused");
     return;
   }
   if (action === "facet-chip-remove") {
@@ -631,8 +712,10 @@ document.addEventListener("click", (e) => {
       syncCvCollClear();
       input.focus();
     }
-    cvCollPicker.showAll = false;
-    renderCvCollMenu("");
+    // Après un choix, la liste se ferme : elle ne se rouvre qu'à la saisie
+    closeCvCollPicker();
+    const combo = $("#cvCollCombo");
+    if (combo) combo.classList.add("is-focused");
     return;
   }
   if (action === "cv-coll-chip-remove") {

@@ -250,12 +250,17 @@ body:is([data-page="accueil"],[data-page="consultation"]){overflow:hidden}
   .mc-tool-row{flex-wrap:wrap}
   .sync-kpis{gap:8px}
   .th-id-row{flex-wrap:wrap;gap:8px}
-  .vo-pop,.view-pick-menu,.bulksel-menu,.note-menu{
+  .view-pick-menu,.bulksel-menu,.note-menu{
     position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;
     width:auto;max-width:none;max-height:64vh;overflow-y:auto;border-radius:16px 16px 0 0;
     transform:none!important;margin:0!important;z-index:90;
     padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
     box-shadow:0 -12px 40px rgba(16,24,20,.18)
+  }
+  /* Options de la vue : sous la roue dentée, aligné à droite, comme sur ordinateur */
+  #voPop.vo-pop{
+    position:absolute;top:calc(100% + 7px);right:0;left:auto;bottom:auto;
+    width:min(268px,calc(100vw - 32px));max-height:min(70vh,600px);overflow-y:auto;z-index:90
   }
 }
 

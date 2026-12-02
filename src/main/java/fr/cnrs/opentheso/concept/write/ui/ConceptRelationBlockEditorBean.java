@@ -171,6 +171,18 @@ public class ConceptRelationBlockEditorBean implements Serializable {
     }
 
     public void save() {
+        try {
+            saveRelations();
+        } finally {
+            if (treeReload) {
+                // TG / TS changés : l'arbre en cache est périmé (poly-hiérarchie, déplacement) ;
+                // le JS le réaffiche ensuite en dépliant le concept (data-rel-tree).
+                thesaurusViewBean.reloadTree();
+            }
+        }
+    }
+
+    private void saveRelations() {
         errorMessage = "";
         treeReload = false;
         if (!isEditable() || !isEditing()) {

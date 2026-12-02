@@ -144,7 +144,7 @@ function unwrapQuotes(text) {
   return inner || null;
 }
 
-var SEARCH_OP_KEYS = "note|notes|id|ark|identifiant|notation|nota|pref|label|libelle|syn|alt|synonyme";
+var SEARCH_OP_KEYS = "def|definition|définition|note|notes|id|ark|identifiant|notation|nota|pref|label|libelle|syn|alt|synonyme";
 
 function hasSearchOps(text) {
   return new RegExp("(?:^|\\s)(" + SEARCH_OP_KEYS + ")\\s*:", "i").test(text || "");
@@ -163,15 +163,20 @@ function paintOpChips(raw) {
   $$("[data-search-op]").forEach((chip) => {
     const key = chip.getAttribute("data-search-op");
     if (!key) return;
-    const on = new RegExp("(?:^|\\s)" + key + "\\s*:", "i").test(raw || "");
+    const on = new RegExp("(?:^|\\s)(?:" + opAliases(key) + ")\\s*:", "i").test(raw || "");
     chip.setAttribute("aria-pressed", on ? "true" : "false");
   });
+}
+
+/* def: cherche dans la définition ; note: (ancien nom) et definition: font la même chose. */
+function opAliases(key) {
+  return key === "def" ? "def|definition|définition|note|notes" : key;
 }
 
 function insertSearchOp(key) {
   const input = $("#searchInput");
   if (!input || !key) return;
-  const re = new RegExp("(^|\\s)" + key + "\\s*:\\s*\\S*", "i");
+  const re = new RegExp("(^|\\s)(?:" + opAliases(key) + ")\\s*:\\s*\\S*", "i");
   let value = input.value || "";
   if (re.test(value)) {
     value = value.replace(re, "$1").replace(/\s+/g, " ").trim();

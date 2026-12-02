@@ -319,7 +319,8 @@ window.tpRowMatchesColFilters = function (row) {
   if (!row) return false;
   var name = window.tpColFilterValue('name');
   if (name) {
-    var hayName = row.getAttribute('data-tp-f-name') || '';
+    // Le filtre Nom cherche aussi dans l'identifiant, le domaine, l'organisation et les projets.
+    var hayName = row.getAttribute('data-tp-search') || row.getAttribute('data-tp-f-name') || '';
     if (hayName.indexOf(name) === -1) return false;
   }
   var domain = window.tpColFilterValue('domain');

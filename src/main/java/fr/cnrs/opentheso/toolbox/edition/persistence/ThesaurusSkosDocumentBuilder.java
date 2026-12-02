@@ -540,7 +540,16 @@ public class ThesaurusSkosDocumentBuilder {
                 List<SKOSGPSCoordinates> tmp = new ArrayList<>();
                 for (String tab : tabs) {
                     String[] element = tab.split(SUB_SEPARATOR);
-                    tmp.add(new SKOSGPSCoordinates(Double.parseDouble(element[0]), Double.parseDouble(element[1])));
+                    SKOSGPSCoordinates coordinates = new SKOSGPSCoordinates(
+                            Double.parseDouble(element[0]), Double.parseDouble(element[1]));
+                    // lat@@lng@@part@@shape : partie et forme des géométries multiples
+                    if (element.length > 2 && element[2].matches("\\d+")) {
+                        coordinates.setPart(Integer.parseInt(element[2]));
+                    }
+                    if (element.length > 3) {
+                        coordinates.setShape(fr.cnrs.opentheso.shared.geo.GpsShape.normalize(element[3]));
+                    }
+                    tmp.add(coordinates);
                 }
                 sKOSResource.setGpsCoordinates(tmp);
             } catch (Exception e) {

@@ -39,6 +39,10 @@ function showImgAt(index, alsoLightbox) {
   const item = items[imgGallery.index];
   const main = $("#cvImgGalleryMain");
   if (main) {
+    const number = imgGallery.index + 1;
+    main.onload = () => setImgGalleryBroken(null);
+    main.onerror = () => setImgGalleryBroken(item, number, n);
+    setImgGalleryBroken(item.broken ? item : null, number, n);
     main.src = item.src || "";
     main.alt = item.name || "Image du concept";
   }
@@ -67,6 +71,36 @@ function showImgAt(index, alsoLightbox) {
     const box = $("#cvImgLightbox");
     if (box) box.classList.toggle("is-single", n < 2);
   }
+}
+
+/** Image qui ne se charge pas : panneau « Image inaccessible » avec son numéro et son adresse. */
+function setImgGalleryBroken(item, number, total) {
+  const box = $("#cvImgGalleryBroken");
+  const main = $("#cvImgGalleryMain");
+  const broken = !!item;
+  if (box) box.hidden = !broken;
+  if (main) main.classList.toggle("is-broken", broken);
+  if (!broken) return;
+  item.broken = true;
+  const title = $("#cvImgGalleryBrokenTitle");
+  if (title) {
+    title.textContent = "Image " + (total > 1 ? number + " / " + total + " " : "") + "inaccessible"
+      + (item.name ? " — " + item.name : "");
+  }
+  const link = $("#cvImgGalleryBrokenUri");
+  if (link) {
+    link.textContent = item.src || "";
+    link.href = item.src || "#";
+  }
+  const thumb = $$("#cvImgGalleryThumbs [data-act='img-gallery-thumb']")[number - 1];
+  if (thumb) markThumbBroken(thumb);
+}
+
+function markThumbBroken(thumb) {
+  thumb.classList.add("is-broken");
+  const label = (thumb.getAttribute("data-name") || "Image") + " — inaccessible";
+  thumb.title = label;
+  thumb.setAttribute("aria-label", label);
 }
 
 function openImgLightbox() {
@@ -109,6 +143,17 @@ function bindImgGallery() {
       && items.every((item, i) => item.src === imgGallery.items[i].src);
   imgGallery.items = items;
   if (!same) imgGallery.index = 0;
+  // Vignettes : celles qui ne se chargent pas sont marquées (et l'image correspondante le saura)
+  $$("#cvImgGalleryThumbs [data-act='img-gallery-thumb']").forEach((btn, i) => {
+    const img = btn.querySelector("img");
+    if (!img) return;
+    const fail = () => {
+      markThumbBroken(btn);
+      if (imgGallery.items[i]) imgGallery.items[i].broken = true;
+    };
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) fail();
+    else img.addEventListener("error", fail, { once: true });
+  });
   root.classList.toggle("is-single", items.length < 2);
   if (imgGallery.lightbox && items.length) {
     const box = $("#cvImgLightbox");
@@ -141,28 +186,242 @@ const gpsMap = {
   markersBig: []
 };
 
-function gpsVisibleCount(mode, n) {
-  return mode === "polygon" && n > 1 ? n - 1 : n;
+/*
+ * Géométries GPS (fiche et éditeur). Chaque point porte sa partie (part) et la forme de sa partie (shape) :
+ *   points  : points indépendants, jamais reliés ;
+ *   line    : points reliés dans l'ordre ;
+ *   polygon : contour fermé (le dernier point reprend le premier).
+ * Sans forme (donnée historique), une partie est un polygone si son contour est fermé, sinon des points.
+ */
+function gpsNormShape(raw) {
+  const v = String(raw == null ? "" : raw).trim().toLowerCase();
+  if (v === "point" || v === "points" || v === "multipoint") return "points";
+  if (v === "line" || v === "lines" || v === "linestring" || v === "multilinestring" || v === "polyline") return "line";
+  if (v === "polygon" || v === "polygons" || v === "multipolygon") return "polygon";
+  return "";
 }
 
-function gpsModeOf(points) {
-  if (points.length < 2) return "point";
-  const a = points[0];
-  const b = points[points.length - 1];
-  if (points.length >= 3
-      && Math.abs(a.lat - b.lat) < 1e-9
-      && Math.abs(a.lng - b.lng) < 1e-9) {
-    return "polygon";
+function gpsSameLatLng(a, b) {
+  return !!a && !!b && Math.abs(a.lat - b.lat) < 1e-9 && Math.abs(a.lng - b.lng) < 1e-9;
+}
+
+function gpsRingClosed(pts) {
+  return pts.length >= 4 && gpsSameLatLng(pts[0], pts[pts.length - 1]);
+}
+
+/** Regroupe des points {lat, lng, part, shape, index} en parties [{part, shape, pts, closed}], dans l'ordre. */
+function gpsPartsOf(points) {
+  const byPart = new Map();
+  points.forEach((p) => {
+    const key = Number.isFinite(Number(p.part)) ? Number(p.part) : 0;
+    if (!byPart.has(key)) byPart.set(key, { part: key, shape: "", pts: [] });
+    const part = byPart.get(key);
+    part.pts.push(p);
+    if (!part.shape) part.shape = gpsNormShape(p.shape);
+  });
+  return Array.from(byPart.values()).sort((a, b) => a.part - b.part).map((part) => {
+    const closed = gpsRingClosed(part.pts);
+    if (!part.shape) part.shape = closed ? "polygon" : "points";
+    part.closed = part.shape === "polygon" && closed;
+    return part;
+  });
+}
+
+const GPS_SHAPE_LABEL = { points: "Points", line: "Ligne", polygon: "Polygone" };
+
+function gpsPartSummary(part) {
+  const n = part.closed ? part.pts.length - 1 : part.pts.length;
+  if (part.shape === "polygon") return "Polygone · " + n + " sommet" + (n > 1 ? "s" : "");
+  if (part.shape === "line") return "Ligne · " + n + " point" + (n > 1 ? "s" : "");
+  return n === 1 ? "Point" : n + " points";
+}
+
+function gpsPartsSummary(parts) {
+  const filled = parts.filter((p) => p.pts.length);
+  if (!filled.length) return "";
+  if (filled.length === 1) return gpsPartSummary(filled[0]);
+  const count = { points: 0, line: 0, polygon: 0 };
+  filled.forEach((p) => { count[p.shape] += 1; });
+  const bits = [];
+  if (count.points) bits.push(count.points + " groupe" + (count.points > 1 ? "s" : "") + " de points");
+  if (count.line) bits.push(count.line + " ligne" + (count.line > 1 ? "s" : ""));
+  if (count.polygon) bits.push(count.polygon + " polygone" + (count.polygon > 1 ? "s" : ""));
+  return filled.length + " parties · " + bits.join(", ");
+}
+
+function gpsWktNum(n) {
+  return String(Math.round(Number(n) * 1e7) / 1e7);
+}
+
+/** Parties prêtes à l'échange : polygone ouvert de 3 sommets ou plus refermé, formes impossibles rétrogradées. */
+function gpsExportParts(parts) {
+  return parts.filter((p) => p.pts.length).map((p) => {
+    let pts = p.pts.slice();
+    let shape = p.shape;
+    if (shape === "polygon") {
+      if (!gpsRingClosed(pts) && pts.length >= 3) pts = pts.concat([pts[0]]);
+      if (pts.length < 4) shape = pts.length >= 2 ? "line" : "points";
+    }
+    if (shape === "line" && pts.length < 2) shape = "points";
+    return { shape: shape, pts: pts };
+  });
+}
+
+/** WKT GeoSPARQL (CRS84 : longitude puis latitude). */
+function gpsPartsToWkt(parts) {
+  const list = gpsExportParts(parts);
+  if (!list.length) return "";
+  const pair = (p) => gpsWktNum(p.lng) + " " + gpsWktNum(p.lat);
+  const coords = (pts) => pts.map(pair).join(", ");
+  const pointsWkt = (pts) => pts.length === 1 ? "POINT(" + pair(pts[0]) + ")"
+    : "MULTIPOINT(" + pts.map((p) => "(" + pair(p) + ")").join(", ") + ")";
+  const single = (part) => part.shape === "line" ? "LINESTRING(" + coords(part.pts) + ")"
+    : part.shape === "polygon" ? "POLYGON((" + coords(part.pts) + "))"
+    : pointsWkt(part.pts);
+  const shape = list[0].shape;
+  if (!list.every((p) => p.shape === shape)) {
+    return "GEOMETRYCOLLECTION(" + list.map(single).join(", ") + ")";
   }
-  return "polyline";
+  if (list.length === 1) return single(list[0]);
+  if (shape === "line") return "MULTILINESTRING(" + list.map((p) => "(" + coords(p.pts) + ")").join(", ") + ")";
+  if (shape === "polygon") return "MULTIPOLYGON(" + list.map((p) => "((" + coords(p.pts) + "))").join(", ") + ")";
+  return pointsWkt(list.flatMap((p) => p.pts));
+}
+
+/** GeoJSON (RFC 7946 : longitude puis latitude). */
+function gpsPartsToGeoJson(parts) {
+  const list = gpsExportParts(parts);
+  if (!list.length) return "";
+  const xy = (p) => [Number(gpsWktNum(p.lng)), Number(gpsWktNum(p.lat))];
+  const single = (part) => part.shape === "line" ? { type: "LineString", coordinates: part.pts.map(xy) }
+    : part.shape === "polygon" ? { type: "Polygon", coordinates: [part.pts.map(xy)] }
+    : part.pts.length === 1 ? { type: "Point", coordinates: xy(part.pts[0]) }
+    : { type: "MultiPoint", coordinates: part.pts.map(xy) };
+  const shape = list[0].shape;
+  let geometry;
+  if (!list.every((p) => p.shape === shape)) geometry = { type: "GeometryCollection", geometries: list.map(single) };
+  else if (list.length === 1) geometry = single(list[0]);
+  else if (shape === "line") geometry = { type: "MultiLineString", coordinates: list.map((p) => p.pts.map(xy)) };
+  else if (shape === "polygon") geometry = { type: "MultiPolygon", coordinates: list.map((p) => [p.pts.map(xy)]) };
+  else {
+    const all = list.flatMap((p) => p.pts);
+    geometry = all.length === 1 ? { type: "Point", coordinates: xy(all[0]) } : { type: "MultiPoint", coordinates: all.map(xy) };
+  }
+  return JSON.stringify(geometry);
+}
+
+/** Lit un GeoJSON ; renvoie des parties [{shape, pts:[{x, y}]}] (x = longitude). */
+function gpsPartsFromGeoJson(obj, out) {
+  const list = out || [];
+  if (!obj) return list;
+  if (Array.isArray(obj)) { obj.forEach((o) => gpsPartsFromGeoJson(o, list)); return list; }
+  if (obj.type === "FeatureCollection") { (obj.features || []).forEach((f) => gpsPartsFromGeoJson(f, list)); return list; }
+  if (obj.type === "Feature") return gpsPartsFromGeoJson(obj.geometry, list);
+  if (obj.type === "GeometryCollection") { (obj.geometries || []).forEach((g) => gpsPartsFromGeoJson(g, list)); return list; }
+  const c = obj.coordinates;
+  const pt = (v) => ({ x: Number(v[0]), y: Number(v[1]) });
+  switch (obj.type) {
+    case "Point": list.push({ shape: "points", pts: [pt(c)] }); break;
+    case "MultiPoint": list.push({ shape: "points", pts: c.map(pt) }); break;
+    case "LineString": list.push({ shape: "line", pts: c.map(pt) }); break;
+    case "MultiLineString": c.forEach((line) => list.push({ shape: "line", pts: line.map(pt) })); break;
+    case "Polygon": list.push({ shape: "polygon", pts: (c[0] || []).map(pt) }); break;
+    case "MultiPolygon": c.forEach((poly) => list.push({ shape: "polygon", pts: (poly[0] || []).map(pt) })); break;
+    default: throw new Error("Type GeoJSON non pris en charge : " + obj.type);
+  }
+  return list;
+}
+
+/** Lit un WKT ; renvoie des parties [{shape, pts:[{x, y}]}]. Seul le contour extérieur des polygones est gardé. */
+function gpsPartsFromWkt(text) {
+  let i = 0;
+  const s = String(text);
+  const fail = () => { throw new Error("WKT illisible (position " + (i + 1) + ")."); };
+  const skip = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+  const word = () => { skip(); const m = /^[A-Za-z]+/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return m[0].toUpperCase(); };
+  const peekWord = () => { skip(); const m = /^[A-Za-z]+/.exec(s.slice(i)); return m ? m[0].toUpperCase() : ""; };
+  const accept = (ch) => { skip(); if (s[i] === ch) { i++; return true; } return false; };
+  const expect = (ch) => { if (!accept(ch)) fail(); };
+  const num = () => { skip(); const m = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?/.exec(s.slice(i)); if (!m) fail(); i += m[0].length; return Number(m[0]); };
+  const coord = () => {
+    const x = num(); const y = num();
+    while (true) { skip(); if (/[-+.\d]/.test(s[i] || "")) num(); else break; }
+    return { x: x, y: y };
+  };
+  const coordList = () => { const pts = []; expect("("); do { pts.push(coord()); } while (accept(",")); expect(")"); return pts; };
+  const polygon = () => { expect("("); const outer = coordList(); while (accept(",")) coordList(); expect(")"); return outer; };
+  const out = [];
+  const geometry = () => {
+    const type = word();
+    const dim = peekWord();
+    if (dim === "Z" || dim === "M" || dim === "ZM") word();
+    if (peekWord() === "EMPTY") { word(); return; }
+    if (type === "POINT") { expect("("); const p = coord(); expect(")"); out.push({ shape: "points", pts: [p] }); }
+    else if (type === "MULTIPOINT") {
+      const pts = [];
+      expect("(");
+      do {
+        if (accept("(")) { do { pts.push(coord()); } while (accept(",")); expect(")"); } else pts.push(coord());
+      } while (accept(","));
+      expect(")");
+      out.push({ shape: "points", pts: pts });
+    }
+    else if (type === "LINESTRING") out.push({ shape: "line", pts: coordList() });
+    else if (type === "MULTILINESTRING") { expect("("); do { out.push({ shape: "line", pts: coordList() }); } while (accept(",")); expect(")"); }
+    else if (type === "POLYGON") out.push({ shape: "polygon", pts: polygon() });
+    else if (type === "MULTIPOLYGON") { expect("("); do { out.push({ shape: "polygon", pts: polygon() }); } while (accept(",")); expect(")"); }
+    else if (type === "GEOMETRYCOLLECTION") { expect("("); do { geometry(); } while (accept(",")); expect(")"); }
+    else throw new Error("Type WKT non pris en charge : " + type);
+  };
+  geometry();
+  skip();
+  if (i < s.length) fail();
+  return out;
+}
+
+/**
+ * Lit un WKT (GeoSPARQL) ou un GeoJSON. Renvoie des parties [{shape, pts:[{lat, lng}]}].
+ * Un WKT préfixé <…/EPSG/0/4326> est lu latitude puis longitude ; sinon longitude puis latitude.
+ */
+function gpsParseGeometry(raw) {
+  const text = String(raw || "").trim();
+  if (!text) throw new Error("Rien à importer.");
+  let parts;
+  let latFirst = false;
+  if (text.charAt(0) === "{" || text.charAt(0) === "[") {
+    let obj;
+    try { obj = JSON.parse(text); } catch (e) { throw new Error("GeoJSON illisible."); }
+    parts = gpsPartsFromGeoJson(obj);
+  } else {
+    const crs = text.match(/^<([^>]*)>\s*/);
+    latFirst = !!(crs && /EPSG\/0\/4326$/i.test(crs[1]));
+    parts = gpsPartsFromWkt(crs ? text.slice(crs[0].length) : text);
+  }
+  parts = parts.filter((p) => p.pts.length).map((p) => ({
+    shape: p.shape,
+    pts: p.pts.map((v) => latFirst ? { lat: v.x, lng: v.y } : { lat: v.y, lng: v.x })
+  }));
+  if (!parts.length) throw new Error("Aucune coordonnée trouvée.");
+  const all = parts.flatMap((p) => p.pts);
+  const bad = all.find((p) => !Number.isFinite(p.lat) || !Number.isFinite(p.lng) || Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180);
+  if (bad) {
+    const swapped = Math.abs(bad.lng) <= 90 && Math.abs(bad.lat) <= 180;
+    throw new Error(swapped
+      ? "Latitude hors limites : les valeurs semblent être dans l'ordre latitude longitude. En WKT et en GeoJSON, la longitude vient en premier."
+      : "Coordonnée hors limites (latitude −90 à 90, longitude −180 à 180).");
+  }
+  return parts;
+}
+
+/* ---- Carte de la fiche (lecture) ---- */
+
+function gpsVisibleCount() {
+  return gpsMap.points.length;
 }
 
 function gpsBadgeText() {
   if (gpsMap.edit && !gpsMap.points.length) return "Cliquez pour poser un point";
-  const n = gpsVisibleCount(gpsMap.mode, gpsMap.points.length);
-  if (gpsMap.mode === "polygon") return "Polygone · " + n + " sommet" + (n > 1 ? "s" : "");
-  if (gpsMap.mode === "polyline") return "Polyligne · " + n + " point" + (n > 1 ? "s" : "");
-  return gpsMap.edit ? (n + " point" + (n > 1 ? "s" : "")) : "Point";
+  return gpsPartsSummary(gpsMap.parts || []) || "Point";
 }
 
 function gpsOsmUrl(pt) {
@@ -177,11 +436,7 @@ function gpsAccent() {
 }
 
 function gpsDrawLatLngs() {
-  if (gpsMap.edit) {
-    return gpsMap.points.map((p) => [p.lat, p.lng]);
-  }
-  const n = gpsVisibleCount(gpsMap.mode, gpsMap.points.length);
-  return gpsMap.points.slice(0, n).map((p) => [p.lat, p.lng]);
+  return gpsMap.points.map((p) => [p.lat, p.lng]);
 }
 
 function formatGpsNum(n) {
@@ -285,7 +540,7 @@ function closeGpsLightbox(opts) {
 }
 
 function updateGpsMeta() {
-  const n = gpsVisibleCount(gpsMap.mode, gpsMap.points.length);
+  const n = gpsVisibleCount();
   const pt = gpsMap.points[Math.min(gpsMap.index, Math.max(n - 1, 0))];
   const badge = $("#cvGpsBadge");
   if (badge) badge.textContent = gpsBadgeText();
@@ -300,11 +555,102 @@ function updateGpsMeta() {
   if (osm) osm.href = href;
   const osmBig = $("#cvGpsLightboxOsm");
   if (osmBig) osmBig.href = href;
+  const visibleOf = gpsMap.visibleOf || {};
+  const onIndex = pt ? pt.index : -1;
   $$("#cvGpsPts .gps-pt").forEach((btn, i) => {
     const row = btn.closest("li");
-    if (row) row.hidden = !gpsMap.edit && i >= n;
-    btn.classList.toggle("is-on", i === gpsMap.index);
+    const ordinal = visibleOf[i];
+    if (row) row.hidden = !gpsMap.edit && ordinal === undefined;
+    const num = btn.querySelector(".gps-pt-n");
+    if (num && ordinal !== undefined) num.textContent = String(gpsMap.points[ordinal].n);
+    btn.classList.toggle("is-on", i === onIndex);
   });
+  paintGpsPartHeads();
+  paintGpsGeoText();
+}
+
+/* Coordonnées de la fiche en texte d'échange : WKT GeoSPARQL par défaut, GeoJSON à la demande. */
+const GPS_GEO_FORMAT_KEY = "ot.gpsGeoFormat";
+
+function gpsGeoFormat() {
+  const sel = $("#cvGpsFormat");
+  if (sel && sel.value) return sel.value;
+  return "wkt";
+}
+
+function gpsGeoText() {
+  const parts = (gpsMap.parts || []).map((part) => ({ shape: part.shape, pts: part.pts }));
+  return gpsGeoFormat() === "geojson" ? gpsPartsToGeoJson(parts) : gpsPartsToWkt(parts);
+}
+
+function paintGpsGeoText() {
+  const box = $("#cvGpsGeoText");
+  if (!box) return;
+  const sel = $("#cvGpsFormat");
+  if (sel && !sel.dataset.bound) {
+    sel.dataset.bound = "1";
+    let saved = "";
+    try { saved = localStorage.getItem(GPS_GEO_FORMAT_KEY) || ""; } catch (err) { /* stockage indisponible */ }
+    if (saved === "geojson" || saved === "wkt") sel.value = saved;
+    sel.addEventListener("change", () => {
+      try { localStorage.setItem(GPS_GEO_FORMAT_KEY, sel.value); } catch (err) { /* stockage indisponible */ }
+      paintGpsGeoText();
+    });
+  }
+  box.textContent = gpsGeoText();
+}
+
+function copyGpsGeoText(btn) {
+  const text = gpsGeoText();
+  if (!text) return;
+  const done = () => {
+    if (typeof toast === "function") toast("Coordonnées copiées");
+    if (btn) {
+      const label = btn.textContent;
+      btn.textContent = "Copié";
+      setTimeout(() => { btn.textContent = label; }, 1400);
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => selectGpsGeoText());
+  } else {
+    selectGpsGeoText();
+  }
+}
+
+/** Sans presse-papiers : on sélectionne le texte pour une copie à la main. */
+function selectGpsGeoText() {
+  const box = $("#cvGpsGeoText");
+  if (!box || !window.getSelection) return;
+  const range = document.createRange();
+  range.selectNodeContents(box);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+/** En-têtes « Ligne 1 », « Polygone 2 »… dans la liste quand la géométrie a plusieurs parties. */
+function paintGpsPartHeads() {
+  const list = $("#cvGpsPts");
+  if (!list) return;
+  $$(".gps-part-head", list).forEach((el) => el.remove());
+  const parts = (gpsMap.parts || []).filter((p) => p.pts.length);
+  if (parts.length < 2) return;
+  parts.forEach((part, k) => {
+    const first = list.querySelector("[data-act='gps-map-goto'][data-index='" + part.pts[0].index + "']");
+    const row = first && first.closest("li");
+    if (!row) return;
+    const head = document.createElement("li");
+    head.className = "gps-part-head";
+    head.textContent = GPS_SHAPE_LABEL[part.shape] + " " + (k + 1) + " · " + gpsPartSummary(part).replace(/^[^·]*· /, "");
+    row.parentNode.insertBefore(head, row);
+  });
+}
+
+/** Clic dans la liste : l'index est celui de la ligne (points de fermeture compris). */
+function selectGpsPointByRow(rowIndex) {
+  const ordinal = (gpsMap.visibleOf || {})[rowIndex];
+  selectGpsPoint(ordinal === undefined ? 0 : ordinal);
 }
 
 function paintGpsPins(markers) {
@@ -315,7 +661,7 @@ function paintGpsPins(markers) {
 }
 
 function selectGpsPoint(index) {
-  const n = gpsVisibleCount(gpsMap.mode, gpsMap.points.length);
+  const n = gpsVisibleCount();
   if (!n) return;
   gpsMap.index = ((index % n) + n) % n;
   updateGpsMeta();
@@ -332,17 +678,21 @@ function mountGpsLayer(map, markerSlot) {
   const latlngs = gpsDrawLatLngs();
   if (!latlngs.length || !window.L) return;
   const accent = gpsAccent();
-  if (gpsMap.mode === "polygon" && latlngs.length >= 3) {
-    L.polygon(latlngs, { color: accent, weight: 2.5, fillColor: accent, fillOpacity: 0.18 }).addTo(map);
-  } else if (gpsMap.mode === "polyline" && latlngs.length >= 2) {
-    L.polyline(latlngs, { color: accent, weight: 2.5 }).addTo(map);
-  }
+  (gpsMap.parts || []).forEach((part) => {
+    const ll = part.pts.map((p) => [p.lat, p.lng]);
+    if (part.shape === "polygon" && ll.length >= 3) {
+      L.polygon(part.closed ? ll.slice(0, -1) : ll,
+        { color: accent, weight: 2.5, fillColor: accent, fillOpacity: 0.18 }).addTo(map);
+    } else if (part.shape === "line" && ll.length >= 2) {
+      L.polyline(ll, { color: accent, weight: 3 }).addTo(map);
+    }
+  });
   const markers = latlngs.map((ll, i) => {
     const marker = L.marker(ll, {
       draggable: !!gpsMap.edit,
       icon: L.divIcon({
         className: "gps-pin" + (i === gpsMap.index ? " is-on" : ""),
-        html: '<span class="gps-pin-n">' + (i + 1) + "</span>",
+        html: '<span class="gps-pin-n">' + (gpsMap.points[i] ? gpsMap.points[i].n : i + 1) + "</span>",
         iconSize: [22, 22],
         iconAnchor: [11, 11]
       })
@@ -353,8 +703,7 @@ function mountGpsLayer(map, markerSlot) {
       marker.on("dragend", (ev) => {
         const next = ev.target.getLatLng();
         writeGpsEditCoord(i, next.lat, next.lng);
-        gpsMap.points[i] = { lat: next.lat, lng: next.lng };
-        gpsMap.mode = gpsModeOf(gpsMap.points);
+        gpsMap.points[i] = Object.assign({}, gpsMap.points[i], { lat: next.lat, lng: next.lng });
         mountGpsMini();
         window.setTimeout(() => { gpsMap.ignoreClick = false; }, 220);
       });
@@ -443,13 +792,27 @@ function bindGpsMap() {
     return;
   }
   gpsMap.edit = root.getAttribute("data-edit") === "1";
-  const points = $$("#cvGpsPts [data-act='gps-map-goto']").map((btn) => ({
+  const all = $$("#cvGpsPts [data-act='gps-map-goto']").map((btn, i) => ({
+    index: i,
     lat: parseFloat(btn.getAttribute("data-lat") || ""),
-    lng: parseFloat(btn.getAttribute("data-lng") || "")
+    lng: parseFloat(btn.getAttribute("data-lng") || ""),
+    part: parseInt(btn.getAttribute("data-part") || "0", 10) || 0,
+    shape: btn.getAttribute("data-shape") || ""
   })).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+  gpsMap.parts = gpsPartsOf(all);
+  // Points affichés : sans le point qui referme chaque polygone ; numérotés dans leur partie.
+  const points = [];
+  const visibleOf = {};
+  gpsMap.parts.forEach((part) => {
+    const shown = part.closed ? part.pts.slice(0, -1) : part.pts;
+    shown.forEach((p, k) => {
+      visibleOf[p.index] = points.length;
+      points.push(Object.assign({}, p, { n: k + 1 }));
+    });
+  });
   gpsMap.points = points;
-  gpsMap.mode = gpsModeOf(points);
-  const n = gpsVisibleCount(gpsMap.mode, points.length);
+  gpsMap.visibleOf = visibleOf;
+  const n = gpsVisibleCount();
   if (gpsMap.index >= n) gpsMap.index = 0;
   updateGpsMeta();
   if (gpsMap.miniEl && gpsMap.miniEl !== $("#cvGpsCanvas")) destroyGpsMap("mini");
@@ -489,6 +852,7 @@ function applyDndFlash() {
     ["data-flash-move", "data-flash-move-token", "_moveToken"],
     ["data-flash-ark", "data-flash-ark-token", "_arkToken"],
     ["data-flash-csv", "data-flash-csv-token", "_csvToken"],
+    ["data-flash-skos", "data-flash-skos-token", "_skosToken"],
     ["data-flash-loop", "data-flash-loop-token", "_loopToken"],
     ["data-flash-del", "data-flash-del-token", "_delToken"],
     ["data-flash-facet", "data-flash-facet-token", "_facetToken"],
@@ -601,10 +965,12 @@ function applyConceptLabelUi(source) {
     bindLabelFacetPicker();
     bindTermTags();
   } else if (card === "collections") {
-    closeLabelFacetPicker();
+    // Bloc Appartenance : facettes et collections s'éditent séparément (ou ensemble) ;
+    // on branche chaque sélecteur affiché, sinon les facettes déjà rattachées n'apparaissent pas
     closeAllRelPickers();
     closeCrelPicker();
-    bindCvCollPicker();
+    if ($("#labelFacetPick")) bindLabelFacetPicker(); else closeLabelFacetPicker();
+    if ($("#cvCollPick")) bindCvCollPicker(); else closeCvCollPicker();
   } else if (card === "relations") {
     closeLabelFacetPicker();
     closeCvCollPicker();
@@ -693,8 +1059,8 @@ function playLabelBlockEnter(nowEditing) {
 }
 
 function interceptLabelEditSwap(e) {
-  const start = e.target.closest("[id$='labelEditStart'], [id$='collEditStart'], [id$='relEditStart'], [id$='relEditBt'], [id$='relEditNt'], [id$='relEditRt'], [id$='crelEditStart'], [id$='trEditStart'], [id$='noteEditStart'], [id$='resEditStart'], [id$='alignEditStart']");
-  const cancel = e.target.closest("[id$='labelEditCancel'], [id$='collEditCancel'], [id$='relEditCancel'], [id$='crelEditCancel'], [id$='trEditCancel'], [id$='noteEditCancel'], [id$='resEditCancel'], [id$='alignAutoClose'], [id$='alignAutoCancelFoot']");
+  const start = e.target.closest("[id$='labelEditStart'], [id$='labelPrefEditStart'], [id$='labelAltsEditStart'], [id$='labelHiddenEditStart'], [id$='trPrefEditStart'], [id$='trAltsEditStart'], [id$='collEditStart'], [id$='facetBelongEditStart'], [id$='relEditStart'], [id$='relEditBt'], [id$='relEditNt'], [id$='relEditRt'], [id$='crelEditStart'], [id$='trEditStart'], [id$='noteEditStart'], [id$='resEditStart'], [id$='resEditLinks'], [id$='resEditImages'], [id$='resEditGps'], [id$='alignEditStart']");
+  const cancel = e.target.closest("[id$='labelEditCancel'], [id$='trFieldCancel'], [id$='collEditCancel'], [id$='relEditCancel'], [id$='crelEditCancel'], [id$='trEditCancel'], [id$='noteEditCancel'], [id$='resEditCancel'], [id$='alignAutoClose'], [id$='alignAutoCancelFoot']");
   const trigger = start || cancel;
   if (!trigger) return;
   const block = trigger.closest(".cblock")

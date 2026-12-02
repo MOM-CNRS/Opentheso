@@ -355,17 +355,9 @@ function requestDraftCreate(kind) {
   }
   setDraftDefError(false, true);
   draftCreateKind = kind === "chain" ? "chain" : "create";
-  const root = draftRoot();
-  const dlg = $("#draftCreateConfirm");
-  const text = $("#draftCreateText");
-  const go = $("#draftCreateGo");
-  const tpl = root && root.getAttribute(draftCreateKind === "chain" ? "data-confirm-chain" : "data-confirm-create");
-  if (text && tpl) text.textContent = tpl.replace("{0}", name);
-  if (go && root) {
-    go.textContent = root.getAttribute(draftCreateKind === "chain" ? "data-confirm-go-chain" : "data-confirm-go") || go.textContent;
-  }
   hideDraftLeave();
-  if (dlg) dlg.hidden = false;
+  // Le clic sur « Créer » vaut confirmation (comme pour un concept) : pas de seconde fenêtre.
+  confirmDraftCreate();
 }
 
 function confirmDraftCreate() {

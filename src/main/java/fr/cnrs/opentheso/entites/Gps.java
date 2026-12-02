@@ -38,6 +38,14 @@ public class Gps {
 
     private Integer position;
 
+    /** Numéro de la partie (une ligne, un polygone ou un ensemble de points) ; 0 pour une géométrie simple. */
+    @Column(name = "part", nullable = false)
+    private int part;
+
+    /** point, line ou polygon ({@link fr.cnrs.opentheso.shared.geo.GpsShape}) ; null pour une donnée historique. */
+    @Column(name = "shape")
+    private String shape;
+
     @Override
     public String toString() {
         return String.format("%f %f", latitude, longitude).replaceAll(",", ".");

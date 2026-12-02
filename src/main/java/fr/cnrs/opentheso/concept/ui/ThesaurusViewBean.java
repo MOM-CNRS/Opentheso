@@ -137,11 +137,17 @@ public class ThesaurusViewBean implements Serializable {
     private ConceptDetail selectedConcept;
     private static final int RELATION_STEP = 10;
     private static final int NARROWER_STEP = 20;
+    /** Au-delà de ce rang, les termes ajoutés apparaissent ensemble (délai d'animation plafonné). */
+    private static final int RELATION_ANIMATION_MAX_STAGGER = 20;
+    /** Plafond de lecture des NT dans la fiche (LIMIT 4000 de ConceptFullQueryRepository). */
+    private static final int NARROWER_READ_LIMIT = 4000;
     private int broaderVisible = RELATION_STEP;
     private int narrowerVisible = NARROWER_STEP;
     private int relatedVisible = RELATION_STEP;
     private int broaderFreshFrom = RELATION_STEP;
     private int narrowerFreshFrom = NARROWER_STEP;
+    /** Total des termes spécifiques du concept affiché, connu dès le chargement de la fiche. */
+    private int narrowerTotal;
     private int relatedFreshFrom = RELATION_STEP;
     private boolean narrowerMore;
     private int narrowerOffset;
@@ -404,9 +410,9 @@ public class ThesaurusViewBean implements Serializable {
     public String getAlignmentSourcesUrl() {
         String conceptId = currentConceptId();
         if (StringUtils.isBlank(conceptId)) {
-            return "setting/preference.xhtml#stAlign";
+            return "setting/preference.xhtml?section=align";
         }
-        return "setting/preference.xhtml?idc=" + conceptId + "#stAlign";
+        return "setting/preference.xhtml?section=align&idc=" + conceptId;
     }
 
     public String getSettingsReturnUrl() {
@@ -541,6 +547,15 @@ public class ThesaurusViewBean implements Serializable {
         if (node.isExpanded() && !node.isChildrenLoaded()) {
             loadTreeChildren(node);
         }
+    }
+
+    /**
+     * Nœud à surligner dans l'arbre : l'élément affiché dans la fiche (ouvert d'un clic dans l'arbre),
+     * à défaut le concept révélé (lien, recherche). Sans cela, déplier un nœud — qui redessine l'arbre —
+     * effaçait la surbrillance du concept ouvert.
+     */
+    public String getActiveTreeNodeId() {
+        return StringUtils.isNotBlank(selectedId) ? selectedId : StringUtils.defaultString(revealedConceptId);
     }
 
     public void clearTreeReveal() {
@@ -703,7 +718,9 @@ public class ThesaurusViewBean implements Serializable {
             }
             return;
         }
-        selectedConcept = conceptReadService.loadDetail(getId(), id, getSelectedLang(), true).orElse(null);
+        var loaded = conceptReadService.loadDetailWithSource(getId(), id, getSelectedLang(), true).orElse(null);
+        selectedConcept = loaded == null ? null : loaded.detail();
+        narrowerTotal = loaded == null || loaded.fullConcept() == null ? 0 : loaded.fullConcept().getNarrowerTotal();
         if (selectedConcept == null) {
             conceptSelectionContext.clear();
             return;
@@ -769,6 +786,41 @@ public class ThesaurusViewBean implements Serializable {
         refreshVisibleRelations();
     }
 
+    /** Libellé du bouton « Tout afficher », avec le total quand il est connu (ex. « Afficher les 872 »). */
+    public String getNarrowerShowAllLabel() {
+        if (narrowerTotal <= 0) {
+            return localeBean.getMsg("concept.rel.showAll");
+        }
+        // La fiche plafonne la lecture à 4 000 NT : au-delà, le total exact n'est pas connu.
+        String count = narrowerTotal >= NARROWER_READ_LIMIT ? NARROWER_READ_LIMIT + "+" : String.valueOf(narrowerTotal);
+        return StringUtils.replace(localeBean.getMsg("concept.rel.showAllCount"), "{0}", count);
+    }
+
+    /**
+     * « Tout afficher » : charge tous les termes spécifiques en une requête et les affiche
+     * d'un coup, dans le même ordre que le chargement par lots.
+     */
+    public void showAllNarrowers() {
+        if (selectedConcept == null || selectedConcept.getSummary() == null) {
+            return;
+        }
+        if (narrowerMore) {
+            List<ConceptHierarchicalRelation> all = conceptFullReadService.loadNarrowerRows(
+                    getId(),
+                    selectedConcept.getSummary().getConceptId(),
+                    getSelectedLang(),
+                    userSession.isLoggedIn()
+            );
+            loadedNarrowers = new ArrayList<>();
+            appendNarrowers(all);
+            narrowerMore = false;
+            narrowerOffset = 0;
+        }
+        narrowerFreshFrom = narrowerVisible;
+        narrowerVisible = Math.max(narrowerVisible, loadedNarrowers.size());
+        refreshVisibleRelations();
+    }
+
     public String relationTermClass(String kind, int index) {
         return index >= freshFrom(kind) ? "rel-term is-new" : "rel-term";
     }
@@ -778,7 +830,9 @@ public class ThesaurusViewBean implements Serializable {
         if (index < from) {
             return "";
         }
-        return "animation-delay:" + ((index - from) * 42) + "ms";
+        // Plafonné : avec « Tout afficher », des centaines de termes apparaîtraient sinon
+        // pendant plusieurs dizaines de secondes (42 ms × rang).
+        return "animation-delay:" + (Math.min(index - from, RELATION_ANIMATION_MAX_STAGGER) * 42) + "ms";
     }
 
     /**
@@ -1138,6 +1192,18 @@ public class ThesaurusViewBean implements Serializable {
             this.alts = alts;
             this.todo = todo;
         }
+    }
+
+    /** Formes alternatives d'une traduction, une par pastille (même présentation que le bloc Libellés). */
+    public List<String> altTranslationList(String lang) {
+        if (selectedConcept == null || selectedConcept.getTranslations() == null || StringUtils.isBlank(lang)) {
+            return List.of();
+        }
+        return selectedConcept.getTranslations().stream()
+                .filter(label -> !label.isPreferred() && !label.isHidden() && lang.equalsIgnoreCase(label.lang()))
+                .map(ConceptLabel::value)
+                .filter(StringUtils::isNotBlank)
+                .toList();
     }
 
     public String altTranslationsLabel(String lang) {
@@ -1772,6 +1838,11 @@ public class ThesaurusViewBean implements Serializable {
         homeOverview = null;
     }
 
+    /** Après création ou suppression d'un concept : le compteur « N concepts » de l'en-tête est recalculé. */
+    public void refreshConceptCount() {
+        invalidateHomeOverview();
+    }
+
     private void invalidateTree() {
         treeRoots = null;
     }
@@ -2032,6 +2103,7 @@ public class ThesaurusViewBean implements Serializable {
 
     private void resetConceptExtras() {
         branchConceptCount = 0;
+        narrowerTotal = 0;
         corpusSearched = false;
         displayedCorpusLinks = Collections.emptyList();
         conceptMetadata = List.of();

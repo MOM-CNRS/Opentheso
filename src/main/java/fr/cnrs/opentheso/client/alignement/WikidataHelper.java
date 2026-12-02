@@ -74,6 +74,12 @@ public class WikidataHelper {
             String finalQuery = query
                     .replace("##value##", encodedValue)
                     .replace("##lang##", lang);
+            // wbsearchentities renvoie libellés / descriptions dans « uselang » (anglais par défaut) :
+            // on aligne la langue d'affichage sur la langue de recherche.
+            if (lang != null && !lang.isBlank() && !finalQuery.contains("uselang=")) {
+                finalQuery = finalQuery + (finalQuery.contains("?") ? "&" : "?") + "uselang="
+                        + URLEncoder.encode(lang.trim(), StandardCharsets.UTF_8);
+            }
 
             // Création du client
             HttpClient client = HttpClient.newHttpClient();

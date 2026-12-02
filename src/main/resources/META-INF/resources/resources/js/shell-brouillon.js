@@ -647,9 +647,6 @@ function refreshDraftGpsMap() {
     const layer = L.layerGroup().addTo(map);
     draftGpsView.layer = layer;
     const accent = gpsAccent();
-    if (points.length >= 2) {
-      L.polyline(points.map((pt) => [pt.lat, pt.lng]), { color: accent, weight: 2.5 }).addTo(layer);
-    }
     points.forEach((pt, i) => {
       const marker = L.marker([pt.lat, pt.lng], {
         draggable: true,

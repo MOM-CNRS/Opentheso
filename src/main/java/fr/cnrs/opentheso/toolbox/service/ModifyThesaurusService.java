@@ -264,6 +264,32 @@ public class ModifyThesaurusService {
         toolboxThesaurusPersistence.addTranslation(thesaurus);
     }
 
+    public String loadSubject(String thesaurusId, String sourceLang) {
+        return toolboxThesaurusPersistence.findSubject(thesaurusId, StringUtils.trimToEmpty(sourceLang));
+    }
+
+    /**
+     * Domaine du thésaurus (ex. Archéologie) : écrit comme à la création, sur les libellés et dans la métadonnée
+     * Dublin Core « subject », qui est remplacée (supprimée si le domaine est vidé).
+     */
+    @Transactional
+    public void changeSubject(String thesaurusId, String subject, String sourceLang) {
+        String value = StringUtils.trimToEmpty(subject);
+        toolboxThesaurusPersistence.updateSubject(thesaurusId, value);
+        thesaurusDcTermRepository.findAllByIdThesaurus(thesaurusId).stream()
+                .filter(term -> fr.cnrs.opentheso.models.concept.DCMIResource.SUBJECT.equalsIgnoreCase(term.getName()))
+                .forEach(term -> thesaurusDcTermRepository.deleteDcElementThesaurus(term.getId().intValue(), thesaurusId));
+        if (!value.isEmpty()) {
+            thesaurusDcTermRepository.save(fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder()
+                    .idThesaurus(thesaurusId)
+                    .name(fr.cnrs.opentheso.models.concept.DCMIResource.SUBJECT)
+                    .value(value)
+                    .language(StringUtils.trimToEmpty(sourceLang))
+                    .dataType("string")
+                    .build());
+        }
+    }
+
     @Transactional
     public void updateLanguages(
             String thesaurusId,

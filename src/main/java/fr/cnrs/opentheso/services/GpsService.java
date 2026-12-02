@@ -55,6 +55,8 @@ public class GpsService {
                 .latitude(element.getLatitude())
                 .longitude(element.getLongitude())
                 .position(element.getPosition())
+                .part(element.getPart())
+                .shape(element.getShape())
                 .build()));
     }
 

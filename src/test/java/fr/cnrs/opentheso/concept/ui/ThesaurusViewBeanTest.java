@@ -104,6 +104,14 @@ class ThesaurusViewBeanTest {
 
     @BeforeEach
     void setUp() {
+        // La fiche est lue via loadDetailWithSource (détail + snapshot, pour le total des NT) :
+        // on délègue aux stubs loadDetail existants.
+        org.mockito.Mockito.lenient()
+                .when(conceptReadService.loadDetailWithSource(any(), any(), any(), anyBoolean()))
+                .thenAnswer(inv -> conceptReadService.loadDetail(
+                                inv.getArgument(0), inv.getArgument(1), inv.getArgument(2), (boolean) inv.getArgument(3))
+                        .map(detail -> new fr.cnrs.opentheso.concept.service.ConceptReadService
+                                .ConceptDetailLoadResult(detail, null)));
         thesaurusContext = new ThesaurusContext(thesaurusSelectionService, thesaurusWorkLanguageService);
         ReflectionTestUtils.setField(thesaurusContext, "defaultWorkLanguage", "fr");
         bean = new ThesaurusViewBean(
@@ -281,7 +289,7 @@ class ThesaurusViewBeanTest {
 
         bean.openTreeNode("c1", "concept");
 
-        assertEquals("setting/preference.xhtml?idc=c1#stAlign", bean.getAlignmentSourcesUrl());
+        assertEquals("setting/preference.xhtml?section=align&idc=c1", bean.getAlignmentSourcesUrl());
         assertEquals("thesaurus/consultation.xhtml?id=c1", bean.getSettingsReturnUrl());
         assertEquals("Retour au concept", bean.getSettingsReturnTitle());
     }
@@ -290,7 +298,7 @@ class ThesaurusViewBeanTest {
     void settingsReturnUrl_fallsBackToHomeWhenNoConcept() {
         when(conceptSelectionContext.getConceptId()).thenReturn(null);
 
-        assertEquals("setting/preference.xhtml#stAlign", bean.getAlignmentSourcesUrl());
+        assertEquals("setting/preference.xhtml?section=align", bean.getAlignmentSourcesUrl());
         assertEquals("index.xhtml", bean.getSettingsReturnUrl());
         assertEquals("Retour à l'accueil thésaurus", bean.getSettingsReturnTitle());
     }

@@ -669,22 +669,16 @@ function requestFacetDraftCreate() {
     return;
   }
   setFacetDraftTitleError(false);
-  const root = facetDraftRoot();
-  const dlg = $("#fctCreateConfirm");
-  const text = $("#fctCreateText");
-  const go = $("#fctCreateGo");
-  if (dlg && root) {
-    const name = String(title.value || "").trim();
-    const tpl = root.getAttribute("data-confirm-create") || "";
-    if (text) text.textContent = tpl.replace("{0}", name);
-    if (go) go.textContent = root.getAttribute("data-confirm-go") || go.textContent;
-    dlg.hidden = false;
-    return;
-  }
+  // Création directe au clic, sans fenêtre de confirmation (le titre reste obligatoire)
   confirmFacetDraftCreate();
 }
 
 function confirmFacetDraftCreate() {
+  // Un seul envoi : sans fenêtre de confirmation, un double-clic créerait deux facettes.
+  // Le formulaire est redessiné à la réponse, ce qui réactive le bouton.
+  const ask = document.querySelector("[data-act='fct-create-ask']");
+  if (ask && ask.disabled) return;
+  if (ask) ask.disabled = true;
   hideFacetDraftCreateConfirm();
   if (typeof syncFacetDraftNotesHidden === "function") syncFacetDraftNotesHidden();
   if (typeof syncFacetDraftTrHidden === "function") syncFacetDraftTrHidden();

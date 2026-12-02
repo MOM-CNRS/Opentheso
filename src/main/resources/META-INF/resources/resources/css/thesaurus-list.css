@@ -200,6 +200,11 @@ img.tp-gov-mark{
 .tp-search-x svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .tp-bar-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto;position:relative;z-index:20}
 .tp-add{position:relative;flex:0 0 auto}
+/* Onglets à gauche, « Ajouter un thésaurus » à droite, juste au-dessus du tableau. */
+.tp-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tp-tabs-row .tp-bar-actions{margin-left:auto}
+/* Pendant une recherche de concepts, les onglets sont masqués (picker-recherche.js) : le bouton aussi. */
+body.is-searching-concepts .tp-tabs-row .tp-bar-actions{display:none}
 .tp-create,.tp-create:link,.tp-create:visited{
   flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;
   height:52px;padding:0 12px 0 14px;border:0;border-radius:var(--r);
@@ -925,3 +930,75 @@ button.tp-fi.tp-langf-btn{
 .tp-edit--ro{cursor:default;border-style:dashed;opacity:.6}
 .tp-edit--ro:hover{border-color:var(--line);color:var(--ink-3);background:var(--surface)}
 .tp-empty-row td{text-align:center;color:var(--ink-3);padding:34px;font-size:13.5px}
+
+/* Recherche de concepts dans tous les thésaurus publics (barre de l'accueil). */
+.isr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 14px;font-size:12.5px;color:var(--ink-3)}
+.isr-tools-l{margin-right:2px}
+.isr-pfx{font:500 12px/1 var(--mono,ui-monospace,monospace);padding:5px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface,#fff);color:var(--ink-2);cursor:pointer}
+.isr-pfx:hover,.isr-pfx:focus-visible{border-color:var(--accent-line,var(--accent));color:var(--ink);outline:none}
+.isr-lang{margin-left:6px}
+.isr-lang select{font:inherit;font-size:12.5px;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface,#fff);color:var(--ink-2)}
+.isr-tools .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.isr-results{margin-top:4px}
+.isr-results[hidden]{display:none}
+.isr-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.isr-back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface,#fff);color:var(--ink-2);font:inherit;font-size:13px;cursor:pointer}
+.isr-back:hover,.isr-back:focus-visible{color:var(--ink);border-color:var(--accent-line,var(--accent));outline:none}
+.isr-back svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.isr-sum{font-size:13px;color:var(--ink-3)}
+.isr-results.is-loading .isr-list{opacity:.55}
+.isr-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.isr-side{position:sticky;top:12px}
+.isr-side-h{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.isr-side-it{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;color:var(--ink-2);cursor:pointer}
+.isr-side-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.isr-side-c,.isr-grp-c{font:500 12px/1 var(--mono,ui-monospace,monospace);color:var(--ink-3)}
+.isr-grp{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface,#fff);margin-bottom:12px;overflow:hidden}
+.isr-grp[hidden]{display:none}
+.isr-grp-h{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--surface-2,var(--bg));border-bottom:1px solid var(--line)}
+.isr-grp-n{font-weight:600;font-size:14px;color:var(--ink);text-decoration:none}
+.isr-grp-n:hover{text-decoration:underline}
+.isr-grp-id{font:500 11.5px/1 var(--mono,ui-monospace,monospace);color:var(--ink-3);padding:3px 6px;border:1px solid var(--line);border-radius:4px}
+.isr-grp-c{margin-left:auto}
+.isr-hits{list-style:none;margin:0;padding:0}
+.isr-hits li+li{border-top:1px solid var(--line)}
+.isr-hit{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 14px;text-decoration:none;color:var(--ink)}
+.isr-hit:hover,.isr-hit:focus-visible{background:var(--accent-soft);outline:none}
+.isr-hit-l{font-size:14px;font-weight:500}
+.isr-hit-l.isr-dep{text-decoration:line-through;color:var(--ink-3)}
+.isr-hit-m{font-size:12.5px;color:var(--ink-3)}
+.isr-hit mark{background:color-mix(in srgb,#f5c542 38%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.isr-more{display:block;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--accent);text-decoration:none}
+.isr-more:hover{text-decoration:underline}
+.isr-empty{font-size:14px;color:var(--ink-3);padding:24px 0}
+@media (max-width:760px){
+  .isr-grid{grid-template-columns:minmax(0,1fr)}
+  .isr-side{position:static;display:none}
+}
+.isr-side-id{font:500 11px/1 var(--mono,ui-monospace,monospace);color:var(--ink-3)}
+.tp-body[hidden],.tp-tabs[hidden]{display:none!important}
+.isr-grp-dom{font-size:12px;color:var(--ink-3)}
+.isr-pfx--filter{border-style:dashed}
+/* Résultats de la recherche dans tous les thésaurus : zone qui défile, comme le tableau. */
+@media (min-width:901px){
+  body[data-page="thesauri"]:not(:has(.tp--create)):not(:has(.tp--import)):not(:has(.tp--export)) .isr-results:not([hidden]){
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px;padding-right:4px;scrollbar-width:thin
+  }
+  .isr-head{position:sticky;top:0;z-index:2;background:var(--bg);padding:2px 0 10px;margin-bottom:4px}
+  .isr-side{top:52px}
+}
+/* Cases de la colonne Thésaurus : style des cases de l'application (accent, coche blanche). */
+.isr-side-it{border-radius:var(--r-sm);padding:5px 6px;margin:0 -6px;transition:background .12s ease}
+.isr-side-it:hover{background:var(--surface-2,var(--bg))}
+.isr-side-it input[type="checkbox"]{
+  appearance:none;-webkit-appearance:none;flex:0 0 auto;width:16px;height:16px;margin:0;
+  border:1.5px solid var(--line);border-radius:var(--r-sm);background:var(--surface,#fff);cursor:pointer;
+  display:grid;place-items:center;transition:background .12s ease,border-color .12s ease
+}
+.isr-side-it input[type="checkbox"]:hover{border-color:var(--accent-line,var(--accent))}
+.isr-side-it input[type="checkbox"]:checked{
+  border-color:var(--accent);
+  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px 12px no-repeat
+}
+.isr-side-it input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.isr-side-it:has(input:not(:checked)) .isr-side-n{color:var(--ink-3)}

@@ -110,6 +110,17 @@ class ConceptBlockLayoutServiceTest {
         assertEquals(ConceptBlockIds.DEFAULT_ORDER.size() + 1, layout.order().size());
     }
 
+    @Test
+    void normalize_keepsUsageBlockSoThatFoldAllSurvivesReload() {
+        ConceptBlockLayout layout = service.normalize(
+                List.of("usage", "contexte"),
+                List.of("usage", "contexte")
+        );
+
+        assertEquals(List.of("usage", "contexte"), layout.order().subList(0, 2));
+        assertEquals(Set.of("usage", "contexte"), layout.collapsed());
+    }
+
     private static UserConceptBlockPrefEntity row(String id, int position, boolean collapsed) {
         return UserConceptBlockPrefEntity.builder()
                 .userId(7)

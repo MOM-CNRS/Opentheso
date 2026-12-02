@@ -35,7 +35,7 @@ class SearchQueryParserTest {
         assertEquals("obsidienne", parsed.clauses().get(0).value());
         assertEquals(ConceptSearchMode.NOTE, parsed.clauses().get(1).mode());
         assertEquals("assiette", parsed.clauses().get(1).value());
-        assertEquals("note", parsed.clauses().get(1).key());
+        assertEquals("def", parsed.clauses().get(1).key());
     }
 
     @Test
@@ -76,5 +76,31 @@ class SearchQueryParserTest {
         ParsedSearchQuery parsed = SearchQueryParser.parse("note:");
         assertTrue(parsed.hasOperators());
         assertTrue(parsed.isBlank());
+    }
+
+    @Test
+    void parse_defAliasesSearchTheDefinitionLikeNote() {
+        for (String raw : new String[]{"def:assiette", "definition:assiette", "Définition:assiette"}) {
+            ParsedSearchQuery parsed = SearchQueryParser.parse(raw);
+            assertEquals(1, parsed.clauses().size(), raw);
+            assertEquals(ConceptSearchMode.NOTE, parsed.clauses().get(0).mode(), raw);
+            assertEquals("assiette", parsed.clauses().get(0).value(), raw);
+        }
+    }
+
+    @Test
+    void parse_defTakesAllFollowingWordsUntilNextPrefix() {
+        ParsedSearchQuery parsed = SearchQueryParser.parse("def:auteur  identificazione");
+        assertEquals(1, parsed.clauses().size());
+        assertEquals(ConceptSearchMode.NOTE, parsed.clauses().get(0).mode());
+        assertEquals("auteur identificazione", parsed.clauses().get(0).value());
+
+        ParsedSearchQuery mixed = SearchQueryParser.parse("obsidienne def:auteur identificazione pref:lyon");
+        assertEquals(3, mixed.clauses().size());
+        assertEquals(ConceptSearchMode.FULL_TEXT, mixed.clauses().get(0).mode());
+        assertEquals("obsidienne", mixed.clauses().get(0).value());
+        assertEquals("auteur identificazione", mixed.clauses().get(1).value());
+        assertEquals(ConceptSearchMode.PREFERRED, mixed.clauses().get(2).mode());
+        assertEquals("lyon", mixed.clauses().get(2).value());
     }
 }

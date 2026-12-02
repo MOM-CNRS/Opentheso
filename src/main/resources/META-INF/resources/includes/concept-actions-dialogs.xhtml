@@ -1536,6 +1536,395 @@
     </h:commandButton>
   </div>
 
+  <div class="block-overlay confirm-overlay is-run-dlg#{conceptSkosImportBean.runState eq 'done' ? ' is-done' : ''}"
+       id="cvDlgImportSkos" hidden="hidden"
+       data-act="cv-dlg-dismiss" role="presentation"
+       data-run-state="#{conceptSkosImportBean.runState}">
+    <div class="confirm-modal is-form is-theso is-csv is-skos" role="dialog" aria-modal="true"
+         aria-labelledby="cvDlgImportSkosTitle" data-act="cv-dlg-modal">
+      <div class="cv-dlg-head">
+        <span class="th-create-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="M8.3 7l7.4.7M7 8.3l1.4 7.3M16.6 10.1l-5.9 6.2"/></svg>
+        </span>
+        <div class="th-create-txt">
+          <div class="confirm-h" id="cvDlgImportSkosTitle">#{localeBean.getMsg('concept.skosImport')}</div>
+          <p class="th-create-hint">#{localeBean.getMsg('concept.skosHint')}</p>
+        </div>
+      </div>
+      <div class="cv-dlg-body">
+        <div class="cv-dlg-card">
+          <div class="cv-dlg-card-h">#{localeBean.getMsg('concept.skosAttach')}</div>
+          <div class="cv-dlg-branch cv-csv-parent">
+            <strong>#{conceptSkosImportBean.parentConceptLabel}</strong>
+            <span class="cv-dlg-meta-v is-mono">#{conceptSkosImportBean.parentConceptId}</span>
+          </div>
+          <div class="cv-csv-cfg">
+            <div class="cv-dlg-dest cv-skos-attach" role="radiogroup"
+                 aria-label="#{localeBean.getMsg('concept.skosAttach')}">
+              <button type="button" class="cv-dlg-dest-btn" role="radio" data-act="skos-attach" data-val="PARENT">
+                <span>#{localeBean.getMsg('concept.skosAttachParent')}</span>
+                <small>#{localeBean.getMsg('concept.skosAttachParentD')}</small>
+              </button>
+              <button type="button" class="cv-dlg-dest-btn" role="radio" data-act="skos-attach" data-val="ROOT">
+                <span>#{localeBean.getMsg('concept.skosAttachRoot')}</span>
+                <small>#{localeBean.getMsg('concept.skosAttachRootD')}</small>
+              </button>
+              <button type="button" class="cv-dlg-dest-btn" role="radio" data-act="skos-attach" data-val="FILE">
+                <span>#{localeBean.getMsg('concept.skosAttachFile')}</span>
+                <small>#{localeBean.getMsg('concept.skosAttachFileD')}</small>
+              </button>
+            </div>
+            <h:inputHidden id="cvSkosAttach" value="#{conceptSkosImportBean.attachMode}"/>
+          </div>
+        </div>
+        <div class="cv-dlg-card">
+          <div class="cv-dlg-card-h">#{localeBean.getMsg('concept.skosSource')}</div>
+          <div class="cv-csv-cfg">
+            <div class="cv-dlg-dest cv-skos-src" role="tablist" aria-label="#{localeBean.getMsg('concept.skosSource')}">
+              <button type="button" class="cv-dlg-dest-btn" role="tab" data-act="skos-source" data-val="file">
+                #{localeBean.getMsg('concept.skosSourceFile')}
+              </button>
+              <button type="button" class="cv-dlg-dest-btn" role="tab" data-act="skos-source" data-val="paste">
+                #{localeBean.getMsg('concept.skosSourcePaste')}
+              </button>
+            </div>
+            <h:inputHidden id="cvSkosSource" value="#{conceptSkosImportBean.source}"/>
+          </div>
+          <div class="cv-csv-drop-wrap cv-skos-pane" data-pane="file">
+            <button type="button" class="cv-csv-drop" data-act="skos-browse">
+              <span class="cv-csv-drop-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+              </span>
+              <span class="cv-csv-drop-copy">
+                <span class="cv-csv-drop-t">#{localeBean.getMsg('concept.skosDrop')}</span>
+                <span class="cv-csv-drop-s">#{localeBean.getMsg('concept.skosDropTypes')}</span>
+              </span>
+            </button>
+            <h:inputFile id="cvSkosFile" styleClass="cv-file-input" value="#{conceptSkosImportBean.upload}"
+                         accept=".rdf,.xml,.owl,.ttl,.json,.jsonld,application/rdf+xml,text/turtle,application/ld+json,application/json">
+              <f:ajax event="valueChange" listener="#{conceptFicheMenuBean.analyzeImportSkos}"
+                      execute="cvSkosSource cvSkosFile" render=":previewDetailForm:cvSkosLive" onevent="onCvSkosLoadAjax"/>
+            </h:inputFile>
+          </div>
+          <div class="cv-skos-paste-wrap cv-skos-pane" data-pane="paste">
+            <h:inputTextarea id="cvSkosPaste" styleClass="st-input cv-skos-paste" value="#{conceptSkosImportBean.pasteText}"
+                             pt:spellcheck="false" pt:rows="8"
+                             pt:placeholder="#{localeBean.getMsg('concept.skosPastePlaceholder')}"
+                             pt:aria-label="#{localeBean.getMsg('concept.skosSourcePaste')}"/>
+            <div class="cv-skos-paste-act">
+              <span class="cv-csv-drop-s">#{localeBean.getMsg('concept.skosPasteFormats')}</span>
+              <h:commandLink id="cvSkosAnalyze" styleClass="abt-cancel cv-skos-analyze"
+                             action="#{conceptFicheMenuBean.analyzeImportSkos}">
+                <f:ajax execute="cvSkosSource cvSkosPaste" render=":previewDetailForm:cvSkosLive" onevent="onCvSkosLoadAjax"/>
+                #{localeBean.getMsg('concept.skosAnalyze')}
+              </h:commandLink>
+            </div>
+          </div>
+          <h:panelGroup id="cvSkosLive" layout="block" styleClass="cv-ark-live cv-csv-live cv-skos-live">
+            <span hidden="hidden"
+                  data-run-state="#{conceptSkosImportBean.runState}"
+                  data-import-ready="#{conceptSkosImportBean.importReady}"
+                  data-skos-loaded="#{conceptSkosImportBean.loadDone}"
+                  data-flash-skos="#{conceptSkosImportBean.flashMessage}"
+                  data-flash-skos-token="#{conceptSkosImportBean.flashToken}"></span>
+            <ui:fragment rendered="#{not empty conceptSkosImportBean.fileName and not conceptSkosImportBean.pasteSource}">
+              <div class="cv-csv-filechip">
+                <span class="cv-csv-filechip-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                </span>
+                <span class="cv-csv-filechip-n">#{conceptSkosImportBean.fileName}</span>
+                <span class="cv-skos-fmt">#{conceptSkosImportBean.formatName}</span>
+              </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{conceptSkosImportBean.loadDone and conceptSkosImportBean.runState ne 'done'}">
+              <div class="cv-csv-stats cv-skos-stats">
+                <div class="cv-csv-stat">
+                  <span class="cv-csv-stat-n">#{conceptSkosImportBean.preview.total}</span>
+                  <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.skosCount')}</span>
+                </div>
+                <div class="cv-csv-stat#{conceptSkosImportBean.preview.lotRoots eq 0 ? ' is-empty' : ''}">
+                  <span class="cv-csv-stat-n">#{conceptSkosImportBean.preview.lotRoots}</span>
+                  <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.skosRoots')}</span>
+                </div>
+                <div class="cv-csv-stat#{conceptSkosImportBean.preview.broaderInTheso eq 0 ? ' is-empty' : ''}">
+                  <span class="cv-csv-stat-n">#{conceptSkosImportBean.preview.broaderInTheso}</span>
+                  <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.skosBtTheso')}</span>
+                </div>
+                <div class="cv-csv-stat#{conceptSkosImportBean.preview.conflicts eq 0 ? ' is-empty' : ' is-warn'}">
+                  <span class="cv-csv-stat-n">#{conceptSkosImportBean.preview.conflicts}</span>
+                  <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.skosExisting')}</span>
+                </div>
+              </div>
+              <ul class="cv-skos-list" aria-label="#{localeBean.getMsg('concept.skosPreview')}">
+                <ui:repeat value="#{conceptSkosImportBean.previewRows}" var="row">
+                  <li class="cv-skos-row#{row.exists ? ' is-skip' : ''}">
+                    <span class="cv-skos-row-l">#{empty row.label ? row.conceptId : row.label}</span>
+                    <span class="cv-skos-row-id">#{row.conceptId}</span>
+                    <ui:fragment rendered="#{row.exists}">
+                      <span class="cv-skos-tag is-warn">#{localeBean.getMsg('concept.skosTagExists')}</span>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not row.exists and row.broaderInLot}">
+                      <span class="cv-skos-tag">#{localeBean.getMsg('concept.skosTagChild')}</span>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not row.exists and not row.broaderInLot}">
+                      <span class="cv-skos-tag is-root">#{localeBean.getMsg('concept.skosTagRoot')}</span>
+                    </ui:fragment>
+                    <ui:fragment rendered="#{not row.exists and row.broaderMissing}">
+                      <span class="cv-skos-tag is-muted" title="#{localeBean.getMsg('concept.skosTagMissingD')}">#{localeBean.getMsg('concept.skosTagMissing')}</span>
+                    </ui:fragment>
+                  </li>
+                </ui:repeat>
+                <ui:fragment rendered="#{conceptSkosImportBean.previewHidden gt 0}">
+                  <li class="cv-skos-more">+ #{conceptSkosImportBean.previewHidden}</li>
+                </ui:fragment>
+              </ul>
+            </ui:fragment>
+            <ui:fragment rendered="#{conceptSkosImportBean.runState eq 'done'}">
+              <div class="cv-ark-now is-ok">
+                #{localeBean.getMsg('concept.skosDone')}
+                <strong>
+                  #{conceptSkosImportBean.importedCount}
+                  #{conceptSkosImportBean.importedCount eq 1
+                      ? localeBean.getMsg('concept.csvDoneOne')
+                      : localeBean.getMsg('concept.csvDoneMany')}
+                </strong>
+                <ui:fragment rendered="#{conceptSkosImportBean.skippedCount gt 0}">
+                  <span class="cv-ark-wait">#{localeBean.getMsg('concept.skosSkipped')} : #{conceptSkosImportBean.skippedCount}</span>
+                </ui:fragment>
+              </div>
+              <ul class="cv-skos-list is-done">
+                <ui:repeat value="#{conceptSkosImportBean.importedPreviewRows}" var="row">
+                  <li class="cv-skos-row">
+                    <span class="cv-skos-row-l">#{empty row.label ? row.conceptId : row.label}</span>
+                    <span class="cv-skos-row-id">#{row.conceptId}</span>
+                  </li>
+                </ui:repeat>
+                <ui:fragment rendered="#{conceptSkosImportBean.importedHidden gt 0}">
+                  <li class="cv-skos-more">+ #{conceptSkosImportBean.importedHidden}</li>
+                </ui:fragment>
+              </ul>
+            </ui:fragment>
+            <ui:fragment rendered="#{not empty conceptSkosImportBean.error}">
+              <p class="confirm-p is-warn cv-skos-err" role="alert">#{conceptSkosImportBean.error}</p>
+            </ui:fragment>
+          </h:panelGroup>
+        </div>
+        <ui:include src="/includes/cv-ark-progress.xhtml">
+          <ui:param name="step1" value="#{localeBean.getMsg('concept.csvProgPrep')}"/>
+          <ui:param name="step1Detail" value="#{localeBean.getMsg('concept.csvProgPrepD')}"/>
+          <ui:param name="step2" value="#{localeBean.getMsg('concept.csvProgImport')}"/>
+          <ui:param name="step2Detail" value="#{localeBean.getMsg('concept.csvProgImportD')}"/>
+          <ui:param name="step3" value="#{localeBean.getMsg('concept.csvProgSave')}"/>
+          <ui:param name="step3Detail" value="#{localeBean.getMsg('concept.csvProgSaveD')}"/>
+        </ui:include>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="abt-cancel confirm-cancel" data-act="cv-dlg-dismiss"
+                data-idle="#{localeBean.getMsg('cancel')}"
+                data-done="#{localeBean.getMsg('candidat.close')}">#{localeBean.getMsg('cancel')}</button>
+        <h:commandLink id="cvSkosGo"
+                       styleClass="abt-save cv-ark-go#{conceptSkosImportBean.importReady ? '' : ' is-off'}"
+                       action="#{conceptFicheMenuBean.submitImportSkos}">
+          <f:ajax execute="@this cvSkosAttach" render=":previewDetailForm:cvSkosLive" onevent="onCvArkAjax"/>
+          <span class="abt-save-label">#{localeBean.getMsg('candidat.import')}</span>
+          <span class="abt-save-wait">#{localeBean.getMsg('concept.arkBusy')}</span>
+        </h:commandLink>
+      </div>
+    </div>
+    <h:commandButton id="cvSkosAfterClose" styleClass="preview-open-btn cv-after-close" style="display:none"
+                     action="#{conceptFicheMenuBean.afterImportSkos}">
+      <ui:include src="/includes/cv-menu-ajax.xhtml"/>
+    </h:commandButton>
+  </div>
+
+  <div class="block-overlay confirm-overlay is-run-dlg#{conceptWikidataEnrichBean.runState eq 'done' ? ' is-done' : ''}"
+       id="cvDlgWikidataEnrich" hidden="hidden"
+       data-act="cv-dlg-dismiss" role="presentation"
+       data-run-state="#{conceptWikidataEnrichBean.runState}">
+    <div class="confirm-modal is-form is-theso is-csv is-wd" role="dialog" aria-modal="true"
+         aria-labelledby="cvDlgWdTitle" data-act="cv-dlg-modal">
+      <div class="cv-dlg-head">
+        <span class="th-create-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        </span>
+        <div class="th-create-txt">
+          <div class="confirm-h" id="cvDlgWdTitle">#{localeBean.getMsg('concept.wdTitle')}</div>
+          <p class="th-create-hint">
+            <strong>#{conceptWikidataEnrichBean.conceptLabel}</strong>
+            <ui:fragment rendered="#{not empty conceptWikidataEnrichBean.enrichment.entityId}">
+              ⇄ <a class="cv-wd-entity" href="#{conceptWikidataEnrichBean.enrichment.entityUri}" target="_blank" rel="noopener">#{empty conceptWikidataEnrichBean.enrichment.remoteLabel ? '' : conceptWikidataEnrichBean.enrichment.remoteLabel.concat(' · ')}#{conceptWikidataEnrichBean.enrichment.entityId}</a>
+            </ui:fragment>
+          </p>
+        </div>
+      </div>
+      <div class="cv-dlg-body">
+        <h:panelGroup id="cvWdLive" layout="block" styleClass="cv-ark-live cv-wd-live">
+          <span hidden="hidden"
+                data-run-state="#{conceptWikidataEnrichBean.runState}"
+                data-wd-ready="#{conceptWikidataEnrichBean.ready}"
+                data-flash-wd="#{conceptWikidataEnrichBean.flashMessage}"
+                data-flash-wd-token="#{conceptWikidataEnrichBean.flashToken}"></span>
+          <ui:fragment rendered="#{conceptWikidataEnrichBean.ready}">
+            <p class="cv-wd-intro">
+              #{localeBean.getMsg('concept.wdIntro')}
+              <ui:fragment rendered="#{conceptWikidataEnrichBean.enrichment.identicalCount gt 0}">
+                <span class="cv-wd-same">#{conceptWikidataEnrichBean.enrichment.identicalCount} #{localeBean.getMsg('concept.wdIdentical')}</span>
+              </ui:fragment>
+            </p>
+
+            <ui:fragment rendered="#{not empty conceptWikidataEnrichBean.labels}">
+              <details class="cv-wd-sec" open="open">
+                <summary><span>#{localeBean.getMsg('concept.wdLabels')}</span><span class="cv-wd-n">#{conceptWikidataEnrichBean.labels.size()}</span></summary>
+                <div class="cv-wd-cols" aria-hidden="true"><span></span><span>#{localeBean.getMsg('concept.wdLocal')}</span><span>Wikidata</span><span></span></div>
+                <ui:repeat value="#{conceptWikidataEnrichBean.labels}" var="it">
+                  <div class="cv-wd-row#{it.diff ? ' is-diff' : ''}">
+                    <span class="cv-wd-pick">
+                      <h:selectBooleanCheckbox value="#{it.selected}" styleClass="cv-wd-chk" rendered="#{not it.diff}"
+                                               pt:aria-label="#{it.langLabel}"/>
+                      <span class="cv-wd-lang" title="#{it.langLabel}">#{it.lang}</span>
+                    </span>
+                    <span class="cv-wd-local">#{empty it.localValue ? '—' : it.localValue}</span>
+                    <span class="cv-wd-remote">#{it.remoteValue}</span>
+                    <span class="cv-wd-do">
+                      <ui:fragment rendered="#{not it.diff}"><span class="cv-wd-badge is-new">#{localeBean.getMsg('concept.wdNew')}</span></ui:fragment>
+                      <h:selectOneMenu value="#{it.action}" styleClass="st-input cv-wd-act" rendered="#{it.diff}">
+                        <f:selectItem itemValue="KEEP" itemLabel="#{localeBean.getMsg('concept.wdKeep')}"/>
+                        <f:selectItem itemValue="REPLACE" itemLabel="#{localeBean.getMsg('concept.wdReplace')}"/>
+                        <f:selectItem itemValue="SYNONYM" itemLabel="#{localeBean.getMsg('concept.wdSynonym')}"/>
+                      </h:selectOneMenu>
+                    </span>
+                  </div>
+                </ui:repeat>
+              </details>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not empty conceptWikidataEnrichBean.definitions}">
+              <details class="cv-wd-sec" open="open">
+                <summary><span>#{localeBean.getMsg('concept.wdDefinitions')}</span><span class="cv-wd-n">#{conceptWikidataEnrichBean.definitions.size()}</span></summary>
+                <p class="cv-wd-note">#{localeBean.getMsg('concept.wdDefinitionsNote')}</p>
+                <ui:repeat value="#{conceptWikidataEnrichBean.definitions}" var="it">
+                  <div class="cv-wd-row is-text#{it.diff ? ' is-diff' : ''}">
+                    <span class="cv-wd-pick">
+                      <h:selectBooleanCheckbox value="#{it.selected}" styleClass="cv-wd-chk" rendered="#{not it.diff}"
+                                               pt:aria-label="#{it.langLabel}"/>
+                      <span class="cv-wd-lang" title="#{it.langLabel}">#{it.lang}</span>
+                    </span>
+                    <span class="cv-wd-local">#{empty it.localValue ? '—' : it.localValue}</span>
+                    <span class="cv-wd-remote">#{it.remoteValue} <em class="cv-wd-src">#{conceptWikidataEnrichBean.enrichment.sourceSuffix}</em></span>
+                    <span class="cv-wd-do">
+                      <ui:fragment rendered="#{not it.diff}"><span class="cv-wd-badge is-new">#{localeBean.getMsg('concept.wdNew')}</span></ui:fragment>
+                      <h:selectOneMenu value="#{it.action}" styleClass="st-input cv-wd-act" rendered="#{it.diff}">
+                        <f:selectItem itemValue="KEEP" itemLabel="#{localeBean.getMsg('concept.wdKeep')}"/>
+                        <f:selectItem itemValue="APPEND" itemLabel="#{localeBean.getMsg('concept.wdAppend')}"/>
+                        <f:selectItem itemValue="REPLACE" itemLabel="#{localeBean.getMsg('concept.wdReplace')}"/>
+                      </h:selectOneMenu>
+                    </span>
+                  </div>
+                </ui:repeat>
+              </details>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not empty conceptWikidataEnrichBean.images}">
+              <details class="cv-wd-sec" open="open">
+                <summary><span>#{localeBean.getMsg('concept.wdImages')}</span><span class="cv-wd-n">#{conceptWikidataEnrichBean.images.size()}</span></summary>
+                <div class="cv-wd-imgs">
+                  <ui:repeat value="#{conceptWikidataEnrichBean.images}" var="it">
+                    <label class="cv-wd-img#{empty it.license ? ' is-nolicense' : ''}">
+                      <h:selectBooleanCheckbox value="#{it.selected}" styleClass="cv-wd-chk"/>
+                      <span class="cv-wd-thumb">
+                        <ui:fragment rendered="#{not empty it.thumbUrl}">
+                          <img src="#{it.thumbUrl}" alt="#{it.fileName}" loading="lazy" referrerpolicy="no-referrer"/>
+                        </ui:fragment>
+                      </span>
+                      <span class="cv-wd-img-meta">
+                        <span class="cv-wd-img-n" title="#{it.fileName}">#{it.fileName}</span>
+                        <span class="cv-wd-img-c">#{it.copyright}</span>
+                        <ui:fragment rendered="#{empty it.license}">
+                          <span class="cv-wd-img-w">#{localeBean.getMsg('concept.wdNoLicense')}</span>
+                        </ui:fragment>
+                        <ui:fragment rendered="#{not empty it.pageUrl}">
+                          <a href="#{it.pageUrl}" target="_blank" rel="noopener">#{localeBean.getMsg('concept.wdImagePage')}</a>
+                        </ui:fragment>
+                      </span>
+                    </label>
+                  </ui:repeat>
+                </div>
+              </details>
+            </ui:fragment>
+
+            <ui:fragment rendered="#{not empty conceptWikidataEnrichBean.gps}">
+              <details class="cv-wd-sec" open="open">
+                <summary><span>#{localeBean.getMsg('concept.wdGps')}</span><span class="cv-wd-n">1</span></summary>
+                <ui:repeat value="#{conceptWikidataEnrichBean.gps}" var="it">
+                  <div class="cv-wd-row#{it.diff ? ' is-diff' : ''}">
+                    <span class="cv-wd-pick">
+                      <h:selectBooleanCheckbox value="#{it.selected}" styleClass="cv-wd-chk" rendered="#{not it.diff}"
+                                               pt:aria-label="#{localeBean.getMsg('concept.wdGps')}"/>
+                      <span class="cv-wd-lang">GPS</span>
+                    </span>
+                    <span class="cv-wd-local is-mono">#{empty it.localValue ? '—' : it.localValue}</span>
+                    <span class="cv-wd-remote is-mono">
+                      <a href="https://www.openstreetmap.org/?mlat=#{it.latitude}&amp;mlon=#{it.longitude}#map=12/#{it.latitude}/#{it.longitude}"
+                         target="_blank" rel="noopener">#{it.remoteValue}</a>
+                    </span>
+                    <span class="cv-wd-do">
+                      <ui:fragment rendered="#{not it.diff}"><span class="cv-wd-badge is-new">#{localeBean.getMsg('concept.wdNew')}</span></ui:fragment>
+                      <h:selectOneMenu value="#{it.action}" styleClass="st-input cv-wd-act" rendered="#{it.diff}">
+                        <f:selectItem itemValue="KEEP" itemLabel="#{localeBean.getMsg('concept.wdKeep')}"/>
+                        <f:selectItem itemValue="REPLACE" itemLabel="#{localeBean.getMsg('concept.wdReplace')}"/>
+                      </h:selectOneMenu>
+                    </span>
+                  </div>
+                </ui:repeat>
+              </details>
+            </ui:fragment>
+          </ui:fragment>
+
+          <ui:fragment rendered="#{conceptWikidataEnrichBean.runState eq 'done'}">
+            <div class="cv-ark-now is-ok">
+              #{localeBean.getMsg('concept.wdDone')}
+              <strong>#{conceptWikidataEnrichBean.result.total()}</strong>
+              <span class="cv-wd-done-detail">
+                #{localeBean.getMsg('concept.wdLabels')} #{conceptWikidataEnrichBean.result.labels()} ·
+                #{localeBean.getMsg('concept.wdSynonyms')} #{conceptWikidataEnrichBean.result.synonyms()} ·
+                #{localeBean.getMsg('concept.wdDefinitions')} #{conceptWikidataEnrichBean.result.definitions()} ·
+                #{localeBean.getMsg('concept.wdImages')} #{conceptWikidataEnrichBean.result.images()} ·
+                #{localeBean.getMsg('concept.wdGps')} #{conceptWikidataEnrichBean.result.gps()}
+              </span>
+            </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{not empty conceptWikidataEnrichBean.error}">
+            <p class="confirm-p is-warn cv-wd-err" role="alert">#{conceptWikidataEnrichBean.error}</p>
+          </ui:fragment>
+        </h:panelGroup>
+        <ui:include src="/includes/cv-ark-progress.xhtml">
+          <ui:param name="step1" value="#{localeBean.getMsg('concept.wdProgPrep')}"/>
+          <ui:param name="step1Detail" value="#{localeBean.getMsg('concept.wdProgPrepD')}"/>
+          <ui:param name="step2" value="#{localeBean.getMsg('concept.wdProgWrite')}"/>
+          <ui:param name="step2Detail" value="#{localeBean.getMsg('concept.wdProgWriteD')}"/>
+          <ui:param name="step3" value="#{localeBean.getMsg('concept.csvProgSave')}"/>
+          <ui:param name="step3Detail" value="#{localeBean.getMsg('concept.csvProgSaveD')}"/>
+        </ui:include>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="abt-cancel confirm-cancel" data-act="cv-dlg-dismiss"
+                data-idle="#{localeBean.getMsg('concept.wdIgnore')}"
+                data-done="#{localeBean.getMsg('candidat.close')}">#{localeBean.getMsg('concept.wdIgnore')}</button>
+        <h:commandLink id="cvWdGo"
+                       styleClass="abt-save cv-ark-go#{conceptWikidataEnrichBean.ready and conceptWikidataEnrichBean.selectedCount gt 0 ? '' : ' is-off'}"
+                       action="#{conceptFicheMenuBean.submitWikidataEnrich}">
+          <f:ajax execute="cvWdLive" render=":previewDetailForm:cvWdLive" onevent="onCvArkAjax"/>
+          <span class="abt-save-label">#{localeBean.getMsg('concept.wdApply')} (<span class="cv-wd-count">#{conceptWikidataEnrichBean.selectedCount}</span>)</span>
+          <span class="abt-save-wait">#{localeBean.getMsg('concept.arkBusy')}</span>
+        </h:commandLink>
+      </div>
+    </div>
+    <h:commandButton id="cvWdAfterClose" styleClass="preview-open-btn cv-after-close" style="display:none"
+                     action="#{conceptFicheMenuBean.afterWikidataEnrich}">
+      <ui:include src="/includes/cv-menu-ajax.xhtml"/>
+    </h:commandButton>
+  </div>
+
   <div class="block-overlay confirm-overlay is-run-dlg#{conceptMaintenanceEditorBean.runState eq 'done' ? ' is-done' : ''}"
        id="cvDlgRepairLoop" hidden="hidden"
        data-act="cv-dlg-dismiss" role="presentation"

@@ -249,8 +249,10 @@ function pickActiveCvColl() {
     syncCvCollClear();
     input.focus();
   }
-  cvCollPicker.showAll = false;
-  renderCvCollMenu("");
+  // Après un choix, la liste se ferme : elle ne se rouvre qu'à la saisie
+  closeCvCollPicker();
+  const combo = $("#cvCollCombo");
+  if (combo) combo.classList.add("is-focused");
   return true;
 }
 

@@ -168,6 +168,7 @@ public class CandidatMutationPersistence {
         return termRepository.existsPreferredLabel(preferredLabel.trim(), thesaurusId);
     }
 
+    @Transactional
     public boolean saveNewCandidat(
             CandidatDto candidat,
             String thesaurusId,
@@ -259,6 +260,7 @@ public class CandidatMutationPersistence {
         return candidatLifecyclePersistence.updateCandidateStatus(thesaurusId, conceptId, status);
     }
 
+    @Transactional
     public String migrateOldCandidates(String thesaurusId, int userId) {
         StringBuilder messages = new StringBuilder();
         var nodeCandidateOlds = loadOldModuleCandidates(thesaurusId);
@@ -527,6 +529,7 @@ public class CandidatMutationPersistence {
                 .toList();
     }
 
+    @Transactional
     public void addOrUpdateCandidateNote(String identifier, String idLang, String idThesaurus, String note,
                                           String noteTypeCode, String noteSource, int idUser) {
         idLang = normalizeIdLang(idLang);
@@ -556,6 +559,7 @@ public class CandidatMutationPersistence {
         addNoteHistorique(identifier, idLang, idThesaurus, null, note, noteTypeCode, "add", idUser);
     }
 
+    @Transactional
     public boolean updateCandidateNote(UpdateCandidateNoteRequest request) {
         var noteValue = noteRepository.findByIdAndIdThesaurus(request.idNote(), request.idThesaurus());
         if (noteValue.isEmpty()) {
@@ -591,6 +595,7 @@ public class CandidatMutationPersistence {
     ) {
     }
 
+    @Transactional
     public void deleteCandidateNote(int idNote, String identifier, String idLang, String idThesaurus,
                                      String noteTypeCode, String oldNote, int idUser) {
         noteRepository.deleteByIdAndIdThesaurus(idNote, idThesaurus);
@@ -607,6 +612,7 @@ public class CandidatMutationPersistence {
         termRepository.deleteByIdTermAndLangAndIdThesaurus(termId, lang, thesaurusId);
     }
 
+    @Transactional
     public void addCandidateTranslation(Term term, int userId) {
         addTermTranslation(term, userId);
     }

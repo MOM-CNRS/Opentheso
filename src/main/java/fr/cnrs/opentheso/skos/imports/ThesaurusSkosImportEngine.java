@@ -775,6 +775,9 @@ public class ThesaurusSkosImportEngine {
             gps = "";
             for (SKOSGPSCoordinates gpsValue : conceptResource.getGpsCoordinates()) {
                 gps += SEPERATEUR + gpsValue.getLat() + SOUS_SEPERATEUR + gpsValue.getLon();
+                if (gpsValue.getShape() != null) {
+                    gps += SOUS_SEPERATEUR + gpsValue.getPart() + SOUS_SEPERATEUR + gpsValue.getShape();
+                }
             }
 
             gps = gps.substring(SEPERATEUR.length());

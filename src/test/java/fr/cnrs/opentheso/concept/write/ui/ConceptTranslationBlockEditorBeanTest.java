@@ -242,6 +242,56 @@ class ConceptTranslationBlockEditorBeanTest {
         assertFalse(bean.isEditing());
     }
 
+    @Test
+    void saveField_altsOnlyTouchesThatLanguage() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of(
+                new ConceptLabel("en", "Cat", true, false),
+                new ConceptLabel("en", "Kitty", false, false),
+                new ConceptLabel("de", "Katze", true, false))));
+        when(conceptLexicalMutationService.addSynonym(any())).thenReturn(MutationResult.ok("ok"));
+
+        bean.startEditingField("en", "alts");
+        assertTrue(bean.isFieldMode());
+        assertTrue(bean.isFieldEditing("en", "alts"));
+        assertFalse(bean.isFieldEditing("de", "alts"));
+        assertEquals("[\"Kitty\"]", bean.getFieldAltsJson());
+
+        bean.setFieldAltsJson("[\"Kitty\",\"Puss\"]");
+        bean.saveField();
+
+        ArgumentCaptor<AddSynonymCommand> added = ArgumentCaptor.forClass(AddSynonymCommand.class);
+        verify(conceptLexicalMutationService).addSynonym(added.capture());
+        assertEquals("en", added.getValue().lang());
+        assertEquals("Puss", added.getValue().value());
+        verify(conceptLexicalMutationService, never()).deleteSynonym(any());
+        verify(conceptLexicalMutationService, never()).updateTranslation(any());
+        verify(conceptLexicalMutationService, never()).deleteTranslation(any());
+        assertFalse(bean.isEditing());
+    }
+
+    @Test
+    void saveField_prefRenamesAndRefusesBlank() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of(
+                new ConceptLabel("en", "Cat", true, false))));
+        when(conceptLexicalMutationService.updateTranslation(any())).thenReturn(MutationResult.ok("ok"));
+
+        bean.startEditingField("en", "pref");
+        assertEquals("Cat", bean.getFieldValue());
+        bean.setFieldValue("  ");
+        bean.saveField();
+        assertTrue(bean.isEditing());
+        assertFalse(bean.getErrorMessage().isEmpty());
+        verify(conceptLexicalMutationService, never()).deleteTranslation(any());
+
+        bean.setFieldValue("Tomcat");
+        bean.saveField();
+
+        ArgumentCaptor<UpdateTranslationCommand> updated = ArgumentCaptor.forClass(UpdateTranslationCommand.class);
+        verify(conceptLexicalMutationService).updateTranslation(updated.capture());
+        assertEquals("en", updated.getValue().lang());
+        assertFalse(bean.isEditing());
+    }
+
     private static ConceptDetail detail(List<ConceptLabel> translations) {
         return detail("C1", translations);
     }

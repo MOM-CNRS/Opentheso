@@ -18,7 +18,18 @@ public class SKOSGPSCoordinates {
     
     String lat;
     String lon;
-    
+    /** Numéro de la partie (une ligne, un polygone ou un ensemble de points) ; 0 pour une géométrie simple. */
+    int part;
+    /** Forme de la partie ({@link fr.cnrs.opentheso.shared.geo.GpsShape}) ; null pour une donnée historique. */
+    String shape;
+
+    public SKOSGPSCoordinates(String lat, String lon, int part, String shape) {
+        this.lat = lat;
+        this.lon = lon;
+        this.part = part;
+        this.shape = shape;
+    }
+
     public SKOSGPSCoordinates(String lat,String lon) {
         this.lat = lat;
         this.lon = lon;

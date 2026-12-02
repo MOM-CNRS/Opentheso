@@ -159,7 +159,7 @@ class ConceptResourceBlockEditorBeanTest {
         verify(conceptMediaMutationService, never()).replaceGpsCoordinates(any());
         verify(conceptMediaMutationService, never()).addImage(any());
         assertFalse(bean.isEditing());
-        assertEquals("Ressources enregistrées", bean.getFlashMessage());
+        assertEquals("Liens enregistrés", bean.getFlashMessage());
         verify(thesaurusViewBean).reloadSelectedConcept();
     }
 
@@ -200,7 +200,7 @@ class ConceptResourceBlockEditorBeanTest {
 
         verify(conceptMediaMutationService, never()).replaceGpsCoordinates(any());
         verify(conceptMediaMutationService, never()).addExternalResource(any());
-        assertEquals("Ressources enregistrées", bean.getFlashMessage());
+        assertEquals("Images enregistrées", bean.getFlashMessage());
     }
 
     @Test
@@ -223,7 +223,44 @@ class ConceptResourceBlockEditorBeanTest {
         assertEquals("(48.9 2.4)", gps.getValue().coordinatesText());
         verify(conceptMediaMutationService, never()).addImage(any());
         verify(conceptMediaMutationService, never()).addExternalResource(any());
-        assertEquals("Ressources enregistrées", bean.getFlashMessage());
+        assertEquals("Coordonnées GPS enregistrées", bean.getFlashMessage());
+    }
+
+    @Test
+    void editingOneSectionNeverSavesTheOthers() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(
+                List.of(new ConceptExternalResourceItem("https://example.org/a", "A")),
+                List.of(new ConceptImageItem(4, "Photo", "CC", "Ada", "https://example.org/old.jpg")),
+                List.of(new ConceptGpsPoint(48.85, 2.35, 1))
+        ));
+        when(conceptMediaMutationService.updateImage(any())).thenReturn(MutationResult.ok("ok"));
+
+        bean.startEditingImages();
+        assertTrue(bean.isEditingImages());
+        assertFalse(bean.isEditingLinks());
+        assertFalse(bean.isEditingGps());
+        // Même si les autres sections changent en mémoire, elles ne sont pas affichées donc pas enregistrées
+        bean.getResourceRows().clear();
+        bean.getGpsRows().clear();
+        bean.getImageRows().get(0).setName("Photo 2");
+
+        bean.save();
+
+        verify(conceptMediaMutationService).updateImage(any());
+        verify(conceptMediaMutationService, never()).deleteExternalResource(any());
+        verify(conceptMediaMutationService, never()).replaceGpsCoordinates(any());
+        assertEquals("Images enregistrées", bean.getFlashMessage());
+    }
+
+    @Test
+    void blockPencilStillOpensTheThreeSections() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of(), List.of(), List.of()));
+
+        bean.startEditing();
+
+        assertTrue(bean.isEditingLinks());
+        assertTrue(bean.isEditingImages());
+        assertTrue(bean.isEditingGps());
     }
 
     @Test
@@ -238,6 +275,33 @@ class ConceptResourceBlockEditorBeanTest {
         ArgumentCaptor<ReplaceGpsCoordinatesCommand> gps = ArgumentCaptor.forClass(ReplaceGpsCoordinatesCommand.class);
         verify(conceptMediaMutationService).replaceGpsCoordinates(gps.capture());
         assertEquals("(48.85 2.35, 48.9 2.4)", gps.getValue().coordinatesText());
+    }
+
+    @Test
+    void save_sendsEachPartWithItsShape() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of(), List.of(), List.of()));
+        when(conceptMediaMutationService.replaceGpsCoordinates(any())).thenReturn(MutationResult.ok("ok"));
+
+        bean.startEditing();
+        bean.setGpsPayload("48.85\t2.35\t0\tline\n48.9\t2.4\t0\tline\n45.1\t5.2\t1\tpoint");
+        bean.save();
+
+        ArgumentCaptor<ReplaceGpsCoordinatesCommand> gps = ArgumentCaptor.forClass(ReplaceGpsCoordinatesCommand.class);
+        verify(conceptMediaMutationService).replaceGpsCoordinates(gps.capture());
+        assertEquals("line(48.85 2.35, 48.9 2.4) points(45.1 5.2)", gps.getValue().coordinatesText());
+    }
+
+    @Test
+    void save_skipsUnchangedMultiPartGeometry() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of(), List.of(), List.of(
+                new ConceptGpsPoint(48.85, 2.35, 1, 0, "line"),
+                new ConceptGpsPoint(48.9, 2.4, 2, 0, "line"))));
+
+        bean.startEditing();
+        bean.setGpsPayload("48.85\t2.35\t0\tline\n48.9\t2.4\t0\tline");
+        bean.save();
+
+        verify(conceptMediaMutationService, never()).replaceGpsCoordinates(any());
     }
 
     @Test

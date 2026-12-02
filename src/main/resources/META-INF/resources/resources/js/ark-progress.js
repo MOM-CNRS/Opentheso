@@ -117,16 +117,19 @@ function finishArkProgress(dlg, ok) {
     if (done) els.cancel.textContent = done;
   }
   paintArkProgress(dlg, 2, 100, true);
-  const live = dlg.querySelector("[data-flash-ark], [data-flash-csv], [data-flash-loop], [data-flash-del]");
+  const live = dlg.querySelector("[data-flash-ark], [data-flash-csv], [data-flash-skos], [data-flash-wd], [data-flash-loop], [data-flash-del]");
   const msg = live && (live.getAttribute("data-flash-ark") || live.getAttribute("data-flash-csv")
+    || live.getAttribute("data-flash-skos") || live.getAttribute("data-flash-wd")
     || live.getAttribute("data-flash-loop") || live.getAttribute("data-flash-del"));
   const token = live && (live.getAttribute("data-flash-ark-token") || live.getAttribute("data-flash-csv-token")
+    || live.getAttribute("data-flash-skos-token") || live.getAttribute("data-flash-wd-token")
     || live.getAttribute("data-flash-loop-token") || live.getAttribute("data-flash-del-token"));
   if (msg && typeof toast === "function") {
     if (typeof applyConceptLabelUi === "function" && token) {
       if (live && live.hasAttribute("data-flash-del")) applyConceptLabelUi._delToken = token;
       else if (live && live.hasAttribute("data-flash-loop")) applyConceptLabelUi._loopToken = token;
       else if (live && live.hasAttribute("data-flash-csv")) applyConceptLabelUi._csvToken = token;
+      else if (live && live.hasAttribute("data-flash-skos")) applyConceptLabelUi._skosToken = token;
       else applyConceptLabelUi._arkToken = token;
     }
     toast(msg, { soft: true });
@@ -233,4 +236,125 @@ function bindCsvUi(dlg) {
 function clickCsvAnalyze(dlg) {
   const go = dlg && dlg.querySelector("[id$='cvCsvAnalyze']");
   if (go) go.click();
+}
+
+/* ---- Import SKOS ponctuel (cvDlgImportSkos) ---- */
+
+function skosDialog(el) {
+  return (el && el.closest && el.closest("#cvDlgImportSkos")) || document.getElementById("cvDlgImportSkos");
+}
+
+function skosHidden(dlg, suffix) {
+  return dlg && dlg.querySelector("[id$='" + suffix + "']");
+}
+
+function paintSkosChoices(dlg) {
+  if (!dlg) return;
+  const attach = skosHidden(dlg, "cvSkosAttach");
+  const attachVal = (attach && attach.value) || "PARENT";
+  dlg.querySelectorAll("[data-act='skos-attach']").forEach((btn) => {
+    const on = btn.getAttribute("data-val") === attachVal;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-checked", on ? "true" : "false");
+  });
+  const src = skosHidden(dlg, "cvSkosSource");
+  const srcVal = (src && src.value) || "file";
+  dlg.querySelectorAll("[data-act='skos-source']").forEach((btn) => {
+    const on = btn.getAttribute("data-val") === srcVal;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  dlg.querySelectorAll(".cv-skos-pane").forEach((pane) => {
+    pane.hidden = pane.getAttribute("data-pane") !== srcVal;
+  });
+}
+
+function paintSkosGo(dlg) {
+  if (!dlg || dlg.classList.contains("is-busy") || dlg.classList.contains("is-done")) return;
+  const go = dlg.querySelector("[id$='cvSkosGo']");
+  const live = dlg.querySelector(".cv-skos-live [data-import-ready]");
+  if (!go || !live) return;
+  go.classList.toggle("is-off", live.getAttribute("data-import-ready") !== "true");
+}
+
+function bindSkosUi(dlg) {
+  const root = skosDialog(dlg);
+  if (!root || root.id !== "cvDlgImportSkos") return;
+  paintSkosChoices(root);
+  paintSkosGo(root);
+  const drop = root.querySelector(".cv-skos-pane[data-pane='file'] .cv-csv-drop");
+  const input = skosHidden(root, "cvSkosFile");
+  if (!drop || !input || drop._skosBound) return;
+  drop._skosBound = true;
+  drop.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    drop.classList.add("is-over");
+  });
+  drop.addEventListener("dragleave", () => drop.classList.remove("is-over"));
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault();
+    drop.classList.remove("is-over");
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file || !window.DataTransfer) return;
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+
+function onCvSkosLoadAjax(data) {
+  const dlg = skosDialog(data.source);
+  const btn = dlg && dlg.querySelector("[id$='cvSkosAnalyze']");
+  if (data.status === "begin") {
+    if (btn) btn.classList.add("is-busy");
+    return;
+  }
+  if (btn) btn.classList.remove("is-busy");
+  if (data.status !== "success") return;
+  bindSkosUi(dlg);
+  paintSkosGo(dlg);
+}
+window.onCvSkosLoadAjax = onCvSkosLoadAjax;
+
+/* ---- Enrichissement Wikidata (cvDlgWikidataEnrich) ---- */
+
+function wdRequestedCount(dlg) {
+  if (!dlg) return 0;
+  let n = 0;
+  dlg.querySelectorAll(".cv-wd-live input.cv-wd-chk").forEach((c) => { if (c.checked) n++; });
+  dlg.querySelectorAll(".cv-wd-live select.cv-wd-act").forEach((s) => { if (s.value && s.value !== "KEEP") n++; });
+  return n;
+}
+
+function paintWdUi(dlg) {
+  if (!dlg || dlg.id !== "cvDlgWikidataEnrich") return;
+  dlg.querySelectorAll(".cv-wd-live select.cv-wd-act").forEach((s) => {
+    const row = s.closest(".cv-wd-row");
+    if (row) row.classList.toggle("is-chosen", s.value !== "KEEP");
+  });
+  dlg.querySelectorAll(".cv-wd-live .cv-wd-img").forEach((card) => {
+    const c = card.querySelector("input.cv-wd-chk");
+    card.classList.toggle("is-on", !!(c && c.checked));
+  });
+  if (dlg.classList.contains("is-busy") || dlg.classList.contains("is-done")) return;
+  const n = wdRequestedCount(dlg);
+  const count = dlg.querySelector(".cv-wd-count");
+  if (count) count.textContent = String(n);
+  const go = dlg.querySelector("[id$='cvWdGo']");
+  const live = dlg.querySelector(".cv-wd-live [data-wd-ready]");
+  const ready = !!(live && live.getAttribute("data-wd-ready") === "true");
+  if (go) go.classList.toggle("is-off", !ready || n === 0);
+}
+
+function bindWdUi(dlg) {
+  const root = dlg && dlg.id === "cvDlgWikidataEnrich" ? dlg : document.getElementById("cvDlgWikidataEnrich");
+  if (!root) return;
+  paintWdUi(root);
+  if (root._wdBound) return;
+  root._wdBound = true;
+  root.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t && t.matches && t.matches(".cv-wd-chk, .cv-wd-act")) paintWdUi(root);
+  });
 }

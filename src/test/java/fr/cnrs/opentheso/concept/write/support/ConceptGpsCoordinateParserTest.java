@@ -48,6 +48,24 @@ class ConceptGpsCoordinateParserTest {
     }
 
     @Test
+    void parse_legacyGroupsStayInPartZeroWithoutShape() {
+        List<Gps> points = ConceptGpsCoordinateParser.parse("(48.85 2.35, 48.9 2.4)", "TH1", "C1");
+        assertEquals(0, points.get(0).getPart());
+        assertEquals(null, points.get(1).getShape());
+    }
+
+    @Test
+    void parse_shapeKeywordsGiveOnePartEach() {
+        List<Gps> points = ConceptGpsCoordinateParser.parse(
+                "line(48.85 2.35, 48.9 2.4) polygon(45 5, 45.1 5.1, 45 5.2, 45 5) points(43 1)", "TH1", "C1");
+        assertEquals(7, points.size());
+        assertEquals(List.of(0, 0, 1, 1, 1, 1, 2), points.stream().map(Gps::getPart).toList());
+        assertEquals(List.of("line", "line", "polygon", "polygon", "polygon", "polygon", "point"),
+                points.stream().map(Gps::getShape).toList());
+        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7), points.stream().map(Gps::getPosition).toList());
+    }
+
+    @Test
     void parse_blankOrNull_returnsEmpty() {
         assertTrue(ConceptGpsCoordinateParser.parse(null, "TH1", "C1").isEmpty());
         assertTrue(ConceptGpsCoordinateParser.parse("   ", "TH1", "C1").isEmpty());

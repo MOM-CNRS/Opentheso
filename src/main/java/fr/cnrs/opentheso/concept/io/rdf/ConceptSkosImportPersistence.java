@@ -24,6 +24,24 @@ public class ConceptSkosImportPersistence {
         skosConceptImportOperations.configureImport(dateFormat, userId, groupId, sourceLang, preferences);
     }
 
+    /**
+     * Import ponctuel dans un thésaurus existant : identifiants locaux tirés des URI, jamais l'ARK / Handle /
+     * DOI de la source (ils appartiennent au thésaurus d'origine).
+     */
+    public void useLocalIdentifiers() {
+        thesaurusEditionSkosImportEngine.setSelectedIdentifier(null);
+        thesaurusEditionSkosImportEngine.setPrefixHandle(null);
+        thesaurusEditionSkosImportEngine.setPrefixDoi(null);
+    }
+
+    public String resolveConceptId(SKOSResource resource) {
+        return thesaurusEditionSkosImportEngine.resolveConceptId(resource);
+    }
+
+    public String resolveTargetId(String uri) {
+        return thesaurusEditionSkosImportEngine.resolveTargetId(uri);
+    }
+
     public void setImportDocument(SKOSXmlDocument document) {
         thesaurusEditionSkosImportEngine.setRdf4jThesaurus(document);
         skosConceptImportOperations.setImportDocument(document);

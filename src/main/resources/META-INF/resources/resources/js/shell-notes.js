@@ -524,8 +524,15 @@ function syncConceptResHidden() {
     imgsEl.value = lines.length ? lines.join("\n") : "__none__";
   }
   if (gpsEl) {
+    // Une géométrie simple que la règle historique retrouve seule (points non fermés, polygone fermé)
+    // est enregistrée sans forme ; sinon chaque point porte sa partie et sa forme.
+    const parts = cvResGpsParts();
+    const legacy = parts.length === 1
+      && ((parts[0] === "points" && !cvResGpsClosedPart(0)) || (parts[0] === "polygon" && cvResGpsClosedPart(0)));
+    const wire = { points: "point", line: "line", polygon: "polygon" };
     const lines = cvResState.gps.map((item) =>
-      [encodeCvResPart(item.lat), encodeCvResPart(item.lng)].join("\t"));
+      [encodeCvResPart(item.lat), encodeCvResPart(item.lng),
+        encodeCvResPart(legacy ? 0 : item.part), encodeCvResPart(legacy ? "" : wire[parts[item.part]] || "point")].join("\t"));
     gpsEl.value = lines.length ? lines.join("\n") : "__none__";
   }
 }
@@ -556,12 +563,12 @@ function seedConceptResFromHidden() {
       copyright: el.getAttribute("data-copy") || ""
     });
   });
-  $$("#cvResGpsSeed span", editor).forEach((el) => {
-    cvResState.gps.push({
-      lat: el.getAttribute("data-lat") || "",
-      lng: el.getAttribute("data-lng") || ""
-    });
-  });
+  seedConceptResGps($$("#cvResGpsSeed span", editor).map((el) => ({
+    lat: el.getAttribute("data-lat") || "",
+    lng: el.getAttribute("data-lng") || "",
+    part: parseInt(el.getAttribute("data-part") || "0", 10) || 0,
+    shape: el.getAttribute("data-shape") || ""
+  })));
   paintConceptRes();
   cvResState.painted = !!(cvResNode("cvResLinks") || cvResNode("cvResImgs") || cvResNode("cvResGpsPts"));
   syncConceptResHidden();
@@ -590,12 +597,13 @@ function addConceptResImage() {
 }
 
 function addConceptResGps() {
-  cvResState.gps.push({ lat: "", lng: "" });
+  const at = cvResGpsInsertIndex(cvResGpsActive());
+  cvResState.gps.splice(at, 0, { lat: "", lng: "", part: cvResGpsActive() });
   paintConceptRes();
   cvResState.painted = true;
   syncConceptResHidden();
   requestAnimationFrame(() => {
-    const input = $("#cvResGpsLat-" + (cvResState.gps.length - 1));
+    const input = $("#cvResGpsLat-" + at);
     if (input) input.focus();
   });
 }
@@ -635,6 +643,7 @@ function setConceptResImage(index, field, value) {
     const img = preview && preview.querySelector("img");
     const ok = looksLikeUrl(value);
     if (preview) preview.hidden = !ok;
+    cvResImgLoaded(index, null);
     if (img && ok) img.src = String(value || "").trim();
   }
   const cap = $("#cvResImgCap-" + index);
@@ -645,6 +654,8 @@ function setConceptResImage(index, field, value) {
 function setConceptResGps(index, field, value) {
   const item = cvResState.gps[index];
   if (item) item[field] = value;
+  const input = $((field === "lat" ? "#cvResGpsLat-" : "#cvResGpsLng-") + index);
+  if (input) markGpsCoordInput(input, field, value);
   const btn = $("#cvResGpsGoto-" + index);
   if (btn && (field === "lat" || field === "lng")) {
     btn.setAttribute("data-" + field, String(value || "").trim());
@@ -689,10 +700,12 @@ function paintConceptRes() {
       const src = String(item.uri || "").trim();
       const show = looksLikeUrl(src);
       const cap = escapeHtml(draftImgCaption(item));
-      return '<div class="media-edit-card media-edit-img is-preview">'
+      return '<div class="media-edit-card media-edit-img is-preview" id="cvResImgCard-' + index + '">'
+        + '<div class="media-edit-img-head"><span class="media-edit-img-n">Image ' + (index + 1) + " / " + cvResState.images.length + "</span>"
+        + '<span class="media-edit-img-state" id="cvResImgState-' + index + '" role="status"></span></div>'
         + '<button type="button" class="draft-img-preview" id="cvResImgPreview-' + index + '" data-act="cv-res-img-open" data-index="' + index
         + '" title="' + imgOpen + '" aria-label="' + imgOpen + '"' + (show ? "" : " hidden=\"hidden\"") + ">"
-        + '<img src="' + escapeHtml(show ? src : "") + '" alt="" onerror="this.parentNode.hidden=true"/>'
+        + '<img src="' + escapeHtml(show ? src : "") + '" alt="" onload="cvResImgLoaded(' + index + ', true)" onerror="cvResImgLoaded(' + index + ', false)"/>'
         + "</button>"
         + '<div class="draft-img-cap" id="cvResImgCap-' + index + '">' + cap + "</div>"
         + '<div class="media-edit-img-fields">'
@@ -713,19 +726,41 @@ function paintConceptRes() {
     }).join("");
   }
   if (gps) {
-    gps.innerHTML = cvResState.gps.map((item, index) => {
-      return '<li class="gps-edit-row">'
-        + '<button type="button" class="gps-pt" id="cvResGpsGoto-' + index + '" data-act="cv-res-gps-goto" data-index="' + index
-        + '" data-lat="' + escapeHtml(item.lat || "") + '" data-lng="' + escapeHtml(item.lng || "") + '">'
-        + '<span class="gps-pt-n" aria-hidden="true">' + (index + 1) + "</span></button>"
-        + '<input type="text" class="st-input is-mono gps-edit-coord" id="cvResGpsLat-' + index + '" data-cv-res="gps" data-field="lat" data-index="' + index
-        + '" value="' + escapeHtml(item.lat || "") + '" placeholder="' + gpsLat + '" autocomplete="off"/>'
-        + '<input type="text" class="st-input is-mono gps-edit-coord" id="cvResGpsLng-' + index + '" data-cv-res="gps" data-field="lng" data-index="' + index
-        + '" value="' + escapeHtml(item.lng || "") + '" placeholder="' + gpsLng + '" autocomplete="off"/>'
-        + '<button type="button" class="note-edit-remove" data-act="cv-res-gps-remove" data-index="' + index
-        + '" title="' + gpsRemove + '" aria-label="' + gpsRemove + '">×</button>'
-        + "</li>";
-    }).join("");
+    const parts = cvResGpsParts();
+    const active = cvResGpsActive();
+    const multi = parts.length > 1;
+    let html = "";
+    parts.forEach((shape, part) => {
+      const rows = cvResGpsRowsOf(part);
+      const closed = cvResGpsClosedPart(part);
+      if (multi) {
+        const n = closed ? rows.length - 1 : rows.length;
+        html += '<li class="gps-part-head is-edit' + (part === active ? " is-on" : "") + '">'
+          + '<button type="button" class="gps-part-pick" data-act="cv-res-gps-part" data-part="' + part + '"'
+          + ' aria-pressed="' + (part === active ? "true" : "false") + '" title="Ajouter les points à cette partie">'
+          + escapeHtml(GPS_SHAPE_LABEL[shape] + " " + (part + 1)) + '<span class="gps-part-n">'
+          + n + (shape === "polygon" ? " sommet" : " point") + (n > 1 ? "s" : "") + "</span></button>"
+          + '<button type="button" class="note-edit-remove" data-act="cv-res-gps-part-del" data-part="' + part
+          + '" title="Supprimer cette partie et ses points" aria-label="Supprimer la partie ' + (part + 1) + '">×</button></li>';
+      }
+      rows.forEach((index, k) => {
+        const item = cvResState.gps[index];
+        const closing = closed && k === rows.length - 1;
+        html += '<li class="gps-edit-row' + (closing ? " is-closing" : "") + '">'
+          + '<button type="button" class="gps-pt" id="cvResGpsGoto-' + index + '" data-act="cv-res-gps-goto" data-index="' + index
+          + '" data-lat="' + escapeHtml(item.lat || "") + '" data-lng="' + escapeHtml(item.lng || "") + '"'
+          + (closing ? ' title="Point de fermeture : il reprend le sommet 1"' : "") + '>'
+          + '<span class="gps-pt-n" aria-hidden="true">' + (closing ? "↺" : (k + 1)) + "</span></button>"
+          + '<input type="text" inputmode="decimal" class="st-input is-mono gps-edit-coord' + gpsCoordClass("lat", item.lat) + '" id="cvResGpsLat-' + index + '" data-cv-res="gps" data-field="lat" data-index="' + index
+          + '" value="' + escapeHtml(item.lat || "") + '" placeholder="' + gpsLat + '" title="Latitude φ en degrés décimaux, de −90 (S) à 90 (N)" aria-label="Latitude du point ' + (k + 1) + '" autocomplete="off"/>'
+          + '<input type="text" inputmode="decimal" class="st-input is-mono gps-edit-coord' + gpsCoordClass("lng", item.lng) + '" id="cvResGpsLng-' + index + '" data-cv-res="gps" data-field="lng" data-index="' + index
+          + '" value="' + escapeHtml(item.lng || "") + '" placeholder="' + gpsLng + '" title="Longitude λ en degrés décimaux, de −180 (O) à 180 (E)" aria-label="Longitude du point ' + (k + 1) + '" autocomplete="off"/>'
+          + '<button type="button" class="note-edit-remove" data-act="cv-res-gps-remove" data-index="' + index
+          + '" title="' + gpsRemove + '" aria-label="' + gpsRemove + '">×</button>'
+          + "</li>";
+      });
+    });
+    gps.innerHTML = html;
   }
   scheduleConceptResGpsRefresh();
 }
@@ -785,9 +820,96 @@ var cvResGpsView = { map: null, layer: null, el: null, ignoreClick: false };
 function cvResGpsPoints() {
   return cvResState.gps.map((item, index) => ({
     index: index,
+    part: item.part || 0,
     lat: parseFloat(String(item.lat || "").replace(",", ".")),
     lng: parseFloat(String(item.lng || "").replace(",", "."))
   })).filter((pt) => Number.isFinite(pt.lat) && Number.isFinite(pt.lng));
+}
+
+/* ---- Parties de la géométrie en cours d'édition ----
+ * cvResState.gps      : points {lat, lng, part}, rangés partie par partie ;
+ * cvResState.gpsParts : forme de chaque partie (points, line, polygon) ;
+ * cvResState.gpsActive: partie qui reçoit les nouveaux points. */
+
+function cvResGpsParts() {
+  if (!cvResState.gpsParts || !cvResState.gpsParts.length) cvResState.gpsParts = ["points"];
+  return cvResState.gpsParts;
+}
+
+function cvResGpsActive() {
+  const n = cvResGpsParts().length;
+  const a = Number(cvResState.gpsActive) || 0;
+  cvResState.gpsActive = Math.min(Math.max(a, 0), n - 1);
+  return cvResState.gpsActive;
+}
+
+function cvResGpsRowsOf(part) {
+  const rows = [];
+  cvResState.gps.forEach((item, index) => { if ((item.part || 0) === part) rows.push(index); });
+  return rows;
+}
+
+/** Polygone fermé : au moins 3 sommets distincts et le dernier point reprend le premier. */
+function cvResGpsClosedPart(part) {
+  if (cvResGpsParts()[part] !== "polygon") return false;
+  const rows = cvResGpsRowsOf(part);
+  return rows.length >= 4 && cvResGpsSamePoint(cvResState.gps[rows[0]], cvResState.gps[rows[rows.length - 1]]);
+}
+
+/** Où insérer un nouveau point de la partie : à sa fin, avant le point de fermeture d'un polygone fermé. */
+function cvResGpsInsertIndex(part) {
+  const rows = cvResGpsRowsOf(part);
+  if (!rows.length) {
+    const after = cvResState.gps.findIndex((item) => (item.part || 0) > part);
+    return after < 0 ? cvResState.gps.length : after;
+  }
+  const last = rows[rows.length - 1];
+  return cvResGpsClosedPart(part) ? last : last + 1;
+}
+
+/** Points lus dans la page : parties renumérotées 0, 1, 2…, forme déduite pour une donnée historique. */
+function seedConceptResGps(rows) {
+  const parts = gpsPartsOf(rows.map((r, i) => ({
+    index: i, part: r.part, shape: r.shape,
+    lat: gpsNum(r.lat), lng: gpsNum(r.lng), latText: r.lat, lngText: r.lng
+  })));
+  cvResState.gps = [];
+  cvResState.gpsParts = [];
+  parts.forEach((part, k) => {
+    cvResState.gpsParts.push(part.shape);
+    part.pts.forEach((p) => cvResState.gps.push({ lat: p.latText, lng: p.lngText, part: k }));
+  });
+  if (!cvResState.gpsParts.length) cvResState.gpsParts = ["points"];
+  cvResState.gpsActive = 0;
+}
+
+function setConceptResGpsActive(part) {
+  cvResState.gpsActive = Number(part) || 0;
+  paintConceptRes();
+}
+
+function addConceptResGpsPart() {
+  const parts = cvResGpsParts();
+  const active = cvResGpsActive();
+  // Une partie vide en cours suffit : on la garde active
+  if (!cvResGpsRowsOf(active).length) return;
+  parts.push(parts[active]);
+  cvResState.gpsActive = parts.length - 1;
+  paintConceptRes();
+  syncConceptResHidden();
+}
+
+function removeConceptResGpsPart(part) {
+  const p = Number(part);
+  const parts = cvResGpsParts();
+  if (!Number.isFinite(p) || p < 0 || p >= parts.length) return;
+  cvResState.gps = cvResState.gps.filter((item) => (item.part || 0) !== p)
+    .map((item) => (item.part || 0) > p ? Object.assign({}, item, { part: item.part - 1 }) : item);
+  parts.splice(p, 1);
+  if (!parts.length) parts.push("points");
+  if (cvResState.gpsActive >= p && cvResState.gpsActive > 0) cvResState.gpsActive -= 1;
+  paintConceptRes();
+  syncConceptResHidden();
 }
 
 function destroyConceptResGpsMap() {
@@ -810,8 +932,9 @@ function ensureConceptResGpsMap() {
   if (cvResGpsView.map && cvResGpsView.el === canvas) return cvResGpsView.map;
   destroyConceptResGpsMap();
   cvResGpsView.el = canvas;
+  cvResGpsView.fit = true;
   cvResGpsView.map = L.map(canvas, {
-    scrollWheelZoom: false,
+    scrollWheelZoom: true,
     doubleClickZoom: false,
     attributionControl: true
   });
@@ -828,12 +951,14 @@ function ensureConceptResGpsMap() {
     if (cvResGpsView.ignoreClick) return;
     const lat = formatGpsNum(e.latlng.lat);
     const lng = formatGpsNum(e.latlng.lng);
-    const last = cvResState.gps[cvResState.gps.length - 1];
+    const part = cvResGpsActive();
+    const rows = cvResGpsRowsOf(part);
+    const last = rows.length ? cvResState.gps[rows[rows.length - 1]] : null;
     if (last && !String(last.lat || "").trim() && !String(last.lng || "").trim()) {
       last.lat = lat;
       last.lng = lng;
     } else {
-      cvResState.gps.push({ lat: lat, lng: lng });
+      cvResState.gps.splice(cvResGpsInsertIndex(part), 0, { lat: lat, lng: lng, part: part });
     }
     paintConceptRes();
     syncConceptResHidden();
@@ -861,20 +986,54 @@ function refreshConceptResGpsMap() {
     const layer = L.layerGroup().addTo(map);
     cvResGpsView.layer = layer;
     const accent = gpsAccent();
-    if (points.length >= 2) {
-      L.polyline(points.map((pt) => [pt.lat, pt.lng]), { color: accent, weight: 2.5 }).addTo(layer);
-    }
+    const shapes = cvResGpsParts();
+    const active = cvResGpsActive();
+    const latlngs = points.map((pt) => [pt.lat, pt.lng]);
+    const closingRows = new Set();
+    const ordinal = {};
+    shapes.forEach((shape, part) => {
+      const rows = cvResGpsRowsOf(part);
+      rows.forEach((index, k) => { ordinal[index] = k; });
+      const closed = cvResGpsClosedPart(part);
+      if (closed) closingRows.add(rows[rows.length - 1]);
+      const ll = points.filter((pt) => pt.part === part).map((pt) => [pt.lat, pt.lng]);
+      const dim = part === active ? 1 : 0.5;
+      // Points : jamais reliés. Ligne : tracé continu. Polygone : pointillés jusqu'à la fermeture.
+      if (closed) {
+        L.polygon(ll.slice(0, -1), { color: accent, weight: 2.5, opacity: dim, fillColor: accent, fillOpacity: 0.18 * dim }).addTo(layer);
+      } else if (shape === "polygon" && ll.length >= 2) {
+        L.polyline(ll, { color: accent, weight: 2.5, opacity: dim, dashArray: "6 6" }).addTo(layer);
+      } else if (shape === "line" && ll.length >= 2) {
+        L.polyline(ll, { color: accent, weight: 3, opacity: dim }).addTo(layer);
+      }
+    });
     points.forEach((pt) => {
+      if (closingRows.has(pt.index)) return;
+      const k = ordinal[pt.index] || 0;
+      const mine = pt.part === active;
       const marker = L.marker([pt.lat, pt.lng], {
         draggable: true,
         icon: L.divIcon({
-          className: "gps-pin",
-          html: '<span class="gps-pin-n">' + (pt.index + 1) + "</span>",
+          className: "gps-pin" + (mine ? "" : " is-dim"),
+          html: '<span class="gps-pin-n">' + (k + 1) + "</span>",
           iconSize: [22, 22],
           iconAnchor: [11, 11]
         })
       }).addTo(layer);
-      marker.on("click", () => gotoConceptResGps(pt.index));
+      marker.on("click", () => {
+        // Point d'une autre partie : elle devient la partie active
+        if (!mine) {
+          setConceptResGpsActive(pt.part);
+          return;
+        }
+        // Polygone en cours : un clic sur le premier sommet ferme le contour
+        if (k === 0 && shapes[pt.part] === "polygon" && !cvResGpsClosedPart(pt.part)
+            && cvResGpsRowsOf(pt.part).length >= 3) {
+          closeConceptResGpsPolygon();
+          return;
+        }
+        gotoConceptResGps(pt.index);
+      });
       marker.on("dragstart", () => { cvResGpsView.ignoreClick = true; });
       marker.on("dragend", (ev) => {
         const next = ev.target.getLatLng();
@@ -882,6 +1041,13 @@ function refreshConceptResGpsMap() {
         if (row) {
           row.lat = formatGpsNum(next.lat);
           row.lng = formatGpsNum(next.lng);
+        }
+        const partRows = cvResGpsRowsOf(pt.part);
+        const closingIndex = partRows[partRows.length - 1];
+        if (k === 0 && closingRows.has(closingIndex)) {
+          cvResState.gps[closingIndex].lat = formatGpsNum(next.lat);
+          cvResState.gps[closingIndex].lng = formatGpsNum(next.lng);
+          paintConceptRes();
         }
         const latIn = $("#cvResGpsLat-" + pt.index);
         const lngIn = $("#cvResGpsLng-" + pt.index);
@@ -892,9 +1058,13 @@ function refreshConceptResGpsMap() {
         scheduleConceptResGpsRefresh();
       });
     });
-    if (!points.length) map.setView([46.7, 2.5], 5);
-    else if (points.length === 1) map.setView([points[0].lat, points[0].lng], 14);
-    else map.fitBounds(L.latLngBounds(points.map((pt) => [pt.lat, pt.lng])).pad(0.14));
+    if (cvResGpsView.fit) {
+      cvResGpsView.fit = false;
+      if (!points.length) map.setView([46.7, 2.5], 5);
+      else if (points.length === 1) map.setView([points[0].lat, points[0].lng], 14);
+      else map.fitBounds(L.latLngBounds(latlngs).pad(0.14));
+    }
+    syncConceptResGpsTools(points);
     requestAnimationFrame(() => map.invalidateSize());
     setTimeout(() => map.invalidateSize(), 260);
   }).catch(() => {
@@ -919,9 +1089,184 @@ function gotoConceptResGps(index) {
   cvResGpsView.map.panTo([lat, lng]);
 }
 
+/*
+ * Coordonnées GPS (édition) — WGS 84 en degrés décimaux.
+ * Les points sont saisis latitude puis longitude ; les formats d'échange suivent leur norme :
+ * WKT GeoSPARQL (CRS84 par défaut) et GeoJSON (RFC 7946) écrivent longitude puis latitude.
+ * Un WKT préfixé <…/EPSG/0/4326> est lu latitude puis longitude, comme le veut cette référence.
+ */
+function gpsNum(value) {
+  return parseFloat(String(value == null ? "" : value).trim().replace(",", "."));
+}
+
+function gpsCoordOk(field, value) {
+  const text = String(value == null ? "" : value).trim();
+  if (!text) return true;
+  const n = gpsNum(text);
+  if (!/^[-+]?\d+([.,]\d+)?$/.test(text) || !Number.isFinite(n)) return false;
+  return field === "lat" ? Math.abs(n) <= 90 : Math.abs(n) <= 180;
+}
+
+function gpsCoordClass(field, value) {
+  return gpsCoordOk(field, value) ? "" : " is-invalid";
+}
+
+function markGpsCoordInput(input, field, value) {
+  const ok = gpsCoordOk(field, value);
+  input.classList.toggle("is-invalid", !ok);
+  input.setAttribute("aria-invalid", ok ? "false" : "true");
+}
+
+function cvResGpsSamePoint(a, b) {
+  return !!a && !!b && Math.abs(gpsNum(a.lat) - gpsNum(b.lat)) < 1e-9 && Math.abs(gpsNum(a.lng) - gpsNum(b.lng)) < 1e-9;
+}
+
+function cvResGpsShape() {
+  return cvResGpsParts()[cvResGpsActive()];
+}
+
+/** Forme de la partie active ; quitter un polygone fermé retire son point de fermeture. */
+function setConceptResGpsShape(shape) {
+  const next = gpsNormShape(shape) || "points";
+  const part = cvResGpsActive();
+  if (next !== "polygon" && cvResGpsClosedPart(part)) {
+    const rows = cvResGpsRowsOf(part);
+    cvResState.gps.splice(rows[rows.length - 1], 1);
+  }
+  cvResGpsParts()[part] = next;
+  paintConceptRes();
+  syncConceptResHidden();
+}
+
+function closeConceptResGpsPolygon() {
+  const part = cvResGpsActive();
+  const rows = cvResGpsRowsOf(part);
+  if (cvResGpsParts()[part] !== "polygon" || rows.length < 3 || cvResGpsClosedPart(part)) return;
+  const first = cvResState.gps[rows[0]];
+  cvResState.gps.splice(rows[rows.length - 1] + 1, 0, { lat: first.lat, lng: first.lng, part: part });
+  paintConceptRes();
+  syncConceptResHidden();
+}
+
+/** Parties valides de l'édition, au format des fonctions d'échange (gpsPartsToWkt…). */
+function cvResGpsGeometry() {
+  const pts = cvResGpsPoints();
+  return cvResGpsParts().map((shape, part) => ({
+    shape: shape,
+    pts: pts.filter((p) => p.part === part)
+  })).filter((p) => p.pts.length);
+}
+
+/** Texte d'échange des points valides, dans le format choisi. */
+function formatConceptResGps(format) {
+  const parts = cvResGpsGeometry();
+  return format === "geojson" ? gpsPartsToGeoJson(parts) : gpsPartsToWkt(parts);
+}
+
+function setConceptResGpsMsg(text, ok) {
+  const el = $("#cvResGpsMsg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.hidden = !text;
+  el.classList.toggle("is-ok", !!ok);
+}
+
+function copyConceptResGps() {
+  const fmt = ($("#cvResGpsFormat") || {}).value || "wkt";
+  const text = formatConceptResGps(fmt);
+  if (!text) {
+    setConceptResGpsMsg("Aucun point valide à copier.", false);
+    return;
+  }
+  const done = () => setConceptResGpsMsg("Copié : " + text, true);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => setConceptResGpsMsg(text, true));
+  } else {
+    setConceptResGpsMsg(text, true);
+  }
+}
+
+function toggleConceptResGpsDrop(open) {
+  const box = $("#cvResGpsDrop");
+  if (!box) return;
+  box.hidden = !open;
+  setConceptResGpsMsg("", false);
+  if (open) {
+    const area = $("#cvResGpsDropText");
+    const fmt = ($("#cvResGpsFormat") || {}).value || "wkt";
+    if (area) {
+      area.placeholder = fmt === "geojson"
+        ? '{"type":"Polygon","coordinates":[[[2.29,48.85],[2.30,48.86],[2.31,48.85],[2.29,48.85]]]}'
+        : "POLYGON((2.29 48.85, 2.30 48.86, 2.31 48.85, 2.29 48.85))";
+      area.focus();
+    }
+  }
+}
+
+function importConceptResGps() {
+  const area = $("#cvResGpsDropText");
+  let parts;
+  try {
+    parts = gpsParseGeometry(area && area.value);
+  } catch (err) {
+    setConceptResGpsMsg(err.message, false);
+    return;
+  }
+  cvResState.gps = [];
+  cvResState.gpsParts = [];
+  parts.forEach((part, k) => {
+    cvResState.gpsParts.push(part.shape);
+    part.pts.forEach((p) => cvResState.gps.push({ lat: formatGpsNum(p.lat), lng: formatGpsNum(p.lng), part: k }));
+  });
+  cvResState.gpsActive = 0;
+  const points = cvResState.gps;
+  cvResGpsView.fit = true;
+  if (area) area.value = "";
+  const box = $("#cvResGpsDrop");
+  if (box) box.hidden = true;
+  paintConceptRes();
+  syncConceptResHidden();
+  setConceptResGpsMsg(points.length + " point" + (points.length > 1 ? "s importés" : " importé")
+    + (parts.length > 1 ? " en " + parts.length + " parties" : "") + " · pensez à enregistrer", true);
+}
+
+/** Boutons Points / Ligne / Polygone, fermeture et texte d'aide selon la partie active. */
+function syncConceptResGpsTools(points) {
+  const shape = cvResGpsShape();
+  const part = cvResGpsActive();
+  const closed = cvResGpsClosedPart(part);
+  const count = cvResGpsRowsOf(part).length;
+  document.querySelectorAll("#cvResGpsMap [data-act='cv-res-gps-shape']").forEach((btn) => {
+    const on = gpsNormShape(btn.getAttribute("data-shape")) === shape;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const close = $("#cvResGpsClose");
+  if (close) close.hidden = !(shape === "polygon" && !closed && count >= 3);
+  const newPart = $("#cvResGpsPartNew");
+  if (newPart) newPart.disabled = count === 0;
+  const hint = $("#cvResGpsShapeHint");
+  if (hint) {
+    hint.textContent = shape === "line"
+      ? (count < 2 ? "Cliquez sur la carte pour tracer la ligne" : "Ligne · cliquez pour la prolonger")
+      : shape === "polygon"
+        ? (closed ? "Polygone fermé · cliquez sur la carte pour ajouter un sommet"
+          : (count < 3 ? "Cliquez sur la carte pour poser les sommets (3 au moins)"
+            : "Cliquez sur le sommet 1 ou sur « Fermer le polygone » pour terminer"))
+        : "Points séparés · cliquez sur la carte pour en ajouter";
+  }
+  const badge = cvResNode("cvResGpsBadge") || $("#cvResGpsBadge");
+  if (badge) {
+    const summary = gpsPartsSummary(gpsPartsOf(points.map((p) => ({
+      lat: p.lat, lng: p.lng, part: p.part, shape: cvResGpsParts()[p.part] || "points"
+    }))));
+    badge.textContent = summary || cvResAttr("data-gps-empty", "Cliquez pour poser un point");
+  }
+}
+
 window.onLabelSave = function (data) {
   const btns = document.querySelectorAll(
-      "[id$='labelEditSave'], #labelSaveConfirm .abt-save, [id$='alignEditSave'], [id$='collEditSave'], #relSaveConfirm .abt-save, #crelSaveConfirm .abt-save, #trEditSave, #fcTrEditSave, #fcLabelEditSave, #fcMemEditSave, #fcNoteEditSave, #noteEditSave, #resEditSave, #relEditSave, #resLinkSaveConfirm .abt-save, #resImgSaveConfirm .abt-save, #resGpsSaveConfirm .abt-save, .cblock-edit-warn .abt-save"
+      "[id$='labelEditSave'], [id$='trFieldSave'], #labelSaveConfirm .abt-save, [id$='alignEditSave'], [id$='collEditSave'], #relSaveConfirm .abt-save, #crelSaveConfirm .abt-save, #trEditSave, #fcTrEditSave, #fcLabelEditSave, #fcMemEditSave, #fcNoteEditSave, #noteEditSave, #resEditSave, #relEditSave, #resLinkSaveConfirm .abt-save, #resImgSaveConfirm .abt-save, #resGpsSaveConfirm .abt-save, .cblock-edit-warn .abt-save"
   );
   if (data.status === "begin") {
     if (typeof hideConfirm === "function") {
@@ -978,6 +1323,15 @@ document.addEventListener("click", (event) => {
   document.querySelectorAll(".align-type-menu[open]").forEach((el) => el.removeAttribute("open"));
 });
 
+// Recherche d'alignement : Entrée dans le champ du terme relance la recherche (pas la soumission du formulaire)
+document.addEventListener("keydown", (event) => {
+  const input = event.target;
+  if (event.key !== "Enter" || !input || !input.matches || !input.matches("input.align-q-in")) return;
+  event.preventDefault();
+  const go = input.closest(".align-q") && input.closest(".align-q").querySelector("[id$='alignSearchGo']");
+  if (go) go.click();
+}, true);
+
 window.onAlignAutoSearch = function (data) {
   const panel = document.querySelector("#viewLive .align-auto");
   const actions = document.querySelector("#viewLive .align-auto-actions");
@@ -1003,7 +1357,7 @@ window.onAlignAutoSearch = function (data) {
 
 
 // Alignements : à l'ouverture par « Ajouter » ou par le crayon, la carte mise en avant reçoit le focus
-(function () {
+;(function () {
   function focusAlignCard() {
     const card = document.querySelector(".align-edit-card.is-focus:not([data-focused])");
     if (!card) return;
@@ -1029,5 +1383,45 @@ window.onAlignAutoSearch = function (data) {
       if (document.querySelector(".align-edit-card.is-focus:not([data-focused])")) schedule();
     }).observe(document.body, { childList: true, subtree: true });
   };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();
+
+
+/**
+ * Carte d'image en édition : signale l'image qui ne s'affiche pas (adresse fausse, site injoignable…)
+ * au lieu de masquer son aperçu. loaded : true = affichée, false = inaccessible, null = en attente.
+ */
+window.cvResImgLoaded = function (index, loaded) {
+  const card = document.getElementById("cvResImgCard-" + index);
+  const state = document.getElementById("cvResImgState-" + index);
+  if (!card) return;
+  card.classList.toggle("is-broken", loaded === false);
+  card.classList.toggle("is-ok", loaded === true);
+  if (state) {
+    state.textContent = loaded === false ? "Image inaccessible — vérifiez l'adresse" : "";
+  }
+};
+
+// Crayon « Image » : l'édition s'ouvre sur l'image affichée dans la galerie
+;(function () {
+  let wanted = null;
+  // Sur window, en capture : avant le script d'animation des crayons, qui arrête le clic au niveau du document
+  window.addEventListener("click", (ev) => {
+    if (ev.target.closest && ev.target.closest("[id$='resEditImages']")) {
+      wanted = (typeof imgGallery !== "undefined" && imgGallery) ? imgGallery.index : 0;
+    }
+  }, true);
+  const focusWanted = () => {
+    if (wanted == null) return;
+    const card = document.getElementById("cvResImgCard-" + wanted);
+    if (!card) return;
+    const index = wanted;
+    wanted = null;
+    card.classList.add("is-current");
+    card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const input = document.getElementById("cvResImgUri-" + index);
+    if (input) input.focus({ preventScroll: true });
+  };
+  const start = () => new MutationObserver(focusWanted).observe(document.body, { childList: true, subtree: true });
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();

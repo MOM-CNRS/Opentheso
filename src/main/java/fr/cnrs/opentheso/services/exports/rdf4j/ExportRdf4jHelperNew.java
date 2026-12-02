@@ -164,6 +164,11 @@ public class ExportRdf4jHelperNew {
             }
         }
 
+        // les ressources externes
+        if (nodeConcept.getExternalResources() != null) {
+            nodeConcept.getExternalResources().forEach(sKOSResource::addExternalResource);
+        }
+
         // createur et contributeur
         if (nodeConcept.getConcept().getCreatorName()!= null && !nodeConcept.getConcept().getCreatorName().isEmpty()) {
             sKOSResource.addAgent(nodeConcept.getConcept().getCreatorName(), SKOSProperty.CREATOR);
@@ -640,7 +645,10 @@ public class ExportRdf4jHelperNew {
         if (CollectionUtils.isNotEmpty(gps)) {
             List<SKOSGPSCoordinates> elements = new ArrayList<>();
             for (NodeGps element : gps) {
-                elements.add(new SKOSGPSCoordinates(element.getLatitude(), element.getLongitude()));
+                SKOSGPSCoordinates coordinates = new SKOSGPSCoordinates(element.getLatitude(), element.getLongitude());
+                coordinates.setPart(element.getPart());
+                coordinates.setShape(element.getShape());
+                elements.add(coordinates);
             }
             resource.setGpsCoordinates(elements);
         }

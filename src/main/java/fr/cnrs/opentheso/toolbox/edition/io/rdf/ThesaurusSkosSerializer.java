@@ -43,6 +43,10 @@ import java.util.List;
 @Slf4j
 public class ThesaurusSkosSerializer {
 
+    private static final String WIKIDATA_DIRECT = "http://www.wikidata.org/prop/direct/";
+    private static final String GEOSPARQL = "http://www.opengis.net/ont/geosparql#";
+
+
     public static final String DELIMINATE = "##";
     public static final String STATUS_TAG = "status";
     public static final String DISCUSSION_TAG = "message";
@@ -79,7 +83,8 @@ public class ThesaurusSkosSerializer {
         builder.setNamespace("opentheso", "http://purl.org/umu/uneskos#");
         builder.setNamespace("foaf", "http://xmlns.com/foaf/0.1/");
         builder.setNamespace("owl", "http://www.w3.org/2002/07/owl#");
-        builder.setNamespace("wdt", "http://www.opengis.net/ont/geosparql#");
+        builder.setNamespace("wdt", WIKIDATA_DIRECT);
+        builder.setNamespace("geosparql", GEOSPARQL);
     }
 
     private void writeModel() {
@@ -214,48 +219,13 @@ public class ThesaurusSkosSerializer {
     }
 
     private void writeGPS(SKOSResource resource) {
-        if (CollectionUtils.isNotEmpty(resource.getGpsCoordinates())) {
-
-            StringBuilder str = new StringBuilder();
-            String wktLiteralValue;
-            switch(getGpsMode(resource.getGpsCoordinates())) {
-                case "POLYGONE":
-                    for (SKOSGPSCoordinates gps : resource.getGpsCoordinates()) {
-                        str.append(", ").append(gps.getLat()).append(" ").append(gps.getLon());
-                    }
-                    wktLiteralValue = "Polygon((" + str.substring(2) + "))";
-                    break;
-                case "POLYLINE":
-                    for (SKOSGPSCoordinates gps : resource.getGpsCoordinates()) {
-                        str.append(", ").append(gps.getLat()).append(" ").append(gps.getLon());
-                    }
-                    wktLiteralValue = "MultiPoint((" + str.substring(2) + "))";
-                    break;
-                default:
-                    wktLiteralValue = "Point(" + resource.getGpsCoordinates().get(0).getLat() + " "
-                            + resource.getGpsCoordinates().get(0).getLon() + ")";
-            }
-
-            String wdtNamespace = "http://www.opengis.net/ont/geosparql#";
-            builder.add(vf.createIRI(wdtNamespace, "P625"), vf.createLiteral(wktLiteralValue,
-                            vf.createIRI(wdtNamespace, "wktLiteral")));
-
+        // WKT GeoSPARQL : longitude puis latitude (CRS84), voir WktGps
+        String wktLiteralValue = fr.cnrs.opentheso.shared.geo.WktGps.toWkt(resource.getGpsCoordinates());
+        if (wktLiteralValue != null) {
+            // wdt:P625 (Wikidata, « coordonnées géographiques »), valeur typée geosparql:wktLiteral, comme Wikidata
+            builder.add(vf.createIRI(WIKIDATA_DIRECT, "P625"), vf.createLiteral(wktLiteralValue,
+                            vf.createIRI(GEOSPARQL, "wktLiteral")));
         }
-    }
-
-    private String getGpsMode(List<SKOSGPSCoordinates> getGpsCoordinates) {
-        if (CollectionUtils.isNotEmpty(getGpsCoordinates)) {
-            var lastIndex = getGpsCoordinates.size() - 1;
-            if (getGpsCoordinates.size() == 1) {
-                return "POINT";
-            } else if (getGpsCoordinates.get(0).getLon().equals(getGpsCoordinates.get(lastIndex).getLon())
-                    && getGpsCoordinates.get(0).getLat().equals(getGpsCoordinates.get(lastIndex).getLat())) {
-                return "POLYGONE";
-            } else {
-                return "POLYLINE";
-            }
-        }
-        return "";
     }
 
     private void writeExternalResources(SKOSResource resource) {

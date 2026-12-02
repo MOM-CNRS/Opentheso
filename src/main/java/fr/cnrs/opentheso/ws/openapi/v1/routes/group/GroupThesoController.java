@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.ws.openapi.v1.routes.group;
 
+import static fr.cnrs.opentheso.ws.openapi.helper.HeaderHelper.negotiate;
 import fr.cnrs.opentheso.models.group.NodeGroupTraductions;
 import fr.cnrs.opentheso.services.GroupService;
 import fr.cnrs.opentheso.services.RelationGroupService;
@@ -107,8 +108,8 @@ public class GroupThesoController {
             @RequestHeader(value = "accept", required = false) String acceptHeader) {
 
 
-        var datas = restRDFHelper.exportGroup(idTheso, idGroup, removeCharset(acceptHeader));
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(acceptHeader)).body(datas);
+        var datas = restRDFHelper.exportGroup(idTheso, idGroup, negotiate(acceptHeader));
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(negotiate(acceptHeader))).body(datas);
     }
 
     @GetMapping(value = "/{idGroup}/subgroup", produces = {CustomMediaType.APPLICATION_JSON_UTF_8,
@@ -181,12 +182,12 @@ public class GroupThesoController {
 
         String[] groups = idGroups.split(",");
         if (groups.length == 0) {
-            return ResponseEntity.badRequest().contentType(MediaType.parseMediaType(acceptHeader)).body("No group id");
+            return ResponseEntity.badRequest().contentType(MediaType.parseMediaType(negotiate(acceptHeader))).body("No group id");
         }
         
-        var datas = restRDFHelper.brancheOfGroup(groups, idTheso, removeCharset(acceptHeader));
+        var datas = restRDFHelper.brancheOfGroup(groups, idTheso, negotiate(acceptHeader));
         log.debug(LocalTime.now() + " fin ");
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(acceptHeader)).body(datas);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(negotiate(acceptHeader))).body(datas);
     }
 
 
@@ -211,11 +212,11 @@ public class GroupThesoController {
 
         String[] groups = idGroups.split(",");
         if (groups.length == 0) {
-            return ResponseEntity.badRequest().contentType(MediaType.parseMediaType(acceptHeader)).body("No group id");
+            return ResponseEntity.badRequest().contentType(MediaType.parseMediaType(negotiate(acceptHeader))).body("No group id");
         }
 
         var datas = restRDFHelper.brancheOfGroupAsTree(groups, idTheso, lang);
-        return ResponseEntity.ok().contentType(MediaType.parseMediaType(acceptHeader)).body(datas);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(negotiate(acceptHeader))).body(datas);
     }    
     
 }
