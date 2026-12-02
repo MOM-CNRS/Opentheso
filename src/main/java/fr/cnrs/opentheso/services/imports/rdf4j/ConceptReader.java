@@ -13,8 +13,6 @@ import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Literal;
 import org.eclipse.rdf4j.model.Value;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 
 @Slf4j
@@ -83,35 +81,9 @@ public class ConceptReader {
 
             //GPSCoordinates
             case "P625":
-                if (literal.getLabel().startsWith("Point")) {
-                    Pattern pattern = Pattern.compile("Point\\((-?\\d+\\.\\d+) (-?\\d+\\.\\d+)\\)");
-                    Matcher matcher = pattern.matcher(literal.getLabel());
-
-                    if (matcher.find()) {
-                        SKOSGPSCoordinates element = new SKOSGPSCoordinates();
-                        element.setLat(matcher.group(1));
-                        element.setLon(matcher.group(2));
-                        skosConcept.getGpsCoordinates().add(element);
-                    }
-                } else {
-                    Pattern pattern = Pattern.compile("\\(([^)]+)\\)");
-                    Matcher matcher = pattern.matcher(literal.getLabel());
-
-                    while (matcher.find()) {
-                        String coordinates = matcher.group(1).substring(1);
-                        String[] parts = coordinates.split(", ");
-
-                        for (String part : parts) {
-                            String[] values = part.split(" ");
-                            if (values.length == 2) {
-                                SKOSGPSCoordinates element = new SKOSGPSCoordinates();
-                                element.setLat(values[0]);
-                                element.setLon(values[1]);
-                                skosConcept.getGpsCoordinates().add(element);
-                            }
-                        }
-                    }
-                }
+            case "asWKT":
+                // WKT : longitude puis latitude, ou latitude d'abord pour EPSG:4326 et les anciens exports (voir WktGps)
+                skosConcept.getGpsCoordinates().addAll(fr.cnrs.opentheso.shared.geo.WktGps.parse(literal.getLabel()));
                 break;
             case "lat":
                 if (skosConcept.getGpsCoordinates().stream().anyMatch(element -> element.getLat() == null)) {

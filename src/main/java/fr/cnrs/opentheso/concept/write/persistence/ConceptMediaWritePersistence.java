@@ -201,7 +201,8 @@ public class ConceptMediaWritePersistence {
         }
         return points.stream()
                 .filter(p -> p.getLatitude() != null && p.getLongitude() != null)
-                .map(p -> p.getLatitude() + ", " + p.getLongitude())
+                .map(p -> p.getLatitude() + ", " + p.getLongitude()
+                        + (p.getShape() == null ? "" : " (" + p.getShape() + " " + (p.getPart() + 1) + ")"))
                 .collect(java.util.stream.Collectors.joining(" ; "));
     }
 

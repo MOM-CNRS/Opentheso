@@ -750,3 +750,16 @@ a.st-pager-btn,a.st-pager-n,button.st-pager-btn,button.st-pager-n{color:inherit;
 #viewCollection .re-none{font-size:12px;color:var(--ink-3);padding:6px 2px 0}
 #viewCollection .re-msg{margin-top:10px;font-size:12.5px;line-height:1.5;border-radius:var(--r-sm);padding:8px 11px}
 #viewCollection .re-error{background:var(--danger-soft);border:1px solid rgba(181,52,31,.22);color:var(--danger)}
+
+/* Paramètres du thésaurus : une seule section à la fois quand on arrive de l'accueil (?section=…) */
+.st-scope[data-only="prefs"] .st-sec:not([data-st-sec="prefs"]),
+.st-scope[data-only="servers"] .st-sec:not([data-st-sec="servers"]),
+.st-scope[data-only="corpus"] .st-sec:not([data-st-sec="corpus"]),
+.st-scope[data-only="align"] .st-sec:not([data-st-sec="align"]){display:none}
+/* Le titre de la page nomme déjà la section ; Corpus et Sources s'enregistrent dans leurs propres fenêtres */
+.st-scope[data-only="prefs"] .st-sec > .st-group-head,
+.st-scope[data-only="servers"] .st-sec > .st-group-head,
+.st-scope[data-only="corpus"] .st-sec > .st-group-head,
+.st-scope[data-only="align"] .st-sec > .st-group-head{display:none}
+.st-scope[data-only="corpus"] .fsave,
+.st-scope[data-only="align"] .fsave{display:none}

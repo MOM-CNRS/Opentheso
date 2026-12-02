@@ -3,6 +3,22 @@
  */
 "use strict";
 
+/**
+ * Barre d'actions collée en bas (import / export de thésaurus) : le bouton « Haut » se place juste au-dessus
+ * au lieu de recouvrir son bouton principal. Sa position dépend du conteneur, d'où le calcul à l'affichage.
+ */
+function placeGoTopAboveActionBar(goTop) {
+  const bar = document.querySelector(".tp-import-run, .tp-export-run");
+  const r = bar && bar.offsetParent ? bar.getBoundingClientRect() : null;
+  const g = goTop.getBoundingClientRect();
+  const overlapsX = r && r.width > 0 && g.left < r.right && g.right > r.left;
+  if (r && overlapsX && r.top < window.innerHeight) {
+    goTop.style.bottom = Math.round(window.innerHeight - r.top + 12) + "px";
+  } else {
+    goTop.style.bottom = "";
+  }
+}
+
 function bindViewRail() {
   const view = $("#previewView") || document.querySelector("main.content .view");
   const home = $("#viewHome");
@@ -31,6 +47,7 @@ function bindViewRail() {
       goTop.setAttribute("aria-hidden", String(off));
       if (off) goTop.setAttribute("tabindex", "-1");
       else goTop.removeAttribute("tabindex");
+      placeGoTopAboveActionBar(goTop);
     }
     if (!rail || !thumb) return;
     const ch = view.clientHeight;

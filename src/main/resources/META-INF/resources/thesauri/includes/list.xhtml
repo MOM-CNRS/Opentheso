@@ -18,36 +18,107 @@
         <ui:fragment rendered="#{thesaurusPickerBean.listMode}">
         <div class="tp-hero">
           <div class="tp-bar">
-          <div class="tp-search#{not empty thesaurusPickerBean.query ? ' has-query' : ''}"
-               id="tpSearch"
-               role="search">
+          <!-- Ancienne barre de recherche des thésaurus : champ vide gardé pour picker-tableau.js (hors modèle JSF). -->
+          <input type="hidden" id="tpQuery" value=""/>
+          <h:commandButton id="tpRefresh"
+                           styleClass="tp-create-go"
+                           value="ok"
+                           tabindex="-1"
+                           aria-hidden="true"/>
+          <div class="tp-search tp-isearch"
+               id="isSearch"
+               role="search"
+               data-api="#{request.contextPath}/api/instance-search"
+               data-base="#{request.contextPath}/thesaurus/consultation.xhtml"
+               data-ui="#{localeBean.idLangue}"
+               data-msg-summary="#{localeBean.getMsg('isearch.summary')}"
+               data-msg-none="#{localeBean.getMsg('isearch.none')}"
+               data-msg-short="#{localeBean.getMsg('isearch.short')}"
+               data-msg-loading="#{localeBean.getMsg('isearch.loading')}"
+               data-msg-error="#{localeBean.getMsg('isearch.error')}"
+               data-msg-all="#{localeBean.getMsg('isearch.seeAll')}"
+               data-msg-alt="#{localeBean.getMsg('isearch.via')}"
+               data-msg-def="#{localeBean.getMsg('isearch.viaDef')}"
+               data-msg-domain="#{localeBean.getMsg('isearch.domain')}"
+               data-msg-project="#{localeBean.getMsg('isearch.project')}"
+               data-msg-nofilter="#{localeBean.getMsg('isearch.noFilter')}">
             <span class="tp-search-ico" aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
             </span>
-            <h:inputText id="tpQuery"
-                         value="#{thesaurusPickerBean.query}"
-                         styleClass="tp-search-input"
-                         pt:data-ph="#{localeBean.getMsg('picker.search.placeholder')}"
-                         pt:spellcheck="false"
-                         pt:autocomplete="off"
-                         pt:enterkeyhint="search"
-                         pt:aria-label="#{localeBean.getMsg('picker.search.placeholder')}"
-                         pt:oninput="window.tpSyncSearchClear &amp;&amp; window.tpSyncSearchClear(this)"
-                         pt:onkeydown="if(event.key==='Enter'){event.preventDefault();return false;}">
-            </h:inputText>
-            <h:commandButton id="tpRefresh"
-                             styleClass="tp-create-go"
-                             value="ok"
-                             tabindex="-1"
-                             aria-hidden="true"/>
-            <a href="#"
-               class="tp-search-x"
-               title="#{localeBean.getMsg('picker.search.clear')}"
-               aria-label="#{localeBean.getMsg('picker.search.clear')}"
-               onclick="return window.tpClearSearch &amp;&amp; window.tpClearSearch();">
+            <input type="text"
+                   id="isQuery"
+                   class="tp-search-input"
+                   placeholder="#{localeBean.getMsg('isearch.placeholder')}"
+                   aria-label="#{localeBean.getMsg('isearch.placeholder')}"
+                   spellcheck="false"
+                   autocomplete="off"
+                   enterkeyhint="search"/>
+            <button type="button"
+                    class="tp-search-x"
+                    id="isClear"
+                    title="#{localeBean.getMsg('picker.search.clear')}"
+                    aria-label="#{localeBean.getMsg('picker.search.clear')}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-            </a>
+            </button>
           </div>
+        </div>
+
+        <div class="isr-tools" id="isTools">
+          <span class="isr-tools-l">#{localeBean.getMsg('isearch.filters')}</span>
+          <button type="button" class="isr-pfx" data-pfx="pref:" title="#{localeBean.getMsg('isearch.pfx.pref')}">pref:</button>
+          <button type="button" class="isr-pfx" data-pfx="alt:" title="#{localeBean.getMsg('isearch.pfx.alt')}">alt:</button>
+          <button type="button" class="isr-pfx" data-pfx="def:" title="#{localeBean.getMsg('isearch.pfx.note')}">def:</button>
+          <button type="button" class="isr-pfx" data-pfx="id:" title="#{localeBean.getMsg('isearch.pfx.id')}">id:</button>
+          <button type="button" class="isr-pfx isr-pfx--filter" data-pfx="domaine:" data-append="1" title="#{localeBean.getMsg('isearch.pfx.domain')}">domaine:</button>
+          <button type="button" class="isr-pfx isr-pfx--filter" data-pfx="projet:" data-append="1" title="#{localeBean.getMsg('isearch.pfx.project')}">projet:</button>
+          <label class="isr-lang">
+            <span class="sr-only">#{localeBean.getMsg('picker.col.lang')}</span>
+            <select id="isLang" aria-label="#{localeBean.getMsg('picker.col.lang')}">
+              <option value="">#{localeBean.getMsg('isearch.lang.all')}</option>
+              <ui:repeat value="#{thesaurusPickerBean.availableLanguages}" var="lg">
+                <option value="#{lg}" selected="#{lg eq localeBean.idLangue ? 'selected' : null}">#{thesaurusPickerBean.languageLabel(lg)}</option>
+              </ui:repeat>
+            </select>
+          </label>
+        </div>
+
+        <!-- Onglets et action « Ajouter un thésaurus » sur la même ligne, au-dessus du tableau. -->
+        <div class="tp-tabs-row">
+          <h:panelGroup id="tpTabs" layout="block" styleClass="tp-tabs#{thesaurusPickerBean.loggedIn ? '' : ' is-guest'}">
+            <h:inputHidden id="tpActiveTab" value="#{thesaurusPickerBean.activeTab}"/>
+            <ui:fragment rendered="#{thesaurusPickerBean.loggedIn}">
+              <button type="button"
+                      class="tp-tab#{thesaurusPickerBean.activeTab eq 'all' ? ' is-on' : ''}"
+                      data-tp-tab="all"
+                      onclick="return window.tpSelectTab &amp;&amp; window.tpSelectTab(this);">
+                <h:outputText value="#{localeBean.getMsg('picker.tab.all')}"/>
+                <span class="tp-tab-n">#{thesaurusPickerBean.queryMatchCount}</span>
+              </button>
+              <button type="button"
+                      class="tp-tab#{thesaurusPickerBean.activeTab eq 'member' ? ' is-on' : ''}"
+                      data-tp-tab="member"
+                      onclick="return window.tpSelectTab &amp;&amp; window.tpSelectTab(this);">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.6 7.6L3 21l3-1 1-3 7.4-7.4M14 6l4 4"/></svg>
+                <h:outputText value="#{localeBean.getMsg('picker.tab.member')}"/>
+                <span class="tp-tab-n">#{thesaurusPickerBean.memberCount}</span>
+              </button>
+              <button type="button"
+                      class="tp-tab#{thesaurusPickerBean.activeTab eq 'public' ? ' is-on' : ''}"
+                      data-tp-tab="public"
+                      onclick="return window.tpSelectTab &amp;&amp; window.tpSelectTab(this);">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                <h:outputText value="#{localeBean.getMsg('picker.tab.public')}"/>
+                <span class="tp-tab-n">#{thesaurusPickerBean.publicCount}</span>
+              </button>
+            </ui:fragment>
+            <ui:fragment rendered="#{not thesaurusPickerBean.loggedIn}">
+              <span class="tp-tab is-on" id="tpGuestCount">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                <h:outputText value="#{localeBean.getMsg('picker.guest.count')}"/>
+                <span class="tp-tab-n" id="tpGuestCountN">#{thesaurusPickerBean.publicCount}</span>
+              </span>
+            </ui:fragment>
+          </h:panelGroup>
           <div class="tp-bar-actions">
             <ui:fragment rendered="#{thesaurusPickerBean.canAddThesaurus}">
             <div class="tp-add" id="tpAdd">
@@ -111,43 +182,24 @@
             </ui:fragment>
           </div>
         </div>
-
-        <h:panelGroup id="tpTabs" layout="block" styleClass="tp-tabs#{thesaurusPickerBean.loggedIn ? '' : ' is-guest'}">
-          <h:inputHidden id="tpActiveTab" value="#{thesaurusPickerBean.activeTab}"/>
-          <ui:fragment rendered="#{thesaurusPickerBean.loggedIn}">
-            <button type="button"
-                    class="tp-tab#{thesaurusPickerBean.activeTab eq 'all' ? ' is-on' : ''}"
-                    data-tp-tab="all"
-                    onclick="return window.tpSelectTab &amp;&amp; window.tpSelectTab(this);">
-              <h:outputText value="#{localeBean.getMsg('picker.tab.all')}"/>
-              <span class="tp-tab-n">#{thesaurusPickerBean.queryMatchCount}</span>
-            </button>
-            <button type="button"
-                    class="tp-tab#{thesaurusPickerBean.activeTab eq 'member' ? ' is-on' : ''}"
-                    data-tp-tab="member"
-                    onclick="return window.tpSelectTab &amp;&amp; window.tpSelectTab(this);">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.6 7.6L3 21l3-1 1-3 7.4-7.4M14 6l4 4"/></svg>
-              <h:outputText value="#{localeBean.getMsg('picker.tab.member')}"/>
-              <span class="tp-tab-n">#{thesaurusPickerBean.memberCount}</span>
-            </button>
-            <button type="button"
-                    class="tp-tab#{thesaurusPickerBean.activeTab eq 'public' ? ' is-on' : ''}"
-                    data-tp-tab="public"
-                    onclick="return window.tpSelectTab &amp;&amp; window.tpSelectTab(this);">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-              <h:outputText value="#{localeBean.getMsg('picker.tab.public')}"/>
-              <span class="tp-tab-n">#{thesaurusPickerBean.publicCount}</span>
-            </button>
-          </ui:fragment>
-          <ui:fragment rendered="#{not thesaurusPickerBean.loggedIn}">
-            <span class="tp-tab is-on" id="tpGuestCount">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-              <h:outputText value="#{localeBean.getMsg('picker.guest.count')}"/>
-              <span class="tp-tab-n" id="tpGuestCountN">#{thesaurusPickerBean.publicCount}</span>
-            </span>
-          </ui:fragment>
-        </h:panelGroup>
         </div>
+
+        <section class="isr-results" id="isResults" hidden="hidden" aria-live="polite">
+          <div class="isr-head">
+            <button type="button" class="isr-back" id="isBack">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+              <span>#{localeBean.getMsg('isearch.back')}</span>
+            </button>
+            <span class="isr-sum" id="isSummary"></span>
+          </div>
+          <div class="isr-grid">
+            <aside class="isr-side" id="isSide" aria-label="#{localeBean.getMsg('isearch.thesauri')}">
+              <div class="isr-side-h">#{localeBean.getMsg('isearch.thesauri')}</div>
+              <div id="isSideList"></div>
+            </aside>
+            <div class="isr-list" id="isList"></div>
+          </div>
+        </section>
 
         <div class="tp-body">
           <div class="tp-mobile-filters">
@@ -337,7 +389,8 @@
                     <th class="#{col.key eq 'name' ? 'tp-fth--name' : ''}#{col.on ? '' : ' is-col-off'}" data-col="#{col.key}">
                       <ui:fragment rendered="#{col.key eq 'name'}">
                         <h:inputText styleClass="tp-fi" value="#{thesaurusPickerBean.filterName}"
-                                     pt:data-ph="#{localeBean.getMsg('picker.filters')}"
+                                     pt:data-ph="#{localeBean.getMsg('picker.filter.name.ph')}"
+                                     pt:title="#{localeBean.getMsg('picker.search.placeholder')}"
                                      pt:data-tp-filter="name"
                                      pt:oninput="window.tpOnColFilter &amp;&amp; window.tpOnColFilter(this)"
                                      pt:onkeydown="if(event.key==='Enter'){event.preventDefault();return false;}">

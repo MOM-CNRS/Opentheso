@@ -110,6 +110,8 @@ public class ThesaurusPickerBean implements Serializable {
     private String editArkId;
     private String editNotice;
     private String editTitle;
+    /** Domaine du thésaurus (ex. Archéologie), modifiable comme à la création. */
+    private String editSubject;
     private String editLanguage;
     private List<LanguageOption> editLanguages = Collections.emptyList();
     private List<String> editPossibleLanguages = new ArrayList<>();
@@ -817,6 +819,7 @@ public class ThesaurusPickerBean implements Serializable {
             editLanguageTitleRows = editLanguageTitleRows(loadedLanguages);
             editTitlesEncoded = encodeEditTitles(loadedLanguages);
             editPrivateThesaurus = details.privateThesaurus();
+            editSubject = modifyThesaurusService.loadSubject(editThesaurusId, editLanguage);
             editMode = true;
             columnsMenuOpen = false;
             clearSubmittedEditValues();
@@ -833,6 +836,7 @@ public class ThesaurusPickerBean implements Serializable {
         editArkId = null;
         editNotice = null;
         editTitle = null;
+        editSubject = null;
         editLanguage = null;
         editLanguages = Collections.emptyList();
         editPossibleLanguages = new ArrayList<>();
@@ -911,6 +915,8 @@ public class ThesaurusPickerBean implements Serializable {
                     editTitles()
             );
             modifyThesaurusService.changeVisibility(thesaurusId, editPrivateThesaurus);
+            modifyThesaurusService.changeSubject(thesaurusId, editSubject,
+                    StringUtils.defaultIfBlank(editLanguage, localeBean.getIdLangue()));
             String ok = localeBean.getMsg("picker.edit.success");
             MessageUtils.showInformationMessage(ok);
             showListFlash(ok);
@@ -1430,8 +1436,8 @@ public class ThesaurusPickerBean implements Serializable {
     }
 
     private boolean matchesColumnFilters(ThesaurusPickerRow row) {
-        if (!normalize(row.name()).contains(normalize(filterName))
-                && !normalize(row.id()).contains(normalize(filterName))) {
+        // Le filtre Nom remplace l'ancienne barre de recherche des thésaurus : mêmes champs.
+        if (!matchesQuery(row, normalize(filterName))) {
             return false;
         }
         if (!normalize(row.domain()).contains(normalize(filterDomain))) {

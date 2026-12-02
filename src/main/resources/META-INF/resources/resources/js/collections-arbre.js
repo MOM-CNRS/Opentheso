@@ -552,7 +552,8 @@ function renderCollectionDetail(data) {
   // La liste est plafonnée par le serveur : memberCount est le total réel.
   const memberTotal = Number.isInteger(data.memberCount) ? data.memberCount : members.length;
   let html = '<div class="cv is-on is-collection" data-id="' + escapeHtml(data.groupId) + '">';
-  html += '<div class="cv-head"><h1 class="cv-pref"><span>'
+  html += '<div class="cv-head"><h1 class="cv-pref">'
+    + '<span class="cv-kind-ico is-coll" title="Collection" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v10H4z"/></svg></span><span>'
     + escapeHtml(dashText(data.label)) + '</span>'
     + '<span class="cv-lang">' + escapeHtml(dashText(data.lang)) + "</span>"
     + '<span class="cv-status is-collection">collection</span></h1></div>';

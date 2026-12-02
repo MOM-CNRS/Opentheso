@@ -58,6 +58,10 @@ public class ConceptLabelBlockEditorBean implements Serializable {
     private final transient ThesaurusContext thesaurusContext;
     private final transient ConceptSelectionContext conceptSelectionContext;
 
+    public static final String FIELD_PREF = "pref";
+    public static final String FIELD_ALTS = "alts";
+    public static final String FIELD_HIDDEN = "hidden";
+
     static final String FICHE_CARD = "contexte";
     static final String BRANCH_CARD = "branche";
 
@@ -66,6 +70,13 @@ public class ConceptLabelBlockEditorBean implements Serializable {
     private String editingConceptId;
     private String editingLang;
     private String preferredLabel;
+    /**
+     * Champ ouvert dans le bloc Libellés : {@link #FIELD_PREF}, {@link #FIELD_ALTS} ou {@link #FIELD_HIDDEN}.
+     * Vide quand tout le bloc est ouvert (facettes, ancien mode). Les champs non ouverts gardent leurs valeurs
+     * actuelles : l'enregistrement ne change donc que le champ édité.
+     */
+    @Setter(AccessLevel.NONE)
+    private String editingField = "";
     private List<String> altLabels = new ArrayList<>();
     private List<String> hiddenLabels = new ArrayList<>();
     private List<FacetEditRow> selectedFacets = new ArrayList<>();
@@ -100,10 +111,27 @@ public class ConceptLabelBlockEditorBean implements Serializable {
         }
     }
 
+    /** Ouvre un seul champ du bloc Libellés (préférentiel, alternatifs ou cachés). */
+    public void startEditingField(String field) {
+        if (!FIELD_PREF.equals(field) && !FIELD_ALTS.equals(field) && !FIELD_HIDDEN.equals(field)) {
+            return;
+        }
+        startEditing();
+        if (editing) {
+            editingField = field;
+        }
+    }
+
+    /** Vrai si ce champ est ouvert (ou tout le bloc). */
+    public boolean isFieldEditing(String field) {
+        return isEditing() && (editingField.isEmpty() || Strings.CS.equals(editingField, field));
+    }
+
     public void startEditing() {
         if (!isEditable()) {
             return;
         }
+        editingField = "";
         ConceptDetail detail = thesaurusViewBean.getSelectedConcept();
         if (detail == null || detail.getSummary() == null) {
             return;
@@ -196,7 +224,9 @@ public class ConceptLabelBlockEditorBean implements Serializable {
             return false;
         }
         if (StringUtils.trimToEmpty(preferredLabel).isEmpty()) {
-            errorMessage = "Le libellé est obligatoire.";
+            errorMessage = FIELD_ALTS.equals(editingField) || FIELD_HIDDEN.equals(editingField)
+                    ? "Ajoutez d'abord un libellé préférentiel dans cette langue."
+                    : "Le libellé est obligatoire.";
             return false;
         }
         List<String> alts = orEmpty(altLabels);
@@ -491,6 +521,7 @@ public class ConceptLabelBlockEditorBean implements Serializable {
     private void finishSuccess() {
         boolean branchOnly = BRANCH_CARD.equals(thesaurusViewBean.getFicheEditCard());
         editing = false;
+        editingField = "";
         clearOwnedEditCard();
         duplicateWarning = false;
         errorMessage = "";
@@ -536,6 +567,7 @@ public class ConceptLabelBlockEditorBean implements Serializable {
 
     private void resetForm(boolean keepFlash) {
         editing = false;
+        editingField = "";
         clearOwnedEditCard();
         editingConceptId = null;
         editingLang = null;

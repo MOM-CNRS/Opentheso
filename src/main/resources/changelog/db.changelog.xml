@@ -403,6 +403,8 @@
     </changeSet>
 
     <changeSet id="26.11.11" author="Miled">
+        <!-- Empreinte d'avant l'élargissement de lang (bases déjà migrées) ; 26.11.14 les met à niveau. -->
+        <validCheckSum>9:0d9d6af9ceb5cb97d3106c61fe8a23b1</validCheckSum>
         <comment>Concept change log: one journal with old and new values, filled from the former history tables</comment>
         <sqlFile path="v26/26-11_11.sql" relativeToChangelogFile="true" splitStatements="false"/>
     </changeSet>
@@ -410,6 +412,26 @@
     <changeSet id="26.11.12" author="Miled">
         <comment>API keys: indexed HMAC fingerprint to find a key without decrypting all of them</comment>
         <sqlFile path="v26/26-11_12.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
+    <changeSet id="26.11.13" author="Miled">
+        <comment>GPS: part and shape columns for multi points, lines and polygons; export functions carry them</comment>
+        <sqlFile path="v26/26-11_13.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
+    <changeSet id="26.11.14" author="Miled">
+        <comment>Concept change log: lang without length limit, like term.lang (zh-Latn-pinyin is 14 characters)</comment>
+        <sql>ALTER TABLE concept_change_log ALTER COLUMN lang TYPE varchar</sql>
+    </changeSet>
+
+    <changeSet id="26.11.15" author="Miled">
+        <comment>Note : index composites (id_thesaurus, id_concept / id_term / identifier)</comment>
+        <sqlFile path="v26/26-11_15.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
+    <changeSet id="26.11.16" author="Miled">
+        <comment>Fiche concept : index gps (id_theso, id_concept) et concept_facet (id_thesaurus, id_concept)</comment>
+        <sqlFile path="v26/26-11_16.sql" relativeToChangelogFile="true" splitStatements="false"/>
     </changeSet>
 
 </databaseChangeLog>

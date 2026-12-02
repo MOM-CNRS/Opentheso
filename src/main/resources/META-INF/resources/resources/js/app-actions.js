@@ -304,6 +304,33 @@ document.addEventListener("click", (e) => {
   } else if (act === "cv-res-gps-remove") {
     e.preventDefault();
     if (typeof removeConceptResGps === "function") removeConceptResGps(Number(t.getAttribute("data-index")));
+  } else if (act === "cv-res-gps-shape") {
+    e.preventDefault();
+    if (typeof setConceptResGpsShape === "function") setConceptResGpsShape(t.getAttribute("data-shape"));
+  } else if (act === "cv-res-gps-part") {
+    e.preventDefault();
+    if (typeof setConceptResGpsActive === "function") setConceptResGpsActive(Number(t.getAttribute("data-part")));
+  } else if (act === "cv-res-gps-part-new") {
+    e.preventDefault();
+    if (typeof addConceptResGpsPart === "function") addConceptResGpsPart();
+  } else if (act === "cv-res-gps-part-del") {
+    e.preventDefault();
+    if (typeof removeConceptResGpsPart === "function") removeConceptResGpsPart(Number(t.getAttribute("data-part")));
+  } else if (act === "cv-res-gps-close") {
+    e.preventDefault();
+    if (typeof closeConceptResGpsPolygon === "function") closeConceptResGpsPolygon();
+  } else if (act === "cv-res-gps-copy") {
+    e.preventDefault();
+    if (typeof copyConceptResGps === "function") copyConceptResGps();
+  } else if (act === "cv-res-gps-drop") {
+    e.preventDefault();
+    if (typeof toggleConceptResGpsDrop === "function") toggleConceptResGpsDrop(true);
+  } else if (act === "cv-res-gps-drop-cancel") {
+    e.preventDefault();
+    if (typeof toggleConceptResGpsDrop === "function") toggleConceptResGpsDrop(false);
+  } else if (act === "cv-res-gps-drop-go") {
+    e.preventDefault();
+    if (typeof importConceptResGps === "function") importConceptResGps();
   } else if (act === "cv-res-gps-goto") {
     e.preventDefault();
     if (typeof gotoConceptResGps === "function") gotoConceptResGps(Number(t.getAttribute("data-index")));
@@ -481,10 +508,10 @@ document.addEventListener("click", (e) => {
   }
   else if (act === "settings-open") {
     const pages = {
-      prefs: "setting/preference.xhtml#stPrefs",
-      servers: "setting/preference.xhtml#stServers",
-      corpus: "setting/preference.xhtml#stCorpus",
-      align: "setting/preference.xhtml#stAlign"
+      prefs: "setting/preference.xhtml?section=prefs",
+      servers: "setting/preference.xhtml?section=servers",
+      corpus: "setting/preference.xhtml?section=corpus",
+      align: "setting/preference.xhtml?section=align"
     };
     go(pages[t.getAttribute("data-section")] || "setting/preference.xhtml");
   }

@@ -14,7 +14,7 @@
          data-nota="#{node.notation}"
          data-cand-by="#{node.candidateBy}"
          data-cand-on="#{node.candidateOn}">
-      <div class="tn-row#{node.candidate ? ' is-candidate' : ''}#{node.rejected ? ' is-rejected' : ''}#{node.deprecated ? ' is-deprecated' : ''}#{node.facet ? ' is-facet' : ''}#{thesaurusViewBean.revealedConceptId eq node.id ? ' is-active' : ''}">
+      <div class="tn-row#{node.candidate ? ' is-candidate' : ''}#{node.rejected ? ' is-rejected' : ''}#{node.deprecated ? ' is-deprecated' : ''}#{node.facet ? ' is-facet' : ''}#{thesaurusViewBean.activeTreeNodeId eq node.id ? ' is-active' : ''}">
         <div class="tn-rowmain" style="padding-left:#{node.pad}">
           <h:commandLink styleClass="tn-caret#{node.hasChildren ? '' : ' is-empty'}"
                          action="#{thesaurusViewBean.toggleTreeNode(node.path)}"

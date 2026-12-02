@@ -13,8 +13,6 @@ import org.eclipse.rdf4j.model.IRI;
 import org.eclipse.rdf4j.model.Literal;
 import org.eclipse.rdf4j.model.Value;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 
 @Slf4j
@@ -93,6 +91,7 @@ public class ConceptReader {
                 skosConcept.setStatus(SKOSProperty.DEPRECATED);
                 break;
             case "P625":
+            case "asWKT":
                 readGenericGpsPoint(skosConcept, literal.getLabel());
                 break;
             case "lat":
@@ -143,32 +142,8 @@ public class ConceptReader {
     }
 
     private void readGenericGpsPoint(SKOSResource skosConcept, String label) {
-        if (label.startsWith("Point")) {
-            Matcher matcher = Pattern.compile("Point\\((-?\\d+\\.\\d+) (-?\\d+\\.\\d+)\\)").matcher(label);
-            if (matcher.find()) {
-                SKOSGPSCoordinates element = new SKOSGPSCoordinates();
-                element.setLat(matcher.group(1));
-                element.setLon(matcher.group(2));
-                skosConcept.getGpsCoordinates().add(element);
-            }
-            return;
-        }
-        Matcher matcher = Pattern.compile("\\(([^)]+)\\)").matcher(label);
-        while (matcher.find()) {
-            addGenericGpsParts(skosConcept, matcher.group(1).substring(1).split(", "));
-        }
-    }
-
-    private void addGenericGpsParts(SKOSResource skosConcept, String[] parts) {
-        for (String part : parts) {
-            String[] values = part.split(" ");
-            if (values.length == 2) {
-                SKOSGPSCoordinates element = new SKOSGPSCoordinates();
-                element.setLat(values[0]);
-                element.setLon(values[1]);
-                skosConcept.getGpsCoordinates().add(element);
-            }
-        }
+        // WKT : longitude puis latitude, ou latitude d'abord pour EPSG:4326 et les anciens exports (voir WktGps)
+        skosConcept.getGpsCoordinates().addAll(fr.cnrs.opentheso.shared.geo.WktGps.parse(label));
     }
 
     private void applyGenericLatitude(SKOSResource skosConcept, String latitude) {

@@ -17,7 +17,7 @@ server:
         name: ${random.value}
       timeout: 30m
   error:
-    path: /errorPages/error500.xhtml
+    path: /error
     whitelabel:
       enabled: false
 

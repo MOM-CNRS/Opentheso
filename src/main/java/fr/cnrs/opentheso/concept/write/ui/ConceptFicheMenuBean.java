@@ -1,5 +1,7 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.concept.alignment.ui.ConceptWikidataEnrichBean;
+import fr.cnrs.opentheso.concept.io.ui.ConceptSkosImportBean;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
 import fr.cnrs.opentheso.concept.ui.ThesaurusBrowseBean;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
@@ -37,6 +39,8 @@ public class ConceptFicheMenuBean implements Serializable {
     private final transient ConceptTransferEditorBean transferEditorBean;
     private final transient ConceptCopyBetweenThesaurusBean copyBetweenThesaurusBean;
     private final transient ConceptListCsvImportBean listCsvImportBean;
+    private final transient ConceptSkosImportBean skosImportBean;
+    private final transient ConceptWikidataEnrichBean wikidataEnrichBean;
 
     private String dialogToReopen;
 
@@ -434,6 +438,41 @@ public class ConceptFicheMenuBean implements Serializable {
         listCsvImportBean.finishAfterClose();
         closeDialogs();
         thesaurusViewBean.reloadTree();
+        refreshConsult();
+    }
+
+    public void prepareImportSkos() {
+        skosImportBean.prepareImport();
+        openDialog("cvDlgImportSkos");
+    }
+
+    public void analyzeImportSkos() {
+        skosImportBean.analyze();
+    }
+
+    public void submitImportSkos() {
+        skosImportBean.importLot();
+    }
+
+    public void afterImportSkos() {
+        skosImportBean.finishAfterClose();
+        closeDialogs();
+        thesaurusViewBean.reloadTree();
+        refreshConsult();
+    }
+
+    public void prepareWikidataEnrich(String alignmentUri) {
+        wikidataEnrichBean.prepare(alignmentUri);
+        openDialog("cvDlgWikidataEnrich");
+    }
+
+    public void submitWikidataEnrich() {
+        wikidataEnrichBean.apply();
+    }
+
+    public void afterWikidataEnrich() {
+        wikidataEnrichBean.finishAfterClose();
+        closeDialogs();
         refreshConsult();
     }
 

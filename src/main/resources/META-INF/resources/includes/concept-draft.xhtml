@@ -142,7 +142,7 @@
               <h:commandButton id="cptCreateForce" styleClass="bo-btn primary"
                                value="#{localeBean.getMsg('concept.addDupForce')}"
                                action="#{conceptLifecycleEditorBean.createConceptDraftForced}">
-                <f:ajax execute="@form" render="@form :previewTree" onevent="onConceptDraftAjax"/>
+                <f:ajax execute="@form" render="@form :previewTree :previewThTitle" onevent="onConceptDraftAjax"/>
               </h:commandButton>
             </ui:fragment>
             <ui:fragment rendered="#{not conceptLifecycleEditorBean.duplicateLabelWarning}">
@@ -151,12 +151,12 @@
               <h:commandButton id="cptCreateNext" styleClass="preview-open-btn" style="display:none"
                                value="#{localeBean.getMsg('concept.draft.chain')}"
                                action="#{conceptLifecycleEditorBean.createConceptDraftAndContinue}">
-                <f:ajax execute="@form" render="@form :previewTree" onevent="onConceptDraftAjax"/>
+                <f:ajax execute="@form" render="@form :previewTree :previewThTitle" onevent="onConceptDraftAjax"/>
               </h:commandButton>
               <h:commandButton id="cptCreate" styleClass="preview-open-btn" style="display:none"
                                value="#{localeBean.getMsg('concept.draft.create')}"
                                action="#{conceptLifecycleEditorBean.createConceptDraft}">
-                <f:ajax execute="@form" render="@form :previewTree" onevent="onConceptDraftAjax"/>
+                <f:ajax execute="@form" render="@form :previewTree :previewThTitle" onevent="onConceptDraftAjax"/>
               </h:commandButton>
             </ui:fragment>
           </ui:fragment>

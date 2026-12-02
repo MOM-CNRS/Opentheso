@@ -261,6 +261,10 @@ function onV2Ajax(data) {
           || srcId.indexOf("cvCsvGo") >= 0
           || srcId.indexOf("cvCsvAnalyze") >= 0
           || srcId.indexOf("cvCsvFile") >= 0
+          || srcId.indexOf("cvSkosGo") >= 0
+          || srcId.indexOf("cvSkosAnalyze") >= 0
+          || srcId.indexOf("cvSkosFile") >= 0
+          || srcId.indexOf("cvWdGo") >= 0
           || srcId.indexOf("cvLoopGo") >= 0
           || srcId.indexOf("cvDeleteGo") >= 0
           || (srcId.indexOf("cvTypesAfterClose") < 0

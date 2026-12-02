@@ -20,9 +20,15 @@ body[data-page="thesauri"] .tp--export .bo-back{
   position:static;left:auto;top:auto;flex:0 0 auto;
   margin:0 0 18px;width:42px;height:42px
 }
+/* Retour + titre sur une seule ligne (création, import et export : tous portent .tp--create). */
+.tp-head-row{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+body[data-page="thesauri"] .tp--create .tp-head-row > .bo-back{margin:2px 0 0}
+.tp--create .tp-head-row > .tp-head{flex:1 1 auto;min-width:0;margin-bottom:0}
 .tp--create > .tp-head{margin-bottom:18px;align-items:flex-start}
-.tp--create > .tp-head .tp-title{font-size:clamp(1.55rem, 1.2vw + 1.1rem, 1.95rem)}
-.tp--create > .tp-head .tp-sub{margin-top:8px;max-width:42rem}
+.tp--create > .tp-head .tp-title,
+.tp--create > .tp-head-row > .tp-head .tp-title{font-size:clamp(1.55rem, 1.2vw + 1.1rem, 1.95rem)}
+.tp--create > .tp-head .tp-sub,
+.tp--create > .tp-head-row > .tp-head .tp-sub{margin-top:8px;max-width:42rem}
 .tp-form{margin-top:4px}
 .tp-form-card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);

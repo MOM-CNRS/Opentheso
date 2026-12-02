@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,13 +21,16 @@ public final class SearchQueryParser {
 
     private static final Map<String, ConceptSearchMode> KEYS = new LinkedHashMap<>();
     private static final Pattern OPERATOR = Pattern.compile(
-            "(?i)(?:^|\\s)(note|notes|id|ark|identifiant|notation|nota|pref|label|libelle|syn|alt|synonyme)"
+            "(?i)(?:^|\\s)(note|notes|def|definition|définition|id|ark|identifiant|notation|nota|pref|label|libelle|syn|alt|synonyme)"
                     + "\\s*:\\s*(?:\"([^\"]*)\"|«([^»]*)»|(\\S+))?"
     );
 
     static {
         KEYS.put("note", ConceptSearchMode.NOTE);
         KEYS.put("notes", ConceptSearchMode.NOTE);
+        KEYS.put("def", ConceptSearchMode.NOTE);
+        KEYS.put("definition", ConceptSearchMode.NOTE);
+        KEYS.put("définition", ConceptSearchMode.NOTE);
         KEYS.put("id", ConceptSearchMode.IDENTIFIER);
         KEYS.put("ark", ConceptSearchMode.IDENTIFIER);
         KEYS.put("identifiant", ConceptSearchMode.IDENTIFIER);
@@ -49,23 +53,36 @@ public final class SearchQueryParser {
             return new ParsedSearchQuery("", List.of(), false);
         }
         Matcher matcher = OPERATOR.matcher(source);
+        List<MatchResult> matches = new ArrayList<>();
+        while (matcher.find()) {
+            matches.add(matcher.toMatchResult());
+        }
         List<SearchClause> operators = new ArrayList<>();
         StringBuilder rest = new StringBuilder();
         int cursor = 0;
-        boolean found = false;
-        while (matcher.find()) {
-            found = true;
-            rest.append(source, cursor, matcher.start());
-            cursor = matcher.end();
-            String key = matcher.group(1).toLowerCase(Locale.ROOT);
-            ConceptSearchMode mode = KEYS.get(key);
-            if (mode == null) {
-                rest.append(matcher.group());
+        boolean found = !matches.isEmpty();
+        for (int i = 0; i < matches.size(); i++) {
+            MatchResult match = matches.get(i);
+            if (match.start() < cursor) {
                 continue;
             }
-            String value = firstNonBlank(matcher.group(2), matcher.group(3), matcher.group(4));
+            rest.append(source, cursor, match.start());
+            cursor = match.end();
+            String key = match.group(1).toLowerCase(Locale.ROOT);
+            ConceptSearchMode mode = KEYS.get(key);
+            if (mode == null) {
+                rest.append(match.group());
+                continue;
+            }
+            String value = firstNonBlank(match.group(2), match.group(3), match.group(4));
+            if (mode == ConceptSearchMode.NOTE && match.group(4) != null) {
+                // def: porte sur tous les mots qui suivent, jusqu'au préfixe suivant (texte libre).
+                int next = i + 1 < matches.size() ? matches.get(i + 1).start() : source.length();
+                value = source.substring(match.start(4), next);
+                cursor = next;
+            }
             if (StringUtils.isNotBlank(value)) {
-                operators.add(new SearchClause(mode, value.trim(), canonicalKey(mode)));
+                operators.add(new SearchClause(mode, value.trim().replaceAll("\\s+", " "), canonicalKey(mode)));
             }
         }
         rest.append(source.substring(cursor));
@@ -85,7 +102,7 @@ public final class SearchQueryParser {
 
     public static String canonicalKey(ConceptSearchMode mode) {
         return switch (mode) {
-            case NOTE -> "note";
+            case NOTE -> "def";
             case IDENTIFIER -> "id";
             case NOTATION -> "notation";
             case PREFERRED -> "pref";

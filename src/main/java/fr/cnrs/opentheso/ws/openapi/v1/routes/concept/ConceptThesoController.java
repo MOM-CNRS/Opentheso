@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.ws.openapi.v1.routes.concept;
 
+import static fr.cnrs.opentheso.ws.openapi.helper.HeaderHelper.negotiate;
 import fr.cnrs.opentheso.ws.api.D3jsHelper;
 import fr.cnrs.opentheso.ws.api.RestRDFHelper;
 import fr.cnrs.opentheso.ws.openapi.helper.CustomMediaType;
@@ -69,12 +70,9 @@ public class ConceptThesoController {
                                                        @Parameter(name = "idConcept", description = "Identifiant du concept à récupérer.", required = true) @PathVariable("idConcept") String idConcept,
                                                        @RequestHeader(value = "accept", required = false) String acceptHeader) {
 
-        // code qui permet de déctecter si le header vient d'un navigateur wab ou d'un client REST
-        List<MediaType> mediaTypes = MediaType.parseMediaTypes(acceptHeader);
-        if (mediaTypes.size() > 1) {
-            acceptHeader = "application/json";
-        }
-        var datas = restRDFHelper.exportConceptFromId(idConcept, idThesaurus, removeCharset(acceptHeader));
+        // Format reconnu dans l'en-tête, JSON par défaut (en-tête absent, « */* », navigateur…)
+        acceptHeader = negotiate(acceptHeader);
+        var datas = restRDFHelper.exportConceptFromId(idConcept, idThesaurus, acceptHeader);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(acceptHeader)).body(datas);
     }
 

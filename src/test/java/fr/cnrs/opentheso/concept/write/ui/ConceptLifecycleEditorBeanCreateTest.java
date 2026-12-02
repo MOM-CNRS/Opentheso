@@ -1,5 +1,9 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.concept.write.model.command.UpsertNoteCommand;
+import fr.cnrs.opentheso.concept.write.service.ConceptNoteMutationService;
+import org.mockito.ArgumentCaptor;
+
 import fr.cnrs.opentheso.concept.model.ConceptSummary;
 import fr.cnrs.opentheso.concept.session.ConceptNavigationSupport;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
@@ -56,6 +60,9 @@ class ConceptLifecycleEditorBeanCreateTest {
     @Mock
     private ThesaurusViewBean thesaurusViewBean;
 
+    @Mock
+    private ConceptNoteMutationService conceptNoteMutationService;
+
     private ConceptLifecycleEditorBean bean;
 
     @BeforeEach
@@ -71,7 +78,8 @@ class ConceptLifecycleEditorBeanCreateTest {
                 conceptWriteMetadataService,
                 branchConceptSupport,
                 null,
-                thesaurusViewBean
+                thesaurusViewBean,
+                conceptNoteMutationService
         );
         lenient().when(conceptWritePolicy.canMutateActiveConcept(any(), anyBoolean())).thenReturn(true);
         lenient().when(conceptWritePolicy.canMutateConcept(userSession)).thenReturn(true);
@@ -143,6 +151,42 @@ class ConceptLifecycleEditorBeanCreateTest {
         assertTrue(bean.getCreateFlashMessage().contains("Alsace"));
         verify(conceptNavigationSupport, never()).openConcept(any());
         verify(conceptNavigationSupport, never()).invalidateConceptTree();
+    }
+
+    @Test
+    void submit_savesTheDraftDefinitionOnTheNewConcept() {
+        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
+        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
+        when(userSession.getCurrentUsername()).thenReturn("alice");
+        when(conceptNoteMutationService.upsertNote(any())).thenReturn(MutationResult.ok("ok"));
+        bean.prepareAddChild();
+        bean.setPreferredLabel("Alsace");
+        bean.setDefinition("  Région de l'est de la France  ");
+        when(conceptLifecycleMutationService.addChildConcept(any()))
+                .thenReturn(MutationResult.ok("Le concept a bien été ajouté", "C2"));
+
+        bean.submitAddChild();
+
+        ArgumentCaptor<UpsertNoteCommand> note = ArgumentCaptor.forClass(UpsertNoteCommand.class);
+        verify(conceptNoteMutationService).upsertNote(note.capture());
+        assertEquals("TH1", note.getValue().thesaurusId());
+        assertEquals("C2", note.getValue().conceptId());
+        assertEquals("fr", note.getValue().lang());
+        assertEquals("definition", note.getValue().typeCode());
+        assertEquals("Région de l'est de la France", note.getValue().value());
+        assertEquals("", bean.getDefinition());
+    }
+
+    @Test
+    void submit_withoutDefinition_writesNoNote() {
+        bean.prepareAddChild();
+        bean.setPreferredLabel("Alsace");
+        when(conceptLifecycleMutationService.addChildConcept(any()))
+                .thenReturn(MutationResult.ok("Le concept a bien été ajouté", "C2"));
+
+        bean.submitAddChild();
+
+        verify(conceptNoteMutationService, never()).upsertNote(any());
     }
 
     @Test

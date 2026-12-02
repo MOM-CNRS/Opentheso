@@ -375,11 +375,11 @@ function saveEditingLabelBlock(from) {
   const block = facet
       ? facet.closest("section.cblock")
       : (from && from.closest
-          ? from.closest("section.cblock.is-editing[data-card-id='contexte'], section.cblock.is-editing[data-card-id='f-label']")
+          ? from.closest("section.cblock.is-editing[data-card-id='contexte'], section.cblock.is-editing[data-card-id='f-label'], .tr-block.is-editing")
           : null);
   if (!block) return;
   flushTermTagInputs();
-  const save = block.querySelector("[id$='labelEditSave'], [id$='fcLabelEditSave'], [id$='branchLabelEditSave']")
+  const save = block.querySelector("[id$='labelEditSave'], [id$='fcLabelEditSave'], [id$='branchLabelEditSave'], [id$='trFieldSave']")
       || root.querySelector("section.cblock.is-editing [id$='labelEditSave'], section.cblock.is-editing [id$='fcLabelEditSave']");
   if (save && !save.classList.contains("is-busy")) save.click();
 }
@@ -387,7 +387,7 @@ function saveEditingLabelBlock(from) {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" || e.repeat || e.isComposing || e.defaultPrevented) return;
   if (!e.target || !e.target.closest) return;
-  const block = e.target.closest("section.cblock.is-editing[data-card-id='contexte'], section.cblock.is-editing[data-card-id='f-label']")
+  const block = e.target.closest("section.cblock.is-editing[data-card-id='contexte'], section.cblock.is-editing[data-card-id='f-label'], .tr-block.is-editing")
       || (document.querySelector("section.cblock.is-editing[data-card-id='contexte']")
           && e.target.closest("#labelFacetPick"));
   if (!block) return;
@@ -537,8 +537,35 @@ function pickActiveLabelFacet() {
     syncLabelFacetClear();
     input.focus();
   }
-  labelFacetPicker.showAll = false;
-  renderLabelFacetMenu("");
+  // Après un choix, la liste se ferme : elle ne se rouvre qu'à la saisie
+  closeLabelFacetPicker();
+  const combo = $("#labelFacetCombo");
+  if (combo) combo.classList.add("is-focused");
   return true;
 }
 
+
+/*
+ * Blocs Libellés et Traductions, édition par champ :
+ * - une forme tapée mais pas encore validée par Entrée est ajoutée avant d'enregistrer ;
+ * - le champ ouvert par son crayon reçoit le focus.
+ */
+;(function () {
+  window.addEventListener("click", (e) => {
+    const save = e.target.closest && e.target.closest("[id$='labelEditSave'], [id$='trFieldSave']");
+    if (save) flushTermTagInputs();
+  }, true);
+  const FIELD_START = /(labelPrefEditStart|labelAltsEditStart|labelHiddenEditStart|trPrefEditStart|trAltsEditStart)$/;
+  const onAjax = (data) => {
+    if (data.status !== "success" || !data.source || !FIELD_START.test(data.source.id || "")) return;
+    requestAnimationFrame(() => {
+      const row = document.querySelector("#viewLive section[data-card-id='contexte'] .cblock-edit-row, #viewLive .tr-block.is-editing .tr-field-edit");
+      const input = row && row.querySelector(".term-tags-add input, input.st-input");
+      if (!input) return;
+      input.focus();
+      if (input.value) input.setSelectionRange(input.value.length, input.value.length);
+    });
+  };
+  const api = (window.faces && faces.ajax) || (window.jsf && jsf.ajax);
+  if (api && typeof api.addOnEvent === "function") api.addOnEvent(onAjax);
+})();

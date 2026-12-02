@@ -196,6 +196,34 @@ class ConceptLabelBlockEditorBeanTest {
     }
 
     @Test
+    void startEditingField_opensOneFieldAndSavesOnlyIt() {
+        when(thesaurusViewBean.getSelectedConcept())
+                .thenReturn(detail("Bronze", List.of("cuivre"), List.of("bronz")));
+        when(conceptLexicalMutationService.addSynonym(any())).thenReturn(MutationResult.ok("ok"));
+
+        bean.startEditingField("alts");
+
+        assertTrue(bean.isFieldEditing("alts"));
+        assertFalse(bean.isFieldEditing("pref"));
+        assertFalse(bean.isFieldEditing("hidden"));
+        bean.setAltLabelsJson("[\"cuivre\",\"airain\"]");
+        bean.save();
+
+        verify(conceptLifecycleMutationService, never()).renamePreferredLabel(any());
+        verify(conceptLexicalMutationService, never()).deleteSynonym(any());
+        verify(conceptLexicalMutationService).addSynonym(any());
+        assertFalse(bean.isEditing());
+        assertEquals("", bean.getEditingField());
+    }
+
+    @Test
+    void startEditingField_ignoresUnknownField() {
+        bean.startEditingField("facets");
+
+        assertFalse(bean.isEditing());
+    }
+
+    @Test
     void startEditing_fillsFieldsFromSelectedConcept() {
         when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(
                 "Bronze", List.of("cuivre"), List.of("bronz"),

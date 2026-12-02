@@ -1,5 +1,9 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.concept.write.model.command.UpsertNoteCommand;
+import fr.cnrs.opentheso.concept.write.service.ConceptNoteMutationService;
+import org.mockito.ArgumentCaptor;
+
 import fr.cnrs.opentheso.concept.session.ConceptNavigationSupport;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
@@ -42,6 +46,9 @@ class ConceptLifecycleEditorBeanStatusTest {
     @Mock private BranchConceptSupport branchConceptSupport;
     @Mock private ThesaurusViewBean thesaurusViewBean;
 
+    @Mock
+    private ConceptNoteMutationService conceptNoteMutationService;
+
     private ConceptLifecycleEditorBean bean;
 
     @BeforeEach
@@ -57,7 +64,8 @@ class ConceptLifecycleEditorBeanStatusTest {
                 conceptWriteMetadataService,
                 branchConceptSupport,
                 null,
-                thesaurusViewBean
+                thesaurusViewBean,
+                conceptNoteMutationService
         );
         lenient().when(conceptWritePolicy.canMutateConceptStatus(userSession)).thenReturn(true);
         lenient().when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");

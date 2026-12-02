@@ -6,8 +6,24 @@ import java.io.Serializable;
 public record ConceptGpsPoint(
         double latitude,
         double longitude,
-        int position
+        int position,
+        int part,
+        String shape
 ) implements Serializable {
+
+    /** Point d'une géométrie simple (partie 0, forme déduite des points). */
+    public ConceptGpsPoint(double latitude, double longitude, int position) {
+        this(latitude, longitude, position, 0, null);
+    }
+
+    public int getPart() {
+        return part;
+    }
+
+    /** point, line, polygon, ou chaîne vide pour une donnée historique. */
+    public String getShape() {
+        return shape == null ? "" : shape;
+    }
 
     public double getLatitude() {
         return latitude;

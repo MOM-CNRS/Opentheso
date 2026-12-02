@@ -250,9 +250,12 @@ public class RestRDFHelper {
         // label
         job.add("label", nodeConcept.getTerm().getLexicalValue());
 
-        // synonymes
+        // synonymes : seulement les formes alternatives, les libellés cachés ne sont pas publics
         JsonArrayBuilder jsonArrayBuilderSyno = Json.createArrayBuilder();
         for (NodeEM nodeEM : nodeConcept.getNodeEM()) {
+            if (nodeEM.isHiden()) {
+                continue;
+            }
             jsonArrayBuilderSyno.add(nodeEM.getLexicalValue());
         }
         if (jsonArrayBuilderSyno != null) {

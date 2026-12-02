@@ -97,6 +97,29 @@ public class ToolboxThesaurusPersistence {
         return true;
     }
 
+    /** Domaine du thésaurus (champ subject de ses libellés) : celui de la langue demandée, sinon le premier renseigné. */
+    public String findSubject(String thesaurusId, String lang) {
+        return thesaurusLabelRepository.findByIdThesaurusAndLang(thesaurusId, lang)
+                .map(fr.cnrs.opentheso.entites.ThesaurusLabel::getSubject)
+                .filter(org.apache.commons.lang3.StringUtils::isNotBlank)
+                .orElseGet(() -> listLanguageCodes(thesaurusId).stream()
+                        .map(code -> thesaurusLabelRepository.findByIdThesaurusAndLang(thesaurusId, code)
+                                .map(fr.cnrs.opentheso.entites.ThesaurusLabel::getSubject).orElse(""))
+                        .filter(org.apache.commons.lang3.StringUtils::isNotBlank)
+                        .findFirst().orElse(""));
+    }
+
+    /** Le domaine ne dépend pas de la langue : il est écrit sur tous les libellés du thésaurus. */
+    public void updateSubject(String thesaurusId, String subject) {
+        for (String code : listLanguageCodes(thesaurusId)) {
+            thesaurusLabelRepository.findByIdThesaurusAndLang(thesaurusId, code).ifPresent(label -> {
+                label.setSubject(subject);
+                label.setModified(Dates.nowDateTime());
+                thesaurusLabelRepository.save(label);
+            });
+        }
+    }
+
     public List<String> listLanguageCodes(String thesaurusId) {
         return thesaurusLabelRepository.findByIdThesaurus(thesaurusId).stream()
                 .map(ThesaurusLabel::getLang)

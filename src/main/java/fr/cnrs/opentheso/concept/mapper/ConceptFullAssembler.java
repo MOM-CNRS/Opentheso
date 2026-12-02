@@ -127,6 +127,8 @@ public class ConceptFullAssembler {
                 rows.broaders(), thesaurusId, preferences, applicationBaseUrl));
         concept.setRelateds(mapNarrowerRelations(
                 rows.relateds(), thesaurusId, preferences, applicationBaseUrl));
+        // La fiche lit tous les NT (LIMIT 4000) puis n'en garde qu'une page : le total est connu ici.
+        concept.setNarrowerTotal(rows.narrowers().size());
         concept.setNarrowers(sliceNarrowers(
                 rows.narrowers(), thesaurusId, paging, preferences, applicationBaseUrl));
 
@@ -407,10 +409,13 @@ public class ConceptFullAssembler {
     private List<ConceptGpsPoint> mapGps(List<Object[]> source) {
         List<ConceptGpsPoint> points = new ArrayList<>();
         for (Object[] row : source) {
+            String shape = fr.cnrs.opentheso.shared.geo.GpsShape.normalize(stringAt(row, 4));
             points.add(new ConceptGpsPoint(
                     toDouble(row[0]),
                     toDouble(row[1]),
-                    parseInt(stringAt(row, 2))
+                    parseInt(stringAt(row, 2)),
+                    parseInt(stringAt(row, 3)),
+                    shape
             ));
         }
         return points;

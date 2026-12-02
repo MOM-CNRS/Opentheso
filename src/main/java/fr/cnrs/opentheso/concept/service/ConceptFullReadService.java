@@ -119,36 +119,50 @@ public class ConceptFullReadService {
         if (StringUtils.isAnyBlank(thesaurusId, conceptId, lang)) {
             return List.of();
         }
-        var preferences = thesaurusPreferenceService.loadPreferencesOrNull(thesaurusId, lang);
-        String applicationBaseUrl = applicationUriService.resolveApplicationBaseUrl();
-        List<ConceptHierarchicalRelation> all = new ArrayList<>();
+        List<ConceptHierarchicalRelation> rows = loadNarrowerRows(thesaurusId, conceptId, lang, authenticated);
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        List<ConceptHierarchicalRelation> all = new ArrayList<>(rows.size());
         LinkedHashSet<String> seen = new LinkedHashSet<>();
-        int offset = 0;
-        for (int page = 0; page < 250; page++) {
-            List<ConceptHierarchicalRelation> batch = conceptFullAssembler.assembleNarrowerRelations(
-                    thesaurusId,
-                    conceptId,
-                    lang,
-                    new ConceptAssemblePaging(offset, pageFetchSize(), authenticated),
-                    preferences,
-                    applicationBaseUrl
-            );
-            if (batch == null || batch.isEmpty()) {
-                break;
+        for (ConceptHierarchicalRelation relation : rows) {
+            if (relation == null || StringUtils.isBlank(relation.conceptId())
+                    || !seen.add(relation.conceptId())) {
+                continue;
             }
-            for (ConceptHierarchicalRelation relation : batch) {
-                if (relation == null || StringUtils.isBlank(relation.conceptId())
-                        || !seen.add(relation.conceptId())) {
-                    continue;
-                }
-                all.add(relation);
-            }
-            if (!hasMoreFromBatch(batch)) {
-                break;
-            }
-            offset = nextNarrowerOffset(offset);
+            all.add(relation);
         }
         return List.copyOf(all);
+    }
+
+    /**
+     * Tous les termes spécifiques, triés comme dans la fiche, en une seule requête
+     * (sans dédoublonnage : un même concept peut figurer sous deux rôles NT, comme
+     * avec le chargement par lots).
+     */
+    @Transactional(readOnly = true)
+    public List<ConceptHierarchicalRelation> loadNarrowerRows(
+            String thesaurusId,
+            String conceptId,
+            String lang,
+            boolean authenticated
+    ) {
+        if (StringUtils.isAnyBlank(thesaurusId, conceptId, lang)) {
+            return List.of();
+        }
+        var preferences = thesaurusPreferenceService.loadPreferencesOrNull(thesaurusId, lang);
+        String applicationBaseUrl = applicationUriService.resolveApplicationBaseUrl();
+        // Une seule requête : chaque page relisait déjà toute la liste avant d'en découper
+        // un morceau ; la boucle page par page coûtait donc ~N/41 requêtes complètes.
+        List<ConceptHierarchicalRelation> rows = conceptFullAssembler.assembleNarrowerRelations(
+                thesaurusId,
+                conceptId,
+                lang,
+                new ConceptAssemblePaging(0, Integer.MAX_VALUE, authenticated),
+                preferences,
+                applicationBaseUrl
+        );
+        return rows == null ? List.of() : rows;
     }
 
     @Transactional(readOnly = true)

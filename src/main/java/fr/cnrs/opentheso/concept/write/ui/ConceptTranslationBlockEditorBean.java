@@ -62,6 +62,18 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
     private List<TranslationBlockEditRow> rows = new ArrayList<>();
     private List<ConceptWriteLanguage> thesaurusLanguages = new ArrayList<>();
     private String translationsPayload = "";
+    /**
+     * Édition d'un seul champ d'une traduction (comme le bloc Libellés) : langue et champ ouverts.
+     * Vides quand l'éditeur complet est ouvert (ajouter ou retirer des langues).
+     */
+    @Setter(AccessLevel.NONE)
+    private String fieldLang = "";
+    @Setter(AccessLevel.NONE)
+    private String field = "";
+    private String fieldValue = "";
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private List<String> fieldAlts = new ArrayList<>();
     private String errorMessage;
     private String flashMessage;
     private String flashToken;
@@ -98,6 +110,7 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
         thesaurusLanguages = langs == null ? new ArrayList<>() : langs;
         rows = copyRows(detail, editingLang);
         translationsPayload = "";
+        clearField();
         errorMessage = "";
         flashMessage = "";
         flashToken = "";
@@ -108,6 +121,90 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
 
     public void cancel() {
         resetForm(false);
+    }
+
+    /** Ouvre le libellé ({@code pref}) ou les alternatifs ({@code alts}) d'une seule traduction. */
+    public void startEditingField(String lang, String which) {
+        if (!ConceptLabelBlockEditorBean.FIELD_PREF.equals(which)
+                && !ConceptLabelBlockEditorBean.FIELD_ALTS.equals(which)) {
+            return;
+        }
+        String code = normalizeLang(lang);
+        if (code.isEmpty()) {
+            return;
+        }
+        startEditing();
+        if (!editing) {
+            return;
+        }
+        TranslationBlockEditRow row = rowFor(code);
+        fieldLang = code;
+        field = which;
+        fieldValue = row == null ? "" : StringUtils.defaultString(row.getValue());
+        fieldAlts = new ArrayList<>(row == null ? List.of() : ConceptLabelBlockEditorBean.parseCsv(row.getAlts()));
+    }
+
+    /** Éditeur par champ ouvert (et non l'éditeur complet des langues). */
+    public boolean isFieldMode() {
+        return isEditing() && !fieldLang.isEmpty();
+    }
+
+    public boolean isFieldEditing(String lang, String which) {
+        return isFieldMode() && fieldLang.equals(normalizeLang(lang)) && Strings.CS.equals(field, which);
+    }
+
+    public boolean isLangEditing(String lang) {
+        return isFieldMode() && fieldLang.equals(normalizeLang(lang));
+    }
+
+    public String getFieldAltsJson() {
+        return ConceptLabelBlockEditorBean.toLabelsJson(fieldAlts);
+    }
+
+    public void setFieldAltsJson(String json) {
+        ConceptLabelBlockEditorBean.parseLabelsJson(json).ifPresent(parsed -> fieldAlts = new ArrayList<>(parsed));
+    }
+
+    /**
+     * Enregistre le seul champ ouvert : les autres traductions gardent leurs valeurs actuelles,
+     * l'enregistrement complet ne touche donc que ce qui a changé.
+     */
+    public void saveField() {
+        errorMessage = "";
+        if (!isFieldMode()) {
+            return;
+        }
+        TranslationBlockEditRow row = rowFor(fieldLang);
+        if (row == null) {
+            row = new TranslationBlockEditRow(fieldLang, "", "", false);
+            rows.add(row);
+        }
+        if (ConceptLabelBlockEditorBean.FIELD_PREF.equals(field)) {
+            String value = StringUtils.trimToEmpty(fieldValue);
+            if (value.isEmpty()) {
+                errorMessage = "Le libellé est obligatoire. Pour retirer cette traduction, utilisez « Ajouter ou retirer ».";
+                return;
+            }
+            row.setValue(value);
+        } else {
+            if (StringUtils.isBlank(row.getValue())) {
+                errorMessage = "Ajoutez d'abord le libellé dans cette langue.";
+                return;
+            }
+            if (fieldAlts.stream().anyMatch(alt -> alt.contains(","))) {
+                errorMessage = "Une forme alternative ne peut pas contenir de virgule.";
+                return;
+            }
+            row.setAlts(ConceptLabelBlockEditorBean.joinCsv(fieldAlts));
+        }
+        translationsPayload = "";
+        save();
+    }
+
+    private TranslationBlockEditRow rowFor(String code) {
+        return rows.stream()
+                .filter(r -> r != null && code.equals(normalizeLang(r.getLang())))
+                .findFirst().orElse(null);
     }
 
     public void addRow() {
@@ -436,6 +533,7 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
 
     private void finishSuccess() {
         editing = false;
+        clearField();
         if (FICHE_CARD.equals(thesaurusViewBean.getFicheEditCard())) {
             thesaurusViewBean.setFicheEditCard(null);
         }
@@ -452,8 +550,16 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
         }
     }
 
+    private void clearField() {
+        fieldLang = "";
+        field = "";
+        fieldValue = "";
+        fieldAlts = new ArrayList<>();
+    }
+
     private void resetForm(boolean keepFlash) {
         editing = false;
+        clearField();
         if (FICHE_CARD.equals(thesaurusViewBean.getFicheEditCard())) {
             thesaurusViewBean.setFicheEditCard(null);
         }

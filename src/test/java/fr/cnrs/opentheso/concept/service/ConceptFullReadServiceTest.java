@@ -71,39 +71,29 @@ class ConceptFullReadServiceTest {
     }
 
     @Test
-    void loadAllNarrowers_walksPagesUntilShortBatch() {
+    void loadAllNarrowers_readsEverythingInOneCallAndDedupes() {
         when(thesaurusPreferenceService.loadPreferencesOrNull("TH1", "fr")).thenReturn(null);
         when(applicationUriService.resolveApplicationBaseUrl()).thenReturn("http://localhost");
-        List<ConceptHierarchicalRelation> firstPage = new ArrayList<>();
-        for (int i = 0; i < ConceptFullReadService.NARROWER_PAGE_SIZE + 1; i++) {
-            firstPage.add(new ConceptHierarchicalRelation("", "C" + i, "L" + i, "NT"));
+        List<ConceptHierarchicalRelation> all = new ArrayList<>();
+        for (int i = 0; i < 42; i++) {
+            all.add(new ConceptHierarchicalRelation("", "C" + i, "L" + i, "NT"));
         }
-        List<ConceptHierarchicalRelation> secondPage = List.of(
-                new ConceptHierarchicalRelation("", "C41", "Last", "NT"));
+        all.add(new ConceptHierarchicalRelation("", "C5", "L5 (facette)", "NT"));
         when(conceptFullAssembler.assembleNarrowerRelations(
                 eq("TH1"),
                 eq("C1"),
                 eq("fr"),
-                eq(new ConceptAssemblePaging(0, ConceptFullReadService.NARROWER_PAGE_SIZE + 1, true)),
+                eq(new ConceptAssemblePaging(0, Integer.MAX_VALUE, true)),
                 isNull(),
                 eq("http://localhost")
-        )).thenReturn(firstPage);
-        when(conceptFullAssembler.assembleNarrowerRelations(
-                eq("TH1"),
-                eq("C1"),
-                eq("fr"),
-                eq(new ConceptAssemblePaging(41, ConceptFullReadService.NARROWER_PAGE_SIZE + 1, true)),
-                isNull(),
-                eq("http://localhost")
-        )).thenReturn(secondPage);
+        )).thenReturn(all);
 
         List<ConceptHierarchicalRelation> loaded = service.loadAllNarrowers("TH1", "C1", "fr", true);
 
         assertEquals(42, loaded.size());
         assertEquals("C0", loaded.get(0).conceptId());
-        assertEquals("C40", loaded.get(40).conceptId());
         assertEquals("C41", loaded.get(41).conceptId());
-        verify(conceptFullAssembler, times(2)).assembleNarrowerRelations(
+        verify(conceptFullAssembler, times(1)).assembleNarrowerRelations(
                 eq("TH1"), eq("C1"), eq("fr"),
                 org.mockito.ArgumentMatchers.any(ConceptAssemblePaging.class),
                 isNull(), eq("http://localhost"));

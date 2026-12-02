@@ -274,6 +274,7 @@ class ConceptRelationBlockEditorBeanTest {
         assertTrue(bean.isTreeReload());
         assertEquals("Relations enregistrées", bean.getFlashMessage());
         verify(thesaurusViewBean).reloadSelectedConcept();
+        verify(thesaurusViewBean).reloadTree();
     }
 
     @Test
@@ -360,6 +361,24 @@ class ConceptRelationBlockEditorBeanTest {
         verify(conceptRelationMutationService, never()).deleteBroaderRelation(any());
         verify(conceptRelationMutationService, never()).deleteRelatedRelation(any());
         assertFalse(bean.isEditing());
+        verify(thesaurusViewBean).reloadTree();
+    }
+
+    @Test
+    void save_relatedOnlyKeepsTheTree() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(
+                List.of(new ConceptRelation("B1", "Métal", null, "BT")),
+                List.of(),
+                List.of(new ConceptRelation("R1", "Cuivre", null))));
+        when(conceptRelationMutationService.addRelatedRelation(any())).thenReturn(MutationResult.ok("ok"));
+        bean.startEditing("rt");
+        bean.setSelectedRelatedJson("[{\"id\":\"R1\",\"label\":\"Cuivre\"},{\"id\":\"R2\",\"label\":\"Étain\"}]");
+
+        bean.save();
+
+        verify(conceptRelationMutationService).addRelatedRelation(any());
+        assertFalse(bean.isTreeReload());
+        verify(thesaurusViewBean, never()).reloadTree();
     }
 
     @Test

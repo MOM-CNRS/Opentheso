@@ -53,6 +53,8 @@ if (IS_CONSULT || SCREEN === "accueil" || SCREEN === "graphe") {
   const q = pageParam("q");
   const id = pageParam("id") || pageParam("idc");
   const view = pageParam("view");
+  // Arrivée depuis une autre page avec une vue et un concept : la vue est gardée, le concept reste ouvert.
+  if (IS_CONSULT && id && (view === "collection" || view === "tableau")) state.view = view;
   if (q) {
     if (input) input.value = q;
     if (clear) clear.hidden = !q;
@@ -62,7 +64,7 @@ if (IS_CONSULT || SCREEN === "accueil" || SCREEN === "graphe") {
     paint();
   } else if (id) {
     if (!openLiveDetail(id, pageParam("type") || "")) {
-      openConcept(id);
+      openConcept(id, state.view === "arbo" ? "jump" : "stay");
     } else if (graphMode()) {
       paint();
     }

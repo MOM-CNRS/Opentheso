@@ -741,6 +741,11 @@ public class ThesaurusEditionSkosImportEngine {
         return resourceIndex.idOf(conceptResource, SkosResourceIndex.Kind.CONCEPT);
     }
 
+    /** Identifiant local visé par une URI de relation (même résolution que lors de l'écriture des relations). */
+    public String resolveTargetId(String uri) {
+        return getOriginalId(uri);
+    }
+
     private void addConceptV2(SKOSResource conceptResource, String idTheso, String forcedStatus) {
         String idConcept = resolveConceptId(conceptResource);
         rememberOriginalUriIfFirst(conceptResource);

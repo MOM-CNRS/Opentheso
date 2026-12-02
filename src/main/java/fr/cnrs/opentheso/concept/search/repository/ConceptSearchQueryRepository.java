@@ -122,31 +122,59 @@ public class ConceptSearchQueryRepository {
                 .getResultList();
     }
 
+    /**
+     * Recherche « def: » : seulement dans les définitions. Chaque mot doit s'y trouver, dans n'importe quel
+     * ordre, sans tenir compte des majuscules ni des accents.
+     */
+    @SuppressWarnings("unchecked")
     public List<Object[]> searchNotes(String value, String lang, String thesaurusId) {
-        return em.createNativeQuery("""
+        List<String> words = definitionWords(value);
+        if (words.isEmpty()) {
+            return Collections.emptyList();
+        }
+        StringBuilder sql = new StringBuilder("""
             SELECT c.id_concept, t.lexical_value, t.id_term, c.status
             FROM concept c
             JOIN preferred_term pt ON c.id_concept = pt.id_concept AND c.id_thesaurus = pt.id_thesaurus
             JOIN term t ON pt.id_term = t.id_term AND pt.id_thesaurus = t.id_thesaurus
             JOIN note n ON c.id_concept = n.identifier AND c.id_thesaurus = n.id_thesaurus AND n.lang = t.lang
-            WHERE (:lang IS NULL OR n.lang = :lang)
+            WHERE n.notetypecode = 'definition'
+              AND (:lang IS NULL OR n.lang = :lang)
               AND c.id_thesaurus = :thesaurusId
-              AND (
-                  unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT(:value, '%')))
-                  OR unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT('% ', :value, '%')))
-                  OR unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT('%-', :value, '%')))
-                  OR unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT('%_', :value, '%')))
-                  OR unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT('%;', :value, '%')))
-                  OR unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT('%:', :value, '%')))
-                  OR unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT('%''', :value, '%')))
-                  OR unaccent(lower(n.lexicalvalue)) LIKE unaccent(lower(CONCAT('%"', :value, '%')))
-              )
-            LIMIT 50
-            """)
-                .setParameter(NativeQueryParams.VALUE, value)
+            """);
+        appendWordFilters(sql, words.size());
+        sql.append(" LIMIT 50");
+        var query = em.createNativeQuery(sql.toString())
                 .setParameter("lang", lang)
-                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
-                .getResultList();
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId);
+        bindWords(query, words);
+        return query.getResultList();
+    }
+
+    private static List<String> definitionWords(String value) {
+        if (StringUtils.isBlank(value)) {
+            return Collections.emptyList();
+        }
+        List<String> words = new ArrayList<>();
+        for (String word : value.trim().split("\\s+")) {
+            if (!word.isBlank() && words.size() < 6) {
+                words.add(word);
+            }
+        }
+        return words;
+    }
+
+    private static void appendWordFilters(StringBuilder sql, int count) {
+        for (int i = 0; i < count; i++) {
+            sql.append(" AND f_unaccent(lower(n.lexicalvalue)) LIKE '%' || f_unaccent(lower(:word")
+                    .append(i).append(")) || '%'");
+        }
+    }
+
+    private static void bindWords(jakarta.persistence.Query query, List<String> words) {
+        for (int i = 0; i < words.size(); i++) {
+            query.setParameter("word" + i, words.get(i));
+        }
     }
 
     public List<Object[]> searchPreferredTermsFullText(
@@ -439,32 +467,29 @@ public class ConceptSearchQueryRepository {
                 .getResultList();
     }
 
+    /** Clause « def: » d'une recherche combinée : seulement dans les définitions, tous les mots. */
+    @SuppressWarnings("unchecked")
     public List<String> findConceptIdsFromNotes(String thesaurusId, String lang, String rawValue) {
-        if (StringUtils.isBlank(rawValue)) {
+        List<String> words = definitionWords(rawValue);
+        if (words.isEmpty()) {
             return Collections.emptyList();
         }
-        String[] words = rawValue.trim().split("\\s+");
         StringBuilder sql = new StringBuilder("""
             SELECT DISTINCT pt.id_concept
             FROM note n
             JOIN preferred_term pt ON pt.id_concept = n.identifier AND pt.id_thesaurus = n.id_thesaurus
             JOIN concept c ON c.id_concept = pt.id_concept AND c.id_thesaurus = pt.id_thesaurus
             WHERE n.id_thesaurus = :thesaurusId
+              AND n.notetypecode = 'definition'
               AND (:lang IS NULL OR n.lang = :lang)
               AND c.status != 'CA'
             """);
-        List<String> params = new ArrayList<>();
-        for (int i = 0; i < words.length && i < 4; i++) {
-            sql.append(" AND f_unaccent(lower(n.lexicalvalue)) LIKE :word").append(i);
-            params.add("%" + words[i] + "%");
-        }
+        appendWordFilters(sql, words.size());
         sql.append(" LIMIT 50");
         var query = em.createNativeQuery(sql.toString())
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
                 .setParameter("lang", lang);
-        for (int i = 0; i < params.size(); i++) {
-            query.setParameter("word" + i, params.get(i));
-        }
+        bindWords(query, words);
         return query.getResultList();
     }
 
@@ -480,14 +505,16 @@ public class ConceptSearchQueryRepository {
                 .getResultList();
     }
 
+    /** Concepts ayant plusieurs termes génériques, quel que soit leur type (BT, BTG, BTP, BTI). */
     public List<String> findPolyhierarchyConceptIds(String thesaurusId) {
         return em.createNativeQuery("""
             SELECT id_concept1
             FROM hierarchical_relationship
-            WHERE role = 'BT'
+            WHERE role IN ('BT', 'BTG', 'BTP', 'BTI')
               AND id_thesaurus = :thesaurusId
             GROUP BY id_concept1
-            HAVING COUNT(id_concept1) > 1
+            HAVING COUNT(DISTINCT id_concept2) > 1
+            ORDER BY id_concept1
             LIMIT 200
             """)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)

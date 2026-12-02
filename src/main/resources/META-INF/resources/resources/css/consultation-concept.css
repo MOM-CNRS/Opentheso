@@ -108,6 +108,15 @@
 .cv-status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
   color:var(--candidat-ink);background:var(--candidat-bg);padding:3px 9px;border-radius:var(--r-sm)}
 .cv-corpus{margin-top:12px}
+/* Fiche collection / facette : icône devant le titre (la même que dans le bloc Appartenance et l'arbre),
+   badge de la même teinte que l'icône. */
+.cv-kind-ico{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;align-self:center}
+.cv-kind-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cv-kind-ico.is-coll{color:var(--accent);background:var(--accent-soft)}
+.cv-kind-ico.is-facet{color:var(--se-danger,#b5341f);background:color-mix(in srgb,var(--se-danger,#b5341f) 11%,transparent)}
+.cv-status.is-collection{color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.cv-status.is-facet{color:var(--se-danger,#b5341f);background:color-mix(in srgb,var(--se-danger,#b5341f) 10%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--se-danger,#b5341f) 24%,transparent)}
 .cblock.is-editing{box-shadow:0 0 0 2px var(--accent-line);transition:box-shadow .28s ease;z-index:3}
 .cblock-edit-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
 .cblock .cblock-body.is-enter{
@@ -155,7 +164,12 @@
   display:grid;place-items:center;width:26px;height:26px;margin:0;padding:0;flex:0 0 auto;
   border:1px solid var(--line);background:var(--surface);color:var(--ink-3);border-radius:4px;cursor:pointer
 }
-#viewLive .cv-head-uri{flex-wrap:wrap}
+#viewLive .cv-head-uri{flex-wrap:wrap;row-gap:2px}
+/* En-tête compact : le menu d'actions n'hérite pas de la marge de la barre d'actions, il s'aligne sur le titre
+   comme le bouton « Tout replier / déplier ». */
+#viewLive .cv-pref .cv-actions{margin-bottom:0;align-self:center}
+#viewLive .cv-pref .cv-fold-all{width:32px;height:26px}
+#viewLive .cv-pref .cv-fold-all + .cv-actions{margin-left:4px}
 #viewLive .cv-head-modified{margin-left:8px;font-size:12.5px;color:var(--ink-3)}
 #viewLive .copy-btn{display:inline-grid;place-items:center}
 #viewLive .copy-btn svg{
@@ -163,6 +177,9 @@
   stroke-linecap:round;stroke-linejoin:round;display:block
 }
 #viewLive [data-card-id="identifiants"] .cv-id-copy svg{width:14px;height:14px}
+/* Bouton « copier l’identifiant interne » : icône carte « ID », plus large que l’icône de copie pour rester lisible */
+#viewLive .cv-head-uri .copy-btn-id{width:30px;height:26px}
+#viewLive .cv-head-uri .copy-btn-id svg{width:22px;height:22px;stroke-width:1.8}
 #viewLive [data-card-id="identifiants"] .cv-id-copy:hover,
 #viewLive [data-card-id="identifiants"] .cv-id-copy.is-copied{
   color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)
@@ -273,6 +290,30 @@ button.align-del svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke
 .align-edit-one:hover{background:var(--accent-soft);color:var(--accent)}
 .align-edit-one svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .align-edit-one + button.align-del{margin-left:0}
+/* Recherche d'alignement : terme modifiable + variantes */
+.align-q{display:flex;flex-direction:column;gap:7px;margin:2px 0 10px}
+.align-q.is-off{display:none}
+.align-q-row{display:flex;gap:8px;align-items:center}
+.align-q-in{flex:1 1 auto;min-width:0}
+.align-q-go{flex:none;display:inline-flex;align-items:center;gap:5px}
+.align-q-go svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.align-q-sugg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px}
+.align-q-sugg-l{color:var(--ink-4);font-weight:600}
+a.align-q-chip{padding:3px 10px;border-radius:var(--r-full);border:1px dashed var(--accent-line);color:var(--accent);
+  font-weight:600;text-decoration:none;line-height:1.3;transition:.12s}
+a.align-q-chip:hover{background:var(--accent-soft);border-style:solid}
+.align-auto.is-searching .align-q-go,.align-auto.is-searching a.align-q-chip{opacity:.55;pointer-events:none}
+/* Lecture : enrichir depuis un alignement Wikidata */
+.align-enrich{margin-left:auto;width:28px;height:28px;border-radius:var(--r-sm);display:inline-flex;
+  align-items:center;justify-content:center;color:var(--accent);flex:none}
+.align-enrich:hover{background:var(--accent-soft)}
+.align-enrich svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.align-enrich + .align-edit-one,.align-enrich + button.align-del{margin-left:0}
+a.ari-enrich{display:inline-flex;align-items:center;gap:4px;flex:none;white-space:nowrap;font-size:12px;font-weight:600;
+  line-height:1;color:var(--accent);background:transparent;border:1px dashed var(--accent-line);border-radius:var(--r-full);
+  padding:5px 11px 5px 8px;text-decoration:none;transition:.12s}
+a.ari-enrich:hover{background:var(--accent-soft);border-style:solid}
+a.ari-enrich svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* Alignement automatique */
 .align-auto-actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;align-items:center}
@@ -967,6 +1008,11 @@ a.ari-add svg,button.ari-add svg{width:13px;height:13px;stroke:currentColor;fill
   content:"";position:absolute;inset-inline-start:7px;top:27px;bottom:0;width:4px;background:var(--surface)}
 #viewLive [data-card-id="relations"] .rel-mid{display:grid;grid-template-columns:minmax(210px,240px) minmax(0,1fr);gap:12px;align-items:center}
 #viewLive [data-card-id="relations"] .rel-self{font-size:15px;font-weight:700;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+/* Libellé long : tronqué sur 2 lignes (texte complet au survol, attribut title) ; place réservée
+   à droite pour la flèche ↔ des TA, qui déborde sur cette colonne. */
+#viewLive [data-card-id="relations"] .rel-self-l{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+#viewLive [data-card-id="relations"]:not(.is-editing) .rel-mid:has(.crow-rt) .rel-self{padding-inline-end:28px}
 #viewLive [data-card-id="relations"] .rel-mid .rel-self::before{top:calc(50% - 7px);height:14px;width:14px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--surface)}
 #viewLive [data-card-id="relations"] .rel-mid .crow-rt{position:relative;display:flex;flex-direction:column;gap:7px;align-items:stretch;border:0;padding:0}
 #viewLive [data-card-id="relations"] .rel-mid .crow-rt::before{
@@ -983,6 +1029,8 @@ a.ari-add svg,button.ari-add svg{width:13px;height:13px;stroke:currentColor;fill
 @media (max-width:760px){
   #viewLive [data-card-id="relations"] .rel-mid{grid-template-columns:minmax(0,1fr);gap:8px}
   #viewLive [data-card-id="relations"]:not(.is-editing) .rel-self::before{top:13px}
+  /* Une seule colonne : la flèche passe sous le libellé, plus besoin de lui réserver de place. */
+  #viewLive [data-card-id="relations"]:not(.is-editing) .rel-mid:has(.crow-rt) .rel-self{padding-inline-end:0}
   #viewLive [data-card-id="relations"] .crow-rel{grid-template-columns:minmax(0,1fr);gap:7px}
   #viewLive [data-card-id="relations"] .rel-mid .crow-rt{padding-inline-start:26px}
   #viewLive [data-card-id="relations"] .rel-mid .crow-rt::before{inset-inline-start:0;width:20px;top:10px;font-size:18px}
@@ -1062,3 +1110,103 @@ a.ari-add svg,button.ari-add svg{width:13px;height:13px;stroke:currentColor;fill
 .chg-dialog-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chg-dialog-gap{flex:1}
 .chg-filters input[data-f="concept"]{min-width:78px}
+
+/* Ressources externes : image inaccessible (galerie) */
+.img-gallery-stage{position:relative}
+.img-gallery-main img.is-broken{visibility:hidden}
+.img-gallery-broken{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:16px 56px;text-align:center;color:var(--ink-3);pointer-events:none}
+.img-gallery-broken[hidden]{display:none}
+.img-gallery-broken svg{width:34px;height:34px;stroke:var(--danger);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.img-gallery-broken strong{font-size:14px;color:var(--ink)}
+.img-gallery-broken a{pointer-events:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);word-break:break-all;max-width:100%}
+.img-gallery-broken a:hover{color:var(--accent)}
+.img-gallery-thumb{position:relative}
+.img-gallery-thumb.is-broken{border-color:var(--danger);background:rgba(181,52,31,.06)}
+.img-gallery-thumb.is-broken img{visibility:hidden}
+.img-gallery-thumb.is-broken::after{content:"!";position:absolute;inset:0;display:grid;place-items:center;
+  font:700 15px/1 var(--sans);color:var(--danger)}
+/* Ressources externes : cartes d'image en édition (numéro, état, image en cours) */
+.media-edit-img-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:18px}
+.media-edit-img-n{white-space:nowrap;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-4)}
+.media-edit-img-state{text-align:right;font-size:12px;font-weight:600;color:var(--danger)}
+.media-edit-img-state:empty{display:none}
+.media-edit-card.media-edit-img{transition:border-color .15s,box-shadow .15s}
+.media-edit-card.media-edit-img:focus-within,
+.media-edit-card.media-edit-img.is-current{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.media-edit-card.media-edit-img:focus-within .media-edit-img-n,
+.media-edit-card.media-edit-img.is-current .media-edit-img-n{color:var(--accent)}
+.media-edit-card.media-edit-img.is-broken{border-color:var(--danger)}
+.media-edit-card.media-edit-img.is-broken .draft-img-preview{display:grid!important;place-items:center;min-height:90px;
+  background:rgba(181,52,31,.05);border-radius:var(--r-sm)}
+.media-edit-card.media-edit-img.is-broken .draft-img-preview img{display:none}
+.media-edit-card.media-edit-img.is-broken .draft-img-preview::after{content:"Aperçu impossible";font-size:12.5px;color:var(--danger)}
+/* Nom / auteur / copyright : passent à la ligne quand la carte est étroite au lieu de déborder */
+#viewLive .cblock .media-edit-img-meta{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+#viewLive .cblock.is-editing .media-edit-img-meta .st-input{min-width:0;width:100%;flex:none}
+
+/* Appartenance : icône devant Facettes (couches, comme dans l'arbre) et Collections (dossier) */
+.belong-ico{flex:0 0 auto;display:grid;place-items:center;width:18px;height:18px;margin-right:-3px}
+.belong-ico svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.belong-ico.is-facet{color:var(--se-danger,#b5341f)}
+.belong-ico.is-coll{color:var(--accent)}
+
+/* Traductions, édition par champ : un crayon au bout du libellé et des alternatifs, comme le bloc Libellés */
+#viewLive [data-card-id="traductions"] .tr-alts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-style:normal}
+#viewLive [data-card-id="traductions"] .tr-alts-lbl{margin-right:2px}
+#viewLive [data-card-id="traductions"] .tr-gear{margin-left:auto;flex:0 0 auto}
+#viewLive [data-card-id="traductions"] .tr-block.is-editing{padding:10px 12px;margin:2px -12px;border-radius:var(--r-md,8px);
+  box-shadow:0 0 0 2px var(--accent-line);background:var(--surface)}
+#viewLive [data-card-id="traductions"] .tr-field-edit .st-input{flex:1 1 240px;min-width:180px}
+#viewLive [data-card-id="traductions"] .tr-alts.tr-field-edit{margin-left:0;flex-direction:column;align-items:stretch;gap:6px}
+#viewLive [data-card-id="traductions"] .tr-alts.tr-field-edit .term-tags{width:100%}
+#viewLive [data-card-id="traductions"] .tr-block .cblock-edit-foot{margin-top:10px;padding-top:10px}
+
+/* Coordonnées GPS en édition : type de géométrie, copie / dépôt, norme et contrôle des valeurs */
+#viewLive .gps-map.is-edit .gps-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+#viewLive .gps-tools-sp{flex:1 1 auto}
+#viewLive .gps-tools-hint{font-size:12.5px;color:var(--ink-3)}
+#viewLive .gps-seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-sm,6px);overflow:hidden}
+#viewLive .gps-seg-btn{padding:5px 12px;font-size:13px;background:var(--surface);color:var(--ink-2);border:0;cursor:pointer}
+#viewLive .gps-seg-btn + .gps-seg-btn{border-left:1px solid var(--line)}
+#viewLive .gps-seg-btn.is-on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+#viewLive .gps-tools-fmt .st-input{min-width:0;flex:none;width:auto;padding:4px 8px;font-size:13px}
+#viewLive .gps-tools-fmt .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+#viewLive .gps-drop{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}
+#viewLive .gps-drop textarea{width:100%;min-height:70px;font-size:12.5px;resize:vertical}
+#viewLive .gps-drop-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#viewLive .gps-drop-note{flex:1 1 220px;font-size:12px;color:var(--ink-3)}
+#viewLive .gps-msg{margin:2px 0 8px;font-size:12.5px;color:var(--se-danger,#b5341f);overflow-wrap:anywhere}
+#viewLive .gps-msg.is-ok{color:var(--accent)}
+#viewLive .gps-edit-head{display:grid;grid-template-columns:34px 1fr 1fr 28px;gap:8px;font-size:12px;font-weight:600;
+  color:var(--ink-4);margin:4px 0 2px}
+/* Le CSS d'affichage ne doit pas rouvrir ce que hidden ferme (zone de dépôt, bouton de fermeture, message) */
+#viewLive .gps-map.is-edit [hidden]{display:none!important}
+#viewLive .gps-edit-head span:first-child{text-align:center}
+#viewLive .gps-edit-coord.is-invalid{border-color:var(--se-danger,#b5341f);box-shadow:0 0 0 2px color-mix(in srgb,var(--se-danger,#b5341f) 18%,transparent)}
+#viewLive .gps-norm{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--ink-3)}
+
+/* GPS multi-parties : en-tête de chaque partie (ligne, polygone, groupe de points) dans la liste des points */
+#viewLive .gps-map-pts .gps-part-head{list-style:none;display:flex;align-items:center;gap:6px;margin:10px 0 2px;
+  font-size:12px;font-weight:600;color:var(--ink-3)}
+#viewLive .gps-map-pts .gps-part-head:first-child{margin-top:2px}
+#viewLive .gps-part-head.is-edit{border-top:1px solid var(--line-2);padding-top:8px}
+#viewLive .gps-part-pick{display:inline-flex;align-items:center;gap:8px;padding:3px 10px;border:1px solid var(--line);
+  border-radius:999px;background:var(--surface);color:var(--ink-2);font:inherit;font-weight:600;cursor:pointer}
+#viewLive .gps-part-pick:hover{border-color:var(--accent);color:var(--accent)}
+#viewLive .gps-part-head.is-on .gps-part-pick{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+#viewLive .gps-part-n{font-weight:500;color:var(--ink-3)}
+#viewLive .gps-edit-row.is-closing .gps-pt-n{opacity:.7}
+#viewLive .gps-edit-row.is-closing .gps-edit-coord{color:var(--ink-3)}
+.gps-pin.is-dim .gps-pin-n{opacity:.55;transform:scale(.85)}
+
+/* GPS en lecture : coordonnées en texte d'échange (WKT GeoSPARQL ou GeoJSON) au lieu de la liste latitude / longitude */
+#viewLive #cvGpsMap .gps-map-pts[hidden]{display:none!important}
+#viewLive .gps-geo{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#viewLive .gps-geo-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#viewLive .gps-geo-bar .gps-tools-fmt .st-input{min-width:0;flex:none;width:auto;padding:4px 8px;font-size:13px}
+#viewLive .gps-geo-bar .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+#viewLive .gps-geo-text{margin:0;padding:8px 10px;max-height:96px;overflow:auto;font-size:12px;line-height:1.5;
+  white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--line-2);
+  border-radius:var(--r-sm,6px);color:var(--ink-2)}
+#viewLive .gps-geo-note{margin:0;font-size:11.5px;color:var(--ink-4)}

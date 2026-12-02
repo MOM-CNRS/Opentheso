@@ -1,5 +1,9 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.concept.write.model.command.UpsertNoteCommand;
+
+import fr.cnrs.opentheso.concept.write.service.ConceptNoteMutationService;
+
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.session.ConceptNavigationSupport;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
@@ -59,6 +63,7 @@ public class ConceptLifecycleEditorBean implements Serializable {
     private final transient BranchConceptSupport branchConceptSupport;
     private final transient LocaleBean localeBean;
     private final transient ThesaurusViewBean thesaurusViewBean;
+    private final transient ConceptNoteMutationService conceptNoteMutationService;
 
     private final DialogRunState createRun = new DialogRunState();
     private final DialogRunState deleteRun = new DialogRunState();
@@ -471,10 +476,32 @@ public class ConceptLifecycleEditorBean implements Serializable {
         }
         conceptNavigationSupport.invalidateConceptTree();
         thesaurusViewBean.reloadTree();
+        thesaurusViewBean.refreshConceptCount();
         if (StringUtils.isNotBlank(lastCreatedId)) {
             thesaurusViewBean.setRevealId(lastCreatedId);
             thesaurusViewBean.revealInTree();
         }
+    }
+
+    /**
+     * Définition saisie dans le formulaire de création : enregistrée comme note « definition » du nouveau concept,
+     * dans la langue de travail, par le même service que le bloc Notes (donc tracée au journal).
+     * Le concept est déjà créé : un échec ici est signalé sans l'annuler.
+     */
+    void saveDraftDefinition(String conceptId, Integer userId) {
+        String value = StringUtils.trimToEmpty(definition);
+        if (value.isEmpty() || StringUtils.isBlank(conceptId) || userId == null) {
+            return;
+        }
+        MutationResult saved = conceptNoteMutationService.upsertNote(new UpsertNoteCommand(
+                thesaurusContext.resolveThesaurusId(), conceptId, thesaurusContext.resolveWorkLanguage(),
+                "definition", value, "", userId, StringUtils.defaultString(userSession.getCurrentUsername())));
+        if (saved == null || !saved.success()) {
+            createRun.setErrorMessage(msg("concept.addDefinitionFailed",
+                    "Concept créé, mais sa définition n'a pas pu être enregistrée"));
+            return;
+        }
+        definition = "";
     }
 
     private void beginCreateSession() {
@@ -575,6 +602,7 @@ public class ConceptLifecycleEditorBean implements Serializable {
             return false;
         }
         deletedCount = Math.max(deleteBranchCount, 1);
+        thesaurusViewBean.refreshConceptCount();
         deleteRun.succeed(deletedCount == 1
                 ? msg("concept.deleteOne", "1 concept supprimé")
                 : msg("concept.deleteMany", "{0} concepts supprimés", deletedCount));
@@ -717,6 +745,7 @@ public class ConceptLifecycleEditorBean implements Serializable {
         createdCount++;
         createdLabels.add(lastCreatedLabel);
         createRun.flash(msg("concept.addCreated", "Concept « {0} » créé", lastCreatedLabel));
+        saveDraftDefinition(lastCreatedId, userId);
         preferredLabel = "";
         notation = "";
         customConceptId = "";
@@ -773,6 +802,7 @@ public class ConceptLifecycleEditorBean implements Serializable {
         createdCount++;
         createdLabels.add(lastCreatedLabel);
         createRun.flash(msg("concept.addCreated", "Concept « {0} » créé", lastCreatedLabel));
+        saveDraftDefinition(lastCreatedId, userId);
         preferredLabel = "";
         notation = "";
         customConceptId = "";

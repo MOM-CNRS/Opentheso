@@ -10,22 +10,49 @@ public final class GpsTextParser {
     private GpsTextParser() {
     }
 
+    /**
+     * Groupes {@code (lat lng, lat lng)}. Un groupe précédé d'une forme ({@code points}, {@code line},
+     * {@code polygon}) devient une partie à part entière, avec cette forme ; sans forme, tous les points vont
+     * dans la partie 0 sans forme (donnée historique).
+     */
     public static List<Gps> parseGroupedCoordinates(String gpsValue, String thesaurusId, String conceptId) {
         List<Gps> gpsList = new ArrayList<>();
         if (gpsValue == null || gpsValue.isBlank()) {
             return gpsList;
         }
         int from = 0;
+        int nextPart = 0;
         while (from < gpsValue.length()) {
             int close = nextGroupEnd(gpsValue, from);
             if (close < 0) {
                 break;
             }
             int open = gpsValue.indexOf('(', from);
+            String shape = shapeBefore(gpsValue.substring(from, open));
+            int part = shape == null ? 0 : nextPart++;
+            int start = gpsList.size();
             addCoordinatePairs(gpsValue.substring(open + 1, close), thesaurusId, conceptId, gpsList);
+            for (int i = start; i < gpsList.size(); i++) {
+                gpsList.get(i).setPart(part);
+                gpsList.get(i).setShape(shape);
+            }
             from = close + 1;
         }
         return gpsList;
+    }
+
+    /** Mot collé avant la parenthèse ({@code line(}) : la forme du groupe, ou null. */
+    private static String shapeBefore(String text) {
+        String trimmed = text.trim();
+        int start = trimmed.length();
+        while (start > 0 && Character.isLetter(trimmed.charAt(start - 1))) {
+            start--;
+        }
+        String word = trimmed.substring(start).toLowerCase(java.util.Locale.ROOT);
+        return switch (word) {
+            case "points", "point", "line", "polygon" -> fr.cnrs.opentheso.shared.geo.GpsShape.normalize(word);
+            default -> null;
+        };
     }
 
     /** @return closing ')' index of the next "(...)" group, or -1 when none remains */

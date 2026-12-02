@@ -634,7 +634,9 @@ function paintBadges() {
     const el = $("#" + id);
     if (!el) return;
     el.textContent = String(n);
-    el.hidden = n === 0;
+    // Sur le bouton de la vue courante, le nombre ne concerne que la vue Recherche ;
+    // dans le menu, il reste à côté de « Recherche » pour signaler les résultats à revoir.
+    el.hidden = n === 0 || (id === "viewPickBadge" && state.view !== "recherche");
   });
 }
 
@@ -655,7 +657,12 @@ function setView(view) {
     return;
   }
   if (!IS_CONSULT && view !== "arbo" && view !== "hyper" && view !== "recherche") {
-    go("thesaurus/consultation.xhtml?view=" + encodeURIComponent(view));
+    // Le concept affiché suit le changement de page : sinon, au retour sur l'arborescence, il est perdu.
+    const cid = state.conceptId || "";
+    const ls = liveDetailState();
+    const kind = SCREEN === "graphe" ? graphConceptKind() : (ls && ls.getAttribute("data-kind")) || "";
+    go("thesaurus/consultation.xhtml?view=" + encodeURIComponent(view)
+        + (cid ? "&id=" + encodeURIComponent(cid) + (kind === "facet" ? "&type=facet" : "") : ""));
     return;
   }
   if (!IS_CONSULT && view === "arbo" && !$("#viewHome")) {
@@ -709,6 +716,33 @@ function findTreeNodeById(id) {
   return fallback;
 }
 
+/* Arbre : un concept hors de la zone visible est amené en haut, avec une ligne de contexte au-dessus
+   (son parent le plus souvent). Un concept déjà visible ne bouge pas, pour ne pas faire sauter l'arbre au clic. */
+function scrollTreeRowIntoView(row, instant) {
+  if (!row || !row.isConnected) return;
+  const reduce = typeof prefersReducedMotion === "function" && prefersReducedMotion();
+  const behavior = reduce || instant ? "auto" : "smooth";
+  if (state.view === "hyper") {
+    row.scrollIntoView({ block: "center", behavior });
+    return;
+  }
+  let box = row.parentElement;
+  while (box && box !== document.body) {
+    const oy = getComputedStyle(box).overflowY;
+    if ((oy === "auto" || oy === "scroll") && box.scrollHeight > box.clientHeight) break;
+    box = box.parentElement;
+  }
+  if (!box || box === document.body) {
+    row.scrollIntoView({ block: "nearest", behavior });
+    return;
+  }
+  const view = box.getBoundingClientRect();
+  const r = row.getBoundingClientRect();
+  if (r.top >= view.top && r.bottom <= view.bottom) return;
+  const target = box.scrollTop + (r.top - view.top) - r.height;
+  box.scrollTo({ top: Math.max(0, target), behavior });
+}
+
 function highlightConcept(id) {
   $$(".tn-row.is-active").forEach(r => r.classList.remove("is-active"));
   $$("#panelTable tr.is-active").forEach(r => r.classList.remove("is-active"));
@@ -721,11 +755,12 @@ function highlightConcept(id) {
     const row = tn.querySelector(".tn-row");
     if (row) {
       row.classList.add("is-active");
-      const reduce = typeof prefersReducedMotion === "function" && prefersReducedMotion();
-      row.scrollIntoView({
-        block: state.view === "hyper" ? "center" : "nearest",
-        behavior: reduce ? "auto" : "smooth"
-      });
+      // Après l'ouverture des parents (plus bas), pour mesurer la ligne à sa place définitive.
+      requestAnimationFrame(() => scrollTreeRowIntoView(row));
+      // L'arbre peut encore grandir juste après (chargement, filtre de statut) : on revérifie.
+      [400, 1000].forEach(ms => setTimeout(() => {
+        if (row.classList.contains("is-active")) scrollTreeRowIntoView(row, true);
+      }, ms));
     }
     if (tn.closest("#panelCollectionTree") || tn.closest("[data-status-forest]")) {
       let walk = previousTreeParent(tn);

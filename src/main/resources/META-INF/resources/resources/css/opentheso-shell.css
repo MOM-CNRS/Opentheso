@@ -248,9 +248,8 @@ body.is-export-lock #bulkSel{
   width:100%;
   margin:-4px 0 0
 }
-#viewLive .cv-head{margin-bottom:22px}
+#viewLive .cv-head{margin-bottom:14px}
 .preview-open-form{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);pointer-events:none}
-.cv-status.is-facet{color:#3d5a80;background:rgba(61,90,128,.12)}
 #viewLive .cv.is-facet .cv-facet-foot{
   display:flex;justify-content:flex-end;margin-top:18px;padding:6px 0 2px
 }

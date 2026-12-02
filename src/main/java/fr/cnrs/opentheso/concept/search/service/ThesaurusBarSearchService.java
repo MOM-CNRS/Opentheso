@@ -98,6 +98,15 @@ public class ThesaurusBarSearchService {
         return new ThesaurusBarSearchResponse("", "PROGRAMMED", kind.trim().toLowerCase(Locale.ROOT), results.size(), hits);
     }
 
+    /**
+     * Aperçu pour la recherche dans toute l'instance : premiers résultats et total, sans journaliser
+     * de statistique par thésaurus, en mode visiteur (comme un thésaurus public consulté sans compte).
+     */
+    @Transactional(readOnly = true)
+    public ThesaurusBarSearchResponse preview(String thesaurusId, String lang, String query, int limit) {
+        return page(thesaurusId, lang, query, ConceptSearchMode.FULL_TEXT, 0, limit, true, true);
+    }
+
     private ThesaurusBarSearchResponse page(
             String thesaurusId,
             String lang,
@@ -105,6 +114,19 @@ public class ThesaurusBarSearchService {
             ConceptSearchMode mode,
             int offset,
             int limit
+    ) {
+        return page(thesaurusId, lang, query, mode, offset, limit, !authenticatedUserSource.isLoggedIn(), false);
+    }
+
+    private ThesaurusBarSearchResponse page(
+            String thesaurusId,
+            String lang,
+            String query,
+            ConceptSearchMode mode,
+            int offset,
+            int limit,
+            boolean anonymous,
+            boolean distinctConcepts
     ) {
         ConceptSearchMode active = mode == null ? ConceptSearchMode.FULL_TEXT : mode;
         String trimmed = StringUtils.trimToEmpty(query);
@@ -120,8 +142,17 @@ public class ThesaurusBarSearchService {
                 active,
                 thesaurusId,
                 resolved,
-                !authenticatedUserSource.isLoggedIn()
+                anonymous
         );
+        if (distinctConcepts) {
+            // Toutes langues : un concept trouvé dans plusieurs langues ne compte qu'une fois.
+            Map<String, ConceptSearchSuggestion> byConcept = new LinkedHashMap<>();
+            for (ConceptSearchSuggestion suggestion : all) {
+                String key = StringUtils.defaultIfBlank(suggestion.conceptId(), String.valueOf(byConcept.size()));
+                byConcept.putIfAbsent(key, suggestion);
+            }
+            all = new ArrayList<>(byConcept.values());
+        }
         int from = Math.max(0, offset);
         int size = clamp(limit, DEFAULT_PAGE);
         int to = Math.min(all.size(), from + size);

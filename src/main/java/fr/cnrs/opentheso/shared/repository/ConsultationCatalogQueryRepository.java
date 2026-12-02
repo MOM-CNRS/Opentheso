@@ -223,12 +223,14 @@ public class ConsultationCatalogQueryRepository {
 
                         UNION ALL
 
-                        -- Créateur (ex. super-admin sans ligne user_role_*) : visible, mais pas « Mes thésaurus »
+                        -- Créateur : un super-admin qui crée ou importe un thésaurus (souvent sans projet, donc sans
+                        -- ligne user_role_*) en est le propriétaire et le retrouve dans « Mes thésaurus » ;
+                        -- un autre créateur reste visible sans y entrer (ses droits viennent de ses rôles)
                         SELECT
                             tl.id_thesaurus,
-                            2 AS id_role,
-                            false AS export_grant,
-                            false AS in_project
+                            CASE WHEN COALESCE(u.issuperadmin, false) THEN 1 ELSE 2 END AS id_role,
+                            COALESCE(u.issuperadmin, false) AS export_grant,
+                            COALESCE(u.issuperadmin, false) AS in_project
                         FROM thesaurus_label tl
                         JOIN users u ON LOWER(BTRIM(u.username)) = LOWER(BTRIM(tl.creator))
                         WHERE u.id_user = CAST(:userId AS integer)

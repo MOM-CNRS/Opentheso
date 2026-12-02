@@ -5,6 +5,7 @@ import fr.cnrs.opentheso.models.alignment.AlignementSource;
 import fr.cnrs.opentheso.concept.alignment.model.AlignmentProposition;
 import fr.cnrs.opentheso.concept.alignment.model.AlignmentSourceItem;
 import fr.cnrs.opentheso.concept.alignment.service.ConceptAlignmentAdminService;
+import fr.cnrs.opentheso.concept.alignment.support.SearchTermVariants;
 import fr.cnrs.opentheso.concept.model.ConceptAlignment;
 import fr.cnrs.opentheso.concept.model.ConceptAlignmentGroup;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
@@ -67,6 +68,8 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
     private String alignmentToDeleteId;
     private String mode = MODE_SEARCH;
     private String propositionToReplaceIndex;
+    /** Terme envoyé à la source (modifiable ; par défaut le libellé préféré). */
+    private String searchTerm = "";
 
     static final String MODE_SEARCH = "search";
     static final String MODE_COMPARE = "compare";
@@ -124,6 +127,7 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
         flashMessage = "";
         flashToken = "";
         propositionToReplaceIndex = "";
+        searchTerm = StringUtils.defaultString(detail.getSummary().getPreferredLabel());
         mode = nextMode;
         open = true;
         thesaurusViewBean.setFicheEditCard(FICHE_CARD);
@@ -139,6 +143,47 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
 
     public void cancel() {
         reset(false);
+    }
+
+    /** Relance la recherche sur la source courante avec le terme saisi. */
+    public void searchAgain() {
+        if (!isOpen()) {
+            return;
+        }
+        if (selectedSourceId <= 0) {
+            errorMessage = "Veuillez sélectionner une source !";
+            statusMessage = "";
+            return;
+        }
+        selectSource(selectedSourceId, true);
+    }
+
+    /** Recherche avec une variante proposée (ex. singulier). */
+    public void useVariant(String variant) {
+        if (StringUtils.isBlank(variant)) {
+            return;
+        }
+        searchTerm = variant.trim();
+        searchAgain();
+    }
+
+    /** Variantes du libellé préféré (singulier, sans qualificatif), plus le libellé d'origine si modifié. */
+    public List<String> getSearchVariants() {
+        ConceptDetail detail = thesaurusViewBean.getSelectedConcept();
+        if (detail == null || detail.getSummary() == null) {
+            return List.of();
+        }
+        String label = StringUtils.defaultString(detail.getSummary().getPreferredLabel());
+        List<String> variants = new ArrayList<>();
+        if (StringUtils.isNotBlank(label) && !Strings.CI.equals(label.trim(), StringUtils.trim(searchTerm))) {
+            variants.add(label.trim());
+        }
+        for (String v : SearchTermVariants.of(label, detail.getSummary().getLang())) {
+            if (!Strings.CI.equals(v, StringUtils.trim(searchTerm)) && !variants.contains(v)) {
+                variants.add(v);
+            }
+        }
+        return variants;
     }
 
     public void selectSource(int sourceId) {
@@ -189,11 +234,13 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
                     source
             ));
         } else {
+            String term = StringUtils.defaultIfBlank(StringUtils.normalizeSpace(searchTerm), label);
+            searchTerm = term;
             propositions = new ArrayList<>(conceptAlignmentAdminService.searchPropositionsForConcept(
                     thesaurusViewBean.getId(),
                     detail.getSummary().getLang(),
                     editingConceptId,
-                    label,
+                    term,
                     source
             ));
             markExisting();
@@ -436,6 +483,7 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
         statusMessage = "";
         mode = MODE_SEARCH;
         propositionToReplaceIndex = "";
+        searchTerm = "";
         if (!keepFlash) {
             flashMessage = "";
             flashToken = "";

@@ -80,6 +80,37 @@ class ModifyThesaurusServiceTest {
     }
 
     @Test
+    void changeSubject_rewritesLabelsAndReplacesTheDublinCoreSubject() {
+        var oldSubject = fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder()
+                .id(7L).idThesaurus("th3").name("subject").value("Archéo").build();
+        var creator = fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder()
+                .id(8L).idThesaurus("th3").name("creator").value("admin").build();
+        when(thesaurusDcTermRepository.findAllByIdThesaurus("th3")).thenReturn(java.util.List.of(oldSubject, creator));
+
+        service.changeSubject("th3", "  Archéologie  ", "fr");
+
+        org.mockito.Mockito.verify(toolboxThesaurusPersistence).updateSubject("th3", "Archéologie");
+        org.mockito.Mockito.verify(thesaurusDcTermRepository).deleteDcElementThesaurus(7, "th3");
+        org.mockito.Mockito.verify(thesaurusDcTermRepository, org.mockito.Mockito.never()).deleteDcElementThesaurus(8, "th3");
+        var saved = org.mockito.ArgumentCaptor.forClass(fr.cnrs.opentheso.entites.ThesaurusDcTerm.class);
+        org.mockito.Mockito.verify(thesaurusDcTermRepository).save(saved.capture());
+        org.junit.jupiter.api.Assertions.assertEquals("subject", saved.getValue().getName());
+        org.junit.jupiter.api.Assertions.assertEquals("Archéologie", saved.getValue().getValue());
+    }
+
+    @Test
+    void changeSubject_emptiedDomainRemovesTheDublinCoreSubject() {
+        when(thesaurusDcTermRepository.findAllByIdThesaurus("th3")).thenReturn(java.util.List.of(
+                fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder().id(7L).idThesaurus("th3").name("subject").value("Archéo").build()));
+
+        service.changeSubject("th3", " ", "fr");
+
+        org.mockito.Mockito.verify(toolboxThesaurusPersistence).updateSubject("th3", "");
+        org.mockito.Mockito.verify(thesaurusDcTermRepository).deleteDcElementThesaurus(7, "th3");
+        org.mockito.Mockito.verify(thesaurusDcTermRepository, org.mockito.Mockito.never()).save(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
     void changeIdentifier_renamesWhenTheNewIdIsFree() {
         when(thesaurusIdentifierPersistence.changeIdentifier("th60", "pactols")).thenReturn(true);
 

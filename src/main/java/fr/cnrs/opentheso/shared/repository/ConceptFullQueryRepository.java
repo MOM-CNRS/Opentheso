@@ -409,11 +409,11 @@ public class ConceptFullQueryRepository {
 
     public List<Object[]> findGpsPoints(String conceptId, String thesaurusId) {
         return em.createNativeQuery("""
-            SELECT g.latitude, g.longitude, COALESCE(g.position, 0)
+            SELECT g.latitude, g.longitude, COALESCE(g.position, 0), g.part, g.shape
             FROM gps g
             WHERE g.id_theso = :thesaurusId
               AND g.id_concept = :conceptId
-            ORDER BY g.position
+            ORDER BY g.part, g.position
             """)
                 .setParameter(NativeQueryParams.CONCEPT_ID, conceptId)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
@@ -906,8 +906,9 @@ public class ConceptFullQueryRepository {
                     WHERE a.internal_id_concept = :conceptId AND a.internal_id_thesaurus = :thesaurusId
                   ),
                   'gps', (
-                    SELECT COALESCE(jsonb_agg(jsonb_build_array(g.latitude, g.longitude, COALESCE(g.position, 0))
-                                              ORDER BY g.position), '[]'::jsonb)
+                    SELECT COALESCE(jsonb_agg(jsonb_build_array(g.latitude, g.longitude, COALESCE(g.position, 0),
+                                                                g.part, COALESCE(g.shape, ''))
+                                              ORDER BY g.part, g.position), '[]'::jsonb)
                     FROM gps g
                     WHERE g.id_theso = :thesaurusId AND g.id_concept = :conceptId
                   ),

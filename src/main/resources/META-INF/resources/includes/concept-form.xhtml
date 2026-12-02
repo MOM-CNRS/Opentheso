@@ -90,6 +90,13 @@
         <ui:fragment rendered="#{thesaurusViewBean.candidateSelected}"><span class="cv-status">#{localeBean.getMsg('concept.badge.candidate')}</span></ui:fragment>
         <ui:fragment rendered="#{thesaurusViewBean.rejectedSelected}"><span class="cv-status is-rej">#{localeBean.getMsg('concept.badge.rejected')}</span></ui:fragment>
         <ui:fragment rendered="#{thesaurusViewBean.selectedConceptDeprecated}"><span class="cv-status is-dep">#{localeBean.getMsg('concept.badge.deprecated')}</span></ui:fragment>
+        <ui:fragment rendered="#{not propositionSubmitBean.composing and not propositionBean.consultation}">
+          <button type="button" class="bo-btn ghost sm cv-fold-all" data-act="cblock-fold-all" aria-expanded="true"
+                  data-msg-fold-all="#{localeBean.getMsg('block.collapseAll')}"
+                  data-msg-unfold-all="#{localeBean.getMsg('block.expandAll')}"
+                  title="#{localeBean.getMsg('block.collapseAll')}"
+                  aria-label="#{localeBean.getMsg('block.collapseAll')}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 15 5-5 5 5"/><path d="m7 9 5-5 5 5"/></svg></button>
+        </ui:fragment>
         <ui:fragment rendered="#{(thesaurusViewBean.conceptActionsVisible
             or (thesaurusViewBean.suggestionEnabled
                 and thesaurusViewBean.conceptSelected
@@ -120,6 +127,12 @@
                   data-act="copy"
                   data-copy="#{thesaurusViewBean.conceptUri}"
                   data-msg="#{localeBean.getMsg('concept.headUri.copied')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg></button>
+          <button type="button" class="copy-btn copy-btn-id"
+                  title="#{localeBean.getMsg('concept.headId.copy')} : #{thesaurusViewBean.selectedConcept.summary.conceptId}"
+                  aria-label="#{localeBean.getMsg('concept.headId.copy')}"
+                  data-act="copy"
+                  data-copy="#{thesaurusViewBean.selectedConcept.summary.conceptId}"
+                  data-msg="#{localeBean.getMsg('concept.headId.copied')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6"/><path d="M11 9h1.5a3 3 0 0 1 0 6H11z"/></svg></button>
         </ui:fragment>
         <ui:fragment rendered="#{empty thesaurusViewBean.conceptUri}">
           <span class="is-mono">#{thesaurusViewBean.selectedConcept.summary.conceptId}</span>
@@ -151,9 +164,9 @@
     <div class="cv-blocks">
       <ui:include src="/includes/candidate-governance.xhtml"/>
       <section class="cblock#{conceptLabelBlockEditorBean.editing ? ' is-editing' : ''}" data-card-id="contexte">
-        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></svg></span><span class="cblock-title">Libellés</span><div class="cblock-tools"><h:commandLink id="labelEditStart"  styleClass="cblock-gear" title="#{localeBean.getMsg('edit')}" rendered="#{conceptLabelBlockEditorBean.editable and not conceptLabelBlockEditorBean.editing}" action="#{conceptLabelBlockEditorBean.startEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></svg></span><span class="cblock-title">Libellés</span><div class="cblock-tools"><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
         <div class="cblock-body">
-          <ui:fragment rendered="#{conceptLabelBlockEditorBean.editing}">
+          <ui:fragment rendered="#{conceptLabelBlockEditorBean.isFieldEditing('pref')}">
           <div class="crow cblock-edit-row">
             <div class="crow-lbl">Préférentiel</div>
             <div class="crow-val">
@@ -163,6 +176,33 @@
               <span class="val-lang">(#{thesaurusViewBean.selectedConcept.summary.lang})</span>
             </div>
           </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{not conceptLabelBlockEditorBean.isFieldEditing('pref')}">
+          <div class="crow">
+            <div class="crow-lbl">Préférentiel<h:commandLink id="labelPrefEditStart" styleClass="cblock-gear" title="Modifier le libellé préférentiel" pt:aria-label="Modifier le libellé préférentiel" rendered="#{conceptLabelBlockEditorBean.editable and not conceptLabelBlockEditorBean.editing and not conceptLabelBlockEditorBean.branchEditing}" action="#{conceptLabelBlockEditorBean.startEditingField('pref')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
+            <div class="crow-val">
+              <span class="val-strong#{thesaurusViewBean.preferredLabelFromSource ? ' cv-source' : ''}"
+                    title="#{thesaurusViewBean.preferredLabelFromSource ? localeBean.getMsg('concept.label.source').concat(' · ').concat(thesaurusViewBean.sourceLanguageName) : ''}">#{thesaurusViewBean.dash(thesaurusViewBean.displayedPreferredLabel)}</span>
+              <span class="val-lang#{thesaurusViewBean.preferredLabelFromSource ? ' cv-source' : ''}">(#{thesaurusViewBean.preferredLabelFromSource ? thesaurusViewBean.sourceLanguageCode : thesaurusViewBean.selectedConcept.summary.lang})</span>
+              <button type="button" class="copy-btn" title="Copier"
+                      data-act="copy"
+                      data-copy="#{thesaurusViewBean.displayedPreferredLabel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg></button>
+            </div>
+          </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.replaces}">
+          <div class="crow">
+            <div class="crow-lbl">#{localeBean.getMsg('rightbody.concept.replace')}</div>
+            <div class="crow-val">
+              <div class="rel-items">
+                <ui:repeat value="#{thesaurusViewBean.selectedConcept.replaces}" var="rel">
+                  <button type="button" class="cv-replace" data-act="open" data-id="#{rel.conceptId}" data-type="concept">#{rel.displayLabel}</button>
+                </ui:repeat>
+              </div>
+            </div>
+          </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{conceptLabelBlockEditorBean.isFieldEditing('alts')}">
           <div class="crow cblock-edit-row">
             <div class="crow-lbl">Alternatifs</div>
             <div class="crow-val">
@@ -183,6 +223,23 @@
               </div>
             </div>
           </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{not conceptLabelBlockEditorBean.isFieldEditing('alts')}">
+          <div class="crow">
+            <div class="crow-lbl">Alternatifs<h:commandLink id="labelAltsEditStart" styleClass="cblock-gear" title="Modifier les libellés alternatifs" pt:aria-label="Modifier les libellés alternatifs" rendered="#{conceptLabelBlockEditorBean.editable and not conceptLabelBlockEditorBean.editing and not conceptLabelBlockEditorBean.branchEditing}" action="#{conceptLabelBlockEditorBean.startEditingField('alts')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
+            <div class="crow-val">
+              <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.synonyms}"><span class="muted">—</span></ui:fragment>
+              <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.synonyms}">
+                <span class="term-tags-chips">
+                  <ui:repeat value="#{thesaurusViewBean.selectedConcept.synonyms}" var="syn">
+                    <span class="term-chip">#{syn}</span>
+                  </ui:repeat>
+                </span>
+              </ui:fragment>
+            </div>
+          </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{conceptLabelBlockEditorBean.isFieldEditing('hidden')}">
           <div class="crow cblock-edit-row">
             <div class="crow-lbl">Cachés</div>
             <div class="crow-val">
@@ -203,6 +260,24 @@
               </div>
             </div>
           </div>
+          </ui:fragment>
+          <!-- Libellés cachés : servent à la recherche, ils ne sont montrés qu'aux utilisateurs connectés -->
+          <ui:fragment rendered="#{userSession.loggedIn and not conceptLabelBlockEditorBean.isFieldEditing('hidden')}">
+          <div class="crow">
+            <div class="crow-lbl">Cachés<h:commandLink id="labelHiddenEditStart" styleClass="cblock-gear" title="Modifier les libellés cachés" pt:aria-label="Modifier les libellés cachés" rendered="#{conceptLabelBlockEditorBean.editable and not conceptLabelBlockEditorBean.editing and not conceptLabelBlockEditorBean.branchEditing}" action="#{conceptLabelBlockEditorBean.startEditingField('hidden')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
+            <div class="crow-val">
+              <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.hiddenSynonyms}"><span class="muted">—</span></ui:fragment>
+              <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.hiddenSynonyms}">
+                <span class="term-tags-chips">
+                  <ui:repeat value="#{thesaurusViewBean.selectedConcept.hiddenSynonyms}" var="hid">
+                    <span class="term-chip is-hidden">#{hid}</span>
+                  </ui:repeat>
+                </span>
+              </ui:fragment>
+            </div>
+          </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{conceptLabelBlockEditorBean.editing}">
           <ui:fragment rendered="#{not empty conceptLabelBlockEditorBean.errorMessage}">
             <div class="cblock-edit-warn" role="alert">
               <p>#{conceptLabelBlockEditorBean.errorMessage}</p>
@@ -232,56 +307,6 @@
             </h:commandLink>
           </div>
           </ui:fragment>
-          <ui:fragment rendered="#{not conceptLabelBlockEditorBean.editing}">
-          <div class="crow">
-            <div class="crow-lbl">Préférentiel</div>
-            <div class="crow-val">
-              <span class="val-strong#{thesaurusViewBean.preferredLabelFromSource ? ' cv-source' : ''}"
-                    title="#{thesaurusViewBean.preferredLabelFromSource ? localeBean.getMsg('concept.label.source').concat(' · ').concat(thesaurusViewBean.sourceLanguageName) : ''}">#{thesaurusViewBean.dash(thesaurusViewBean.displayedPreferredLabel)}</span>
-              <span class="val-lang#{thesaurusViewBean.preferredLabelFromSource ? ' cv-source' : ''}">(#{thesaurusViewBean.preferredLabelFromSource ? thesaurusViewBean.sourceLanguageCode : thesaurusViewBean.selectedConcept.summary.lang})</span>
-              <button type="button" class="copy-btn" title="Copier"
-                      data-act="copy"
-                      data-copy="#{thesaurusViewBean.displayedPreferredLabel}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg></button>
-            </div>
-          </div>
-          <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.replaces}">
-          <div class="crow">
-            <div class="crow-lbl">#{localeBean.getMsg('rightbody.concept.replace')}</div>
-            <div class="crow-val">
-              <div class="rel-items">
-                <ui:repeat value="#{thesaurusViewBean.selectedConcept.replaces}" var="rel">
-                  <button type="button" class="cv-replace" data-act="open" data-id="#{rel.conceptId}" data-type="concept">#{rel.displayLabel}</button>
-                </ui:repeat>
-              </div>
-            </div>
-          </div>
-          </ui:fragment>
-          <div class="crow">
-            <div class="crow-lbl">Alternatifs</div>
-            <div class="crow-val">
-              <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.synonyms}"><span class="muted">—</span></ui:fragment>
-              <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.synonyms}">
-                <span class="term-tags-chips">
-                  <ui:repeat value="#{thesaurusViewBean.selectedConcept.synonyms}" var="syn">
-                    <span class="term-chip">#{syn}</span>
-                  </ui:repeat>
-                </span>
-              </ui:fragment>
-            </div>
-          </div>
-          <div class="crow">
-            <div class="crow-lbl">Cachés</div>
-            <div class="crow-val">
-              <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.hiddenSynonyms}"><span class="muted">—</span></ui:fragment>
-              <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.hiddenSynonyms}">
-                <span class="term-tags-chips">
-                  <ui:repeat value="#{thesaurusViewBean.selectedConcept.hiddenSynonyms}" var="hid">
-                    <span class="term-chip is-hidden">#{hid}</span>
-                  </ui:repeat>
-                </span>
-              </ui:fragment>
-            </div>
-          </div>
           <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.replacedBy}">
           <div class="crow">
             <div class="crow-lbl">#{localeBean.getMsg('rightbody.conceptdialog.is_replaced_by')}</div>
@@ -294,16 +319,15 @@
             </div>
           </div>
           </ui:fragment>
-          </ui:fragment>
         </div>
       </section>
 
       <section class="cblock#{conceptCollectionBlockEditorBean.editing or conceptLabelBlockEditorBean.branchEditing ? ' is-editing' : ''}" data-card-id="collections">
-        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-2H5a2 2 0 0 0-2 2z"/></svg></span><span class="cblock-title">Appartenance</span><div class="cblock-tools"><h:commandLink id="collEditStart"  styleClass="cblock-gear" title="#{localeBean.getMsg('edit')}" rendered="#{(conceptCollectionBlockEditorBean.editable or conceptLabelBlockEditorBean.editable) and not conceptCollectionBlockEditorBean.editing and not conceptLabelBlockEditorBean.branchEditing}" action="#{conceptCollectionBlockEditorBean.startBelongingEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-7l-2-2H5a2 2 0 0 0-2 2z"/></svg></span><span class="cblock-title">Appartenance</span><div class="cblock-tools"><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
         <div class="cblock-body">
           <ui:fragment rendered="#{conceptLabelBlockEditorBean.branchEditing}">
             <div class="crow cblock-edit-row">
-              <div class="crow-lbl">Facettes</div>
+              <div class="crow-lbl"><span class="belong-ico is-facet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>Facettes</div>
               <div class="crow-val">
                 <div class="coll-pick" id="labelFacetPick">
                   <div class="coll-pick-chips" id="labelFacetChips" hidden="hidden"></div>
@@ -358,7 +382,7 @@
           </ui:fragment>
           <ui:fragment rendered="#{not conceptLabelBlockEditorBean.branchEditing}">
             <div class="crow">
-              <div class="crow-lbl">Facettes</div>
+              <div class="crow-lbl"><span class="belong-ico is-facet" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>Facettes<h:commandLink id="facetBelongEditStart" styleClass="cblock-gear" title="Modifier les facettes" pt:aria-label="Modifier les facettes" rendered="#{conceptLabelBlockEditorBean.editable and not conceptLabelBlockEditorBean.editing and not conceptCollectionBlockEditorBean.editing}" action="#{conceptLabelBlockEditorBean.startBranchEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
               <div class="crow-val">
                 <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.facets}"><span class="muted">—</span></ui:fragment>
                 <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.facets}">
@@ -372,6 +396,9 @@
             </div>
           </ui:fragment>
           <ui:fragment rendered="#{conceptCollectionBlockEditorBean.editing}">
+          <div class="crow cblock-edit-row">
+          <div class="crow-lbl"><span class="belong-ico is-coll" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v10H4z"/></svg></span>Collections</div>
+          <div class="crow-val">
           <div class="coll-pick" id="cvCollPick">
             <div class="coll-pick-chips" id="cvCollChips" hidden="hidden"></div>
             <div class="search-field coll-pick-field" id="cvCollCombo">
@@ -398,6 +425,8 @@
             </div>
             <h:inputHidden id="cvCollJson" value="#{conceptCollectionBlockEditorBean.selectedCollectionsJson}"/>
           </div>
+          </div>
+          </div>
           <ui:fragment rendered="#{not empty conceptCollectionBlockEditorBean.errorMessage}">
             <div class="cblock-edit-warn" role="alert">
               <p>#{conceptCollectionBlockEditorBean.errorMessage}</p>
@@ -422,7 +451,7 @@
           </ui:fragment>
           <ui:fragment rendered="#{not conceptCollectionBlockEditorBean.editing}">
           <div class="crow">
-            <div class="crow-lbl">Collections</div>
+            <div class="crow-lbl"><span class="belong-ico is-coll" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v10H4z"/></svg></span>Collections<h:commandLink id="collEditStart" styleClass="cblock-gear" title="Modifier les collections" pt:aria-label="Modifier les collections" rendered="#{conceptCollectionBlockEditorBean.editable and not conceptLabelBlockEditorBean.branchEditing}" action="#{conceptCollectionBlockEditorBean.startEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
             <div class="crow-val">
               <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.collections}">
                 <span class="muted">—</span>
@@ -471,7 +500,7 @@
           </div>
           </ui:fragment>
           <div class="rel-mid" style="order:2">
-            <div class="rel-self"><bdi class="rel-self-l">#{thesaurusViewBean.dash(thesaurusViewBean.displayedPreferredLabel)}</bdi></div>
+            <div class="rel-self" title="#{thesaurusViewBean.displayedPreferredLabel}"><bdi class="rel-self-l">#{thesaurusViewBean.dash(thesaurusViewBean.displayedPreferredLabel)}</bdi></div>
           <ui:fragment rendered="#{not conceptRelationBlockEditorBean.editingRelated}">
           <div class="crow crow-rel crow-rt">
             <div class="crow-lbl"><span class="rel-code rel-rt">#{localeBean.getMsg('concept.rel.code.rt')}</span>#{localeBean.getMsg('concept.rel.label.rt')}<h:commandLink id="relEditRt"  styleClass="cblock-gear" title="#{localeBean.getMsg('edit')}" rendered="#{conceptRelationBlockEditorBean.editable and not conceptRelationBlockEditorBean.editing}" action="#{conceptRelationBlockEditorBean.startEditing('rt')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
@@ -510,6 +539,13 @@
                   <f:ajax execute="@this" render="narrowerVal"/>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
                 </h:commandLink>
+                <h:commandLink styleClass="rel-more rel-more-all" rendered="#{thesaurusViewBean.narrowerMoreVisible}"
+                               action="#{thesaurusViewBean.showAllNarrowers}"
+                               pt:aria-label="#{thesaurusViewBean.narrowerShowAllLabel}"
+                               pt:title="#{thesaurusViewBean.narrowerShowAllLabel}">
+                  <f:ajax execute="@this" render="narrowerVal"/>
+                  <span>#{thesaurusViewBean.narrowerShowAllLabel}</span>
+                </h:commandLink>
               </div>
               </ui:fragment>
             </h:panelGroup>
@@ -520,9 +556,9 @@
       </section>
 
       <section class="cblock#{conceptTranslationBlockEditorBean.editing ? ' is-editing' : ''}#{not conceptTranslationBlockEditorBean.editing and empty thesaurusViewBean.translationViewItems ? ' is-sparse' : ''}" data-card-id="traductions">
-        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2v3"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span><span class="cblock-title">Traductions</span><ui:fragment rendered="#{not conceptTranslationBlockEditorBean.editing and empty thesaurusViewBean.translationViewItems}"><span class="cblock-em">· aucune</span></ui:fragment><ui:fragment rendered="#{not empty thesaurusViewBean.translationViewItems}"><span class="cblock-count">#{thesaurusViewBean.translationViewItems.size()}</span></ui:fragment><div class="cblock-tools"><h:commandLink id="trEditStart"  styleClass="cblock-gear" title="#{localeBean.getMsg('edit')}" rendered="#{conceptTranslationBlockEditorBean.editable and not conceptTranslationBlockEditorBean.editing}" action="#{conceptTranslationBlockEditorBean.startEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2v3"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></span><span class="cblock-title">Traductions</span><ui:fragment rendered="#{not conceptTranslationBlockEditorBean.editing and empty thesaurusViewBean.translationViewItems}"><span class="cblock-em">· aucune</span></ui:fragment><ui:fragment rendered="#{not empty thesaurusViewBean.translationViewItems}"><span class="cblock-count">#{thesaurusViewBean.translationViewItems.size()}</span></ui:fragment><div class="cblock-tools"><h:commandLink id="trEditStart"  styleClass="cblock-gear" title="Ajouter ou retirer des traductions" pt:aria-label="Ajouter ou retirer des traductions" rendered="#{conceptTranslationBlockEditorBean.editable and not conceptTranslationBlockEditorBean.editing}" action="#{conceptTranslationBlockEditorBean.startEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
         <div class="cblock-body">
-          <ui:fragment rendered="#{conceptTranslationBlockEditorBean.editing}">
+          <ui:fragment rendered="#{conceptTranslationBlockEditorBean.editing and not conceptTranslationBlockEditorBean.fieldMode}">
               <div class="te" id="cvTrEditor"
                data-empty="#{localeBean.getMsg('candidat.draft.tr.empty')}"
                data-drop="#{localeBean.getMsg('candidat.draft.tr.drop')}"
@@ -596,14 +632,29 @@
             </h:commandLink>
           </div>
           </ui:fragment>
-          <ui:fragment rendered="#{not conceptTranslationBlockEditorBean.editing}">
+          <ui:fragment rendered="#{not conceptTranslationBlockEditorBean.editing or conceptTranslationBlockEditorBean.fieldMode}">
           <ui:fragment rendered="#{empty thesaurusViewBean.translationViewItems}">
             <div class="muted">#{localeBean.getMsg('concept.translation.none')}</div>
           </ui:fragment>
           <ui:fragment rendered="#{not empty thesaurusViewBean.translationViewItems}">
           <div class="tr-list">
             <ui:repeat value="#{thesaurusViewBean.translationViewItems}" var="tr">
-              <div class="tr-block">
+              <div class="tr-block#{conceptTranslationBlockEditorBean.isLangEditing(tr.lang) ? ' is-editing' : ''}">
+                <ui:fragment rendered="#{conceptTranslationBlockEditorBean.isFieldEditing(tr.lang, 'pref')}">
+                <div class="tr-item tr-field-edit">
+                  <ui:fragment rendered="#{thesaurusViewBean.hasLanguageFlag(tr.lang)}">
+                    <span class="tr-flag">#{thesaurusViewBean.flagEmoji(tr.lang)}</span>
+                  </ui:fragment>
+                  <ui:fragment rendered="#{not thesaurusViewBean.hasLanguageFlag(tr.lang)}">
+                    <span class="tr-code">#{tr.lang}</span>
+                  </ui:fragment>
+                  <h:inputText id="trPrefInput" styleClass="st-input" value="#{conceptTranslationBlockEditorBean.fieldValue}"
+                               pt:autocomplete="off" pt:lang="#{tr.lang}" pt:dir="#{thesaurusViewBean.textDirection(tr.lang)}"
+                               pt:aria-label="Libellé en #{thesaurusViewBean.languageLabel(tr.lang)}"/>
+                  <span class="val-lang">(#{tr.lang})</span>
+                </div>
+                </ui:fragment>
+                <ui:fragment rendered="#{not conceptTranslationBlockEditorBean.isFieldEditing(tr.lang, 'pref')}">
                 <div class="tr-item">
                   <span class="tr-dot #{tr.todo ? 'tr-dot-todo' : 'tr-dot-ok'}"
                         aria-hidden="true"></span>
@@ -626,11 +677,64 @@
                   <ui:fragment rendered="#{tr.todo}">
                     <span class="tr-todo">#{localeBean.getMsg('concept.translation.todo')}</span>
                   </ui:fragment>
+                  <h:commandLink id="trPrefEditStart" styleClass="cblock-gear tr-gear" title="Modifier le libellé" pt:aria-label="Modifier le libellé"
+                                 rendered="#{conceptTranslationBlockEditorBean.editable and not conceptTranslationBlockEditorBean.editing}"
+                                 action="#{conceptTranslationBlockEditorBean.startEditingField(tr.lang, 'pref')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink>
                 </div>
-                <ui:fragment rendered="#{not empty tr.alts}">
+                </ui:fragment>
+                <ui:fragment rendered="#{conceptTranslationBlockEditorBean.isFieldEditing(tr.lang, 'alts')}">
+                <div class="tr-alts tr-field-edit">
+                  <span class="tr-alts-lbl">#{localeBean.getMsg('concept.translation.alts')}</span>
+                  <div class="term-tags" data-kind="alts" data-lang="#{tr.lang}">
+                    <div class="term-tags-chips">
+                      <ui:repeat value="#{thesaurusViewBean.altTranslationList(tr.lang)}" var="alt" varStatus="ast">
+                        <span class="term-chip">#{alt}<button type="button" data-act="term-tag-remove" data-index="#{ast.index}" title="Retirer" aria-label="Retirer">×</button></span>
+                      </ui:repeat>
+                    </div>
+                    <div class="term-tags-add">
+                      <input type="text" class="st-input" autocomplete="off" lang="#{tr.lang}" dir="#{thesaurusViewBean.textDirection(tr.lang)}"
+                             placeholder="Ajouter une forme, puis Entrée"
+                             aria-label="Nouvelle forme alternative"/>
+                      <button type="button" class="bo-btn ghost sm" data-act="term-tag-add">Ajouter</button>
+                    </div>
+                    <h:inputHidden id="trAltsJson" styleClass="term-tags-value" value="#{conceptTranslationBlockEditorBean.fieldAltsJson}"/>
+                  </div>
+                </div>
+                </ui:fragment>
+                <ui:fragment rendered="#{not conceptTranslationBlockEditorBean.isFieldEditing(tr.lang, 'alts') and (not empty tr.alts or (conceptTranslationBlockEditorBean.editable and not tr.todo))}">
                   <div class="tr-alts">
                     <span class="tr-alts-lbl">#{localeBean.getMsg('concept.translation.alts')}</span>
-                    <span class="cv-html" lang="#{tr.lang}" dir="#{thesaurusViewBean.textDirection(tr.lang)}"><h:outputText value="#{htmlText.format(tr.alts)}" escape="false"/></span>
+                    <ui:fragment rendered="#{empty tr.alts}"><span class="muted">—</span></ui:fragment>
+                    <ui:fragment rendered="#{not empty tr.alts}">
+                      <span class="term-tags-chips" lang="#{tr.lang}" dir="#{thesaurusViewBean.textDirection(tr.lang)}">
+                        <ui:repeat value="#{thesaurusViewBean.altTranslationList(tr.lang)}" var="alt">
+                          <span class="term-chip">#{alt}</span>
+                        </ui:repeat>
+                      </span>
+                    </ui:fragment>
+                    <h:commandLink id="trAltsEditStart" styleClass="cblock-gear tr-gear" title="Modifier les alternatifs" pt:aria-label="Modifier les alternatifs"
+                                   rendered="#{conceptTranslationBlockEditorBean.editable and not conceptTranslationBlockEditorBean.editing}"
+                                   action="#{conceptTranslationBlockEditorBean.startEditingField(tr.lang, 'alts')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink>
+                  </div>
+                </ui:fragment>
+                <ui:fragment rendered="#{conceptTranslationBlockEditorBean.isLangEditing(tr.lang)}">
+                  <ui:fragment rendered="#{not empty conceptTranslationBlockEditorBean.errorMessage}">
+                    <div class="cblock-edit-warn" role="alert"><p>#{conceptTranslationBlockEditorBean.errorMessage}</p></div>
+                  </ui:fragment>
+                  <div class="cblock-edit-foot">
+                    <h:commandLink id="trFieldCancel" styleClass="abt-cancel" immediate="true"
+                                   action="#{conceptTranslationBlockEditorBean.cancel}">
+                      <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      <span>#{localeBean.getMsg('cancel')}</span>
+                    </h:commandLink>
+                    <h:commandLink id="trFieldSave" styleClass="abt-save"
+                                   action="#{conceptTranslationBlockEditorBean.saveField}">
+                      <f:ajax execute="@form" render=":previewDetailForm:previewDetail" onevent="onLabelSave"/>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      <span class="abt-save-label">#{localeBean.getMsg('save')}</span>
+                      <span class="abt-save-wait">#{localeBean.getMsg('saving')}</span>
+                    </h:commandLink>
                   </div>
                 </ui:fragment>
               </div>
@@ -762,8 +866,8 @@
         </div>
       </section>
 
-      <section class="cblock#{conceptResourceBlockEditorBean.editing ? ' is-editing' : ''}#{not conceptResourceBlockEditorBean.editing and not thesaurusViewBean.selectedConcept.hasMediaData ? ' is-sparse' : ''}" data-card-id="ressources">
-        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></span><span class="cblock-title">Ressources externes</span><ui:fragment rendered="#{not conceptResourceBlockEditorBean.editing and not thesaurusViewBean.selectedConcept.hasMediaData}"><span class="cblock-em">· aucune (liens, image, GPS)</span></ui:fragment><div class="cblock-tools"><h:commandLink id="resEditStart"  styleClass="cblock-gear" title="#{localeBean.getMsg('edit')}" rendered="#{conceptResourceBlockEditorBean.editable and not conceptResourceBlockEditorBean.editing}" action="#{conceptResourceBlockEditorBean.startEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+      <section class="cblock#{conceptResourceBlockEditorBean.editing ? ' is-editing' : ''}#{not conceptResourceBlockEditorBean.editable and not thesaurusViewBean.selectedConcept.hasMediaData ? ' is-sparse' : ''}" data-card-id="ressources">
+        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="Glisser pour réordonner" aria-label="Réordonner ce bloc"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></span><span class="cblock-title">Ressources externes</span><ui:fragment rendered="#{not conceptResourceBlockEditorBean.editable and not thesaurusViewBean.selectedConcept.hasMediaData}"><span class="cblock-em">· aucune (liens, image, GPS)</span></ui:fragment><div class="cblock-tools"><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
         <div class="cblock-body">
           <ui:fragment rendered="#{conceptResourceBlockEditorBean.editing}">
           <div class="cv-res-ed" id="cvResEditor"
@@ -781,6 +885,7 @@
                data-gps-empty="#{localeBean.getMsg('candidat.draft.gpsEmpty')}"
                data-img-open="#{localeBean.getMsg('candidat.draft.imageOpen')}"
                data-img-orig="#{localeBean.getMsg('candidat.draft.imageOrig')}">
+            <ui:fragment rendered="#{conceptResourceBlockEditorBean.editingLinks}">
             <div class="crow is-editing">
               <div class="crow-lbl">Liens</div>
               <div class="crow-val">
@@ -790,6 +895,8 @@
                 </button>
               </div>
             </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{conceptResourceBlockEditorBean.editingImages}">
             <div class="crow crow-gallery is-editing">
               <div class="crow-lbl">Image</div>
               <div class="crow-val">
@@ -799,6 +906,8 @@
                 </button>
               </div>
             </div>
+            </ui:fragment>
+            <ui:fragment rendered="#{conceptResourceBlockEditorBean.editingGps}">
             <div class="crow crow-gps is-editing">
               <div class="crow-lbl">Coordonnées GPS</div>
               <div class="crow-val">
@@ -811,15 +920,54 @@
                     <span class="gps-map-badge" id="cvResGpsBadge">#{localeBean.getMsg('candidat.draft.gpsEmpty')}</span>
                     <span class="gps-map-hint-inline">#{localeBean.getMsg('candidat.draft.gpsHint')}</span>
                   </div>
+                  <div class="gps-tools" role="toolbar" aria-label="Outils de saisie des coordonnées">
+                    <div class="gps-seg" role="group" aria-label="Type de géométrie">
+                      <button type="button" class="gps-seg-btn" data-act="cv-res-gps-shape" data-shape="points" aria-pressed="true" title="Points séparés, jamais reliés">Points</button>
+                      <button type="button" class="gps-seg-btn" data-act="cv-res-gps-shape" data-shape="line" aria-pressed="false" title="Points reliés dans l’ordre (route, cours d’eau…)">Ligne</button>
+                      <button type="button" class="gps-seg-btn" data-act="cv-res-gps-shape" data-shape="polygon" aria-pressed="false" title="Contour fermé (zone)">Polygone</button>
+                    </div>
+                    <button type="button" class="bo-btn ghost sm" id="cvResGpsClose" data-act="cv-res-gps-close" hidden="hidden">Fermer le polygone</button>
+                    <button type="button" class="bo-btn ghost sm" id="cvResGpsPartNew" data-act="cv-res-gps-part-new"
+                            title="Commencer une autre partie : une autre ligne, un autre polygone ou un autre groupe de points">+ Nouvelle partie</button>
+                    <span class="gps-tools-hint" id="cvResGpsShapeHint" aria-live="polite"></span>
+                    <span class="gps-tools-sp"></span>
+                    <label class="gps-tools-fmt">
+                      <span class="sr-only">Format d’échange</span>
+                      <select id="cvResGpsFormat" class="st-input">
+                        <option value="wkt">WKT · GeoSPARQL</option>
+                        <option value="geojson">GeoJSON</option>
+                      </select>
+                    </label>
+                    <button type="button" class="bo-btn ghost sm" data-act="cv-res-gps-copy" title="Copier les coordonnées saisies dans le format choisi">Copier</button>
+                    <button type="button" class="bo-btn ghost sm" data-act="cv-res-gps-drop" title="Coller des coordonnées (points, lignes, polygones, multiples ou mélangés) pour les importer d’un coup">Déposer</button>
+                  </div>
+                  <div class="gps-drop" id="cvResGpsDrop" hidden="hidden">
+                    <textarea id="cvResGpsDropText" class="st-input is-mono" rows="3" spellcheck="false"
+                              aria-label="Coordonnées à importer (WKT ou GeoJSON)"></textarea>
+                    <div class="gps-drop-foot">
+                      <span class="gps-drop-note">WKT ou GeoJSON, longitude puis latitude. Remplace les points actuels.</span>
+                      <button type="button" class="bo-btn ghost sm" data-act="cv-res-gps-drop-cancel">Annuler</button>
+                      <button type="button" class="bo-btn primary sm" data-act="cv-res-gps-drop-go">Importer</button>
+                    </div>
+                  </div>
+                  <p class="gps-msg" id="cvResGpsMsg" role="status" hidden="hidden"></p>
+                  <div class="gps-edit-head" aria-hidden="true"><span>N°</span><span>Latitude φ</span><span>Longitude λ</span></div>
                   <ol class="gps-map-pts" id="cvResGpsPts"></ol>
                   <div class="media-edit-actions">
                     <button type="button" class="note-add-btn" data-act="cv-res-gps-add">
                       #{localeBean.getMsg('candidat.draft.addGps')}
                     </button>
                   </div>
+                  <p class="gps-norm">
+                    <strong>WGS 84</strong> (EPSG:4326), degrés décimaux, point comme séparateur.
+                    Latitude φ de −90 à 90 (Nord positif, Sud négatif) · longitude λ de −180 à 180 (Est positif, Ouest négatif).
+                    Ex. Paris : latitude 48.8566, longitude 2.3522.
+                    Copie et dépôt : WKT GeoSPARQL (CRS84) et GeoJSON (RFC 7946) écrivent la longitude en premier, par ex. POINT(2.3522 48.8566).
+                  </p>
                 </div>
               </div>
             </div>
+            </ui:fragment>
             <div id="cvResLinkSeed" hidden="hidden">
               <ui:repeat value="#{conceptResourceBlockEditorBean.resourceRows}" var="row">
                 <span data-old="#{row.oldUri}" data-uri="#{row.uri}" data-label="#{row.description}"></span>
@@ -833,7 +981,7 @@
             </div>
             <div id="cvResGpsSeed" hidden="hidden">
               <ui:repeat value="#{conceptResourceBlockEditorBean.gpsRows}" var="row">
-                <span data-lat="#{row.latitude}" data-lng="#{row.longitude}"></span>
+                <span data-lat="#{row.latitude}" data-lng="#{row.longitude}" data-part="#{row.part}" data-shape="#{row.shape}"></span>
               </ui:repeat>
             </div>
             <h:inputHidden id="cvResLinksPayload" pt:id="cvResLinksPayload"
@@ -882,7 +1030,7 @@
           </ui:fragment>
           <ui:fragment rendered="#{not conceptResourceBlockEditorBean.editing}">
           <div class="crow">
-            <div class="crow-lbl">Liens</div>
+            <div class="crow-lbl">Liens<h:commandLink id="resEditLinks" styleClass="cblock-gear" title="Modifier les liens" pt:aria-label="Modifier les liens" rendered="#{conceptResourceBlockEditorBean.editable}" action="#{conceptResourceBlockEditorBean.startEditingLinks}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
             <div class="crow-val">
                 <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.externalResources}"><span class="muted">—</span></ui:fragment>
                 <ui:repeat value="#{thesaurusViewBean.selectedConcept.externalResources}" var="res" varStatus="st">
@@ -892,7 +1040,7 @@
             </div>
           </div>
           <div class="crow crow-gallery">
-            <div class="crow-lbl">Image</div>
+            <div class="crow-lbl">Image<h:commandLink id="resEditImages" styleClass="cblock-gear" title="Modifier les images" pt:aria-label="Modifier les images" rendered="#{conceptResourceBlockEditorBean.editable}" action="#{conceptResourceBlockEditorBean.startEditingImages}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
             <div class="crow-val">
               <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.images}"><span class="muted">—</span></ui:fragment>
               <ui:fragment rendered="#{not empty thesaurusViewBean.selectedConcept.images}">
@@ -910,6 +1058,12 @@
                   <button type="button" class="img-gallery-nav img-gallery-next" data-act="img-gallery-next"
                           title="Image suivante" aria-label="Image suivante">›</button>
                   <span class="img-gallery-count" id="cvImgGalleryCount" hidden="hidden"></span>
+                  <!-- Affiché à la place d'une image qui ne se charge pas : laquelle, et son adresse -->
+                  <div class="img-gallery-broken" id="cvImgGalleryBroken" hidden="hidden" role="status">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4"/><path d="m14 13 2-2 5 5"/><path d="M4 4l16 16"/></svg>
+                    <strong id="cvImgGalleryBrokenTitle">Image inaccessible</strong>
+                    <a id="cvImgGalleryBrokenUri" href="#" target="_blank" rel="noopener"></a>
+                  </div>
                 </div>
                 <div class="img-gallery-cap" id="cvImgGalleryCap"></div>
                 <div class="img-gallery-thumbs" id="cvImgGalleryThumbs">
@@ -950,7 +1104,7 @@
             </div>
           </div>
           <div class="crow crow-gps">
-            <div class="crow-lbl">Coordonnées GPS</div>
+            <div class="crow-lbl">Coordonnées GPS<h:commandLink id="resEditGps" styleClass="cblock-gear" title="Modifier les coordonnées GPS" pt:aria-label="Modifier les coordonnées GPS" rendered="#{conceptResourceBlockEditorBean.editable}" action="#{conceptResourceBlockEditorBean.startEditingGps}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink></div>
             <div class="crow-val">
               <ui:fragment rendered="#{empty thesaurusViewBean.selectedConcept.gpsPoints}">
                 <span class="muted">Ex. : 48.922548 2.145240</span>
@@ -966,12 +1120,30 @@
                   <span class="gps-map-badge" id="cvGpsBadge"></span>
                   <a class="gps-map-osm" id="cvGpsOsm" href="#" target="_blank" rel="noopener">OpenStreetMap</a>
                 </div>
-                <ol class="gps-map-pts" id="cvGpsPts">
+                <div class="gps-geo">
+                  <div class="gps-geo-bar">
+                    <label class="gps-tools-fmt">
+                      <span class="sr-only">Format des coordonnées</span>
+                      <select id="cvGpsFormat" class="st-input" data-act="gps-geo-format">
+                        <option value="wkt">WKT · GeoSPARQL</option>
+                        <option value="geojson">GeoJSON</option>
+                      </select>
+                    </label>
+                    <button type="button" class="bo-btn ghost sm" data-act="gps-geo-copy"
+                            title="Copier les coordonnées dans le format choisi">Copier</button>
+                  </div>
+                  <pre class="gps-geo-text is-mono" id="cvGpsGeoText" tabindex="0"
+                       aria-label="Coordonnées au format choisi, longitude puis latitude"></pre>
+                  <p class="gps-geo-note">WGS 84 · longitude puis latitude, en degrés décimaux.</p>
+                </div>
+                <!-- Points lus par la carte ; la liste latitude / longitude n'est pas affichée en lecture. -->
+                <ol class="gps-map-pts" id="cvGpsPts" hidden="hidden">
                   <ui:repeat value="#{thesaurusViewBean.selectedConcept.gpsPoints}" var="pt" varStatus="st">
                     <li>
                       <button type="button" class="gps-pt#{st.first ? ' is-on' : ''}"
                               data-act="gps-map-goto" data-index="#{st.index}"
-                              data-lat="#{pt.latText}" data-lng="#{pt.lngText}">
+                              data-lat="#{pt.latText}" data-lng="#{pt.lngText}"
+                              data-part="#{pt.part}" data-shape="#{pt.shape}">
                         <span class="gps-pt-n" aria-hidden="true">#{st.index + 1}</span>
                         <span class="gps-pt-coord is-mono">#{pt.latText}<span class="gps-pt-sep"> </span>#{pt.lngText}</span>
                       </button>
@@ -1097,6 +1269,15 @@
                   <span class="align-type align-#{group.typeKey}">#{localeBean.getMsg(conceptAlignmentAutoSearchBean.typeMessageKey(group.typeKey))}</span>
                   <span class="align-src">#{align.sourceName}</span>
                   <a class="align-uri" href="#{align.uri}" target="_blank" rel="noopener">#{align.uri}</a>
+                  <ui:fragment rendered="#{conceptWikidataEnrichBean.available and conceptWikidataEnrichBean.isWikidata(align.uri)}">
+                    <h:commandLink styleClass="align-enrich"
+                                   title="#{localeBean.getMsg('concept.wdEnrichHint')}"
+                                   pt:aria-label="#{localeBean.getMsg('concept.wdEnrich')}"
+                                   action="#{conceptFicheMenuBean.prepareWikidataEnrich(align.uri)}">
+                      <f:ajax execute="@this" render=":previewDetailForm:previewDetail" onevent="onCvMenuAjax"/>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+                    </h:commandLink>
+                  </ui:fragment>
                   <ui:fragment rendered="#{conceptAlignmentBlockEditorBean.editable}">
                     <h:commandLink styleClass="align-edit-one#{conceptAlignmentAutoSearchBean.available ? '' : ' is-last'}"
                                    title="#{localeBean.getMsg('concept.alignment.edit')}"
@@ -1208,12 +1389,40 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
               </h:commandLink>
             </div>
+            <!-- Terme interrogé : modifiable (ex. « marbres » → « marbre »), avec variantes proposées -->
+            <div class="align-q#{conceptAlignmentAutoSearchBean.comparing ? ' is-off' : ''}">
+              <div class="align-q-row">
+                <h:inputText id="alignSearchTerm" styleClass="st-input align-q-in"
+                             value="#{conceptAlignmentAutoSearchBean.searchTerm}"
+                             pt:autocomplete="off" pt:spellcheck="false"
+                             pt:aria-label="#{localeBean.getMsg('concept.alignment.searchTerm')}"
+                             pt:placeholder="#{localeBean.getMsg('concept.alignment.searchTerm')}"/>
+                <h:commandLink id="alignSearchGo" styleClass="bo-btn ghost sm align-q-go"
+                               action="#{conceptAlignmentAutoSearchBean.searchAgain}">
+                  <f:ajax execute="@this alignSearchTerm" render=":previewDetailForm:previewDetail" onevent="onAlignAutoSearch"/>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <span>#{localeBean.getMsg('concept.alignment.searchAgain')}</span>
+                </h:commandLink>
+              </div>
+              <ui:fragment rendered="#{not empty conceptAlignmentAutoSearchBean.searchVariants}">
+                <div class="align-q-sugg">
+                  <span class="align-q-sugg-l">#{localeBean.getMsg('concept.alignment.tryVariant')}</span>
+                  <ui:repeat value="#{conceptAlignmentAutoSearchBean.searchVariants}" var="variant">
+                    <h:commandLink styleClass="align-q-chip"
+                                   action="#{conceptAlignmentAutoSearchBean.useVariant(variant)}">
+                      <f:ajax execute="@this" render=":previewDetailForm:previewDetail" onevent="onAlignAutoSearch"/>
+                      #{variant}
+                    </h:commandLink>
+                  </ui:repeat>
+                </div>
+              </ui:fragment>
+            </div>
             <ui:fragment rendered="#{not empty conceptAlignmentAutoSearchBean.sources}">
             <div class="align-src-list">
               <ui:repeat value="#{conceptAlignmentAutoSearchBean.sources}" var="src">
                 <h:commandLink styleClass="align-src-card#{conceptAlignmentAutoSearchBean.isSelectedSource(src.sourceId) ? ' sel' : ''}"
                                action="#{conceptAlignmentAutoSearchBean.selectSource(src.sourceId)}">
-                  <f:ajax execute="@this" render=":previewDetailForm:previewDetail" onevent="onAlignAutoSearch"/>
+                  <f:ajax execute="@this :previewDetailForm:alignSearchTerm" render=":previewDetailForm:previewDetail" onevent="onAlignAutoSearch"/>
                   <span class="asc-name">#{src.label}</span>
                   <span class="asc-kind">#{conceptAlignmentAutoSearchBean.sourceKind(src)}</span>
                 </h:commandLink>
@@ -1328,6 +1537,15 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                       #{localeBean.getMsg('concept.alignment.aligned')}
                     </span>
+                    <ui:fragment rendered="#{conceptWikidataEnrichBean.available and conceptWikidataEnrichBean.isWikidata(prop.targetUri)}">
+                      <h:commandLink styleClass="bo-btn ghost sm ari-enrich"
+                                     title="#{localeBean.getMsg('concept.wdEnrichHint')}"
+                                     action="#{conceptFicheMenuBean.prepareWikidataEnrich(prop.targetUri)}">
+                        <f:ajax execute="@this" render=":previewDetailForm:previewDetail" onevent="onCvMenuAjax"/>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+                        <span>#{localeBean.getMsg('concept.wdEnrichShort')}</span>
+                      </h:commandLink>
+                    </ui:fragment>
                   </ui:fragment>
                   <h:commandLink id="alignAutoAdd" styleClass="bo-btn primary sm ari-add"
                                  rendered="#{not prop.alreadyAligned}"

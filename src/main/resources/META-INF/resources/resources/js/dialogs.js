@@ -49,6 +49,8 @@ function onCvMenuAjax(data) {
       dlg.hidden = false;
       thesoEnter(dlg.querySelector(".cv-dlg-body"));
       bindCsvUi(dlg);
+      bindSkosUi(dlg);
+      bindWdUi(dlg);
     }
   }
   bindThesoTransferUi();
