@@ -14,3 +14,7 @@
 /src/main/resources/application-local.yaml
 /opentheso.iml
 /.vscode/
+/logs/
+.DS_Store
+/.claude/
+/src/main/resources/application-miled.yaml
