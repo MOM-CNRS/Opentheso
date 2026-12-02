@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                template="/includes/layout.xhtml">
+  <ui:param name="page" value="journal"/>
+  <ui:define name="title">OpenTheso — Journal des modifications</ui:define>
+  <ui:define name="detail"/>
+  <ui:define name="main">
+
+          <div class="view-panel is-on chg-page" id="viewJournal">
+            <div class="bo">
+              <a class="bo-back" href="index.xhtml" title="Retour à l'accueil thésaurus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+              <div class="bo-head"><div><h1 class="bo-title">Journal des modifications</h1><p class="bo-sub">Qui a modifié quoi dans #{thesaurusViewBean.title}, concepts supprimés compris.</p></div></div>
+              <div class="bo-full">
+                <ui:fragment rendered="#{not consultationShellBean.adminOnCurrentThesaurus}">
+                  <div class="bo-card"><div class="bo-card-b">
+                    <p class="muted">Le journal des modifications est réservé aux administrateurs du thésaurus.</p>
+                  </div></div>
+                </ui:fragment>
+                <ui:fragment rendered="#{consultationShellBean.adminOnCurrentThesaurus}">
+                  <div class="bo-card"><div class="bo-card-b">
+                    <!-- Même tableau que le bloc de la fiche concept (concept-history.js), avec la colonne Concept -->
+                    <div class="chg" data-scope="thesaurus" data-cap="2000"
+                         data-thesaurus="#{thesaurusViewBean.id}" data-lang="#{thesaurusViewBean.selectedLang}">
+                      <div class="chg-head muted">Modifications <span class="chg-count" aria-live="polite"></span></div>
+                      <div class="chg-scroll">
+                        <table class="chg-table">
+                          <thead>
+                            <tr>
+                              <th data-col="date" aria-sort="descending">Date <span class="chg-sort">▼</span></th>
+                              <th data-col="id">ID <span class="chg-sort">↕</span></th>
+                              <th data-col="concept">Concept <span class="chg-sort">↕</span></th>
+                              <th data-col="element">Élément <span class="chg-sort">↕</span></th>
+                              <th data-col="lang">Langue <span class="chg-sort">↕</span></th>
+                              <th data-col="action">Action <span class="chg-sort">↕</span></th>
+                              <th data-col="change" class="chg-wide">Modification <span class="chg-sort">↕</span></th>
+                              <th data-col="user">Utilisateur <span class="chg-sort">↕</span></th>
+                            </tr>
+                            <tr class="chg-filters">
+                              <td>
+                                <input type="date" class="st-input" data-f="from" aria-label="Depuis le"/>
+                                <input type="date" class="st-input" data-f="to" aria-label="Jusqu'au"/>
+                              </td>
+                              <td><input type="search" class="st-input" data-f="concept" placeholder="ID…" aria-label="Filtrer par identifiant ou concept"/></td>
+                              <td><label class="chg-check"><input type="checkbox" data-f="gone"/> Supprimés</label></td>
+                              <td><select class="st-input" data-f="element" aria-label="Élément"><option value="">Tous</option></select></td>
+                              <td><select class="st-input" data-f="lang" aria-label="Langue"><option value="">Tous</option></select></td>
+                              <td><select class="st-input" data-f="action" aria-label="Action"><option value="">Tous</option></select></td>
+                              <td><input type="search" class="st-input" data-f="q" placeholder="Filtrer…" aria-label="Filtrer les modifications"/></td>
+                              <td><select class="st-input" data-f="user" aria-label="Utilisateur"><option value="">Tous</option></select></td>
+                            </tr>
+                          </thead>
+                          <tbody></tbody>
+                        </table>
+                      </div>
+                      <p class="chg-empty muted" hidden="hidden">Aucune modification pour ces critères.</p>
+                      <div class="chg-foot">
+                        <p class="chg-note muted" hidden="hidden"></p>
+                        <div class="chg-pager" hidden="hidden">
+                          <button type="button" class="chg-btn" data-page="prev" aria-label="Page précédente">‹ Précédent</button>
+                          <span class="chg-page-info muted"></span>
+                          <button type="button" class="chg-btn" data-page="next" aria-label="Page suivante">Suivant ›</button>
+                        </div>
+                        <button type="button" class="chg-btn chg-export" title="Exporter les lignes filtrées (toutes les pages)">Exporter en CSV</button>
+                        <button type="button" class="chg-btn chg-purge" title="Supprimer du journal les lignes filtrées (toutes les pages)">Purger…</button>
+                      </div>
+                      <!-- Purge : supprime exactement les lignes filtrées, après confirmation -->
+                      <dialog class="chg-dialog" aria-labelledby="chgPurgeTitle">
+                        <h2 id="chgPurgeTitle" class="chg-dialog-t">Purger le journal ?</h2>
+                        <p class="chg-purge-sum"></p>
+                        <ul class="chg-purge-list muted"></ul>
+                        <p class="chg-purge-warn">Cette suppression est définitive. Exportez d'abord ces lignes en CSV si vous voulez les conserver.</p>
+                        <p class="chg-purge-err" hidden="hidden"></p>
+                        <div class="chg-dialog-actions">
+                          <button type="button" class="chg-btn" data-purge="export">Exporter en CSV</button>
+                          <span class="chg-dialog-gap"></span>
+                          <button type="button" class="chg-btn" data-purge="cancel">Annuler</button>
+                          <button type="button" class="chg-btn chg-btn-danger" data-purge="confirm">Supprimer définitivement</button>
+                        </div>
+                      </dialog>
+                    </div>
+                  </div></div>
+                </ui:fragment>
+              </div>
+            </div>
+          </div>
+  </ui:define>
+</ui:composition>
