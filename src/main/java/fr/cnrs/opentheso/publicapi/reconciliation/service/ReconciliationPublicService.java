@@ -9,6 +9,7 @@ import fr.cnrs.opentheso.concept.service.ConceptReadService;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.similarity.LevenshteinDistance;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,7 +44,7 @@ public class ReconciliationPublicService {
         String servicePrefix = baseUrl + "/openapi/v2/public/reconciliation";
         return Map.of(
                 "name", "Opentheso Reconciliation Service",
-                "versions", List.of("1.0"),
+                "versions", List.of("0.2"),
                 "identifierSpace", baseUrl + "/",
                 "schemaSpace", baseUrl + "/schema/",
                 "view", Map.of("url", baseUrl + "/?idc={{id}}&idt=" + thesaurusId),
@@ -64,7 +65,7 @@ public class ReconciliationPublicService {
                         )
                 ),
                 "preview", Map.of(
-                        "url", servicePrefix + "/preview/" + thesaurusId + "/{{id}}",
+                        "url", servicePrefix + "/preview/" + thesaurusId + "/{{id}}?lang=" + lang,
                         "height", 120,
                         "width", 400
                 ),
@@ -85,13 +86,17 @@ public class ReconciliationPublicService {
             String key = fieldNames.next();
             JsonNode q = root.get(key);
             String query = q.path("query").asText("");
-            var candidates = search(thesaurusId, lang, query, DEFAULT_LIMIT);
-            response.put(key, buildResult(candidates, query, baseUrl, thesaurusId, false));
+            int limit = q.path("limit").asInt(DEFAULT_LIMIT);
+            if (limit <= 0) {
+                limit = DEFAULT_LIMIT;
+            }
+            var candidates = search(thesaurusId, lang, query, Math.max(limit, DEFAULT_LIMIT));
+            response.put(key, buildResult(candidates, query, baseUrl, thesaurusId, limit));
         }
         return response;
     }
 
-    public Map<String, Object> extend(String thesaurusId, String lang, String extendJson) throws JsonProcessingException {
+    public Map<String, Object> extend(String baseUrl, String thesaurusId, String lang, String extendJson) throws JsonProcessingException {
         JsonNode json = objectMapper.readTree(extendJson);
 
         List<String> ids = new ArrayList<>();
@@ -117,7 +122,7 @@ public class ReconciliationPublicService {
             var detail = conceptReadService.loadDetail(thesaurusId, id, lang).orElse(null);
             Map<String, Object> row = new LinkedHashMap<>();
             for (String prop : props) {
-                row.put(prop, buildExtendValues(prop, id, thesaurusId, detail));
+                row.put(prop, buildExtendValues(prop, id, baseUrl, thesaurusId, detail));
             }
             for (String prop : CANONICAL_PROPERTIES) {
                 row.putIfAbsent(prop, List.of(Map.of("str", "")));
@@ -155,8 +160,9 @@ public class ReconciliationPublicService {
         );
     }
 
-    public String preview(String thesaurusId, String conceptId) {
-        var detail = conceptReadService.loadDetail(thesaurusId, conceptId, "fr").orElse(null);
+    public String preview(String thesaurusId, String conceptId, String lang) {
+        String previewLang = StringUtils.isBlank(lang) ? "fr" : lang;
+        var detail = conceptReadService.loadDetail(thesaurusId, conceptId, previewLang).orElse(null);
         String label = detail != null ? detail.summary().preferredLabel() : conceptId;
         String description = detail != null ? firstDefinition(detail) : "";
         return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"
@@ -165,9 +171,9 @@ public class ReconciliationPublicService {
                 + "p { font-size: 12px; margin: 2px 0; color: #444; }"
                 + "hr { margin: 6px 0; border: none; border-top: 1px solid #ddd; }"
                 + "small { font-size: 11px; color: #666; }</style></head><body>"
-                + "<h4>" + safe(label) + "</h4>"
-                + "<p>" + safe(description) + "</p>"
-                + "<hr/><small>ID: " + conceptId + "</small>"
+                + "<h4>" + HtmlUtils.htmlEscape(safe(label)) + "</h4>"
+                + "<p>" + HtmlUtils.htmlEscape(safe(description)) + "</p>"
+                + "<hr/><small>ID: " + HtmlUtils.htmlEscape(safe(conceptId)) + "</small>"
                 + "</body></html>";
     }
 
@@ -199,7 +205,7 @@ public class ReconciliationPublicService {
                 .orElse("");
     }
 
-    private List<Object> buildExtendValues(String prop, String conceptId, String thesaurusId, ConceptDetail detail) {
+    private List<Object> buildExtendValues(String prop, String conceptId, String baseUrl, String thesaurusId, ConceptDetail detail) {
         List<Object> values = new ArrayList<>();
         switch (prop) {
             case PROP_PREF_LABEL -> values.add(Map.of("str", detail != null ? StringUtils.defaultString(detail.summary().preferredLabel()) : ""));
@@ -213,17 +219,49 @@ public class ReconciliationPublicService {
                 }
             }
             case "ark" -> values.add(Map.of("str", detail != null ? StringUtils.defaultString(detail.summary().arkId()) : ""));
-            case "uri" -> values.add(Map.of("str", "?idc=" + conceptId + "&idt=" + thesaurusId));
+            case "uri" -> values.add(Map.of("str", conceptUri(baseUrl, thesaurusId, conceptId,
+                    detail != null ? detail.summary().arkId() : null)));
             default -> values.add(Map.of("str", ""));
         }
         return values;
     }
 
-    private Map<String, Object> buildResult(List<Candidate> candidates, String query, String baseUrl, String thesaurusId, boolean suggestMode) {
-        List<Map<String, Object>> results = candidates.stream()
-                .map(candidate -> buildConcept(candidate, query, baseUrl, thesaurusId, suggestMode))
-                .toList();
+    private Map<String, Object> buildResult(List<Candidate> candidates, String query, String baseUrl, String thesaurusId, int limit) {
+        List<Map<String, Object>> results = new ArrayList<>(candidates.stream()
+                .map(candidate -> buildConcept(candidate, query, baseUrl, thesaurusId, false))
+                .sorted((a, b) -> Integer.compare((int) b.get(KEY_SCORE), (int) a.get(KEY_SCORE)))
+                .toList());
+        if (limit > 0 && results.size() > limit) {
+            results = new ArrayList<>(results.subList(0, limit));
+        }
+        markBestMatch(results);
         return Map.of(KEY_RESULT, results);
+    }
+
+    /**
+     * {@code match: true} seulement si un seul candidat dépasse 95, ou si le premier devance le second
+     * d'au moins 10 points (évite l'appariement automatique entre homonymes proches) — comme l'API V1.
+     */
+    private static void markBestMatch(List<Map<String, Object>> results) {
+        results.forEach(r -> r.put("match", false));
+        if (results.isEmpty()) {
+            return;
+        }
+        int top = (int) results.get(0).get(KEY_SCORE);
+        if (top < 95) {
+            return;
+        }
+        if (results.size() == 1 || top - (int) results.get(1).get(KEY_SCORE) >= 10) {
+            results.get(0).put("match", true);
+        }
+    }
+
+    /** URI stable : l'ARK si présent, sinon l'adresse de consultation du concept. */
+    private static String conceptUri(String baseUrl, String thesaurusId, String conceptId, String arkId) {
+        if (StringUtils.isNotBlank(arkId)) {
+            return arkId;
+        }
+        return baseUrl + "/?idc=" + conceptId + "&idt=" + thesaurusId;
     }
 
     private Map<String, Object> buildConcept(Candidate candidate, String query, String baseUrl, String thesaurusId, boolean suggestMode) {
@@ -234,7 +272,7 @@ public class ReconciliationPublicService {
         m.put(KEY_SCORE, score);
         m.put("match", score >= 95);
         m.put("type", List.of(Map.of("id", TYPE_CONCEPT, "name", TYPE_CONCEPT_NAME)));
-        m.put("uri", baseUrl + "/openapi/v2/public/thesauri/" + thesaurusId + "/concepts/" + candidate.conceptId());
+        m.put("uri", conceptUri(baseUrl, thesaurusId, candidate.conceptId(), candidate.arkId()));
         if (StringUtils.isNotBlank(candidate.arkId())) {
             m.put("persistentIdentifier", candidate.arkId());
         }

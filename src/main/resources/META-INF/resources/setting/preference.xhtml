@@ -357,6 +357,29 @@
                     </button>
                   </div>
                   <div class="bo-card-b st-form">
+                    <div class="st-row">
+                      <div class="st-row-l">#{localeBean.getMsg('settings.publicView.mode')}</div>
+                      <div class="st-row-c">
+                        <h:selectOneRadio id="previewPrefPublicView" styleClass="st-radios" layout="lineDirection"
+                                          value="#{thesaurusPreferenceBean.preference.publicViewMode}">
+                          <f:selectItem itemLabel="#{localeBean.getMsg('settings.publicView.pro')}" itemValue="pro"/>
+                          <f:selectItem itemLabel="#{localeBean.getMsg('settings.publicView.public')}" itemValue="public"/>
+                        </h:selectOneRadio>
+                        <div class="st-toggle-d">#{localeBean.getMsg('settings.publicView.help')}</div>
+                      </div>
+                    </div>
+                    <div class="st-toggle-row">
+                      <div class="st-toggle-main">
+                        <div class="st-toggle-l">#{localeBean.getMsg('settings.publicView.allowSwitch')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('settings.publicView.allowSwitch.help')}</div>
+                      </div>
+                      <label class="st-sw">
+                        <h:selectBooleanCheckbox styleClass="st-sw-input"
+                                                 pt:data-flag="allowViewSwitch"
+                                                 value="#{thesaurusPreferenceBean.preference.allowViewSwitch}"
+                                                 title="#{localeBean.getMsg('settings.publicView.allowSwitch')}"/>
+                      </label>
+                    </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
                         <div class="st-toggle-l">#{localeBean.getMsg('candidat.pref.showToGuests')}</div>

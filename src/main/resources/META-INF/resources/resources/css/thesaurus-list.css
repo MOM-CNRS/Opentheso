@@ -1002,3 +1002,9 @@ button.tp-fi.tp-langf-btn{
 }
 .isr-side-it input[type="checkbox"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .isr-side-it:has(input:not(:checked)) .isr-side-n{color:var(--ink-3)}
+
+/* Lien vers l'accueil grand public (Paramètres de l'instance › Accueil grand public) */
+.tp-public-home{display:flex;width:max-content;margin:0 0 8px auto;align-items:center;gap:6px;font-size:13px;font-weight:500;
+  color:var(--accent);text-decoration:none}
+.tp-public-home:hover{text-decoration:underline}
+.tp-public-home svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

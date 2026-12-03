@@ -56,4 +56,13 @@ class RestThesaurusTargetsTest {
     private static java.util.List<String> ids(String path, Map<String, String[]> parameters) {
         return RestThesaurusTargets.thesaurusIds(path, parameters::get);
     }
+
+    @Test
+    void v2ReconciliationSharedRoutesAreNotThesauri_andPreviewChecksItsThesaurus() {
+        assertTrue(ids("/openapi/v2/public/reconciliation/propose-properties").isEmpty());
+        assertTrue(ids("/openapi/v2/public/reconciliation/propose_properties").isEmpty());
+        assertTrue(ids("/openapi/v2/public/reconciliation/suggest/properties").isEmpty());
+        assertEquals(java.util.List.of("th60"), ids("/openapi/v2/public/reconciliation/preview/th60/c12"));
+        assertEquals(java.util.List.of("th60"), ids("/openapi/v2/public/reconciliation/th60/fr/reconcile"));
+    }
 }

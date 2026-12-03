@@ -17,6 +17,12 @@
 
         <ui:fragment rendered="#{thesaurusPickerBean.listMode}">
         <div class="tp-hero">
+          <ui:fragment rendered="#{publicHomeBean.enabled}">
+            <a class="tp-public-home" href="accueil" title="#{localeBean.getMsg('home.public.backHint')}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              #{localeBean.getMsg('home.public.back')}
+            </a>
+          </ui:fragment>
           <div class="tp-bar">
           <!-- Ancienne barre de recherche des thésaurus : champ vide gardé pour picker-tableau.js (hors modèle JSF). -->
           <input type="hidden" id="tpQuery" value=""/>
@@ -649,26 +655,6 @@
         </div>
         </ui:fragment>
         <ui:fragment rendered="#{thesaurusPickerBean.listMode}">
-        <footer class="gv">
-          <a class="gv-brand" href="#{pickerFooterBean.brandUrl}" target="_blank" rel="noreferrer"
-             title="#{pickerFooterBean.brandLabel}">
-            <img class="gv-mark"
-                 src="#{pickerFooterBean.markUrl}"
-                 alt="#{pickerFooterBean.brandLabel}"/>
-          </a>
-          <nav class="gv-mentions" aria-label="#{localeBean.getMsg('legal.nav')}">
-            <a href="info/page.xhtml?code=mentions">#{legalPageBean.mentionsTitle}</a>
-            <a href="info/page.xhtml?code=donnees">#{legalPageBean.privacyTitle}</a>
-            <a href="info/page.xhtml?code=accessibilite">#{legalPageBean.accessibilityTitle}</a>
-            <span class="gv-lic">Code sous licence CeCILL</span>
-          </nav>
-          <ui:fragment rendered="#{not empty pickerFooterBean.links}">
-            <nav class="gv-links" aria-label="Sites publics">
-              <ui:repeat value="#{pickerFooterBean.links}" var="footerLink">
-                <a href="#{footerLink.url}" target="_blank" rel="noreferrer">#{footerLink.label}<span class="gv-ext" aria-hidden="true">↗</span></a>
-              </ui:repeat>
-            </nav>
-          </ui:fragment>
-        </footer>
+        <ui:include src="/includes/instance-footer.xhtml"/>
         </ui:fragment>
 </ui:composition>

@@ -154,6 +154,20 @@ public class ThesaurusContext implements Serializable {
         fromUrl = false;
     }
 
+    /**
+     * Nom du thésaurus dans la langue de travail (changement de langue) : mis à jour pour la session
+     * et pour l'onglet, dont l'état de vue garde sa propre copie (sinon l'ancien nom reste affiché
+     * jusqu'au rechargement de la page).
+     */
+    public void setCurrentThesaurusTitle(String title) {
+        TabSelection tab = tab();
+        if (tab.id() == null) {
+            currentThesaurusTitle = title;
+            return;
+        }
+        store(tab.id(), title, tab.language());
+    }
+
     public void changeWorkLanguage(String language) {
         if (StringUtils.isBlank(language)) {
             return;

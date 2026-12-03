@@ -139,6 +139,14 @@ public class PreferencesEntity {
     @Column(name = "language_codes")
     private boolean languageCodes;
 
+    /** Fiche affichée aux visiteurs : « public » (grand public) ou « pro » (fiche complète). */
+    @Column(name = "public_view_mode")
+    private String publicViewMode;
+
+    /** Les visiteurs peuvent passer d’une vue à l’autre. */
+    @Column(name = "allow_view_switch")
+    private Boolean allowViewSwitch;
+
     @Column(name = "portal_url")
     private String portalUrl;
 

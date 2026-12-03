@@ -74,6 +74,18 @@ class ThesaurusContextTabTest {
     }
 
     @Test
+    void titleInTheNewLanguageIsShownByThisTabWithoutReload() {
+        inView(viewA);
+        context.selectThesaurus("th102");
+        context.changeWorkLanguage("en");
+        context.setCurrentThesaurusTitle("First");
+
+        assertEquals("First", context.getCurrentThesaurusTitle(), "le nom affiché suit la langue");
+        assertEquals("en", context.resolveWorkLanguage());
+        assertEquals("th102", context.resolveThesaurusId());
+    }
+
+    @Test
     void languageChangeStaysInItsTab() {
         inView(viewA);
         context.selectThesaurus("th102");

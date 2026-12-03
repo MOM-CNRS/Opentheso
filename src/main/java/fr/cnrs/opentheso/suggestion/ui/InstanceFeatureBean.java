@@ -41,6 +41,11 @@ public class InstanceFeatureBean implements Serializable {
         return instanceFeatureService.current().apiV1Enabled();
     }
 
+    /** Accueil grand public : recherche dans tous les thésaurus publics, résultats simplifiés. */
+    public boolean isPublicHomeEnabled() {
+        return instanceFeatureService.current().publicHomeEnabled();
+    }
+
     public boolean isGraphApiVisible() {
         return instanceFeatureService.current().graphApiVisible();
     }

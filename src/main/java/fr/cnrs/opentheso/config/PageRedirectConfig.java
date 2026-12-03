@@ -11,6 +11,7 @@ public class PageRedirectConfig implements WebMvcConfigurer {
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addViewController("/").setViewName("forward:/thesauri.xhtml");
+        registry.addViewController("/accueil").setViewName("forward:/accueil.xhtml");
         registry.addViewController("/index").setViewName("forward:/index.xhtml");
         registry.addViewController("/index.xhtml").setViewName("forward:/index.xhtml");
         registry.addViewController("/reset-password").setViewName("forward:/reset-password.xhtml");

@@ -39,6 +39,7 @@ public final class PreferenceFlagSnapshot {
                 case "showCandidatesToGuests" -> editor.setShowCandidatesToGuests(value);
                 case "showHistoryNote" -> editor.setShowHistoryNote(value);
                 case "showEditorialNote" -> editor.setShowEditorialNote(value);
+                case "allowViewSwitch" -> editor.setAllowViewSwitch(value);
                 case "webservices" -> editor.setWebservices(value);
                 case "kohaLink" -> editor.setKohaLink(value);
                 case "useDeeplTranslation" -> editor.setUseDeeplTranslation(value);

@@ -546,6 +546,13 @@ function renderCollectionDetail(data) {
   }
   if (empty) empty.hidden = true;
   if (!box) return;
+  // Vue grand public (réglage du thésaurus ou choix du visiteur) : public-collection.js
+  if (typeof collectionPublicMode === "function" && collectionPublicMode()) {
+    box.innerHTML = collectionPublicHtml(data);
+    box.hidden = false;
+    collectionMembersFreshFrom = collectionMembersVisible;
+    return;
+  }
   const translations = Array.isArray(data.translations) ? data.translations : [];
   const notes = Array.isArray(data.notes) ? data.notes : [];
   const members = Array.isArray(data.members) ? data.members : [];
@@ -556,7 +563,9 @@ function renderCollectionDetail(data) {
     + '<span class="cv-kind-ico is-coll" title="Collection" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v10H4z"/></svg></span><span>'
     + escapeHtml(dashText(data.label)) + '</span>'
     + '<span class="cv-lang">' + escapeHtml(dashText(data.lang)) + "</span>"
-    + '<span class="cv-status is-collection">collection</span></h1></div>';
+    + '<span class="cv-status is-collection">collection</span>'
+    + (typeof collectionProSwitchHtml === "function" ? collectionProSwitchHtml() : "")
+    + '</h1></div>';
   html += '<div class="cv-blocks">';
   html += '<section class="cblock" data-coll-block="label">' + collectionBlockHead("Libellé", "label") + '<div class="cblock-body">';
   html += collectionCrow("Libellé",

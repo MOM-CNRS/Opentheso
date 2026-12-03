@@ -80,7 +80,7 @@ class ReconciliationPublicServiceTest {
                 .thenReturn(Optional.of(detailWith("C1", "Chat", "ark1", notes, List.of("Minou"))));
 
         String extendJson = "{\"ids\":[\"C1\"],\"properties\":[{\"id\":\"uri\"},{\"id\":\"prefLabel\"}]}";
-        var response = service.extend("TH1", "fr", extendJson);
+        var response = service.extend("http://localhost:8080/opentheso", "TH1", "fr", extendJson);
 
         var rows = (Map<String, Object>) response.get("rows");
         var row = (Map<String, Object>) rows.get("C1");
@@ -100,7 +100,7 @@ class ReconciliationPublicServiceTest {
         when(conceptReadService.loadDetail("TH1", "C1", "fr")).thenReturn(Optional.empty());
 
         String extendJson = "{\"ids\":[\"C1\"],\"properties\":[{\"id\":\"prefLabel\"}]}";
-        var response = service.extend("TH1", "fr", extendJson);
+        var response = service.extend("http://localhost:8080/opentheso", "TH1", "fr", extendJson);
 
         var rows = (Map<String, Object>) response.get("rows");
         var row = (Map<String, Object>) rows.get("C1");
@@ -150,7 +150,7 @@ class ReconciliationPublicServiceTest {
         when(conceptReadService.loadDetail("TH1", "C1", "fr"))
                 .thenReturn(Optional.of(detailWith("C1", "Chat", "ark1", notes, List.of())));
 
-        String html = service.preview("TH1", "C1");
+        String html = service.preview("TH1", "C1", "fr");
 
         assertTrue(html.contains("Chat"));
         assertTrue(html.contains("Un animal domestique"));
@@ -161,8 +161,43 @@ class ReconciliationPublicServiceTest {
     void preview_fallsBackToConceptIdWhenNotFound() {
         when(conceptReadService.loadDetail("TH1", "C9", "fr")).thenReturn(Optional.empty());
 
-        String html = service.preview("TH1", "C9");
+        String html = service.preview("TH1", "C9", null);
 
         assertTrue(html.contains("C9"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reconcile_respectsQueryLimitAndOnlyMatchesAClearWinner() throws Exception {
+        when(conceptReadService.searchByLabel("TH1", "fr", "chat", 15)).thenReturn(List.of(
+                new ConceptTreeNodeData("C1", "Chat", "N1", "concept", false),
+                new ConceptTreeNodeData("C2", "chat", "N2", "concept", false),
+                new ConceptTreeNodeData("C3", "Chats", "N3", "concept", false)));
+        when(conceptReadService.loadDetail(org.mockito.ArgumentMatchers.eq("TH1"),
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.eq("fr")))
+                .thenReturn(java.util.Optional.empty());
+
+        var response = service.reconcile("http://localhost:8080/opentheso", "TH1", "fr",
+                "{\"q0\":{\"query\":\"chat\",\"limit\":2}}");
+
+        var results = (List<Map<String, Object>>) ((Map<String, Object>) response.get("q0")).get("result");
+        assertEquals(2, results.size(), "limit de la requête respecté");
+        assertEquals(false, results.get(0).get("match"), "deux homonymes à 100 : pas d'appariement automatique");
+        assertEquals("http://localhost:8080/opentheso/?idc=C1&idt=TH1", results.get(0).get("uri"));
+    }
+
+    @Test
+    void preview_escapesHtml() {
+        when(conceptReadService.loadDetail("TH1", "<x>", "en")).thenReturn(java.util.Optional.empty());
+
+        String html = service.preview("TH1", "<x>", "en");
+
+        org.junit.jupiter.api.Assertions.assertFalse(html.contains("<x>"));
+        org.junit.jupiter.api.Assertions.assertTrue(html.contains("&lt;x&gt;"));
+    }
+
+    @Test
+    void metadata_announcesProtocolVersion02() {
+        assertEquals(List.of("0.2"), service.metadata("http://h", "TH1", "fr").get("versions"));
     }
 }

@@ -147,7 +147,9 @@ public final class SettingApiMapper {
                 coalesce(request.synchronisation(), current.synchronisation()),
                 coalesce(request.portail(), current.portail()),
                 coalesce(request.languageCodes(), current.languageCodes()),
-                current.languages()
+                current.languages(),
+                current.publicViewMode(),
+                current.allowViewSwitch()
         );
     }
 
@@ -214,7 +216,9 @@ public final class SettingApiMapper {
                 current.synchronisation(),
                 current.portail(),
                 current.languageCodes(),
-                current.languages()
+                current.languages(),
+                current.publicViewMode(),
+                current.allowViewSwitch()
         );
     }
 

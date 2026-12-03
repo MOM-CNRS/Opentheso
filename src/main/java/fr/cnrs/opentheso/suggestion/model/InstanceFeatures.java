@@ -8,9 +8,17 @@ public record InstanceFeatures(
         boolean languageVisible,
         boolean restApiVisible,
         boolean graphApiVisible,
-        boolean apiV1Enabled
+        boolean apiV1Enabled,
+        boolean publicHomeEnabled,
+        boolean publicHomeOpensPublicFiche
 ) {
+    /** Signature historique : accueil grand public désactivé. */
+    public InstanceFeatures(boolean suggestionEnabled, boolean languageVisible, boolean restApiVisible,
+                            boolean graphApiVisible, boolean apiV1Enabled) {
+        this(suggestionEnabled, languageVisible, restApiVisible, graphApiVisible, apiV1Enabled, false, true);
+    }
+
     public static InstanceFeatures defaults() {
-        return new InstanceFeatures(true, true, true, true, true);
+        return new InstanceFeatures(true, true, true, true, true, false, true);
     }
 }
