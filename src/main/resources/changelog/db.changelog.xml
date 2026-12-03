@@ -434,4 +434,14 @@
         <sqlFile path="v26/26-11_16.sql" relativeToChangelogFile="true" splitStatements="false"/>
     </changeSet>
 
+    <changeSet id="26.12.01" author="Miled">
+        <comment>Préférences : fiche concept affichée aux visiteurs (public / pro) et bascule autorisée</comment>
+        <sqlFile path="v26/26-12_01.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
+    <changeSet id="26.12.02" author="Miled">
+        <comment>Instance : accueil grand public et ouverture des fiches grand public depuis cet accueil</comment>
+        <sqlFile path="v26/26-12_02.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
 </databaseChangeLog>

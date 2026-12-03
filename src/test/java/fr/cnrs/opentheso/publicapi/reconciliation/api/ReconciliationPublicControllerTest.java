@@ -55,24 +55,50 @@ class ReconciliationPublicControllerTest {
     }
 
     @Test
-    void reconcile_delegatesWithResolvedBaseUrl() throws Exception {
+    void reconcilePost_withQueries_reconciles() throws Exception {
         var expected = Map.<String, Object>of("q0", Map.of("result", java.util.List.of()));
         when(reconciliationPublicService.reconcile("http://localhost:8080/opentheso", "TH1", "fr", "{}"))
                 .thenReturn(expected);
 
-        var response = controller.reconcile("TH1", "fr", "{}", request);
-
-        assertEquals(expected, response);
+        assertEquals(expected, controller.reconcilePost("TH1", "fr", "{}", null, request));
     }
 
     @Test
-    void extend_delegatesToService() throws Exception {
+    void reconcilePost_withExtend_extends() throws Exception {
         var expected = Map.<String, Object>of("rows", Map.of());
-        when(reconciliationPublicService.extend("TH1", "fr", "{}")).thenReturn(expected);
+        when(reconciliationPublicService.extend("http://localhost:8080/opentheso", "TH1", "fr", "{}")).thenReturn(expected);
 
-        var response = controller.extend("TH1", "fr", "{}");
+        assertEquals(expected, controller.reconcilePost("TH1", "fr", null, "{}", request));
+    }
 
-        assertEquals(expected, response);
+    @Test
+    void reconcilePost_withoutParameters_returnsManifest() throws Exception {
+        var expected = Map.<String, Object>of("name", "Opentheso Reconciliation Service");
+        when(reconciliationPublicService.metadata("http://localhost:8080/opentheso", "TH1", "fr")).thenReturn(expected);
+
+        assertEquals(expected, controller.reconcilePost("TH1", "fr", null, null, request));
+    }
+
+    @Test
+    void reconcileGet_isTheOpenRefineServiceUrl() throws Exception {
+        var manifest = Map.<String, Object>of("name", "Opentheso Reconciliation Service");
+        var results = Map.<String, Object>of("q0", Map.of());
+        when(reconciliationPublicService.metadata("http://localhost:8080/opentheso", "TH1", "fr")).thenReturn(manifest);
+        when(reconciliationPublicService.reconcile("http://localhost:8080/opentheso", "TH1", "fr", "{\"q0\":{}}"))
+                .thenReturn(results);
+
+        assertEquals(manifest, controller.reconcileGet("TH1", "fr", null, request));
+        assertEquals(results, controller.reconcileGet("TH1", "fr", "{\"q0\":{}}", request));
+    }
+
+    @Test
+    void baseUrl_followsReverseProxyHeaders() throws Exception {
+        when(request.getHeader("X-Forwarded-Host")).thenReturn("opentheso.example.org");
+        when(request.getHeader("X-Forwarded-Proto")).thenReturn("https");
+        var expected = Map.<String, Object>of("name", "x");
+        when(reconciliationPublicService.metadata("https://opentheso.example.org/opentheso", "TH1", "fr")).thenReturn(expected);
+
+        assertEquals(expected, controller.reconcileGet("TH1", "fr", null, request));
     }
 
     @Test
@@ -108,9 +134,9 @@ class ReconciliationPublicControllerTest {
 
     @Test
     void preview_returnsHtmlResponseWithSecurityHeader() {
-        when(reconciliationPublicService.preview("TH1", "C1")).thenReturn("<html></html>");
+        when(reconciliationPublicService.preview("TH1", "C1", "fr")).thenReturn("<html></html>");
 
-        var response = controller.preview("TH1", "C1");
+        var response = controller.preview("TH1", "C1", "fr");
 
         assertEquals("<html></html>", response.getBody());
         assertEquals("frame-ancestors 'self' *", response.getHeaders().getFirst("Content-Security-Policy"));

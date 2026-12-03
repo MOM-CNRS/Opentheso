@@ -33,6 +33,8 @@ public class InstanceSettingsBean implements Serializable {
     private boolean restApiVisible = true;
     private boolean graphApiVisible = true;
     private boolean apiV1Enabled = true;
+    private boolean publicHomeEnabled;
+    private boolean publicHomeOpensPublicFiche = true;
     private boolean loaded;
     private String message;
     private boolean messageError;
@@ -62,6 +64,16 @@ public class InstanceSettingsBean implements Serializable {
         return apiV1Enabled;
     }
 
+    public boolean isPublicHomeEnabled() {
+        ensureLoaded();
+        return publicHomeEnabled;
+    }
+
+    public boolean isPublicHomeOpensPublicFiche() {
+        ensureLoaded();
+        return publicHomeOpensPublicFiche;
+    }
+
     public boolean isMailConfigured() {
         return featureSuggestionMailer.isConfigured();
     }
@@ -83,7 +95,8 @@ public class InstanceSettingsBean implements Serializable {
         }
         try {
             instanceFeatureService.save(new InstanceFeatures(
-                    suggestionEnabled, languageVisible, restApiVisible, graphApiVisible, apiV1Enabled));
+                    suggestionEnabled, languageVisible, restApiVisible, graphApiVisible, apiV1Enabled,
+                    publicHomeEnabled, publicHomeOpensPublicFiche));
             loaded = true;
             messageError = false;
             message = localeBean.getMsg("admin.prefs.saved");
@@ -120,6 +133,8 @@ public class InstanceSettingsBean implements Serializable {
         restApiVisible = features.restApiVisible();
         graphApiVisible = features.graphApiVisible();
         apiV1Enabled = features.apiV1Enabled();
+        publicHomeEnabled = features.publicHomeEnabled();
+        publicHomeOpensPublicFiche = features.publicHomeOpensPublicFiche();
         loaded = true;
     }
 }

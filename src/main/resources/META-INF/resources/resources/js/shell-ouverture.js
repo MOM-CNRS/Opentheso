@@ -61,7 +61,7 @@ function paintOptimisticFiche(id, label) {
   const title = optimisticOpenLabel(id, label);
   if (!live || !title) return;
   const heading = live.querySelector(".cv-pref .cv-pref-label")
-    || live.querySelector(".cv-pref > span:not(.cv-lang):not(.cv-status):not(.cv-dot):not(.tn-lang)");
+    || live.querySelector(".cv-pref > span:not(.cv-lang):not(.cv-status):not(.cv-dot):not(.tn-lang):not(.cv-kind-ico)");
   if (!heading) return;
   heading.textContent = title;
   const nodeText = id && window.CSS && CSS.escape

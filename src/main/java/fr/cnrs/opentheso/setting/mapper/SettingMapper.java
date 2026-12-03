@@ -83,7 +83,9 @@ public final class SettingMapper {
                 entity.isSynchronisation(),
                 entity.isPortail(),
                 entity.isLanguageCodes(),
-                languages
+                languages,
+                entity.getPublicViewMode(),
+                entity.getAllowViewSwitch() == null || entity.getAllowViewSwitch()
         );
     }
 
@@ -142,6 +144,8 @@ public final class SettingMapper {
         entity.setSynchronisation(preferences.synchronisation());
         entity.setPortail(preferences.portail());
         entity.setLanguageCodes(preferences.languageCodes());
+        entity.setPublicViewMode(preferences.publicViewModeOrDefault());
+        entity.setAllowViewSwitch(preferences.allowViewSwitch());
     }
 
     public static ThesaurusCorpus toCorpus(CorpusLinkEntity entity) {

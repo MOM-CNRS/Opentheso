@@ -1565,6 +1565,28 @@
                                                value="#{instanceSettingsBean.graphApiVisible}"/>
                     </label>
                   </div>
+                  <div class="st-toggle-row">
+                    <div class="st-toggle-main">
+                      <div class="st-toggle-l">#{localeBean.getMsg('admin.prefs.publicHome')}</div>
+                      <div class="st-toggle-d">#{localeBean.getMsg('admin.prefs.publicHome.desc')}</div>
+                    </div>
+                    <label class="st-sw">
+                      <h:selectBooleanCheckbox id="iaPrefsPublicHome"
+                                               styleClass="st-sw-input"
+                                               value="#{instanceSettingsBean.publicHomeEnabled}"/>
+                    </label>
+                  </div>
+                  <div class="st-toggle-row">
+                    <div class="st-toggle-main">
+                      <div class="st-toggle-l">#{localeBean.getMsg('admin.prefs.publicHomeFiche')}</div>
+                      <div class="st-toggle-d">#{localeBean.getMsg('admin.prefs.publicHomeFiche.desc')}</div>
+                    </div>
+                    <label class="st-sw">
+                      <h:selectBooleanCheckbox id="iaPrefsPublicHomeFiche"
+                                               styleClass="st-sw-input"
+                                               value="#{instanceSettingsBean.publicHomeOpensPublicFiche}"/>
+                    </label>
+                  </div>
                   <ui:fragment rendered="#{not empty instanceSettingsBean.message}">
                     <p class="#{instanceSettingsBean.messageError ? 'ia-prefs-err' : 'ia-prefs-ok'}" role="status">
                       #{instanceSettingsBean.message}
@@ -1574,7 +1596,7 @@
                                    styleClass="bo-btn primary st-save"
                                    value="#{localeBean.getMsg('admin.prefs.save')}"
                                    action="#{instanceSettingsBean.save}">
-                    <f:ajax execute="iaPrefsSuggestion iaPrefsLanguage iaPrefsRest iaPrefsApiV1 iaPrefsGraph @this"
+                    <f:ajax execute="iaPrefsSuggestion iaPrefsLanguage iaPrefsRest iaPrefsApiV1 iaPrefsGraph iaPrefsPublicHome iaPrefsPublicHomeFiche @this"
                             render="iaPrefs :previewRailTools"/>
                   </h:commandButton>
                 </div>

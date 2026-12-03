@@ -27,18 +27,19 @@
   <link rel="apple-touch-icon" href="#{request.contextPath}/resources/img/O.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-shell.css?v=20261127-kindico"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-concept.css?v=20261130-geo"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-suggest.css?v=20261126-unread2"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-batch.css?v=20261130-foldall3"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-public.css?v=20261203-top"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-home.css?v=20261127-stsec"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-shell.css?v=20261130-head"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-batch.css?v=20261120-sso"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-editors.css?v=20261127-gotop2"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-account.css?v=20261118-split"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-layout.css?v=20261130-vopop"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/thesaurus-list.css?v=20261130-check"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/thesaurus-list.css?v=20261202-pubhome"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/thesaurus-forms.css?v=20261124-arkbtn"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/thesaurus-transfer.css?v=20261123-tpid"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/instance-hub.css?v=20261119-prefs"/>
@@ -46,7 +47,8 @@
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/instance-dashboard.css?v=20261126-scoped"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/theme.css?v=20261123-baralign"/>
 </h:head>
-<h:body pt:data-page="#{page}" pt:data-ctx="#{request.contextPath}"
+<h:body styleClass="#{page eq 'consultation' and not userSession.loggedIn and conceptPublicViewBean.publicMode ? 'is-public-view' : ''}"
+      pt:data-page="#{page}" pt:data-ctx="#{request.contextPath}"
       pt:data-thesaurus="#{thesaurusContext.currentThesaurusId}"
       pt:data-logged-in="#{userSession.loggedIn ? '1' : '0'}"
       pt:data-tree-select="#{consultationShellBean.adminOnCurrentThesaurus ? '1' : '0'}"
@@ -70,6 +72,34 @@
   <ui:include src="/includes/thesaurus.xhtml"/>
   <div class="sb-scrim" id="sbScrim" hidden="hidden" data-act="sb-dismiss"></div>
   <div class="main">
+    <!-- Vue grand public (visiteur) : ce bandeau remplace la barre de gauche (public-chrome.js, body.is-public-view) -->
+    <ui:fragment rendered="#{page eq 'consultation'}">
+    <header class="pv-top" id="pvTop">
+      <a class="pv-brand" href="#{request.contextPath}/#{publicHomeBean.enabled ? 'accueil' : 'thesauri'}">
+        <img src="#{request.contextPath}/resources/img/O.png" alt="" width="30" height="30"/>
+        <span class="pv-brand-n">Opentheso</span>
+      </a>
+      <a class="pv-back" id="pvBack" href="#{request.contextPath}/accueil" hidden="hidden">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        #{localeBean.getMsg('home.public.backToResults')}
+      </a>
+      <span class="pv-sp"></span>
+      <span class="pv-panes" role="group" aria-label="#{localeBean.getMsg('home.public.nav')}">
+        <button type="button" class="pv-pane" data-act="sb-toggle">#{localeBean.getMsg('shell.paneTree')}</button>
+        <button type="button" class="pv-pane" data-act="sb-dismiss">#{localeBean.getMsg('shell.paneFiche')}</button>
+      </span>
+      <label class="pv-sr" for="pvUiLang">#{localeBean.getMsg('home.public.uiLang')}</label>
+      <select id="pvUiLang" class="pv-select" data-current="#{localeBean.idLangue}" title="#{localeBean.getMsg('home.public.uiLang')}">
+        <ui:repeat value="#{publicHomeBean.uiLanguages}" var="ul">
+          <option value="#{ul}">#{publicHomeBean.nativeName(ul)}</option>
+        </ui:repeat>
+      </select>
+      <a class="pv-login" href="#{request.contextPath}/thesauri?vue=pro&amp;connexion=1">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21"/><circle cx="12" cy="7" r="4"/></svg>
+        #{localeBean.getMsg('home.public.login')}
+      </a>
+    </header>
+    </ui:fragment>
     <div class="panes">
       <ui:insert name="sidebar">
         <ui:include src="/includes/sidebar.xhtml"/>
@@ -197,7 +227,7 @@
 </script>
 <script src="#{request.contextPath}/resources/js/core.js?v=20261124-facettes2"></script>
 <script src="#{request.contextPath}/resources/js/settings.js?v=20261120-langfix"></script>
-<script src="#{request.contextPath}/resources/js/shell-ouverture.js?v=20261127-fields2"></script>
+<script src="#{request.contextPath}/resources/js/shell-ouverture.js?v=20261203-facettitle"></script>
 <script src="#{request.contextPath}/resources/js/shell-collections.js?v=20261127-pickclose"></script>
 <script src="#{request.contextPath}/resources/js/shell-relations.js?v=20261123-reltype2"></script>
 <script src="#{request.contextPath}/resources/js/shell-media.js?v=20261130-geo"></script>
@@ -216,7 +246,9 @@
 <script src="#{request.contextPath}/resources/js/tree.js?v=20261111-caret"></script>
 <script src="#{request.contextPath}/resources/js/table.js"></script>
 <script src="#{request.contextPath}/resources/js/globe-ui.js?v=20261124-facettes2"></script>
-<script src="#{request.contextPath}/resources/js/collections-arbre.js?v=20261127-kindico"></script>
+<script src="#{request.contextPath}/resources/js/collections-arbre.js?v=20261202-pubcoll"></script>
+<script src="#{request.contextPath}/resources/js/public-collection.js?v=20261202-pubcoll2"></script>
+<script src="#{request.contextPath}/resources/js/public-chrome.js?v=20261202-chrome"></script>
 <script src="#{request.contextPath}/resources/js/collections-fiche.js?v=20261118-split"></script>
 <script src="#{request.contextPath}/resources/js/collections-selecteur.js?v=20261118-split"></script>
 <script src="#{request.contextPath}/resources/js/selection-preferences.js?v=20261118-split"></script>
@@ -237,7 +269,7 @@
 <script src="#{request.contextPath}/resources/js/ark-progress.js"></script>
 <script src="#{request.contextPath}/resources/js/theso-ac.js"></script>
 <script src="#{request.contextPath}/resources/js/session.js"></script>
-<script src="#{request.contextPath}/resources/js/app-session.js?v=20261126-tabbar"></script>
+<script src="#{request.contextPath}/resources/js/app-session.js?v=20261202-login"></script>
 <script src="#{request.contextPath}/resources/js/app-actions.js?v=20261130-parts"></script>
 <script src="#{request.contextPath}/resources/js/app-actions-fiche.js?v=20261130-foldall"></script>
 <script src="#{request.contextPath}/resources/js/app-bind.js?v=20261117-sectionopen"></script>

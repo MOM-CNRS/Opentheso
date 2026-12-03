@@ -25,11 +25,13 @@ final class RestThesaurusTargets {
     private static final Pattern V2_RECONCILE = Pattern.compile("^/openapi/v2/public/reconciliation/([^/]+)");
     private static final Pattern V2_REDIRECT = Pattern.compile("^/openapi/v2/public/redirect/([^/]+)");
     private static final Pattern V2_PREVIEW = Pattern.compile("^/api/v2/preview/([^/]+)");
+    private static final Pattern V2_PUBLIC_PREVIEW = Pattern.compile("^/openapi/v2/public/reconciliation/preview/([^/]+)");
     private static final Pattern V2_RECONCILE_LEGACY = Pattern.compile("^/api/v2/([^/]+)/[^/]+/(?:reconcile|suggest/entity)(?:/|$)");
     private static final Pattern LEGACY_DOT = Pattern.compile("^/api/([^/.]+)\\.[^/]+$");
 
     private static final Set<String> NOT_A_THESAURUS = Set.of(
-            "ark", "ark:", "search", "handle", "all", "auth", "preview", "suggest", "propose_properties", "thesaurus", "thesaurus-import");
+            "ark", "ark:", "search", "handle", "all", "auth", "preview", "suggest", "propose_properties", "propose-properties",
+            "thesaurus", "thesaurus-import");
     private static final String[] QUERY_NAMES = {"theso", "idTheso", "idThesaurus", "thesaurus", "idThesoConcept"};
 
     private RestThesaurusTargets() {
@@ -60,6 +62,7 @@ final class RestThesaurusTargets {
         addPathId(ids, V2_RECONCILE, path);
         addRedirectId(ids, path);
         addPathId(ids, V2_PREVIEW, path);
+        addPathId(ids, V2_PUBLIC_PREVIEW, path);
         addPathId(ids, V2_RECONCILE_LEGACY, path);
         addLegacyId(ids, path);
         if (parameters != null) {

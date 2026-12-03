@@ -90,6 +90,16 @@
         <ui:fragment rendered="#{thesaurusViewBean.candidateSelected}"><span class="cv-status">#{localeBean.getMsg('concept.badge.candidate')}</span></ui:fragment>
         <ui:fragment rendered="#{thesaurusViewBean.rejectedSelected}"><span class="cv-status is-rej">#{localeBean.getMsg('concept.badge.rejected')}</span></ui:fragment>
         <ui:fragment rendered="#{thesaurusViewBean.selectedConceptDeprecated}"><span class="cv-status is-dep">#{localeBean.getMsg('concept.badge.deprecated')}</span></ui:fragment>
+        <ui:fragment rendered="#{thesaurusViewBean.conceptSelected and not thesaurusViewBean.candidateSelected
+            and not propositionSubmitBean.composing and not propositionBean.consultation
+            and conceptPublicViewBean.switchAvailable}">
+          <h:commandLink styleClass="bo-btn ghost sm cv-public-switch" action="#{conceptPublicViewBean.showPublic}"
+                         title="#{localeBean.getMsg(conceptPublicViewBean.connected ? 'concept.public.previewHint' : 'concept.public.toPublicHint')}">
+            <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>#{localeBean.getMsg(conceptPublicViewBean.connected ? 'concept.public.preview' : 'concept.public.toPublic')}</span>
+          </h:commandLink>
+        </ui:fragment>
         <ui:fragment rendered="#{not propositionSubmitBean.composing and not propositionBean.consultation}">
           <button type="button" class="bo-btn ghost sm cv-fold-all" data-act="cblock-fold-all" aria-expanded="true"
                   data-msg-fold-all="#{localeBean.getMsg('block.collapseAll')}"

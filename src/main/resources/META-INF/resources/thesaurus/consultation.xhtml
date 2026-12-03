@@ -9,6 +9,8 @@
   </ui:define>
   <ui:define name="title">OpenTheso — Consultation</ui:define>
   <ui:define name="main">
+          <!-- ?vue=public|pro (et src=accueil) retenu dès l'ouverture, même sans fiche : les f:viewAction du gabarit ne s'exécutent pas -->
+          <ui:fragment rendered="#{conceptPublicViewBean.requestedViewApplied}"/>
 
           <ui:include src="/includes/home.xhtml"/>
           <ui:include src="/includes/hyper.xhtml"/>

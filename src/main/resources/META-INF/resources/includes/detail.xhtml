@@ -62,6 +62,42 @@
     </button>
     <h:form id="previewDetailForm" enctype="multipart/form-data" acceptcharset="UTF-8">
       <h:panelGroup id="previewDetail" layout="block">
+        <!-- Vue public / pro, lue par public-collection.js (la fiche collection est dessinée côté navigateur) -->
+        <span id="cvViewState" hidden="hidden"
+              data-public="#{conceptPublicViewBean.publicMode ? '1' : '0'}"
+              data-switch="#{conceptPublicViewBean.switchAvailable ? '1' : '0'}"
+              data-connected="#{conceptPublicViewBean.connected ? '1' : '0'}"
+              data-thesaurus="#{thesaurusViewBean.title}"
+              data-msg-kind="#{localeBean.getMsg('concept.public.collection')}"
+              data-msg-members="#{localeBean.getMsg('concept.public.collectionMembers')}"
+              data-msg-empty="#{localeBean.getMsg('concept.public.collectionEmpty')}"
+              data-msg-lead="#{localeBean.getMsg('concept.public.collectionLead')}"
+              data-msg-terms="#{localeBean.getMsg('concept.public.facetTerms')}"
+              data-msg-available="#{localeBean.getMsg('concept.public.availableIn')}"
+              data-msg-langcount="#{localeBean.getMsg('concept.public.languageCount')}"
+              data-msg-more="#{localeBean.getMsg('concept.public.more')}"
+              data-msg-other-langs="#{localeBean.getMsg('concept.public.otherLanguages')}"
+              data-msg-read-in="#{localeBean.getMsg('concept.public.readIn')}"
+              data-msg-permalink="#{localeBean.getMsg('concept.public.permalink')}"
+              data-msg-more-terms="#{localeBean.getMsg('concept.public.moreNarrowers')}"
+              data-msg-to-pro="#{localeBean.getMsg('concept.public.toPro')}"
+              data-msg-preview-bar="#{localeBean.getMsg('concept.public.previewBar')}"
+              data-msg-back-to-pro="#{localeBean.getMsg('concept.public.backToPro')}"
+              data-msg-to-public="#{localeBean.getMsg(conceptPublicViewBean.connected ? 'concept.public.preview' : 'concept.public.toPublic')}"
+              data-msg-note-scope="#{localeBean.getMsg('concept.public.note.scopeNote')}"
+              data-msg-note-example="#{localeBean.getMsg('concept.public.note.example')}"
+              data-msg-note-history="#{localeBean.getMsg('concept.public.note.historyNote')}"
+              data-msg-note-note="#{localeBean.getMsg('concept.public.note.note')}"></span>
+        <span class="preview-open-form" aria-hidden="true">
+        <h:commandButton id="cvShowPublicGo" value="public" styleClass="preview-open-btn" tabindex="-1"
+                         action="#{conceptPublicViewBean.showPublic}">
+          <f:ajax execute="@this" render=":previewDetailForm:previewDetail" onevent="onCvViewSwitch"/>
+        </h:commandButton>
+        <h:commandButton id="cvShowProGo" value="pro" styleClass="preview-open-btn" tabindex="-1"
+                         action="#{conceptPublicViewBean.showPro}">
+          <f:ajax execute="@this" render=":previewDetailForm:previewDetail" onevent="onCvViewSwitch"/>
+        </h:commandButton>
+        </span>
         <h:panelGroup id="previewFiche" layout="block">
         <div id="previewDetailState"
              data-open="#{thesaurusViewBean.detailVisible ? '1' : '0'}"
@@ -94,10 +130,20 @@
              data-flash-nt="#{conceptLifecycleEditorBean.createFlashMessage}"
              data-flash-nt-token="#{conceptLifecycleEditorBean.createFlashToken}"
              data-cut-id="#{conceptTreeDragDropBean.cutOn ? conceptTreeDragDropBean.cutConceptId : ''}">
-          <ui:fragment rendered="#{thesaurusViewBean.conceptSelected or thesaurusViewBean.candidateSelected}">
+          <ui:fragment rendered="#{thesaurusViewBean.conceptSelected and not thesaurusViewBean.candidateSelected
+              and not propositionBean.consultation and not propositionSubmitBean.composing
+              and conceptPublicViewBean.publicMode}">
+            <ui:include src="/includes/concept-public.xhtml"/>
+          </ui:fragment>
+          <ui:fragment rendered="#{(thesaurusViewBean.conceptSelected or thesaurusViewBean.candidateSelected)
+              and (thesaurusViewBean.candidateSelected or propositionBean.consultation or propositionSubmitBean.composing
+                   or not conceptPublicViewBean.publicMode)}">
             <ui:include src="/includes/concept-form.xhtml"/>
           </ui:fragment>
-          <ui:fragment rendered="#{thesaurusViewBean.facetSelected}">
+          <ui:fragment rendered="#{thesaurusViewBean.facetSelected and conceptPublicViewBean.publicMode}">
+            <ui:include src="/includes/facet-public.xhtml"/>
+          </ui:fragment>
+          <ui:fragment rendered="#{thesaurusViewBean.facetSelected and not conceptPublicViewBean.publicMode}">
             <ui:include src="/includes/facet-form.xhtml"/>
           </ui:fragment>
           <ui:fragment rendered="#{thesaurusViewBean.detailRequested and not thesaurusViewBean.detailVisible}">

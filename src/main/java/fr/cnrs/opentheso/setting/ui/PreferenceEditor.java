@@ -77,6 +77,8 @@ public class PreferenceEditor implements Serializable {
     private boolean synchronisation;
     private boolean portail;
     private boolean languageCodes;
+    private String publicViewMode = ThesaurusPreferences.VIEW_PRO;
+    private boolean allowViewSwitch = true;
 
     private String newPassArk;
     private String newPassHandle;
@@ -154,6 +156,8 @@ public class PreferenceEditor implements Serializable {
         editor.setSynchronisation(preferences.synchronisation());
         editor.setPortail(preferences.portail());
         editor.setLanguageCodes(preferences.languageCodes());
+        editor.setPublicViewMode(preferences.publicViewModeOrDefault());
+        editor.setAllowViewSwitch(preferences.allowViewSwitch());
         editor.setLanguages(new ArrayList<>(preferences.languages()));
         return editor;
     }
@@ -216,7 +220,9 @@ public class PreferenceEditor implements Serializable {
                 synchronisation,
                 portail,
                 languageCodes,
-                languages
+                languages,
+                ThesaurusPreferences.VIEW_PUBLIC.equals(publicViewMode) ? ThesaurusPreferences.VIEW_PUBLIC : ThesaurusPreferences.VIEW_PRO,
+                allowViewSwitch
         );
     }
 

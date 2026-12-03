@@ -93,6 +93,7 @@ public class ThesaurusViewBean implements Serializable {
     private List<ThesaurusLanguage> languages;
     private String selectedLang;
     private boolean sessionReady;
+    private boolean languageFromRequestApplied;
     private List<ThesaurusTreeNode> treeRoots;
     private Boolean canEdit;
     private Boolean conceptActionsVisible;
@@ -183,6 +184,38 @@ public class ThesaurusViewBean implements Serializable {
     public void ensureSessionThesaurus() {
         sessionReady = true;
         applyThesaurusIdFromRequest();
+        applyLanguageFromRequest();
+    }
+
+    /**
+     * {@code ?lang=en} à l'ouverture de la page (lien d'un résultat de recherche) : les libellés, l'arbre
+     * et la fiche s'affichent dans cette langue si le thésaurus la possède. Une seule fois par vue.
+     */
+    private void applyLanguageFromRequest() {
+        if (languageFromRequestApplied) {
+            return;
+        }
+        FacesContext facesContext = FacesContext.getCurrentInstance();
+        if (facesContext == null || facesContext.isPostback()) {
+            return;
+        }
+        languageFromRequestApplied = true;
+        String lang = StringUtils.trimToNull(requestParameter("lang"));
+        if (lang == null || "all".equalsIgnoreCase(lang) || StringUtils.isBlank(thesaurusContext.resolveThesaurusId())) {
+            return;
+        }
+        ensureLanguagesLoaded();
+        String code = languages.stream()
+                .map(ThesaurusLanguage::code)
+                .filter(item -> item.equalsIgnoreCase(lang))
+                .findFirst()
+                .orElse(null);
+        if (code == null || code.equalsIgnoreCase(StringUtils.defaultString(selectedLang, thesaurusContext.resolveWorkLanguage()))) {
+            return;
+        }
+        selectedLang = code;
+        thesaurusSearchLanguageSync.applyConsultationLanguageFromConceptTranslation(code);
+        onLanguageChange();
     }
 
     /**

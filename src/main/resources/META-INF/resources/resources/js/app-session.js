@@ -555,6 +555,21 @@ window.onPreviewLoginAjax = function (data) {
 document.addEventListener("DOMContentLoaded", function () {
   if (document.body && document.body.getAttribute("data-logged-in") === "1") {
     closeAccountMenu();
+    return;
+  }
+  // ?connexion=1 (lien « Se connecter » de l'accueil grand public) : le formulaire de connexion s'ouvre
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("connexion") === "1") {
+    params.delete("connexion");
+    const rest = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
+    const drawer = document.getElementById("thesaurusBody");
+    const burger = document.querySelector(".thesaurus-hamburger");
+    // Écran étroit : la barre est repliée derrière le menu, on l'ouvre d'abord
+    if (drawer && burger && burger.offsetParent !== null && burger.getAttribute("aria-expanded") !== "true") burger.click();
+    openLoginMenu();
+    const user = document.getElementById("previewLoginUser");
+    if (user) window.setTimeout(() => user.focus(), 50);
   }
 });
 
