@@ -24,7 +24,7 @@ import fr.cnrs.opentheso.toolbox.edition.model.ThesaurusCsvConceptLabel;
  * <p>Several methods (readFileNote, readFileAltlabel, readFile, readListFile) rely on the
  * {@code langs} instance field, which is only populated by a prior call to {@link
  * WorkshopCsvReader#setLangs(java.io.Reader)} on a separate {@link StringReader} built from the
- * same CSV content (mirroring exactly how {@code WorkshopBulkImportEngine} calls this class in
+ * same CSV content (mirroring exactly how the ActionsLot* services call this class in
  * production: one reader to prime the languages, a second reader to parse the data).</p>
  */
 class WorkshopCsvReaderTest {
