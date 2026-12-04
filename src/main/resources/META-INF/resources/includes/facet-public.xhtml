@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fiche facette grand public (lecture seule) : même présentation que concept-public.xhtml.
+  Une facette regroupe des termes plus précis d'un concept selon un même critère.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core">
+  <ui:param name="ff" value="#{conceptPublicViewBean.facetFiche}"/>
+  <div class="cv cvp is-on is-facet"
+       data-id="#{ff.conceptId}"
+       data-pref="#{ff.label}"
+       data-status="facet"
+       data-type="facet">
+
+    <ui:fragment rendered="#{conceptPublicViewBean.connected}">
+      <div class="cvp-preview-bar" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>#{localeBean.getMsg('concept.public.previewBar')}</span>
+        <h:commandLink styleClass="cvp-preview-back" action="#{conceptPublicViewBean.showPro}">
+          <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
+          #{localeBean.getMsg('concept.public.backToPro')}
+        </h:commandLink>
+      </div>
+    </ui:fragment>
+
+    <ui:fragment rendered="#{thesaurusViewBean.breadcrumbEnabled and not empty ff.broaders}">
+      <nav class="cvp-path" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
+        <a class="path-link" href="thesaurus/consultation.xhtml?id=#{ff.broaders[0].conceptId}"
+           data-act="open" data-id="#{ff.broaders[0].conceptId}" data-type="concept">#{ff.broaders[0].displayLabel}</a>
+        <span class="cvp-path-sep" aria-hidden="true">›</span>
+        <span class="cvp-path-current" aria-current="page">#{ff.label}</span>
+      </nav>
+    </ui:fragment>
+
+    <article class="cvp-hero is-text-only">
+      <div class="cvp-hero-main">
+        <div class="cvp-tags">
+          <span class="cvp-kind is-facet">
+            <svg class="cvp-facet-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+            #{localeBean.getMsg('concept.public.facet')}
+          </span>
+          <ui:fragment rendered="#{not empty thesaurusViewBean.title}">
+            <span class="cvp-tag">#{thesaurusViewBean.title}</span>
+          </ui:fragment>
+        </div>
+        <h1 class="cvp-title" lang="#{ff.lang}" dir="#{thesaurusViewBean.textDirection(ff.lang)}">#{thesaurusViewBean.dash(ff.label)}</h1>
+
+        <ui:repeat value="#{ff.definitions}" var="def">
+          <div class="cvp-def cv-html" lang="#{ff.lang}" dir="#{thesaurusViewBean.textDirection(ff.lang)}">
+            <h:outputText value="#{htmlText.format(def.value)}" escape="false"/>
+          </div>
+        </ui:repeat>
+        <ui:fragment rendered="#{empty ff.definitions and not empty ff.broaders}">
+          <p class="cvp-def">#{localeBean.getMsg('concept.public.facetLead', ff.broaders[0].displayLabel)}</p>
+        </ui:fragment>
+
+        <dl class="cvp-facts">
+          <ui:fragment rendered="#{not empty ff.broaders}">
+            <div class="cvp-fact">
+              <dt>#{localeBean.getMsg('concept.public.facetOf')}</dt>
+              <dd><a href="thesaurus/consultation.xhtml?id=#{ff.broaders[0].conceptId}" data-act="open"
+                     data-id="#{ff.broaders[0].conceptId}" data-type="concept">#{ff.broaders[0].displayLabel}</a></dd>
+            </div>
+          </ui:fragment>
+          <div class="cvp-fact">
+            <dt>#{localeBean.getMsg('concept.public.facetTerms')}</dt>
+            <dd>#{ff.narrowers.size()}</dd>
+          </div>
+          <div class="cvp-fact">
+            <dt>#{localeBean.getMsg('concept.public.availableIn')}</dt>
+            <dd>#{localeBean.getMsg('concept.public.languageCount', ff.languageCount)}</dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+
+    <section class="cvp-card" aria-labelledby="cvpMembersT">
+      <h2 id="cvpMembersT" class="cvp-h2">#{localeBean.getMsg('concept.public.facetMembers')}</h2>
+      <ui:fragment rendered="#{empty ff.narrowers}">
+        <p class="cvp-lead">#{localeBean.getMsg('concept.public.facetEmpty')}</p>
+      </ui:fragment>
+      <h:panelGroup id="cvpMembers" layout="block" styleClass="cvp-members-wrap" rendered="#{not empty ff.narrowers}">
+        <ul class="cvp-members">
+          <ui:repeat value="#{conceptPublicViewBean.visibleMembers}" var="m">
+            <li><a href="thesaurus/consultation.xhtml?id=#{m.conceptId}" data-act="open"
+                   data-id="#{m.conceptId}" data-type="concept">#{m.displayLabel}</a></li>
+          </ui:repeat>
+        </ul>
+        <h:commandLink styleClass="cvp-more" rendered="#{conceptPublicViewBean.hiddenMemberCount gt 0}"
+                       action="#{conceptPublicViewBean.showAllMembers}">
+          <f:ajax execute="@this" render="cvpMembers"/>
+          #{localeBean.getMsg('concept.public.moreNarrowers', conceptPublicViewBean.hiddenMemberCount)}
+        </h:commandLink>
+      </h:panelGroup>
+    </section>
+
+    <ui:fragment rendered="#{not empty ff.moreNotes}">
+      <section class="cvp-card" aria-labelledby="cvpFacetMoreT">
+        <h2 id="cvpFacetMoreT" class="cvp-h2">#{localeBean.getMsg('concept.public.more')}</h2>
+        <ui:repeat value="#{ff.moreNotes}" var="grp">
+          <div class="cvp-note">
+            <h3 class="cvp-h3">#{localeBean.getMsg(grp.titleKey)}</h3>
+            <ui:repeat value="#{grp.notes}" var="note">
+              <div class="cvp-note-b cv-html" lang="#{ff.lang}">
+                <h:outputText value="#{htmlText.format(note.value)}" escape="false"/>
+              </div>
+            </ui:repeat>
+          </div>
+        </ui:repeat>
+      </section>
+    </ui:fragment>
+
+    <ui:fragment rendered="#{ff.hasLanguages}">
+      <section class="cvp-block" aria-labelledby="cvpFacetLangT">
+        <h2 id="cvpFacetLangT" class="cvp-h2">#{localeBean.getMsg('concept.public.otherLanguages')}</h2>
+        <div class="cvp-langs">
+          <ui:repeat value="#{ff.translations}" var="tr">
+            <h:commandLink styleClass="cvp-lang"
+                           action="#{thesaurusViewBean.openConceptInTranslationLanguage(tr.lang)}"
+                           title="#{localeBean.getMsg('concept.public.readIn', tr.languageName)}">
+              <f:ajax execute="@this"
+                      render=":previewDetailForm:previewDetail :previewThTitle :previewTreeMetaBox :previewTermLangUi :termLang"
+                      onevent="onPreviewTermLang"/>
+              <span class="cvp-lang-n">#{tr.languageName}</span>
+              <span class="cvp-lang-v" lang="#{tr.lang}" dir="#{thesaurusViewBean.textDirection(tr.lang)}">#{tr.label}</span>
+            </h:commandLink>
+          </ui:repeat>
+        </div>
+      </section>
+    </ui:fragment>
+
+    <footer class="cvp-foot">
+      <span></span>
+      <ui:fragment rendered="#{conceptPublicViewBean.switchAvailable and not conceptPublicViewBean.connected}">
+        <h:commandLink styleClass="cvp-switch" action="#{conceptPublicViewBean.showPro}">
+          <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
+          #{localeBean.getMsg('concept.public.toPro')}
+        </h:commandLink>
+      </ui:fragment>
+    </footer>
+  </div>
+</ui:composition>

@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fiche concept grand public (lecture seule).
+  Choisie par thésaurus dans Préférences › Publication au public ; les membres du thésaurus
+  gardent la fiche pro et peuvent prévisualiser celle-ci.
+  La galerie et la carte reprennent les identifiants de la fiche pro (cvImgGallery…, cvGps…) :
+  shell-media.js les anime de la même façon, visionneuse plein écran comprise.
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+  <ui:param name="pf" value="#{conceptPublicViewBean.fiche}"/>
+  <ui:param name="pc" value="#{thesaurusViewBean.selectedConcept}"/>
+  <div class="cv cvp is-on"
+       data-id="#{pc.summary.conceptId}"
+       data-pref="#{pf.label}"
+       data-status="#{thesaurusViewBean.conceptDisplayStatus}">
+
+    <ui:fragment rendered="#{conceptPublicViewBean.connected}">
+      <div class="cvp-preview-bar" role="status">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>#{localeBean.getMsg('concept.public.previewBar')}</span>
+        <h:commandLink styleClass="cvp-preview-back" action="#{conceptPublicViewBean.showPro}">
+          <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
+          #{localeBean.getMsg('concept.public.backToPro')}
+        </h:commandLink>
+      </div>
+    </ui:fragment>
+
+    <ui:fragment rendered="#{thesaurusViewBean.breadcrumbEnabled and not empty pc.breadcrumbPaths and pc.breadcrumbPaths[0].size() gt 1}">
+      <nav class="cvp-path" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
+        <ui:repeat value="#{pc.breadcrumbPaths[0]}" var="step" varStatus="st">
+          <ui:fragment rendered="#{not st.last}">
+            <a class="path-link" href="thesaurus/consultation.xhtml?id=#{step.conceptId}"
+               data-act="open" data-id="#{step.conceptId}" data-type="concept">#{step.label}</a>
+            <span class="cvp-path-sep" aria-hidden="true">›</span>
+          </ui:fragment>
+          <ui:fragment rendered="#{st.last}">
+            <span class="cvp-path-current" aria-current="page">#{step.label}</span>
+          </ui:fragment>
+        </ui:repeat>
+      </nav>
+    </ui:fragment>
+
+    <!-- En-tête : nom, définition, synonymes, repères, adresse permanente — et les images à côté -->
+    <article class="cvp-hero#{empty pc.images ? ' is-text-only' : ''}">
+      <div class="cvp-hero-main">
+        <div class="cvp-tags">
+          <span class="cvp-kind">#{localeBean.getMsg('concept.public.kind')}</span>
+          <ui:fragment rendered="#{thesaurusViewBean.selectedConceptDeprecated}">
+            <span class="cvp-tag is-warn">#{localeBean.getMsg('concept.badge.deprecated')}</span>
+          </ui:fragment>
+          <ui:fragment rendered="#{not empty thesaurusViewBean.title}">
+            <span class="cvp-tag">#{thesaurusViewBean.title}</span>
+          </ui:fragment>
+        </div>
+        <h1 class="cvp-title" lang="#{pf.lang}" dir="#{thesaurusViewBean.textDirection(pf.lang)}">#{thesaurusViewBean.dash(pf.label)}</h1>
+
+        <ui:repeat value="#{pf.definitions}" var="def">
+          <div class="cvp-def cv-html" lang="#{pf.lang}" dir="#{thesaurusViewBean.textDirection(pf.lang)}">
+            <h:outputText value="#{htmlText.format(def.value)}" escape="false"/>
+            <ui:fragment rendered="#{not empty def.source}">
+              <span class="cvp-def-src">#{localeBean.getMsg('concept.public.source')} #{def.source}</span>
+            </ui:fragment>
+          </div>
+        </ui:repeat>
+
+        <ui:fragment rendered="#{not empty pf.synonyms}">
+          <div class="cvp-alts">
+            <span class="cvp-alts-l">#{localeBean.getMsg('concept.public.alsoCalled')}</span>
+            <ui:repeat value="#{pf.synonyms}" var="syn">
+              <span class="cvp-alt" lang="#{pf.lang}">#{syn}</span>
+            </ui:repeat>
+          </div>
+        </ui:fragment>
+
+        <dl class="cvp-facts">
+          <ui:fragment rendered="#{not empty pf.broaders}">
+            <div class="cvp-fact">
+              <dt>#{localeBean.getMsg('concept.public.isA')}</dt>
+              <dd>
+                <ui:repeat value="#{pf.broaders}" var="bt" varStatus="st">
+                  <a href="thesaurus/consultation.xhtml?id=#{bt.conceptId}" data-act="open" data-id="#{bt.conceptId}" data-type="concept">#{bt.displayLabel}</a><ui:fragment rendered="#{not st.last}">, </ui:fragment>
+                </ui:repeat>
+              </dd>
+            </div>
+          </ui:fragment>
+          <ui:fragment rendered="#{pf.hasMembership}">
+            <div class="cvp-fact">
+              <dt>#{localeBean.getMsg('concept.public.partOf')}</dt>
+              <dd class="cvp-fact-list">
+                <ui:repeat value="#{pf.collections}" var="coll">
+                  <button type="button" class="cvp-linkbtn" data-act="open" data-id="#{coll.conceptId}" data-type="group"
+                          title="#{localeBean.getMsg('concept.public.collection')}">#{coll.displayLabel}</button>
+                </ui:repeat>
+                <ui:repeat value="#{pf.facets}" var="facet">
+                  <button type="button" class="cvp-linkbtn" data-act="open" data-id="#{facet.conceptId}" data-type="facet"
+                          title="#{localeBean.getMsg('concept.public.facet')}"><svg class="cvp-facet-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>#{facet.displayLabel}</button>
+                </ui:repeat>
+              </dd>
+            </div>
+          </ui:fragment>
+          <div class="cvp-fact">
+            <dt>#{localeBean.getMsg('concept.public.availableIn')}</dt>
+            <dd>#{localeBean.getMsg('concept.public.languageCount', pf.languageCount)}</dd>
+          </div>
+        </dl>
+
+        <ui:fragment rendered="#{not empty pf.uri}">
+          <div class="cvp-uri">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+            <span class="cvp-uri-l">#{localeBean.getMsg('concept.public.permalink')}</span>
+            <a class="cvp-uri-v" href="#{pf.uri}">#{pf.uri}</a>
+            <button type="button" class="cvp-btn" data-act="copy" data-copy="#{pf.uri}"
+                    data-msg="#{localeBean.getMsg('concept.headUri.copied')}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              #{localeBean.getMsg('concept.public.copy')}
+            </button>
+          </div>
+        </ui:fragment>
+      </div>
+
+      <ui:fragment rendered="#{not empty pc.images}">
+        <figure class="cvp-figure" aria-label="#{localeBean.getMsg('concept.public.images')}">
+          <div class="img-gallery cvp-gallery#{pc.images.size() lt 2 ? ' is-single' : ''}" id="cvImgGallery">
+            <div class="img-gallery-stage">
+              <button type="button" class="img-gallery-main" id="cvImgGalleryOpen"
+                      data-act="img-gallery-open" title="#{localeBean.getMsg('concept.public.enlarge')}"
+                      aria-label="#{localeBean.getMsg('concept.public.enlarge')}">
+                <img id="cvImgGalleryMain" src="#{pc.images[0].uri}"
+                     alt="#{empty pc.images[0].imageName ? pf.label : pc.images[0].imageName}"/>
+              </button>
+              <button type="button" class="img-gallery-nav img-gallery-prev" data-act="img-gallery-prev"
+                      title="#{localeBean.getMsg('concept.public.prevImage')}" aria-label="#{localeBean.getMsg('concept.public.prevImage')}">‹</button>
+              <button type="button" class="img-gallery-nav img-gallery-next" data-act="img-gallery-next"
+                      title="#{localeBean.getMsg('concept.public.nextImage')}" aria-label="#{localeBean.getMsg('concept.public.nextImage')}">›</button>
+              <span class="img-gallery-count" id="cvImgGalleryCount" aria-live="polite" hidden="hidden"></span>
+              <div class="img-gallery-broken" id="cvImgGalleryBroken" hidden="hidden" role="status">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4"/><path d="m14 13 2-2 5 5"/><path d="M4 4l16 16"/></svg>
+                <strong id="cvImgGalleryBrokenTitle">#{localeBean.getMsg('concept.public.imageBroken')}</strong>
+                <a id="cvImgGalleryBrokenUri" href="#" target="_blank" rel="noopener"></a>
+              </div>
+            </div>
+            <figcaption class="img-gallery-cap" id="cvImgGalleryCap"></figcaption>
+            <div class="img-gallery-thumbs" id="cvImgGalleryThumbs" role="group"
+                 aria-label="#{localeBean.getMsg('concept.public.chooseImage')}">
+              <ui:repeat value="#{pc.images}" var="img" varStatus="st">
+                <button type="button" class="img-gallery-thumb#{st.first ? ' is-on' : ''}"
+                        data-act="img-gallery-thumb" data-index="#{st.index}"
+                        data-src="#{img.uri}" data-name="#{img.imageName}"
+                        data-copy="#{img.copyright}" data-creator="#{img.creator}"
+                        title="#{empty img.imageName ? pf.label : img.imageName}"
+                        aria-label="#{localeBean.getMsg('concept.public.imageN', st.index + 1, pc.images.size())}">
+                  <img src="#{img.uri}" alt="" loading="lazy"/>
+                </button>
+              </ui:repeat>
+            </div>
+            <div class="img-lightbox" id="cvImgLightbox" hidden="hidden"
+                 data-act="img-lightbox-dismiss" role="presentation" aria-hidden="true">
+              <div class="img-lightbox-frame" role="dialog" aria-modal="true"
+                   aria-labelledby="cvImgLightboxCap" data-act="img-lightbox-modal" tabindex="-1">
+                <div class="img-lightbox-stage">
+                  <img id="cvImgLightboxImg" alt=""/>
+                  <button type="button" class="img-gallery-nav img-gallery-prev" data-act="img-lightbox-prev"
+                          aria-label="#{localeBean.getMsg('concept.public.prevImage')}">‹</button>
+                  <button type="button" class="img-gallery-nav img-gallery-next" data-act="img-lightbox-next"
+                          aria-label="#{localeBean.getMsg('concept.public.nextImage')}">›</button>
+                </div>
+                <div class="img-lightbox-bar">
+                  <div class="img-lightbox-cap" id="cvImgLightboxCap"></div>
+                  <a class="img-lightbox-orig" id="cvImgLightboxOrig" href="#" target="_blank" rel="noopener">#{localeBean.getMsg('concept.public.openOriginal')}</a>
+                  <button type="button" class="img-lightbox-close" data-act="img-lightbox-close"
+                          aria-label="#{localeBean.getMsg('concept.public.close')}">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </ui:fragment>
+    </article>
+
+    <!-- En savoir plus : notes d'application, exemples, histoire -->
+    <ui:fragment rendered="#{not empty pf.moreNotes}">
+      <section class="cvp-card" aria-labelledby="cvpMoreT">
+        <h2 id="cvpMoreT" class="cvp-h2">#{localeBean.getMsg('concept.public.more')}</h2>
+        <ui:repeat value="#{pf.moreNotes}" var="grp">
+          <div class="cvp-note">
+            <h3 class="cvp-h3">#{localeBean.getMsg(grp.titleKey)}</h3>
+            <ui:repeat value="#{grp.notes}" var="note">
+              <div class="cvp-note-b cv-html" lang="#{pf.lang}" dir="#{thesaurusViewBean.textDirection(pf.lang)}">
+                <h:outputText value="#{htmlText.format(note.value)}" escape="false"/>
+              </div>
+            </ui:repeat>
+          </div>
+        </ui:repeat>
+      </section>
+    </ui:fragment>
+
+    <!-- Situer ce terme : plus général → ce concept → plus précis, puis voir aussi -->
+    <ui:fragment rendered="#{pf.hasHierarchy or not empty pf.relateds}">
+      <section class="cvp-card" aria-labelledby="cvpHierT">
+        <h2 id="cvpHierT" class="cvp-h2">#{localeBean.getMsg('concept.public.situate')}</h2>
+        <ui:fragment rendered="#{pf.hasHierarchy}">
+          <div class="cvp-hier">
+            <div class="cvp-hier-col">
+              <span class="cvp-hier-l">#{localeBean.getMsg('concept.public.broader')}</span>
+              <ui:fragment rendered="#{empty pf.broaders}">
+                <span class="cvp-hier-none">#{localeBean.getMsg('concept.public.topConcept')}</span>
+              </ui:fragment>
+              <ui:repeat value="#{pf.broaders}" var="bt">
+                <a class="cvp-hier-bt" href="thesaurus/consultation.xhtml?id=#{bt.conceptId}"
+                   data-act="open" data-id="#{bt.conceptId}" data-type="concept">#{bt.displayLabel}</a>
+              </ui:repeat>
+            </div>
+            <svg class="cvp-hier-arrow" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 10h32M28 4l6 6-6 6"/></svg>
+            <div class="cvp-hier-col">
+              <span class="cvp-hier-l">#{localeBean.getMsg('concept.public.thisConcept')}</span>
+              <span class="cvp-hier-self" lang="#{pf.lang}">#{pf.label}</span>
+            </div>
+            <svg class="cvp-hier-arrow" viewBox="0 0 40 20" aria-hidden="true"><path d="M2 10h32M28 4l6 6-6 6"/></svg>
+            <h:panelGroup id="cvpNarrowers" layout="block" styleClass="cvp-hier-col cvp-hier-nt">
+              <span class="cvp-hier-l">#{localeBean.getMsg('concept.public.narrower', pf.narrowers.size())}</span>
+              <ui:fragment rendered="#{empty pf.narrowers}">
+                <span class="cvp-hier-none">#{localeBean.getMsg('concept.public.noNarrower')}</span>
+              </ui:fragment>
+              <ui:fragment rendered="#{not empty pf.narrowers}">
+                <ul class="cvp-nt-list">
+                  <ui:repeat value="#{conceptPublicViewBean.visibleNarrowers}" var="nt">
+                    <li><a href="thesaurus/consultation.xhtml?id=#{nt.conceptId}" data-act="open"
+                           data-id="#{nt.conceptId}" data-type="concept">#{nt.displayLabel}</a></li>
+                  </ui:repeat>
+                </ul>
+                <h:commandLink styleClass="cvp-more" rendered="#{conceptPublicViewBean.hiddenNarrowerCount gt 0}"
+                               action="#{conceptPublicViewBean.showAllNarrowers}">
+                  <f:ajax execute="@this" render="cvpNarrowers"/>
+                  #{localeBean.getMsg('concept.public.moreNarrowers', conceptPublicViewBean.hiddenNarrowerCount)}
+                </h:commandLink>
+              </ui:fragment>
+            </h:panelGroup>
+          </div>
+        </ui:fragment>
+        <ui:fragment rendered="#{not empty pf.relateds}">
+          <div class="cvp-see">
+            <span class="cvp-see-l">#{localeBean.getMsg('concept.public.seeAlso')}</span>
+            <ui:repeat value="#{pf.relateds}" var="rt">
+              <a class="cvp-see-chip" href="thesaurus/consultation.xhtml?id=#{rt.conceptId}"
+                 data-act="open" data-id="#{rt.conceptId}" data-type="concept">#{rt.displayLabel}</a>
+            </ui:repeat>
+          </div>
+        </ui:fragment>
+      </section>
+    </ui:fragment>
+
+    <!-- Localisation : même carte que la fiche pro, sans les outils d'échange -->
+    <ui:fragment rendered="#{not empty pc.gpsPoints}">
+      <section class="cvp-card" aria-labelledby="cvpGpsT">
+        <h2 id="cvpGpsT" class="cvp-h2">#{localeBean.getMsg('concept.public.location')}</h2>
+        <div class="gps-map cvp-map" id="cvGpsMap">
+          <div class="gps-map-stage">
+            <div class="gps-map-canvas" id="cvGpsCanvas" role="img" aria-label="#{localeBean.getMsg('concept.public.location')}"></div>
+            <button type="button" class="gps-map-fab" data-act="gps-map-expand"
+                    title="#{localeBean.getMsg('concept.public.enlargeMap')}" aria-label="#{localeBean.getMsg('concept.public.enlargeMap')}">⤢</button>
+          </div>
+          <div class="gps-map-meta">
+            <span class="gps-map-badge" id="cvGpsBadge"></span>
+            <a class="gps-map-osm" id="cvGpsOsm" href="#" target="_blank" rel="noopener">OpenStreetMap</a>
+          </div>
+          <ol class="gps-map-pts" id="cvGpsPts" hidden="hidden">
+            <ui:repeat value="#{pc.gpsPoints}" var="pt" varStatus="st">
+              <li>
+                <button type="button" class="gps-pt#{st.first ? ' is-on' : ''}"
+                        data-act="gps-map-goto" data-index="#{st.index}"
+                        data-lat="#{pt.latText}" data-lng="#{pt.lngText}"
+                        data-part="#{pt.part}" data-shape="#{pt.shape}">
+                  <span class="gps-pt-n" aria-hidden="true">#{st.index + 1}</span>
+                  <span class="gps-pt-coord is-mono">#{pt.latText} #{pt.lngText}</span>
+                </button>
+              </li>
+            </ui:repeat>
+          </ol>
+          <div class="gps-lightbox" id="cvGpsLightbox" hidden="hidden"
+               data-act="gps-lightbox-dismiss" role="presentation" aria-hidden="true">
+            <div class="gps-lightbox-frame" role="dialog" aria-modal="true"
+                 aria-label="#{localeBean.getMsg('concept.public.location')}" data-act="gps-lightbox-modal" tabindex="-1">
+              <div class="gps-lightbox-stage">
+                <div class="gps-map-canvas is-wide" id="cvGpsLightboxCanvas"></div>
+              </div>
+              <div class="gps-lightbox-bar">
+                <div class="gps-lightbox-cap" id="cvGpsLightboxCap"></div>
+                <a class="gps-map-osm" id="cvGpsLightboxOsm" href="#" target="_blank" rel="noopener">OpenStreetMap</a>
+                <button type="button" class="gps-lightbox-close" data-act="gps-lightbox-close"
+                        aria-label="#{localeBean.getMsg('concept.public.close')}">×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </ui:fragment>
+
+    <!-- Dans d'autres langues : un clic affiche la fiche dans cette langue -->
+    <ui:fragment rendered="#{pf.hasLanguages}">
+      <section class="cvp-block" aria-labelledby="cvpLangT">
+        <h2 id="cvpLangT" class="cvp-h2">#{localeBean.getMsg('concept.public.otherLanguages')}</h2>
+        <div class="cvp-langs">
+          <ui:repeat value="#{pf.translations}" var="tr">
+            <h:commandLink styleClass="cvp-lang"
+                           action="#{thesaurusViewBean.openConceptInTranslationLanguage(tr.lang)}"
+                           title="#{localeBean.getMsg('concept.public.readIn', tr.languageName)}">
+              <f:ajax execute="@this"
+                      render=":previewDetailForm:previewDetail :previewThTitle :previewTreeMetaBox :previewTermLangUi :termLang"
+                      onevent="onPreviewTermLang"/>
+              <span class="cvp-lang-n">#{tr.languageName}</span>
+              <span class="cvp-lang-v" lang="#{tr.lang}" dir="#{thesaurusViewBean.textDirection(tr.lang)}">#{tr.label}</span>
+            </h:commandLink>
+          </ui:repeat>
+        </div>
+      </section>
+    </ui:fragment>
+
+    <!-- Le même concept ailleurs : alignements -->
+    <ui:fragment rendered="#{not empty pf.alignments}">
+      <section class="cvp-card" aria-labelledby="cvpAlignT">
+        <h2 id="cvpAlignT" class="cvp-h2">#{localeBean.getMsg('concept.public.elsewhere')}</h2>
+        <p class="cvp-lead">#{localeBean.getMsg('concept.public.elsewhereLead')}</p>
+        <ul class="cvp-align">
+          <ui:repeat value="#{pf.alignments}" var="al">
+            <li>
+              <span class="cvp-align-mono" aria-hidden="true">#{al.monogram}</span>
+              <span class="cvp-align-main">
+                <span class="cvp-align-src">#{al.sourceName}</span>
+                <span class="cvp-align-uri">#{al.uri}</span>
+              </span>
+              <span class="cvp-match is-#{al.kind}">#{localeBean.getMsg('concept.public.match.'.concat(al.kind))}</span>
+              <a class="cvp-align-go" href="#{al.uri}" target="_blank" rel="noopener">
+                #{localeBean.getMsg('concept.public.visit')}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+                <span class="cvp-sr">(#{localeBean.getMsg('concept.public.newTab')})</span>
+              </a>
+            </li>
+          </ui:repeat>
+        </ul>
+      </section>
+    </ui:fragment>
+
+    <!-- Citer et réutiliser -->
+    <div class="cvp-duo">
+      <section class="cvp-card" aria-labelledby="cvpCiteT">
+        <h2 id="cvpCiteT" class="cvp-h2">#{localeBean.getMsg('concept.public.cite')}</h2>
+        <p class="cvp-cite" lang="#{pf.lang}">#{pf.citation}</p>
+        <div class="cvp-row">
+          <button type="button" class="cvp-btn" data-act="copy" data-copy="#{pf.citation}"
+                  data-msg="#{localeBean.getMsg('concept.public.citationCopied')}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            #{localeBean.getMsg('concept.public.copyCitation')}
+          </button>
+        </div>
+      </section>
+      <section class="cvp-card" aria-labelledby="cvpDataT">
+        <h2 id="cvpDataT" class="cvp-h2">#{localeBean.getMsg('concept.public.reuse')}</h2>
+        <p class="cvp-lead">#{localeBean.getMsg('concept.public.reuseLead')}</p>
+        <div class="cvp-row">
+          <a class="cvp-dl" href="#{thesaurusViewBean.skosExportUrl('jsonld', instanceFeatureBean.apiV1Enabled)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>JSON-LD</a>
+          <a class="cvp-dl" href="#{thesaurusViewBean.skosExportUrl('turtle', instanceFeatureBean.apiV1Enabled)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Turtle</a>
+          <a class="cvp-dl" href="#{thesaurusViewBean.skosExportUrl('rdf', instanceFeatureBean.apiV1Enabled)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>RDF/XML</a>
+          <a class="cvp-dl" href="#{thesaurusViewBean.skosExportUrl('json', instanceFeatureBean.apiV1Enabled)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>JSON</a>
+        </div>
+        <ui:fragment rendered="#{not empty pf.jsonLd}">
+          <details class="cvp-machine">
+            <summary>#{localeBean.getMsg('concept.public.machineView')}</summary>
+            <pre class="cvp-code">#{pf.jsonLd}</pre>
+          </details>
+        </ui:fragment>
+      </section>
+    </div>
+
+    <footer class="cvp-foot">
+      <span>
+        <ui:fragment rendered="#{not empty thesaurusViewBean.modifiedDateLabel}">#{localeBean.getMsg('concept.public.updated', thesaurusViewBean.modifiedDateLabel)}</ui:fragment>
+        <ui:fragment rendered="#{not empty thesaurusViewBean.createdDateLabel}"> · #{localeBean.getMsg('concept.public.created', thesaurusViewBean.createdDateLabel)}</ui:fragment>
+      </span>
+      <ui:fragment rendered="#{conceptPublicViewBean.switchAvailable and not conceptPublicViewBean.connected}">
+        <h:commandLink styleClass="cvp-switch" action="#{conceptPublicViewBean.showPro}">
+          <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
+          #{localeBean.getMsg('concept.public.toPro')}
+        </h:commandLink>
+      </ui:fragment>
+    </footer>
+
+    <!-- Données structurées pour les moteurs de recherche (non exécutées par JSF : type non JavaScript) -->
+    <ui:fragment rendered="#{not empty pf.jsonLd}">
+      <script type="application/ld+json"><h:outputText value="#{pf.jsonLd}" escape="false"/></script>
+    </ui:fragment>
+  </div>
+</ui:composition>
