@@ -29,13 +29,9 @@
         <postgresql.version>42.7.15</postgresql.version>
         <liquibase.version>4.29.0</liquibase.version>
         <springdoc.version>3.1.0</springdoc.version>
-        <poi.version>5.5.1</poi.version>
-        <commons-compress.version>1.27.1</commons-compress.version>
         <commons-csv.version>1.11.0</commons-csv.version>
         <commons-io.version>2.16.1</commons-io.version>
         <commons-validator.version>1.9.0</commons-validator.version>
-        <deepl.version>1.5.0</deepl.version>
-        <gson.version>2.11.0</gson.version>
         <handle-client.version>9.3.1</handle-client.version>
         <httpclient.version>4.5.14</httpclient.version>
         <itextpdf.version>5.5.13.4</itextpdf.version>
@@ -48,7 +44,6 @@
         <protobuf.version>4.29.0-RC1</protobuf.version>
         <qrcodegen.version>1.8.0</qrcodegen.version>
         <rdf4j.version>5.0.1</rdf4j.version>
-        <treelayout.version>1.0.3</treelayout.version>
         <xmlunit-core.version>2.10.0</xmlunit-core.version>
 
         <jacoco.version>0.8.12</jacoco.version>
@@ -114,10 +109,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -194,27 +185,6 @@
 
         <!-- Import / export / RDF -->
         <dependency>
-            <groupId>org.apache.poi</groupId>
-            <artifactId>poi</artifactId>
-            <version>${poi.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.poi</groupId>
-            <artifactId>poi-ooxml</artifactId>
-            <version>${poi.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.apache.commons</groupId>
-                    <artifactId>commons-compress</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-compress</artifactId>
-            <version>${commons-compress.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-csv</artifactId>
             <version>${commons-csv.version}</version>
@@ -278,11 +248,6 @@
 
         <!-- Clients / utilitaires métier -->
         <dependency>
-            <groupId>com.deepl.api</groupId>
-            <artifactId>deepl-java</artifactId>
-            <version>${deepl.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.neo4j.driver</groupId>
             <artifactId>neo4j-java-driver</artifactId>
             <version>${neo4j.version}</version>
@@ -298,11 +263,6 @@
             <version>${httpclient.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.google.code.gson</groupId>
-            <artifactId>gson</artifactId>
-            <version>${gson.version}</version>
-        </dependency>
-        <dependency>
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>
             <version>${jsoup.version}</version>
@@ -316,11 +276,6 @@
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>${commons-io.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.abego.treelayout</groupId>
-            <artifactId>org.abego.treelayout.core</artifactId>
-            <version>${treelayout.version}</version>
         </dependency>
         <dependency>
             <groupId>io.nayuki</groupId>
