@@ -161,23 +161,6 @@ window.tpLoadColumnPrefs = function () {
   window.tpFitColumns();
   window.tpSyncColumnMoveButtons && window.tpSyncColumnMoveButtons();
 };
-window.tpSubmitRefresh = function () {
-  var btn = document.getElementById('tpRefresh');
-  var form = document.getElementById('thesaurusPickerForm');
-  if (btn && form && typeof form.requestSubmit === 'function') {
-    form.requestSubmit(btn);
-    return false;
-  }
-  if (btn) {
-    btn.click();
-    return false;
-  }
-  if (form) {
-    form.submit();
-    return false;
-  }
-  return true;
-};
 window.tpCurrentQuery = function () {
   var input = document.getElementById('tpQuery') || document.querySelector('.tp-search-input');
   return input && input.value != null ? String(input.value).trim().toLowerCase() : '';
@@ -378,15 +361,6 @@ window.tpApplyListFilters = function () {
     else tabEmpty.setAttribute('hidden', 'hidden');
   }
 };
-window.tpClearSearch = function () {
-  var input = document.getElementById('tpQuery') || document.querySelector('.tp-search-input');
-  if (input) {
-    input.value = '';
-    input.focus();
-  }
-  window.tpSyncSearchClear(input);
-  return false;
-};
 window.tpSyncSearchClear = function (input) {
   var box = document.getElementById('tpSearch') || (input && input.closest && input.closest('.tp-search'));
   if (!box) return;
@@ -487,9 +461,6 @@ window.tpResetColumnMenu = function () {
   window.tpSyncColumnMoveButtons();
   try { localStorage.removeItem(window.TP_COLS_KEY); } catch (err) {}
   return false;
-};
-window.tpResetColumnPrefs = function () {
-  return window.tpResetColumnMenu();
 };
 window.tpPlaceColumnMenu = function () {
   var menu = document.getElementById('tpColsMenu');

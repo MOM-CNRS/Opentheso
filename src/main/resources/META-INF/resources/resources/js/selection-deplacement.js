@@ -149,26 +149,6 @@ function hideBulkMoveConfirm() {
   if (typeof hideConfirm === "function") hideConfirm("#bulkMoveConfirm");
 }
 
-function ensureBulkMoveConfirm() {
-  if ($("#bulkMoveConfirm")) return;
-  const host = $("#viewBulk") || document.body;
-  const box = document.createElement("div");
-  box.className = "block-overlay confirm-overlay";
-  box.id = "bulkMoveConfirm";
-  box.hidden = true;
-  box.setAttribute("data-act", "bulk-move-dismiss");
-  box.setAttribute("role", "presentation");
-  box.innerHTML = '<div class="confirm-modal" role="dialog" aria-modal="true"'
-    + ' aria-labelledby="bulkMoveConfirmTitle" data-act="bulk-move-modal">'
-    + '<div class="confirm-h" id="bulkMoveConfirmTitle">Déplacer ces concepts ?</div>'
-    + '<p class="confirm-p" id="bulkMoveConfirmText">Les concepts sélectionnés changeront de terme générique. La hiérarchie entre eux est conservée.</p>'
-    + '<div class="confirm-actions">'
-    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="bulk-move-dismiss">Annuler</button>'
-    + '<button type="button" class="bo-btn primary" id="bulkMoveConfirmGo" data-act="bulk-move-go">Déplacer</button>'
-    + "</div></div>";
-  host.appendChild(box);
-}
-
 function runBulkMove() {
   const run = $("#bulkMoveRun");
   if (run && run.classList.contains("is-off")) return;
@@ -465,26 +445,6 @@ function clearXferParent() {
 
 function hideBulkXferConfirm() {
   if (typeof hideConfirm === "function") hideConfirm("#bulkXferConfirm");
-}
-
-function ensureBulkXferConfirm() {
-  if ($("#bulkXferConfirm")) return;
-  const host = $("#viewBulk") || document.body;
-  const box = document.createElement("div");
-  box.className = "block-overlay confirm-overlay";
-  box.id = "bulkXferConfirm";
-  box.hidden = true;
-  box.setAttribute("data-act", "bulk-xfer-dismiss");
-  box.setAttribute("role", "presentation");
-  box.innerHTML = '<div class="confirm-modal" role="dialog" aria-modal="true"'
-    + ' aria-labelledby="bulkXferConfirmTitle" data-act="bulk-xfer-modal">'
-    + '<div class="confirm-h" id="bulkXferConfirmTitle">Déplacer vers un autre thésaurus ?</div>'
-    + '<p class="confirm-p" id="bulkXferConfirmText">Les concepts quitteront ce thésaurus avec leur branche.</p>'
-    + '<div class="confirm-actions">'
-    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="bulk-xfer-dismiss">Annuler</button>'
-    + '<button type="button" class="bo-btn primary" id="bulkXferConfirmGo" data-act="bulk-xfer-go">Déplacer</button>'
-    + "</div></div>";
-  host.appendChild(box);
 }
 
 function runBulkXfer() {

@@ -323,10 +323,6 @@ function checkCvRel(kind, id, label, skip) {
   return { level: "ok" };
 }
 
-function cvRelAlready(id, label) {
-  return checkCvRel(cvRelState.kind || "nt", id, label).level === "error";
-}
-
 function paintCvRelKind() {
   const btn = $("#cvRelKindBtn");
   const menu = $("#cvRelKindMenu");
@@ -872,53 +868,6 @@ function syncCrelClear() {
   const input = $("#cvCrelQuery");
   const clear = $("#cvCrelClear");
   if (clear) clear.hidden = !(input && input.value);
-}
-
-function seedCrelSelection() {
-  const hidden = crelHidden();
-  crelPicker.selected = [];
-  if (!hidden || !hidden.value) {
-    syncCrelHidden();
-    return;
-  }
-  try {
-    const rows = JSON.parse(hidden.value);
-    if (!Array.isArray(rows)) return;
-    const seen = new Set();
-    rows.forEach((row) => {
-      const id = row && row.id ? String(row.id) : "";
-      const key = id.toLowerCase();
-      if (!id || seen.has(key)) return;
-      seen.add(key);
-      crelPicker.selected.push({
-        id: id,
-        label: row.label || id,
-        role: row.role || "",
-        roleLabel: row.roleLabel || row.role || "",
-        reciprocal: !!row.reciprocal
-      });
-    });
-  } catch (ex) {
-    crelPicker.selected = [];
-  }
-  syncCrelHidden();
-}
-
-function bindCrelPicker() {
-  if (!$("#cvCrelPick")) {
-    closeCrelPicker();
-    return;
-  }
-  if (crelPicker.timer) {
-    clearTimeout(crelPicker.timer);
-    crelPicker.timer = null;
-  }
-  crelPicker.hits = [];
-  crelPicker.query = "";
-  crelPicker.active = -1;
-  crelPicker.showAll = false;
-  seedCrelSelection();
-  syncCrelClear();
 }
 
 function shownCrelRows() {

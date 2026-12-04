@@ -158,49 +158,6 @@ if (SCREEN === "preference" && location.hash) {
     return window.iaAnimateLeave(el, { href: el.href || el.getAttribute("href") });
   };
 
-  window.iaOnBackAjax = function (data) {
-    if (!data) return;
-    const root = document.getElementById("iaRoot");
-    const clearLeaving = function () {
-      document.body.classList.remove("ia-nav-leaving");
-      document.querySelectorAll(".ia--leaving").forEach(function (el) {
-        el.classList.remove("ia--leaving");
-      });
-    };
-    if (data.status === "error") {
-      clearLeaving();
-      return;
-    }
-    if (data.status === "success") {
-      clearLeaving();
-      if (!root) return;
-      root.classList.remove("ia--enter");
-      void root.offsetWidth;
-      root.classList.add("ia--enter");
-    }
-  };
-
-  window.iaMemberCreateMode = function (btn) {
-    const box = btn && btn.closest ? btn.closest(".ia-member-mode") : null;
-    if (!box) return false;
-    const mode = btn.getAttribute("data-mode") || "EMAIL";
-    const input = box.querySelector(".ia-member-mode-value");
-    if (input) input.value = mode;
-    box.querySelectorAll(".ia-mode-opt").forEach(function (el) {
-      el.classList.toggle("is-on", el.getAttribute("data-mode") === mode);
-    });
-    const email = mode === "EMAIL";
-    const pane = box.closest(".ia-member-add") || document;
-    pane.querySelectorAll(".ia-member-password").forEach(function (el) {
-      el.classList.toggle("is-off", email);
-    });
-    const hint = box.querySelector(".ia-member-mode-hint");
-    if (hint) {
-      hint.textContent = email ? (hint.getAttribute("data-email") || "") : (hint.getAttribute("data-direct") || "");
-    }
-    return false;
-  };
-
   window.iaFilterMoveProjects = function (input) {
     const box = input && input.closest ? input.closest(".ia-move-proj") : null;
     if (!box) return;
@@ -315,24 +272,6 @@ if (SCREEN === "preference" && location.hash) {
     if (typeof go.click === "function") {
       go.click();
     }
-    return false;
-  };
-
-  window.iaFocusNewProject = function (data) {
-    if (!data || data.status !== "success") return;
-    const input = document.getElementById("iaNewProjectName");
-    if (!input) return;
-    input.focus();
-    if (typeof input.select === "function") {
-      try { input.select(); } catch (ex) {}
-    }
-  };
-
-  window.iaNewProjectKeydown = function (event) {
-    if (!event || event.key !== "Enter") return true;
-    event.preventDefault();
-    const go = document.getElementById("iaNewProjectSubmit");
-    if (go && typeof go.click === "function") go.click();
     return false;
   };
 

@@ -90,13 +90,6 @@ function rebuildSelectedIds() {
   });
 }
 
-function collectIds(tn) {
-  const ids = [];
-  const push = id => { if (id && !ids.includes(id)) ids.push(id); };
-  branchNodes(tn).forEach(node => push(node.getAttribute("data-id")));
-  return ids;
-}
-
 function fetchSubtreeMemberIds(id) {
   const ctx = document.body.getAttribute("data-ctx") || "";
   const params = new URLSearchParams();
