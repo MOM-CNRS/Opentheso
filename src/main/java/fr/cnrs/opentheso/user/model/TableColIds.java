@@ -10,10 +10,22 @@ public final class TableColIds {
     public static final String TYPE = "type";
     public static final String NOTATION = "notation";
     public static final String PATH = "path";
+    public static final String ALT_LABELS = "altlabels";
+    public static final String ID = "id";
+    public static final String MODIFIED = "modified";
+    public static final String TRANSLATIONS = "translations";
+    public static final String DEFINITION = "definition";
+    public static final String ALIGNMENTS = "alignments";
+    public static final String CREATED = "created";
+    public static final String ARK = "ark";
 
-    public static final List<String> ALL = List.of(STATUS, TYPE, NOTATION, PATH);
+    /** Ordre d'affichage des colonnes (après « Concept », toujours visible). */
+    public static final List<String> ALL = List.of(
+            STATUS, ID, MODIFIED, TRANSLATIONS, ALT_LABELS, DEFINITION, ALIGNMENTS,
+            PATH, NOTATION, TYPE, CREATED, ARK);
 
-    public static final Set<String> DEFAULT_SELECTED = Set.copyOf(ALL);
+    /** Colonnes utiles au suivi du thésaurus ; les autres restent disponibles dans les options. */
+    public static final Set<String> DEFAULT_SELECTED = Set.of(STATUS, ID, MODIFIED, TRANSLATIONS);
 
     private TableColIds() {
     }

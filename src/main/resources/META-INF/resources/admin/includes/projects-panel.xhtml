@@ -200,7 +200,7 @@
                 </label>
               </div>
               <div class="ia-pager-nav">
-                <h:commandLink styleClass="bo-btn ghost sm"
+                <h:commandLink id="iaProjectsPrev" styleClass="bo-btn ghost sm"
                                action="#{instanceAdminBean.previousProjectsPage}"
                                disabled="#{instanceAdminBean.projectsPage eq 0}">
                   #{localeBean.getMsg('admin.users.pager.prev')}
@@ -209,7 +209,7 @@
                   #{localeBean.getMsg('admin.users.pager.page')}
                   #{instanceAdminBean.projectsPage + 1} / #{instanceAdminBean.projectsPageCount}
                 </span>
-                <h:commandLink styleClass="bo-btn ghost sm"
+                <h:commandLink id="iaProjectsNext" styleClass="bo-btn ghost sm"
                                action="#{instanceAdminBean.nextProjectsPage}"
                                disabled="#{instanceAdminBean.projectsPage + 1 ge instanceAdminBean.projectsPageCount}">
                   #{localeBean.getMsg('admin.users.pager.next')}

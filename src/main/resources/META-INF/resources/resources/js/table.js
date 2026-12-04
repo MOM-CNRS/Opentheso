@@ -49,7 +49,11 @@ function applyTableCols() {
 
 const TABLE_STATUS = { valide: 1, candidat: 1, insere: 1, rejete: 1, deprecie: 1 };
 const TABLE_PAGE_SIZES = [25, 50, 100, 200];
-const TABLE_SORT_KEY = { concept: "label", status: "status", type: "type", notation: "notation", path: "path" };
+const TABLE_SORT_KEY = {
+  concept: "label", status: "status", type: "type", notation: "notation", path: "path", altlabels: "altLabels",
+  id: "id", modified: "modified", translations: "translations", definition: "definition",
+  alignments: "_align", created: "created", ark: "ark"
+};
 let tableRowsState = { key: "", loading: false };
 var tableRowsCache = [];
 let tableTruncated = false;
@@ -90,13 +94,481 @@ function tableRowMatchesFilter(row) {
   return true;
 }
 
+/* ---------- Filtres du tableau ----------
+ * Champ du haut (en vue Tableau) : filtre rapide sur libellé, synonymes et ID.
+ * Ligne de filtres sous les en-têtes : un filtre par colonne, cumulés entre eux et avec le filtre rapide.
+ * Syntaxe : « texte » contient · « ^texte » commence par · « =texte » égal à · « vide » cellule vide.
+ * Casse, accents et espaces multiples ignorés. Filtres conservés (sessionStorage) par thésaurus. */
+/* Colonnes filtrées en texte : valeur comparée pour chaque ligne. */
+const TABLE_TEXT_VALUE = {
+  id: r => r.id,
+  modified: r => (r.modified || "") + " " + (r.modifiedBy || ""),
+  translations: r => r.missingLangs,
+  definition: r => r.definition,
+  alignments: r => (r.alignments ? String(r.alignments) : ""),
+  path: r => r.path,
+  notation: r => r.notation,
+  created: r => r.created,
+  ark: r => r.ark
+};
+const TABLE_FILTER_KEYS = ["q", "concept", "status", "type", "altlabels"].concat(Object.keys(TABLE_TEXT_VALUE));
+const TABLE_EMPTY_WORDS = { vide: 1, empty: 1, leer: 1, vacio: 1, "فارغ": 1 };
+const TABLE_ALT_SEP = " · ";
+let tableFilterTimer = 0;
+let tableFilterTheso = null;
+let tableViaOf = new Map();
+let tableSearchWasOn = false;
+let tableSearchHandoff = false;
+
+function emptyTableFilter() {
+  const f = {};
+  TABLE_FILTER_KEYS.forEach(k => { f[k] = ""; });
+  return f;
+}
+
+function tnorm(s) {
+  return norm(s).replace(/\s+/g, " ").trim();
+}
+
+function tableFilterStoreKey() {
+  return "ot-table-filter|" + thesaurusId();
+}
+
+function loadTableFilter() {
+  const f = emptyTableFilter();
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(tableFilterStoreKey()) || "null");
+    if (raw) TABLE_FILTER_KEYS.forEach(k => { if (typeof raw[k] === "string") f[k] = raw[k]; });
+  } catch (ex) {}
+  return f;
+}
+
+function saveTableFilter() {
+  try {
+    if (tableFilterActive()) sessionStorage.setItem(tableFilterStoreKey(), JSON.stringify(state.tblFilter));
+    else sessionStorage.removeItem(tableFilterStoreKey());
+  } catch (ex) {}
+}
+
+function ensureTableFilterState() {
+  const theso = thesaurusId();
+  if (state.tblFilter && tableFilterTheso === theso) return;
+  tableFilterTheso = theso;
+  state.tblFilter = loadTableFilter();
+  syncTableFilterInputs();
+}
+
+function tableFilterActive() {
+  const f = state.tblFilter;
+  return !!f && TABLE_FILTER_KEYS.some(k => (f[k] || "").trim());
+}
+
+/* Colonnes de codes (identifiants, dates, nombres) : « contient » par défaut. Les autres : début de mot. */
+const TABLE_QUICK_COLS = { id: 1, altlabels: 1 };
+const TABLE_CODE_COLS = { id: 1, ark: 1, notation: 1, modified: 1, created: 1, alignments: 1 };
+const TABLE_WORD_SPLIT = /[^\p{L}\p{N}]+/u;
+const tableTokenCache = new Map();
+
+function tableTokens(value) {
+  let toks = tableTokenCache.get(value);
+  if (!toks) {
+    toks = value ? value.split(TABLE_WORD_SPLIT).filter(Boolean) : [];
+    tableTokenCache.set(value, toks);
+  }
+  return toks;
+}
+
+/**
+ * Syntaxe d'un filtre (casse, accents et espaces ignorés) :
+ * « mots » chaque mot doit commencer un mot de la cellule, dans n'importe quel ordre ;
+ * « *texte » contient ; « ^texte » commence par ; « =texte » égal à ; « vide » cellule vide.
+ */
+function parseTableNeedle(raw, allowEmpty) {
+  const t = (raw || "").trim();
+  if (!t) return null;
+  if (allowEmpty && TABLE_EMPTY_WORDS[tnorm(t)]) return { op: "empty", v: "" };
+  if (t[0] === "=" || t[0] === "^" || t[0] === "*") {
+    const v = tnorm(t.slice(1));
+    if (!v) return null;
+    return { op: t[0] === "=" ? "eq" : t[0] === "^" ? "pre" : "has", v: v };
+  }
+  const v = tnorm(t);
+  const words = tableTokens(v);
+  if (!words.length) return { op: "has", v: v };
+  return { op: "word", v: v, words: words };
+}
+
+function needleHits(needle, value, code) {
+  if (!needle) return true;
+  if (needle.op === "empty") return !value;
+  if (needle.op === "eq") return value === needle.v;
+  if (needle.op === "pre") return value.startsWith(needle.v);
+  if (needle.op === "has" || code) return value.includes(needle.v);
+  const toks = tableTokens(value);
+  return needle.words.every(w => toks.some(tok => tok.startsWith(w)));
+}
+
+function splitLabels(v) {
+  return v ? String(v).split(TABLE_ALT_SEP).filter(Boolean) : [];
+}
+
+function tableRowNorm(row) {
+  if (!row._n) {
+    const all = splitLabels(row.altLabels).concat(splitLabels(row.hiddenLabels));
+    row._alts = row._form ? [] : all;
+    const n = { label: tnorm(row.label), alts: row._alts.map(tnorm), allAlts: all.map(tnorm) };
+    Object.keys(TABLE_TEXT_VALUE).forEach(k => { n[k] = tnorm(TABLE_TEXT_VALUE[k](row)); });
+    row._n = n;
+  }
+  return row._n;
+}
+
+function compiledTableFilter() {
+  const f = state.tblFilter || emptyTableFilter();
+  const c = {
+    q: parseTableNeedle(f.q, false),
+    concept: parseTableNeedle(f.concept, false),
+    altlabels: parseTableNeedle(f.altlabels, true),
+    status: f.status || "",
+    type: f.type || ""
+  };
+  Object.keys(TABLE_TEXT_VALUE).forEach(k => { c[k] = parseTableNeedle(f[k], true); });
+  return c;
+}
+
+/** Synonyme qui satisfait le filtre, si le libellé préférentiel ne le satisfait pas. */
+function altHit(needle, n, row) {
+  /* Par libellé, chaque synonyme a déjà sa ligne : pas de correspondance indirecte. */
+  if (tableRowsMode() === "label") return null;
+  const i = n.alts.findIndex(a => needleHits(needle, a));
+  return i < 0 ? null : row._alts[i];
+}
+
+function tableRowMatchesColumns(row, c) {
+  const n = tableRowNorm(row);
+  let via = null;
+  if (c.status && row.status !== c.status) return false;
+  if (c.type && (row.type || "Concept") !== c.type) return false;
+  for (const k in TABLE_TEXT_VALUE) {
+    if (c[k] && !needleHits(c[k], n[k], !!TABLE_CODE_COLS[k])) return false;
+  }
+  if (c.altlabels) {
+    const ok = c.altlabels.op === "empty" ? !n.allAlts.length : n.allAlts.some(a => needleHits(c.altlabels, a));
+    if (!ok) return false;
+  }
+  if (c.concept && !needleHits(c.concept, n.label)) {
+    via = altHit(c.concept, n, row);
+    if (!via) return false;
+  }
+  /* Filtre rapide : libellé, synonymes et ID ; les autres colonnes ont leur propre filtre. */
+  if (c.q && !needleHits(c.q, n.label) && !needleHits(c.q, n.id, true)) {
+    const alt = altHit(c.q, n, row);
+    if (!alt) return false;
+    via = via || alt;
+  }
+  if (via) tableViaOf.set(row.id, via);
+  return true;
+}
+
+/* ---------- Lignes : par concept ou par libellé ---------- */
+let tableLabelRows = null;
+
+function tableRowsMode() {
+  return state.tblRowsMode === "label" ? "label" : "concept";
+}
+
+/** Une ligne par libellé : préférentiel, synonymes et cachés, chacun rattaché à son concept. */
+function tableDisplayRows() {
+  if (tableRowsMode() !== "label") return tableRowsCache;
+  if (tableLabelRows) return tableLabelRows;
+  const out = [];
+  tableRowsCache.forEach(row => {
+    out.push(row);
+    const add = (label, form) => {
+      out.push(Object.assign({}, row, { label: label, _form: form, _pref: row.label, _n: null }));
+    };
+    splitLabels(row.altLabels).forEach(l => add(l, "alt"));
+    splitLabels(row.hiddenLabels).forEach(l => add(l, "hidden"));
+  });
+  tableLabelRows = out;
+  return out;
+}
+
+function paintTableRowsMode() {
+  const mode = tableRowsMode();
+  $$('[data-act="tbl-rows-mode"]').forEach(b => {
+    const on = b.getAttribute("data-mode") === mode;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+function setTableRowsMode(mode) {
+  state.tblRowsMode = mode === "label" ? "label" : "concept";
+  try { localStorage.setItem("ot-table-rows-mode", state.tblRowsMode); } catch (ex) {}
+  paintTableRowsMode();
+  state.tblPage = 1;
+  if (tableRowsCache.length) renderTablePage();
+}
+
+(function initTableRowsMode() {
+  try { state.tblRowsMode = localStorage.getItem("ot-table-rows-mode") === "label" ? "label" : "concept"; }
+  catch (ex) { state.tblRowsMode = "concept"; }
+})();
+
+/** Texte échappé, avec les passages satisfaisant les filtres entourés de <mark>. */
+function tableHl(text, needles, code) {
+  const raw = text == null ? "" : String(text);
+  const list = needles.filter(nd => nd && nd.v);
+  if (!raw || !list.length || state.highlight === false) return escapeHtml(raw);
+  let folded = "";
+  const origAt = [];
+  for (let i = 0; i < raw.length; i++) {
+    const piece = norm(raw[i]);
+    for (let k = 0; k < piece.length; k++) origAt.push(i);
+    folded += piece;
+  }
+  const spans = [];
+  list.forEach(nd => {
+    if (nd.op === "eq" || nd.op === "pre") {
+      if (folded.trim().startsWith(nd.v)) {
+        const lead = folded.length - folded.trimStart().length;
+        spans.push([lead, lead + nd.v.length]);
+      }
+      return;
+    }
+    if (nd.op === "word" && !code) {
+      /* Seulement les débuts de mots, comme le filtre. */
+      nd.words.forEach(w => {
+        let at = folded.indexOf(w);
+        while (at >= 0) {
+          if (at === 0 || TABLE_WORD_SPLIT.test(folded[at - 1])) spans.push([at, at + w.length]);
+          at = folded.indexOf(w, at + 1);
+        }
+      });
+      return;
+    }
+    let at = folded.indexOf(nd.v);
+    while (at >= 0) {
+      spans.push([at, at + nd.v.length]);
+      at = folded.indexOf(nd.v, at + nd.v.length);
+    }
+  });
+  if (!spans.length) return escapeHtml(raw);
+  const marks = spans
+    .filter(sp => origAt[sp[0]] != null && origAt[sp[1] - 1] != null)
+    .map(sp => [origAt[sp[0]], origAt[sp[1] - 1] + 1])
+    .sort((a, b) => a[0] - b[0]);
+  let out = "";
+  let pos = 0;
+  marks.forEach(([a, b]) => {
+    if (b <= pos) return;
+    a = Math.max(a, pos);
+    out += escapeHtml(raw.slice(pos, a)) + '<mark class="hl">' + escapeHtml(raw.slice(a, b)) + "</mark>";
+    pos = b;
+  });
+  return out + escapeHtml(raw.slice(pos));
+}
+
+function tableMsg(attr, fallback) {
+  const bar = $("#panelTableFbar");
+  return (bar && bar.getAttribute(attr)) || fallback;
+}
+
+function syncTableFilterInputs() {
+  const f = state.tblFilter || emptyTableFilter();
+  $$("#panelTableFilters [data-tbl-filter]").forEach(el => {
+    const k = el.getAttribute("data-tbl-filter");
+    if (el.value !== (f[k] || "")) el.value = f[k] || "";
+  });
+  const input = $("#searchInput");
+  if (input && state.view === "tableau" && input.value !== (f.q || "")) {
+    input.value = f.q || "";
+    const clear = $("#searchClear");
+    if (clear) clear.hidden = !input.value;
+  }
+}
+
+function fillTableFilterSelects() {
+  const f = state.tblFilter || emptyTableFilter();
+  const status = $('#panelTableFilters select[data-tbl-filter="status"]');
+  const type = $('#panelTableFilters select[data-tbl-filter="type"]');
+  const fill = (sel, pairs, current) => {
+    if (!sel) return;
+    const first = sel.options[0] ? sel.options[0].outerHTML : '<option value=""></option>';
+    sel.innerHTML = first + pairs.map(([v, l]) => '<option value="' + escapeHtml(v) + '">'
+      + escapeHtml(l) + "</option>").join("");
+    sel.value = pairs.some(([v]) => v === current) ? current : "";
+  };
+  const statuses = new Map();
+  const types = new Set();
+  tableRowsCache.forEach(r => {
+    if (r.status && !statuses.has(r.status)) statuses.set(r.status, r.statusLabel || r.status);
+    types.add(r.type || "Concept");
+  });
+  fill(status, Array.from(statuses.entries()).sort((a, b) => a[1].localeCompare(b[1], "fr")), f.status);
+  fill(type, Array.from(types).sort((a, b) => a.localeCompare(b, "fr")).map(t => [t, t]), f.type);
+}
+
+function paintTableFilterBar() {
+  const bar = $("#panelTableFbar");
+  if (!bar) return;
+  const f = state.tblFilter || emptyTableFilter();
+  const q = (f.q || "").trim();
+  bar.hidden = !tableFilterActive();
+  const lbl = $("#panelTableFbarL");
+  if (lbl) lbl.textContent = q ? tableMsg("data-msg-filtered", "Filtré par « {0} »").replace("{0}", q) : "";
+  const go = bar.querySelector('[data-act="tbl-search-all"]');
+  if (go) go.hidden = !q;
+  $$("#panelTableFilters [data-tbl-filter]").forEach(el => {
+    el.classList.toggle("is-set", !!(el.value || "").trim());
+  });
+}
+
+function applyTableFilter(now) {
+  clearTimeout(tableFilterTimer);
+  const run = () => {
+    saveTableFilter();
+    state.tblPage = 1;
+    if (tableRowsCache.length) renderTablePage();
+    else paintTableFilterBar();
+    const wrap = $("#panelTable .flat-wrap");
+    if (wrap) wrap.scrollTop = 0;
+  };
+  if (now) run();
+  else tableFilterTimer = setTimeout(run, 140);
+}
+
+function setTableFilter(key, value, now) {
+  ensureTableFilterState();
+  if (TABLE_FILTER_KEYS.indexOf(key) < 0) return;
+  state.tblFilter[key] = value || "";
+  applyTableFilter(now);
+}
+
+function clearTableFilter() {
+  state.tblFilter = emptyTableFilter();
+  syncTableFilterInputs();
+  const input = $("#searchInput");
+  if (input && state.view === "tableau") {
+    input.value = "";
+    const clear = $("#searchClear");
+    if (clear) clear.hidden = true;
+  }
+  applyTableFilter(true);
+}
+
+/** En vue Tableau, le champ de recherche du haut filtre le tableau au lieu de lancer une recherche. */
+function tableSearchMode() {
+  return IS_CONSULT && state.view === "tableau" && !!$("#panelTable") && !state.draft;
+}
+
+function syncTableSearchMode() {
+  const input = $("#searchInput");
+  if (!input) return;
+  const on = tableSearchMode();
+  if (on === tableSearchWasOn) return;
+  tableSearchWasOn = on;
+  const field = $("#searchField");
+  if (field) field.classList.toggle("is-table-filter", on);
+  const clear = $("#searchClear");
+  const go = $("#searchGo");
+  if (go) {
+    if (go._label == null) go._label = go.textContent;
+    go.textContent = on ? tableMsg("data-msg-go", "Filtrer") : go._label;
+  }
+  if (on) {
+    ensureTableFilterState();
+    if (typeof closeSearchUi === "function") closeSearchUi();
+    input.placeholder = tableMsg("data-msg-input", "Filtrer le tableau…");
+    input.value = state.tblFilter.q || "";
+  } else {
+    const box = $("#searchBox");
+    input.placeholder = (box && box.getAttribute("data-placeholder")) || "Rechercher…";
+    if (!tableSearchHandoff) input.value = "";
+  }
+  tableSearchHandoff = false;
+  if (clear) clear.hidden = !input.value;
+}
+
+/** Lance la vraie recherche (vue Recherche) avec le texte du filtre rapide. */
+function searchAllFromTable() {
+  const q = ((state.tblFilter && state.tblFilter.q) || "").trim();
+  const input = $("#searchInput");
+  if (!q || !input || typeof runSearch !== "function") return;
+  input.value = q;
+  tableSearchHandoff = true;
+  runSearch();
+}
+
+function bindTableFilters() {
+  const row = $("#panelTableFilters");
+  if (!row || row._bound) return;
+  row._bound = true;
+  row.addEventListener("input", e => {
+    const el = e.target.closest("[data-tbl-filter]");
+    if (!el || el.tagName === "SELECT") return;
+    setTableFilter(el.getAttribute("data-tbl-filter"), el.value, false);
+  });
+  row.addEventListener("change", e => {
+    const el = e.target.closest("select[data-tbl-filter]");
+    if (el) setTableFilter(el.getAttribute("data-tbl-filter"), el.value, true);
+  });
+  row.addEventListener("keydown", e => {
+    e.stopPropagation();
+    const el = e.target.closest("input[data-tbl-filter]");
+    if (el && e.key === "Escape" && el.value) {
+      el.value = "";
+      setTableFilter(el.getAttribute("data-tbl-filter"), "", true);
+    } else if (el && e.key === "Enter") {
+      e.preventDefault();
+      applyTableFilter(true);
+    }
+  });
+  row.addEventListener("click", e => e.stopPropagation());
+}
+
+/* Résultat filtré et trié, réutilisé tant que lignes, filtres, statuts et tri sont inchangés :
+   un clic sur une ligne le redemandait plusieurs fois (≈ 110 ms chacune sur 13 000 concepts). */
+const TABLE_COLLATOR = new Intl.Collator("fr", { numeric: true });
+let tableRowsVersion = 0;
+let tableFilteredCache = { key: null, rows: null, via: null };
+
+function tableFilteredKey() {
+  return JSON.stringify([
+    tableRowsVersion, tableRowsMode(), state.tblSort, state.tblDir, state.tblFilter,
+    Array.from(state.statusSet || []).sort(), state.candBy || "", state.candFrom || "", state.candTo || ""
+  ]);
+}
+
 function filteredSortedTableRows() {
+  ensureTableFilterState();
+  const cacheKey = tableFilteredKey();
+  if (tableFilteredCache.key === cacheKey) {
+    tableViaOf = tableFilteredCache.via;
+    return tableFilteredCache.rows;
+  }
+  const rows = computeFilteredSortedTableRows();
+  tableFilteredCache = { key: cacheKey, rows: rows, via: tableViaOf };
+  return rows;
+}
+
+function computeFilteredSortedTableRows() {
   const key = TABLE_SORT_KEY[state.tblSort] || "label";
   const dir = state.tblDir;
-  return tableRowsCache.filter(tableRowMatchesFilter).sort((a, b) => {
-    const va = a && a[key] != null ? String(a[key]) : "";
-    const vb = b && b[key] != null ? String(b[key]) : "";
-    return va.localeCompare(vb, "fr", { numeric: true }) * dir;
+  const c = compiledTableFilter();
+  tableViaOf = new Map();
+  const val = (r) => {
+    if (key === "_align") return r.alignments || 0;
+    return r && r[key] != null ? String(r[key]) : "";
+  };
+  return tableDisplayRows().filter(row => tableRowMatchesFilter(row) && tableRowMatchesColumns(row, c)).sort((a, b) => {
+    const va = val(a);
+    const vb = val(b);
+    if (typeof va === "number") return (va - vb) * dir;
+    /* Les cellules vides vont en fin de liste, quel que soit le sens. */
+    if (!va !== !vb) return va ? -1 : 1;
+    return TABLE_COLLATOR.compare(va, vb) * dir;
   });
 }
 
@@ -174,34 +646,75 @@ function updateTableCount(filteredTotal, allTotal) {
   el.textContent = text;
 }
 
+function tableColCount() {
+  return Math.max(1, $$("#panelTable thead tr:first-child th").length);
+}
+
 function tableRowHtml(row) {
   const rawId = row && row.id ? String(row.id) : "";
   const id = escapeHtml(rawId);
-  const label = escapeHtml(row.label || rawId);
   const status = TABLE_STATUS[row.status] ? row.status : "valide";
   const statusLabel = escapeHtml(row.statusLabel || "Normal");
-  const type = escapeHtml(row.type || "Concept");
-  const notation = row.notation ? String(row.notation) : "";
-  const path = escapeHtml(row.path || "");
+  const c = compiledTableFilter();
+  const conceptNeedles = [c.q, c.concept];
+  const dash = '<span class="flat-nil">—</span>';
+  const cell = (col, html, cls) => '<td class="col-' + col + (cls ? " " + cls : "") + '">' + (html || dash) + "</td>";
+  const hl = (col, text, extra) => tableHl(text || "",
+    [TABLE_QUICK_COLS[col] ? c.q : null, c[col]].concat(extra || []), !!TABLE_CODE_COLS[col]);
+  let sub = "";
+  if (row._form) {
+    const msg = row._form === "hidden" ? tableMsg("data-msg-hidden-of", "caché · synonyme de")
+      : tableMsg("data-msg-alt-of", "synonyme de");
+    sub = '<span class="flat-via">' + escapeHtml(msg) + " <b>" + escapeHtml(row._pref || "") + "</b></span>";
+  } else {
+    const via = tableViaOf.get(rawId);
+    if (via) {
+      sub = '<span class="flat-via">→ ' + escapeHtml(tableMsg("data-msg-via", "synonyme")) + " : "
+        + tableHl(via, conceptNeedles) + "</span>";
+    }
+  }
+  const modified = row.modified
+    ? hl("modified", row.modified) + (row.modifiedBy ? ' <span class="flat-sub">' + hl("modified", row.modifiedBy) + "</span>" : "")
+    : "";
+  const translations = row.translations
+    ? escapeHtml(row.translations) + ' <span class="flat-sub' + (row.missingLangs ? " is-missing" : "") + '">'
+      + (row.missingLangs
+        ? escapeHtml(tableMsg("data-msg-missing", "manque : {0}")).replace("{0}", hl("translations", row.missingLangs))
+        : escapeHtml(tableMsg("data-msg-complete", "complet")))
+      + "</span>"
+    : "";
+  const alts = [];
+  if (row.altLabels) alts.push(hl("altlabels", row.altLabels, [c.concept]));
+  if (row.hiddenLabels) {
+    alts.push('<span class="flat-sub">' + escapeHtml(tableMsg("data-msg-hidden", "caché")) + " : "
+      + hl("altlabels", row.hiddenLabels, [c.concept]) + "</span>");
+  }
   const candBy = escapeHtml(row.candidateBy || "");
   const candOn = escapeHtml(row.candidateOn || "");
   const cls = (status === "candidat" ? "is-candidate" : "")
+    + (row._form ? " is-altrow" : "")
     + (state.conceptId && state.conceptId === rawId ? " is-active" : "");
   const check = (typeof canTreeSelect === "function" && !canTreeSelect())
     ? ""
     : '<td class="flat-check-c" data-act="sel-id" data-id="' + id + '"><span class="tn-check"></span></td>';
   return '<tr data-act="open" data-id="' + id + '" data-status="' + status
     + '" data-cand-by="' + candBy + '" data-cand-on="' + candOn
-    + '" data-type="concept" data-s-concept="' + label + '" data-s-status="' + status
-    + '" data-s-type="' + type + '" data-s-notation="' + escapeHtml(notation)
-    + '" data-s-path="' + path + '" class="' + cls.trim() + '">'
+    + '" data-type="concept" class="' + cls.trim() + '">'
     + check
-    + '<td class="flat-name"><span class="flat-text">' + label + "</span></td>"
+    + '<td class="flat-name"><span class="flat-text">' + tableHl(row.label || rawId, conceptNeedles) + "</span>" + sub + "</td>"
     + '<td class="col-status"><span class="st-pill st-' + status + '"><span class="st-dot st-'
     + status + '"></span>' + statusLabel + "</span></td>"
-    + '<td class="col-type">' + type + "</td>"
-    + '<td class="flat-mono col-notation">' + escapeHtml(notation || "—") + "</td>"
-    + '<td class="col-path">' + path + "</td>"
+    + cell("id", hl("id", rawId), "flat-mono")
+    + cell("modified", modified, "flat-date")
+    + cell("translations", translations)
+    + cell("altlabels", alts.join(" "))
+    + cell("definition", hl("definition", row.definition), "flat-def")
+    + cell("alignments", row.alignments ? hl("alignments", String(row.alignments)) : "", "flat-num")
+    + cell("path", hl("path", row.path))
+    + cell("notation", hl("notation", row.notation), "flat-mono")
+    + cell("type", escapeHtml(row.type || "Concept"))
+    + cell("created", hl("created", row.created), "flat-date")
+    + cell("ark", hl("ark", row.ark), "flat-mono")
     + "</tr>";
 }
 
@@ -216,7 +729,7 @@ function renderTablePage() {
   const start = (state.tblPage - 1) * size;
   const pageRows = filtered.slice(start, start + size);
   if (!filtered.length) {
-    const cols = (typeof canTreeSelect === "function" && !canTreeSelect()) ? "5" : "6";
+    const cols = String(tableColCount());
     body.innerHTML = '<tr class="flat-empty-row" data-empty="1"><td colspan="' + cols + '">'
       + "Aucun concept ne correspond aux filtres.</td></tr>";
   } else {
@@ -225,8 +738,9 @@ function renderTablePage() {
   }
   paintTableSortHeaders();
   applyTableCols();
-  updateTableCount(filtered.length, tableRowsCache.length);
+  updateTableCount(filtered.length, tableDisplayRows().length);
   paintTablePager(filtered.length);
+  paintTableFilterBar();
 }
 
 function goToTablePage(page) {
@@ -269,10 +783,12 @@ function setTableLoading(on) {
 function setTableMessage(msg) {
   setTableLoading(false);
   tableRowsCache = [];
+  tableRowsVersion++;
+  tableLabelRows = null;
   hideTablePager();
   const body = $("#panelTable tbody");
   if (!body) return;
-  body.innerHTML = '<tr class="flat-empty-row" data-empty="1"><td colspan="6">'
+  body.innerHTML = '<tr class="flat-empty-row" data-empty="1"><td colspan="' + tableColCount() + '">'
     + escapeHtml(msg) + "</td></tr>";
   updateTableCount(0, 0);
 }
@@ -280,7 +796,14 @@ function setTableMessage(msg) {
 function renderTableRows(rows) {
   setTableLoading(false);
   tableRowsCache = Array.isArray(rows) ? rows.slice() : [];
+  tableRowsVersion++;
+  tableLabelRows = null;
   state.tblPage = 1;
+  paintTableRowsMode();
+  ensureTableFilterState();
+  bindTableFilters();
+  fillTableFilterSelects();
+  syncTableFilterInputs();
   if (!tableRowsCache.length) {
     setTableMessage("Aucun concept à afficher dans cette langue.");
     return;
@@ -292,6 +815,8 @@ function renderTableRows(rows) {
 function invalidateTableRows() {
   tableRowsState = { key: "", loading: false };
   tableRowsCache = [];
+  tableRowsVersion++;
+  tableLabelRows = null;
   tableTruncated = false;
   state.tblPage = 1;
 }

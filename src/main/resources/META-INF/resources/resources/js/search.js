@@ -123,6 +123,38 @@ function resultHtml(hit) {
     + "</button></li>";
 }
 
+/**
+ * Recherche des doublons : un en-tête par libellé partagé, puis chaque concept qui le porte, avec son chemin
+ * (toujours affiché : c'est ce qui permet de les distinguer) et la forme du libellé sur ce concept.
+ */
+function duplicateResultsHtml(hits) {
+  const sizes = {};
+  hits.forEach((hit) => { sizes[hit.group] = (sizes[hit.group] || 0) + 1; });
+  let previous = null;
+  return hits.map((hit) => {
+    let head = "";
+    if (hit.group !== previous) {
+      previous = hit.group;
+      const count = searchMsg("data-msg-dup-count", "{0} concepts").replace("{0}", String(sizes[hit.group] || 0));
+      head = '<li class="rl-dup-head"><span class="rl-dup-l">' + escapeHtml(hit.group || "") + "</span>"
+        + '<span class="rl-dup-n">' + escapeHtml(count) + "</span></li>";
+    }
+    const dep = hit.deprecated ? " is-dep" : "";
+    const sel = state.conceptId && state.conceptId === hit.id ? " is-sel" : "";
+    const as = hit.match === "alt"
+      ? escapeHtml(searchMsg("data-msg-via-syn", "synonyme")) + " : <em>" + escapeHtml(hit.via || hit.group || "") + "</em>"
+      : escapeHtml(searchMsg("data-msg-dup-pref", "préférentiel"));
+    return head + '<li class="rl-li rl-dup-li" data-id="' + escapeHtml(hit.id) + '">'
+      + '<button type="button" class="rl-item rl-dup is-shown' + dep + sel + '" data-act="open"'
+      + ' data-id="' + escapeHtml(hit.id) + '" data-type="concept">'
+      + '<span class="rl-pref">' + escapeHtml(hit.label || hit.id) + "</span>"
+      + '<span class="rl-dup-as' + (hit.match === "alt" ? " is-alt" : "") + '">' + as
+      + ' <span class="rl-dup-id">· ' + escapeHtml(hit.id) + "</span></span>"
+      + (hit.path ? '<span class="path">' + escapeHtml(hit.path) + "</span>" : "")
+      + "</button></li>";
+  }).join("");
+}
+
 function looksLikeIdentifier(text) {
   if (!text || /\s/.test(text)) return false;
   if (/^ark:/i.test(text)) return true;
@@ -399,7 +431,9 @@ function paintCommittedResults() {
   rl.classList.remove("is-idle");
   rl.classList.toggle("is-empty", hits.length === 0);
   rl.classList.toggle("is-filled", hits.length > 0);
-  if (list) list.innerHTML = hits.map(resultHtml).join("");
+  if (list) {
+    list.innerHTML = state.searchKind === "duplicates" ? duplicateResultsHtml(hits) : hits.map(resultHtml).join("");
+  }
   const count = $("#rlN");
   if (count) count.textContent = String(state.searchTotal || hits.length);
   const label = $("#rlLbl");

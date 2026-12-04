@@ -60,67 +60,7 @@
           </button>
           <div class="menu-pop menu-pop--top menu-pop--login#{not userSession.loggedIn and not empty loginBean.loginError ? ' is-open' : ''}"
                id="menu-login">
-            <h:panelGroup id="previewLoginBox" layout="block">
-              <span id="previewLoginDone" hidden="hidden"
-                    data-ok="#{userSession.loggedIn ? '1' : '0'}"
-                    data-after-login="#{loginBean.afterLoginUrl}"></span>
-              <ui:fragment rendered="#{not userSession.loggedIn}">
-                <h:form id="previewLoginForm" prependId="false"
-                        styleClass="login-form#{not empty loginBean.loginError ? ' is-error' : ''}"
-                        pt:data-after-login="#{loginBean.afterLoginUrl}">
-                  <div class="menu-h">#{localeBean.getMsg('menu.login')}</div>
-                  <h:panelGroup layout="block" styleClass="login-alert" rendered="#{not empty loginBean.loginError}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                    <span>#{loginBean.loginError}</span>
-                  </h:panelGroup>
-                  <h:outputLabel for="previewLoginUser" styleClass="login-l" value="#{localeBean.getMsg('menu.username')}"/>
-                  <h:inputText id="previewLoginUser" value="#{loginBean.username}"
-                               styleClass="st-input#{loginBean.usernameInvalid ? ' is-invalid' : ''}"
-                               autocomplete="username"/>
-                  <h:outputLabel for="previewLoginPass" styleClass="login-l" value="#{localeBean.getMsg('menu.password')}"/>
-                  <h:inputSecret id="previewLoginPass" value="#{loginBean.password}"
-                                 styleClass="st-input#{loginBean.passwordInvalid ? ' is-invalid' : ''}"
-                                 autocomplete="current-password"
-                                 redisplay="false"/>
-                  <h:commandLink action="#{loginBean.login}" styleClass="login-go">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg>
-                    <span>#{localeBean.getMsg('menu.login')}</span>
-                  </h:commandLink>
-                  <button type="button" class="login-forgot" data-act="login-forgot">#{localeBean.getMsg('menu.forgotten_pass')}</button>
-                  <input type="hidden" name="csrfToken" value="#{sessionScope.CSRF_TOKEN}"/>
-                </h:form>
-                <h:form id="previewForgotForm" prependId="false" styleClass="login-form login-forgot-form">
-                  <div class="menu-h">#{localeBean.getMsg('menu.forgotten_pass')}</div>
-                  <h:panelGroup layout="block" styleClass="login-alert" rendered="#{not empty forgotPasswordBean.error}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                    <span>#{forgotPasswordBean.error}</span>
-                  </h:panelGroup>
-                  <h:panelGroup layout="block" styleClass="login-msg-ok" rendered="#{not empty forgotPasswordBean.message}">
-                    #{forgotPasswordBean.message}
-                  </h:panelGroup>
-                  <h:outputLabel for="previewForgotMail" styleClass="login-l" value="#{localeBean.getMsg('nav.email')}"/>
-                  <h:inputText id="previewForgotMail" value="#{forgotPasswordBean.sendTo}"
-                               styleClass="st-input#{not empty forgotPasswordBean.error ? ' is-invalid' : ''}"
-                               autocomplete="email"/>
-                  <h:commandLink actionListener="#{forgotPasswordBean.sendMail}" styleClass="login-go">
-                    <f:ajax execute="@form" render="@form" onevent="onPreviewForgotAjax"/>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9Z"/></svg>
-                    <span>#{localeBean.getMsg('nav.send')}</span>
-                  </h:commandLink>
-                  <button type="button" class="menu-foot login-forgot-back" data-act="login-forgot-back">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-                    #{localeBean.getMsg('nav.backToLogin')}
-                  </button>
-                  <input type="hidden" name="csrfToken" value="#{sessionScope.CSRF_TOKEN}"/>
-                </h:form>
-                <h:outputLink value="#{request.contextPath}/oauth2/authorization/keycloak"
-                              styleClass="menu-foot login-sso"
-                              rendered="#{loginBean.keycloakEnabled}">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 4.4 3.2 7.2 8 9 4.8-1.8 8-4.6 8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
-                  #{localeBean.getMsg('nav.sso')}
-                </h:outputLink>
-              </ui:fragment>
-            </h:panelGroup>
+            <ui:include src="/includes/login-box.xhtml"/>
           </div>
           <ui:fragment rendered="#{userSession.loggedIn}">
             <div class="menu-pop menu-pop--top" id="menu-account">

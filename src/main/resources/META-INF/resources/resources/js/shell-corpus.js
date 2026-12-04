@@ -624,6 +624,7 @@ function paintViewPick() {
   }
   const stk = $("#voStatusOpts");
   if (stk) stk.hidden = !(state.view === "arbo" || state.view === "tableau" || state.view === "hyper");
+  if (typeof syncTableSearchMode === "function") syncTableSearchMode();
   $("#thIdBtn") && $("#thIdBtn").classList.toggle("is-active", SCREEN === "accueil");
   paintBadges();
 }
@@ -652,6 +653,8 @@ function paint() {
 
 function setView(view) {
   if (!view) return;
+  // Vue tableau réservée aux utilisateurs connectés : sans panneau rendu côté serveur, retour à l'arborescence.
+  if (view === "tableau" && IS_CONSULT && !$("#panelTable")) view = "arbo";
   if (view === "hyper" && !$("#viewHyper")) {
     go(graphPageUrl());
     return;

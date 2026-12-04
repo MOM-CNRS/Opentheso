@@ -184,25 +184,42 @@ public class ConceptWriteSearchPersistence {
     }
 
     @SuppressWarnings("unchecked")
+    /**
+     * Libellés contenant la saisie : le libellé exact d'abord, puis ceux qui commencent par la saisie,
+     * puis ceux dont un mot commence par la saisie (sinon « lot » passe après « Clotilde » ou « Plotin »).
+     */
     private List<Object[]> searchConceptsIncludingDeprecated(String thesaurusId, String lang, String query) {
         return entityManager.createNativeQuery("""
-                        SELECT DISTINCT c.id_concept, t.lexical_value AS label
-                        FROM concept c
-                        JOIN preferred_term pt
-                            ON pt.id_concept = c.id_concept
-                           AND pt.id_thesaurus = c.id_thesaurus
-                        JOIN term t
-                            ON t.id_term = pt.id_term
-                           AND t.id_thesaurus = c.id_thesaurus
-                        WHERE c.id_thesaurus = :thesaurusId
-                          AND t.lang = :lang
-                          AND f_unaccent(LOWER(t.lexical_value)) LIKE f_unaccent(LOWER(:query))
-                        ORDER BY label
+                        SELECT hit.id_concept, hit.label
+                        FROM (
+                            SELECT DISTINCT c.id_concept, t.lexical_value AS label,
+                                   f_unaccent(LOWER(t.lexical_value)) AS norm
+                            FROM concept c
+                            JOIN preferred_term pt
+                                ON pt.id_concept = c.id_concept
+                               AND pt.id_thesaurus = c.id_thesaurus
+                            JOIN term t
+                                ON t.id_term = pt.id_term
+                               AND t.id_thesaurus = c.id_thesaurus
+                            WHERE c.id_thesaurus = :thesaurusId
+                              AND t.lang = :lang
+                              AND f_unaccent(LOWER(t.lexical_value)) LIKE f_unaccent(LOWER(:query))
+                        ) hit
+                        ORDER BY CASE
+                                     WHEN hit.norm = f_unaccent(LOWER(:exact)) THEN 0
+                                     WHEN hit.norm LIKE f_unaccent(LOWER(:prefix)) THEN 1
+                                     WHEN hit.norm LIKE f_unaccent(LOWER(:wordPrefix)) THEN 2
+                                     ELSE 3
+                                 END,
+                                 LENGTH(hit.label), hit.label
                         LIMIT :limit
                         """)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
                 .setParameter("lang", lang)
                 .setParameter(NativeQueryParams.QUERY, "%" + query + "%")
+                .setParameter("exact", query)
+                .setParameter("prefix", query + "%")
+                .setParameter("wordPrefix", "% " + query + "%")
                 .setParameter(NativeQueryParams.LIMIT, SEARCH_LIMIT)
                 .getResultList();
     }

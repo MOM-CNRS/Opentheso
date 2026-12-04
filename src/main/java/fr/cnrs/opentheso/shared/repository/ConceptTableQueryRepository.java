@@ -16,7 +16,7 @@ public class ConceptTableQueryRepository {
 
     /**
      * Lignes du tableau plat : id, label, notation, status, type code, type label,
-     * statut candidat, auteur, date.
+     * statut candidat, auteur, date, ARK, création, modification, dernier contributeur.
      */
     @SuppressWarnings("unchecked")
     public List<Object[]> findTableConceptRows(
@@ -34,7 +34,11 @@ public class ConceptTableQueryRepository {
                    COALESCE(ctype.type_label, '') AS type_label,
                    COALESCE(cs.id_status, 0) AS candidat_status,
                    COALESCE(u.username, '') AS cand_by,
-                   COALESCE(TO_CHAR(cs.date, 'YYYY-MM-DD'), '') AS cand_on
+                   COALESCE(TO_CHAR(cs.date, 'YYYY-MM-DD'), '') AS cand_on,
+                   COALESCE(c.id_ark, '') AS ark,
+                   COALESCE(TO_CHAR(c.created, 'YYYY-MM-DD'), '') AS created_on,
+                   COALESCE(TO_CHAR(c.modified, 'YYYY-MM-DD'), '') AS modified_on,
+                   COALESCE(uc.username, '') AS modified_by
             FROM concept c
             LEFT JOIN preferred_term pt
                 ON pt.id_concept = c.id_concept
@@ -52,6 +56,7 @@ public class ConceptTableQueryRepository {
                 LIMIT 1
             ) cs ON true
             LEFT JOIN users u ON u.id_user = cs.id_user
+            LEFT JOIN users uc ON uc.id_user = c.contributor
             LEFT JOIN LATERAL (
                 SELECT COALESCE(
                     CASE
@@ -103,6 +108,101 @@ public class ConceptTableQueryRepository {
             """)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
                 .setParameter("lang", lang)
+                .getResultList();
+    }
+
+    /**
+     * Synonymes (altLabels) de chaque concept du thésaurus dans la langue demandée.
+     *
+     * @param includeHidden inclure les synonymes cachés (hiddenLabels), réservés aux utilisateurs connectés
+     * @return lignes {@code [id_concept, lexical_value, hiden]} triées par concept puis libellé
+     */
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findAltLabels(String thesaurusId, String lang, boolean includeHidden) {
+        return em.createNativeQuery("""
+            SELECT DISTINCT pt.id_concept, npt.lexical_value, npt.hiden
+            FROM non_preferred_term npt
+            JOIN preferred_term pt
+                ON pt.id_term = npt.id_term
+                AND pt.id_thesaurus = npt.id_thesaurus
+            WHERE npt.id_thesaurus = :thesaurusId
+              AND npt.lang = :lang
+              AND (:includeHidden OR npt.hiden = false)
+            ORDER BY pt.id_concept, npt.lexical_value
+            """)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .setParameter("lang", lang)
+                .setParameter("includeHidden", includeHidden)
+                .getResultList();
+    }
+
+    /** Langues dans lesquelles chaque concept a un libellé préférentiel : {@code [id_concept, "fr,en,…"]}. */
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findPrefLabelLangs(String thesaurusId) {
+        return em.createNativeQuery("""
+            SELECT pt.id_concept, STRING_AGG(DISTINCT t.lang, ',' ORDER BY t.lang)
+            FROM preferred_term pt
+            JOIN term t
+                ON t.id_term = pt.id_term
+                AND t.id_thesaurus = pt.id_thesaurus
+            WHERE pt.id_thesaurus = :thesaurusId
+              AND COALESCE(t.lexical_value, '') <> ''
+            GROUP BY pt.id_concept
+            """)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .getResultList();
+    }
+
+    /** Langues déclarées du thésaurus (libellés du thésaurus), triées. */
+    @SuppressWarnings("unchecked")
+    public List<String> findThesaurusLangs(String thesaurusId) {
+        return em.createNativeQuery("""
+            SELECT DISTINCT lang FROM thesaurus_label
+            WHERE id_thesaurus = :thesaurusId AND COALESCE(lang, '') <> ''
+            ORDER BY lang
+            """)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .getResultList();
+    }
+
+    /**
+     * Définition la plus récente de chaque concept dans la langue, sans balises HTML et tronquée à 240 caractères.
+     * Les notes anciennes rattachées au terme ({@code id_term}) sont ramenées à leur concept.
+     */
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findDefinitions(String thesaurusId, String lang) {
+        return em.createNativeQuery("""
+            SELECT DISTINCT ON (x.cid) x.cid,
+                   LEFT(BTRIM(REGEXP_REPLACE(REGEXP_REPLACE(x.lexicalvalue, '<[^>]+>', ' ', 'g'), '\\s+', ' ', 'g')), 240)
+            FROM (
+                SELECT COALESCE(NULLIF(n.id_concept, ''), pt.id_concept) AS cid, n.lexicalvalue, n.modified
+                FROM note n
+                LEFT JOIN preferred_term pt
+                    ON pt.id_term = n.id_term
+                    AND pt.id_thesaurus = n.id_thesaurus
+                WHERE n.id_thesaurus = :thesaurusId
+                  AND n.notetypecode = 'definition'
+                  AND n.lang = :lang
+            ) x
+            WHERE x.cid IS NOT NULL
+            ORDER BY x.cid, x.modified DESC
+            """)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .setParameter("lang", lang)
+                .getResultList();
+    }
+
+    /** Nombre d'alignements par concept : {@code [id_concept, n]}. */
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findAlignmentCounts(String thesaurusId) {
+        return em.createNativeQuery("""
+            SELECT internal_id_concept, COUNT(*)
+            FROM alignement
+            WHERE internal_id_thesaurus = :thesaurusId
+              AND internal_id_concept IS NOT NULL
+            GROUP BY internal_id_concept
+            """)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
                 .getResultList();
     }
 }

@@ -3,6 +3,7 @@ package fr.cnrs.opentheso.concept.search.service;
 import fr.cnrs.opentheso.concept.search.model.ConceptSearchMode;
 import fr.cnrs.opentheso.concept.search.model.ConceptSearchResult;
 import fr.cnrs.opentheso.concept.search.model.ConceptSearchSuggestion;
+import fr.cnrs.opentheso.concept.search.model.DuplicateLabelRow;
 import fr.cnrs.opentheso.concept.search.model.ParsedSearchQuery;
 import fr.cnrs.opentheso.concept.search.model.ThesaurusBarSearchHit;
 import fr.cnrs.opentheso.concept.search.model.ThesaurusBarSearchResponse;
@@ -29,6 +30,7 @@ public class ThesaurusBarSearchService {
 
     private final ConceptSearchService conceptSearchService;
     private final ConceptSearchHydrationService conceptSearchHydrationService;
+    private final ConceptSearchReadService conceptSearchReadService;
     private final AuthenticatedUserSource authenticatedUserSource;
     private final StatEventService statEventService;
 
@@ -77,12 +79,14 @@ public class ThesaurusBarSearchService {
             return ThesaurusBarSearchResponse.empty("", "PROGRAMMED");
         }
         String resolved = resolveLang(lang);
+        if ("duplicates".equals(kind.trim().toLowerCase(Locale.ROOT))) {
+            return duplicates(thesaurusId, resolved, offset, limit);
+        }
         List<ConceptSearchResult> results = switch (kind.trim().toLowerCase(Locale.ROOT)) {
             case "deprecated" -> conceptSearchService.searchDeprecated(thesaurusId, resolved);
             case "polyhierarchy" -> conceptSearchService.searchPolyhierarchy(thesaurusId, resolved);
             case "multi-groups" -> conceptSearchService.searchMultiGroups(thesaurusId, resolved);
             case "without-groups" -> conceptSearchService.searchWithoutGroups(thesaurusId, resolved);
-            case "duplicates" -> conceptSearchService.searchDuplicates(thesaurusId, resolved);
             case "forbidden" -> conceptSearchService.searchForbiddenRelationships(thesaurusId, resolved);
             default -> List.of();
         };
@@ -96,6 +100,52 @@ public class ThesaurusBarSearchService {
             }
         }
         return new ThesaurusBarSearchResponse("", "PROGRAMMED", kind.trim().toLowerCase(Locale.ROOT), results.size(), hits);
+    }
+
+    /**
+     * Doublons : chaque concept qui partage un libellé avec un autre, groupés par libellé, pour pouvoir les comparer.
+     * Le total compte les lignes (un concept apparaît dans chaque groupe dont il porte le libellé).
+     */
+    private ThesaurusBarSearchResponse duplicates(String thesaurusId, String lang, int offset, int limit) {
+        // Les doublons se comparent dans une langue précise (pas « toutes les langues »)
+        if (StringUtils.isBlank(lang)) {
+            return new ThesaurusBarSearchResponse("", "PROGRAMMED", "duplicates", 0, List.of());
+        }
+        List<DuplicateLabelRow> rows = conceptSearchReadService.findDuplicateLabelRows(thesaurusId, lang);
+        int from = Math.max(0, offset);
+        int to = Math.min(rows.size(), from + clamp(limit, DEFAULT_PAGE));
+        // Une page ne coupe pas un groupe : tous les concepts d'un même libellé arrivent ensemble
+        while (to > from && to < rows.size() && rows.get(to).key().equals(rows.get(to - 1).key())) {
+            to++;
+        }
+        if (from >= rows.size()) {
+            return new ThesaurusBarSearchResponse("", "PROGRAMMED", "duplicates", rows.size(), List.of());
+        }
+        List<DuplicateLabelRow> pageRows = rows.subList(from, to);
+        // Libellé affiché pour le groupe : le premier préférentiel, sinon le premier synonyme (lignes déjà triées)
+        Map<String, String> groupLabels = new LinkedHashMap<>();
+        for (DuplicateLabelRow row : rows) {
+            groupLabels.putIfAbsent(row.key(), row.label());
+        }
+        Map<String, ConceptSearchResult> concepts = new LinkedHashMap<>();
+        for (ConceptSearchResult result : conceptSearchHydrationService.hydrateAll(
+                pageRows.stream().map(DuplicateLabelRow::conceptId).distinct().toList(), thesaurusId, lang)) {
+            concepts.putIfAbsent(result.conceptId(), result);
+        }
+        List<ThesaurusBarSearchHit> hits = new ArrayList<>(pageRows.size());
+        for (DuplicateLabelRow row : pageRows) {
+            ConceptSearchResult concept = concepts.get(row.conceptId());
+            hits.add(new ThesaurusBarSearchHit(
+                    row.conceptId(),
+                    concept == null || StringUtils.isBlank(concept.preferredLabel()) ? row.label() : concept.preferredLabel(),
+                    "concept",
+                    row.preferred() ? "" : row.label(),
+                    concept != null && concept.deprecated(),
+                    concept == null ? "" : joinPath(concept.broaderTerms()),
+                    groupLabels.get(row.key()),
+                    row.preferred() ? "pref" : "alt"));
+        }
+        return new ThesaurusBarSearchResponse("", "PROGRAMMED", "duplicates", rows.size(), hits);
     }
 
     /**

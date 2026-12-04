@@ -411,6 +411,15 @@ window.appHandleLaterAct = function (e, t, act) {
   } else if (act === "tbl-page-next") {
     e.stopPropagation();
     goToTablePage(state.tblPage + 1);
+  } else if (act === "tbl-rows-mode") {
+    e.stopPropagation();
+    setTableRowsMode(t.getAttribute("data-mode"));
+  } else if (act === "tbl-search-all") {
+    e.stopPropagation();
+    searchAllFromTable();
+  } else if (act === "tbl-filter-clear") {
+    e.stopPropagation();
+    clearTableFilter();
   } else if (act === "tbl-col") {
     e.preventDefault();
     const col = t.getAttribute("data-col");

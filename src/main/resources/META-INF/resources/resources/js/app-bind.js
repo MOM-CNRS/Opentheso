@@ -16,16 +16,29 @@ $("#rlMore") && $("#rlMore").addEventListener("click", () => {
 
 const input = $("#searchInput"), clear = $("#searchClear"), field = $("#searchField");
 if (input && field) {
+  const tableMode = () => typeof tableSearchMode === "function" && tableSearchMode();
   input.addEventListener("input", () => {
     if (clear) clear.hidden = !input.value;
     field.classList.add("is-focused");
+    if (tableMode()) {
+      setTableFilter("q", input.value, false);
+      return;
+    }
     filterAc(input.value);
   });
   input.addEventListener("focus", () => {
     field.classList.add("is-focused");
+    if (tableMode()) return;
     filterAc(input.value);
   });
   input.addEventListener("keydown", (e) => {
+    if (tableMode() && e.key !== "Escape") {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        setTableFilter("q", input.value, true);
+      }
+      return;
+    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       const downRows = shownAcRows();
@@ -50,16 +63,25 @@ if (clear && input) {
   clear.addEventListener("click", () => {
     input.value = "";
     clear.hidden = true;
-    filterAc("");
+    if (typeof tableSearchMode === "function" && tableSearchMode()) setTableFilter("q", "", true);
+    else filterAc("");
     input.focus();
   });
 }
-$("#searchGo") && $("#searchGo").addEventListener("click", runSearch);
+function submitSearchBox() {
+  if (typeof tableSearchMode === "function" && tableSearchMode()) {
+    const q = $("#searchInput");
+    setTableFilter("q", q ? q.value : "", true);
+    return;
+  }
+  runSearch();
+}
+$("#searchGo") && $("#searchGo").addEventListener("click", submitSearchBox);
 const searchBox = $("#searchBox");
 if (searchBox && searchBox.tagName === "FORM") {
   searchBox.addEventListener("submit", (e) => {
     e.preventDefault();
-    runSearch();
+    submitSearchBox();
   });
 }
 ["cfFrom", "cfTo"].forEach(id => {

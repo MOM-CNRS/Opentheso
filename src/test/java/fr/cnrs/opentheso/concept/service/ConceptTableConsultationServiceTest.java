@@ -126,4 +126,43 @@ class ConceptTableConsultationServiceTest {
         assertEquals("deprecie", ConceptTableConsultationService.uiStatus("DEP", CandidatStatusCode.ACCEPTED));
         assertEquals("Inséré", ConceptTableConsultationService.statusLabel("insere"));
     }
+
+    @Test
+    void loadRows_addsTrackingColumnsAndSplitsHiddenSynonyms() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
+        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", true, 15001)).thenReturn(List.<Object[]>of(
+                new Object[]{"C1", "Adobe", "", "C", "concept", "", 0, "", "",
+                        "ark:/1/c1", "2020-01-02", "2024-03-15", "jdupont"}
+        ));
+        when(conceptTableQueryRepository.findAltLabels("TH1", "fr", true)).thenReturn(List.<Object[]>of(
+                new Object[]{"C1", "brique crue", false},
+                new Object[]{"C1", "pisé", false},
+                new Object[]{"C1", "adob", true}
+        ));
+        when(conceptTableQueryRepository.findThesaurusLangs("TH1")).thenReturn(List.of("de", "en", "fr"));
+        when(conceptTableQueryRepository.findPrefLabelLangs("TH1")).thenReturn(List.<Object[]>of(new Object[]{"C1", "en,fr"}));
+        when(conceptTableQueryRepository.findDefinitions("TH1", "fr")).thenReturn(List.<Object[]>of(new Object[]{"C1", "Brique de terre crue."}));
+        when(conceptTableQueryRepository.findAlignmentCounts("TH1")).thenReturn(List.<Object[]>of(new Object[]{"C1", 3L}));
+
+        ConceptTableRow row = service.loadRows("TH1", "fr").rows().get(0);
+
+        assertEquals("brique crue · pisé", row.altLabels());
+        assertEquals("adob", row.hiddenLabels());
+        assertEquals("ark:/1/c1", row.ark());
+        assertEquals("2020-01-02", row.created());
+        assertEquals("2024-03-15", row.modified());
+        assertEquals("jdupont", row.modifiedBy());
+        assertEquals("2/3", row.translations());
+        assertEquals("de", row.missingLangs());
+        assertEquals("Brique de terre crue.", row.definition());
+        assertEquals(3, row.alignments());
+    }
+
+    @Test
+    void translations_withoutThesaurusLanguagesStayEmpty() {
+        assertEquals("", ConceptTableConsultationService.translations("fr", List.of()));
+        assertEquals("", ConceptTableConsultationService.missingLangs("fr", List.of()));
+        assertEquals("0/2", ConceptTableConsultationService.translations(null, List.of("en", "fr")));
+        assertEquals("en, fr", ConceptTableConsultationService.missingLangs(null, List.of("en", "fr")));
+    }
 }

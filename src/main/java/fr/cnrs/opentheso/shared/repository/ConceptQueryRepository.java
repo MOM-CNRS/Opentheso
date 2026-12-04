@@ -349,26 +349,39 @@ public class ConceptQueryRepository {
 
     public List<ConceptTreeRow> searchByLabel(String thesaurusId, String lang, String query, int limit) {
         List<Object[]> rows = em.createNativeQuery("""
-            SELECT DISTINCT c.id_concept, c.id_thesaurus,
-                   t.lexical_value AS label,
-                   c.notation, c.status, false AS has_children
-            FROM concept c
-            JOIN preferred_term pt
-                ON pt.id_concept = c.id_concept
-                AND pt.id_thesaurus = c.id_thesaurus
-            JOIN term t
-                ON t.id_term = pt.id_term
-                AND t.id_thesaurus = c.id_thesaurus
-            WHERE c.id_thesaurus = :thesaurusId
-              AND t.lang = :lang
-              AND f_unaccent(LOWER(t.lexical_value)) LIKE f_unaccent(LOWER(:query))
-              AND c.status != 'CA'
-            ORDER BY label
+            SELECT hit.id_concept, hit.id_thesaurus, hit.label, hit.notation, hit.status, hit.has_children
+            FROM (
+                SELECT DISTINCT c.id_concept, c.id_thesaurus,
+                       t.lexical_value AS label,
+                       c.notation, c.status, false AS has_children,
+                       f_unaccent(LOWER(t.lexical_value)) AS norm
+                FROM concept c
+                JOIN preferred_term pt
+                    ON pt.id_concept = c.id_concept
+                    AND pt.id_thesaurus = c.id_thesaurus
+                JOIN term t
+                    ON t.id_term = pt.id_term
+                    AND t.id_thesaurus = c.id_thesaurus
+                WHERE c.id_thesaurus = :thesaurusId
+                  AND t.lang = :lang
+                  AND f_unaccent(LOWER(t.lexical_value)) LIKE f_unaccent(LOWER(:query))
+                  AND c.status != 'CA'
+            ) hit
+            ORDER BY CASE
+                         WHEN hit.norm = f_unaccent(LOWER(:exact)) THEN 0
+                         WHEN hit.norm LIKE f_unaccent(LOWER(:prefix)) THEN 1
+                         WHEN hit.norm LIKE f_unaccent(LOWER(:wordPrefix)) THEN 2
+                         ELSE 3
+                     END,
+                     LENGTH(hit.label), hit.label
             LIMIT :limit
             """)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
                 .setParameter("lang", lang)
                 .setParameter(NativeQueryParams.QUERY, "%" + query + "%")
+                .setParameter("exact", query)
+                .setParameter("prefix", query + "%")
+                .setParameter("wordPrefix", "% " + query + "%")
                 .setParameter(NativeQueryParams.LIMIT, limit)
                 .getResultList();
         return toConceptTreeRows6(rows);
