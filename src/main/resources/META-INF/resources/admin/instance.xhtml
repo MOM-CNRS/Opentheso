@@ -802,7 +802,7 @@
                           <thead>
                             <tr>
                               <th class="ia-sticky-l">
-                                <h:commandLink styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('name') ? ' is-on' : ''}"
+                                <h:commandLink id="iaUsersSortName" styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('name') ? ' is-on' : ''}"
                                                action="#{instanceAdminBean.toggleUsersSort('name')}">
                                   <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
                                   <span>#{localeBean.getMsg('admin.users.col.name')}</span>
@@ -810,7 +810,7 @@
                                 </h:commandLink>
                               </th>
                               <th>
-                                <h:commandLink styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('email') ? ' is-on' : ''}"
+                                <h:commandLink id="iaUsersSortEmail" styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('email') ? ' is-on' : ''}"
                                                action="#{instanceAdminBean.toggleUsersSort('email')}">
                                   <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
                                   <span>#{localeBean.getMsg('admin.users.col.email')}</span>
@@ -818,7 +818,7 @@
                                 </h:commandLink>
                               </th>
                               <th>
-                                <h:commandLink styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('org') ? ' is-on' : ''}"
+                                <h:commandLink id="iaUsersSortOrg" styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('org') ? ' is-on' : ''}"
                                                action="#{instanceAdminBean.toggleUsersSort('org')}">
                                   <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
                                   <span>#{localeBean.getMsg('admin.users.col.org')}</span>
@@ -826,7 +826,7 @@
                                 </h:commandLink>
                               </th>
                               <th>
-                                <h:commandLink styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('role') ? ' is-on' : ''}"
+                                <h:commandLink id="iaUsersSortRole" styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('role') ? ' is-on' : ''}"
                                                action="#{instanceAdminBean.toggleUsersSort('role')}">
                                   <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
                                   <span>#{localeBean.getMsg('admin.users.col.role')}</span>
@@ -834,7 +834,7 @@
                                 </h:commandLink>
                               </th>
                               <th>
-                                <h:commandLink styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('projects') ? ' is-on' : ''}"
+                                <h:commandLink id="iaUsersSortProjects" styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('projects') ? ' is-on' : ''}"
                                                action="#{instanceAdminBean.toggleUsersSort('projects')}">
                                   <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
                                   <span>#{localeBean.getMsg('admin.users.col.projects')}</span>
@@ -842,7 +842,7 @@
                                 </h:commandLink>
                               </th>
                               <th>
-                                <h:commandLink styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('status') ? ' is-on' : ''}"
+                                <h:commandLink id="iaUsersSortStatus" styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('status') ? ' is-on' : ''}"
                                                action="#{instanceAdminBean.toggleUsersSort('status')}">
                                   <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
                                   <span>#{localeBean.getMsg('admin.users.col.status')}</span>
@@ -850,7 +850,7 @@
                                 </h:commandLink>
                               </th>
                               <th>
-                                <h:commandLink styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('lastLogin') ? ' is-on' : ''}"
+                                <h:commandLink id="iaUsersSortLastLogin" styleClass="ia-th-sort#{instanceAdminBean.isUsersSortedBy('lastLogin') ? ' is-on' : ''}"
                                                action="#{instanceAdminBean.toggleUsersSort('lastLogin')}">
                                   <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
                                   <span>#{localeBean.getMsg('admin.users.col.lastLogin')}</span>
@@ -943,7 +943,7 @@
                             </label>
                           </div>
                           <div class="ia-pager-nav">
-                            <h:commandLink styleClass="bo-btn ghost sm"
+                            <h:commandLink id="iaUsersPrev" styleClass="bo-btn ghost sm"
                                            action="#{instanceAdminBean.previousUsersPage}"
                                            disabled="#{instanceAdminBean.usersPage eq 0}">
                               <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>
@@ -953,7 +953,7 @@
                               #{localeBean.getMsg('admin.users.pager.page')}
                               #{instanceAdminBean.usersPage + 1} / #{instanceAdminBean.usersPageCount}
                             </span>
-                            <h:commandLink styleClass="bo-btn ghost sm"
+                            <h:commandLink id="iaUsersNext" styleClass="bo-btn ghost sm"
                                            action="#{instanceAdminBean.nextUsersPage}"
                                            disabled="#{instanceAdminBean.usersPage + 1 ge instanceAdminBean.usersPageCount}">
                               <f:ajax execute="@this" render="iaUsersTable" onevent="iaUsersListAjaxGate"/>

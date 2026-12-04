@@ -85,6 +85,15 @@ public class ConceptSearchReadService {
     }
 
     @Transactional(readOnly = true)
+    public List<fr.cnrs.opentheso.concept.search.model.DuplicateLabelRow> findDuplicateLabelRows(
+            String thesaurusId, String lang) {
+        if (StringUtils.isAnyBlank(thesaurusId, lang)) {
+            return Collections.emptyList();
+        }
+        return conceptSearchQueryRepository.findDuplicateLabelRows(thesaurusId, lang);
+    }
+
+    @Transactional(readOnly = true)
     public List<String> findDuplicateLabels(String thesaurusId, String lang) {
         if (StringUtils.isAnyBlank(thesaurusId, lang)) {
             return Collections.emptyList();

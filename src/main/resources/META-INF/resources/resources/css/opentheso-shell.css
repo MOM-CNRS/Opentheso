@@ -217,6 +217,8 @@ body.is-export-lock #bulkSel{
 .ac-via{display:none}
 .ac-row.match-syn .ac-via-syn.is-on,
 .ac-row.match-note .ac-via-note.is-on{display:inline-flex}
+/* En flex, l'espace entre « synonyme » et le libellé disparaît : écart explicite. */
+.ac-via{gap:.35em;align-items:baseline}
 .ac:not(.is-empty) .ac-empty{display:none}
 .ac.is-empty .ac-empty{display:block}
 .ac:not(.has-hits) .ac-footer{display:none}
@@ -834,3 +836,59 @@ button.bap-chip-more:hover{color:var(--accent);border-color:var(--accent)}
   overflow:hidden!important;opacity:0!important
 }
 
+
+/* Recherche des doublons : un groupe par libellé partagé */
+.rl-dup-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin:14px 0 4px;padding:6px 10px;border-radius:var(--r-sm,8px);
+  background:var(--surface-2,rgba(0,0,0,.04));font-size:13px;list-style:none
+}
+.rl-dup-head:first-child{margin-top:2px}
+.rl-dup-l{font-weight:700;color:var(--ink-1,inherit)}
+.rl-dup-n{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.rl-dup-li .rl-item{padding-left:18px}
+.rl-dup-as{display:block;font-size:11.5px;color:var(--ink-3)}
+.rl-dup-as.is-alt{font-style:italic}
+.rl-dup-as em{font-style:normal;font-weight:600;color:var(--ink-2)}
+.rl-dup-id{font-family:var(--mono,ui-monospace,monospace);font-style:normal;opacity:.8}
+body.hide-path .rl-dup .path{display:block}
+
+/* ── Tableau : filtres par colonne, filtre rapide, synonymes ── */
+#panelTable .flat thead{position:sticky;top:0;z-index:3}
+#panelTable .flat thead th{position:static}
+#panelTable .flat-filter th{padding:5px 6px 6px;background:var(--surface-2);border-bottom:1px solid var(--line);
+  text-transform:none;letter-spacing:0;font-weight:500}
+#panelTable .flat-f{width:100%;min-width:72px;box-sizing:border-box;height:26px;padding:0 7px;font:inherit;font-size:12px;
+  color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);outline:none}
+#panelTable th:not(.col-status):not(.col-type) .flat-f{min-width:110px}
+#panelTable select.flat-f{padding-right:4px;cursor:pointer}
+#panelTable .flat-f::placeholder{color:var(--ink-4)}
+#panelTable .flat-f:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+#panelTable .flat-f.is-set{border-color:var(--accent-line);background:var(--accent-soft)}
+#panelTable .flat-filter .is-col-off{display:none}
+.flat-fbar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;
+  border-bottom:1px solid var(--line);background:var(--accent-soft);font-size:12px;color:var(--ink-2)}
+.flat-fbar[hidden]{display:none!important}
+.flat-fbar-l{flex:1 1 100%;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flat-fbar-l:empty{display:none}
+.flat-fbar-go,.flat-fbar-x{border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+  padding:2px 4px;border-radius:var(--r-sm)}
+.flat-fbar-go{color:var(--accent)}
+.flat-fbar-x{color:var(--ink-3)}
+.flat-fbar-go:hover,.flat-fbar-x:hover{background:var(--surface)}
+.flat-fbar-go[hidden]{display:none}
+.flat-name .flat-via{font-weight:400;font-size:11.5px;color:var(--ink-3)}
+.flat td.col-altlabels{color:var(--ink-3);max-width:320px;overflow:hidden;text-overflow:ellipsis}
+/* Tableau : colonnes de suivi et mode « par libellé » */
+.tbl-mode{display:flex;gap:2px;padding:2px;background:var(--surface-2);border-radius:var(--r-sm);margin-bottom:4px}
+.tbl-mode-b{flex:1;border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--ink-3);
+  padding:5px 8px;border-radius:var(--r-sm);cursor:pointer}
+.tbl-mode-b.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.flat .flat-sub{font-size:11px;color:var(--ink-4);font-weight:400}
+.flat .flat-sub.is-missing{color:var(--candidat-ink, #b45309)}
+.flat .flat-nil{color:var(--ink-4)}
+.flat td.flat-date{font-variant-numeric:tabular-nums}
+.flat td.flat-num{text-align:right;font-variant-numeric:tabular-nums}
+.flat td.flat-def{max-width:340px;overflow:hidden;text-overflow:ellipsis;color:var(--ink-3)}
+.flat tbody tr.is-altrow .flat-text{font-style:italic;font-weight:500}
+.flat-name .flat-via b{font-weight:600;color:var(--ink-2)}

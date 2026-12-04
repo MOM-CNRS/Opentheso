@@ -73,7 +73,7 @@
                 <span class="view-pick-eyebrow">#{localeBean.getMsg('view.label')}</span>
                 <span class="view-pick-cur" id="viewPickCur">
                   <span class="vpc" data-view="arbo">#{localeBean.getMsg('view.tree')}</span>
-                  <span class="vpc" data-view="tableau">#{localeBean.getMsg('view.table')}</span>
+                  <ui:fragment rendered="#{userSession.loggedIn}"><span class="vpc" data-view="tableau">#{localeBean.getMsg('view.table')}</span></ui:fragment>
                   <span class="vpc" data-view="hyper">#{localeBean.getMsg('view.graph')}</span>
                   <span class="vpc" data-view="collection">#{localeBean.getMsg('view.collection')}</span>
                   <span class="vpc" data-view="recherche">#{localeBean.getMsg('view.search')}</span>
@@ -85,9 +85,11 @@
                 <button type="button" class="view-pick-item is-on" data-act="set-view" data-view="arbo">
                   <span class="view-pick-il">#{localeBean.getMsg('view.tree')}</span><span class="view-pick-check">✓</span>
                 </button>
+                <ui:fragment rendered="#{userSession.loggedIn}">
                 <button type="button" class="view-pick-item" data-act="set-view" data-view="tableau">
                   <span class="view-pick-il">#{localeBean.getMsg('view.table')}</span><span class="view-pick-check">✓</span>
                 </button>
+                </ui:fragment>
                 <button type="button" class="view-pick-item" data-act="set-view" data-view="hyper">
                   <span class="view-pick-il">#{localeBean.getMsg('view.graph')}</span><span class="view-pick-check">✓</span>
                 </button>
@@ -267,13 +269,28 @@
                 </div>
                 <div class="vo-pop-stk" id="voTableOpts" hidden="hidden">
                   <div class="topt">
+                    <div class="topt-h">#{localeBean.getMsg('view.table.rows')}</div>
+                    <div class="tbl-mode" role="group" aria-label="#{localeBean.getMsg('view.table.rows')}">
+                      <button type="button" class="tbl-mode-b on" data-act="tbl-rows-mode" data-mode="concept" aria-pressed="true">#{localeBean.getMsg('view.table.rows.concept')}</button>
+                      <button type="button" class="tbl-mode-b" data-act="tbl-rows-mode" data-mode="label" aria-pressed="false">#{localeBean.getMsg('view.table.rows.label')}</button>
+                    </div>
+                  </div>
+                  <div class="topt">
                     <div class="topt-h">#{localeBean.getMsg('view.table.cols')}</div>
                     <div class="tbl-collist">
                       <label class="tbl-colrow is-locked on"><span class="tbl-colbox">✓</span><span>#{localeBean.getMsg('view.table.col.concept')}</span><span class="tbl-lock">#{localeBean.getMsg('view.table.col.locked')}</span></label>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('status') ? ' on' : ''}" data-act="tbl-col" data-col="status" aria-pressed="#{tableColBean.selected('status') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('status') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.status')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('type') ? ' on' : ''}" data-act="tbl-col" data-col="type" aria-pressed="#{tableColBean.selected('type') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('type') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.type')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('notation') ? ' on' : ''}" data-act="tbl-col" data-col="notation" aria-pressed="#{tableColBean.selected('notation') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('notation') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.notation')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('id') ? ' on' : ''}" data-act="tbl-col" data-col="id" aria-pressed="#{tableColBean.selected('id') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('id') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.id')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('modified') ? ' on' : ''}" data-act="tbl-col" data-col="modified" aria-pressed="#{tableColBean.selected('modified') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('modified') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.modified')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('translations') ? ' on' : ''}" data-act="tbl-col" data-col="translations" aria-pressed="#{tableColBean.selected('translations') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('translations') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.translations')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('altlabels') ? ' on' : ''}" data-act="tbl-col" data-col="altlabels" aria-pressed="#{tableColBean.selected('altlabels') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('altlabels') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.altlabels')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('definition') ? ' on' : ''}" data-act="tbl-col" data-col="definition" aria-pressed="#{tableColBean.selected('definition') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('definition') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.definition')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('alignments') ? ' on' : ''}" data-act="tbl-col" data-col="alignments" aria-pressed="#{tableColBean.selected('alignments') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('alignments') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.alignments')}</span></button>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('path') ? ' on' : ''}" data-act="tbl-col" data-col="path" aria-pressed="#{tableColBean.selected('path') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('path') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.path')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('notation') ? ' on' : ''}" data-act="tbl-col" data-col="notation" aria-pressed="#{tableColBean.selected('notation') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('notation') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.notation')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('type') ? ' on' : ''}" data-act="tbl-col" data-col="type" aria-pressed="#{tableColBean.selected('type') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('type') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.type')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('created') ? ' on' : ''}" data-act="tbl-col" data-col="created" aria-pressed="#{tableColBean.selected('created') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('created') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.created')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('ark') ? ' on' : ''}" data-act="tbl-col" data-col="ark" aria-pressed="#{tableColBean.selected('ark') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('ark') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.ark')}</span></button>
                     </div>
                   </div>
                 </div>
@@ -375,6 +392,8 @@
           </div>
         </div>
 
+        <!-- Vue tableau réservée aux utilisateurs connectés (noms des contributeurs, dates, candidats). -->
+        <ui:fragment rendered="#{userSession.loggedIn}">
         <div class="sidebar-body sb-tree sidebar-panel" id="panelTable">
           <div class="flat-loading" id="panelTableLoading" hidden="hidden" aria-live="polite">
             <div class="mg-bars-loading">
@@ -382,23 +401,63 @@
               <span class="flat-loading-lbl">Chargement du tableau…</span>
             </div>
           </div>
+          <div class="flat-fbar" id="panelTableFbar" hidden="hidden"
+               data-msg-filtered="#{localeBean.getMsg('view.table.filter.by')}"
+               data-msg-input="#{localeBean.getMsg('view.table.filter.input')}"
+               data-msg-via="#{localeBean.getMsg('view.table.filter.via')}"
+               data-msg-go="#{localeBean.getMsg('view.table.filter.go')}"
+               data-msg-missing="#{localeBean.getMsg('view.table.missing')}"
+               data-msg-complete="#{localeBean.getMsg('view.table.complete')}"
+               data-msg-alt-of="#{localeBean.getMsg('view.table.label.altOf')}"
+               data-msg-hidden-of="#{localeBean.getMsg('view.table.label.hiddenOf')}"
+               data-msg-hidden="#{localeBean.getMsg('view.table.hidden')}">
+            <span class="flat-fbar-l" id="panelTableFbarL"></span>
+            <button type="button" class="flat-fbar-go" data-act="tbl-search-all">#{localeBean.getMsg('view.table.filter.searchAll')} →</button>
+            <button type="button" class="flat-fbar-x" data-act="tbl-filter-clear">#{localeBean.getMsg('view.table.filter.clear')}</button>
+          </div>
           <div class="flat-wrap">
             <table class="flat">
               <thead>
-                <tr>
-                  <ui:fragment rendered="#{consultationShellBean.adminOnCurrentThesaurus}">
-                    <th class="flat-check-h"><span class="tn-check" data-act="sel-all"></span></th>
-                  </ui:fragment>
-                  <th class="flat-th is-sorted" data-act="tbl-sort" data-col="concept"><span class="flat-th-l">Concept</span><span class="flat-th-s">▲</span></th>
-                  <th class="flat-th col-status" data-act="tbl-sort" data-col="status"><span class="flat-th-l">Statut</span><span class="flat-th-s">↕</span></th>
-                  <th class="flat-th col-type" data-act="tbl-sort" data-col="type"><span class="flat-th-l">Type</span><span class="flat-th-s">↕</span></th>
-                  <th class="flat-th col-notation" data-act="tbl-sort" data-col="notation"><span class="flat-th-l">Notation</span><span class="flat-th-s">↕</span></th>
-                  <th class="flat-th col-path" data-act="tbl-sort" data-col="path"><span class="flat-th-l">Chemin</span><span class="flat-th-s">↕</span></th>
-                </tr>
-              </thead>
+                  <tr>
+                    <ui:fragment rendered="#{consultationShellBean.adminOnCurrentThesaurus}">
+                      <th class="flat-check-h"><span class="tn-check" data-act="sel-all"></span></th>
+                    </ui:fragment>
+                    <th class="flat-th is-sorted" data-act="tbl-sort" data-col="concept"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.concept')}</span><span class="flat-th-s">▲</span></th>
+                    <th class="flat-th col-status" data-act="tbl-sort" data-col="status"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.status')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-id" data-act="tbl-sort" data-col="id"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.id')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-modified" data-act="tbl-sort" data-col="modified"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.modified')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-translations" data-act="tbl-sort" data-col="translations"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.translations')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-altlabels" data-act="tbl-sort" data-col="altlabels"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.altlabels')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-definition" data-act="tbl-sort" data-col="definition"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.definition')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-alignments" data-act="tbl-sort" data-col="alignments"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.alignments')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-path" data-act="tbl-sort" data-col="path"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.path')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-notation" data-act="tbl-sort" data-col="notation"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.notation')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-type" data-act="tbl-sort" data-col="type"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.type')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-created" data-act="tbl-sort" data-col="created"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.created')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-ark" data-act="tbl-sort" data-col="ark"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.ark')}</span><span class="flat-th-s">↕</span></th>
+                  </tr>
+                  <tr class="flat-filter" id="panelTableFilters">
+                    <ui:fragment rendered="#{consultationShellBean.adminOnCurrentThesaurus}">
+                      <th class="flat-check-h"></th>
+                    </ui:fragment>
+                    <th><input type="search" class="flat-f" data-tbl-filter="concept" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.concept')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-status"><select class="flat-f" data-tbl-filter="status" aria-label="#{localeBean.getMsg('view.table.col.status')}"><option value="">#{localeBean.getMsg('view.table.filter.all')}</option></select></th>
+                    <th class="col-id"><input type="search" class="flat-f" data-tbl-filter="id" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-modified"><input type="search" class="flat-f" data-tbl-filter="modified" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-translations"><input type="search" class="flat-f" data-tbl-filter="translations" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.missing')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-altlabels"><input type="search" class="flat-f" data-tbl-filter="altlabels" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-definition"><input type="search" class="flat-f" data-tbl-filter="definition" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-alignments"><input type="search" class="flat-f" data-tbl-filter="alignments" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-path"><input type="search" class="flat-f" data-tbl-filter="path" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-notation"><input type="search" class="flat-f" data-tbl-filter="notation" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-type"><select class="flat-f" data-tbl-filter="type" aria-label="#{localeBean.getMsg('view.table.col.type')}"><option value="">#{localeBean.getMsg('view.table.filter.all')}</option></select></th>
+                    <th class="col-created"><input type="search" class="flat-f" data-tbl-filter="created" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-ark"><input type="search" class="flat-f" data-tbl-filter="ark" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                  </tr>
+                </thead>
               <tbody>
                 <tr class="flat-empty-row" data-empty="1">
-                  <td colspan="#{consultationShellBean.adminOnCurrentThesaurus ? 6 : 5}">Aucun concept à afficher.</td>
+                  <td colspan="#{consultationShellBean.adminOnCurrentThesaurus ? 14 : 13}">Aucun concept à afficher.</td>
                 </tr>
               </tbody>
             </table>
@@ -417,6 +476,7 @@
             <div class="st-pager" id="panelTablePager" hidden="hidden"></div>
           </div>
         </div>
+        </ui:fragment>
 
         <ui:fragment rendered="#{consultationShellBean.adminOnCurrentThesaurus}">
         <div class="bulksel bulksel-mini" id="bulkSel">

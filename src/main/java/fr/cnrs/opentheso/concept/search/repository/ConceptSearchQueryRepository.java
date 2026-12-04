@@ -177,24 +177,33 @@ public class ConceptSearchQueryRepository {
         }
     }
 
+    /**
+     * Libellés préférentiels dont chaque mot de la saisie commence un mot (casse et accents ignorés, mots dans
+     * n'importe quel ordre) : « action » trouve « action biologique », « Contre-action », pas « abstraction ».
+     * Classement : égal, commence par, puis similarité.
+     */
+    @SuppressWarnings("unchecked")
     public List<Object[]> searchPreferredTermsFullText(
             String value,
             String lang,
             String thesaurusId,
             boolean langSensitive
     ) {
-        return em.createNativeQuery("""
+        List<String> words = searchWords(value);
+        var query = em.createNativeQuery("""
             SELECT pt.id_concept, t.id_term, t.lexical_value, c.status
             FROM term t
             JOIN preferred_term pt ON pt.id_term = t.id_term AND pt.id_thesaurus = t.id_thesaurus
             JOIN concept c ON c.id_concept = pt.id_concept AND c.id_thesaurus = pt.id_thesaurus
             WHERE c.id_thesaurus = :thesaurusId
               AND c.status != 'CA'
-              AND t.lexical_value_norm ILIKE '%' || unaccent(lower(:value)) || '%'
+            """ + wordStartConditions("t.lexical_value_norm", words) + """
               AND (:langSensitive = false OR t.lang = :lang)
-            ORDER BY similarity(t.lexical_value_norm, unaccent(lower(:value))) DESC
+            """ + rankOrder("t.lexical_value_norm") + """
             LIMIT 50
-            """)
+            """);
+        bindSearchWords(query, words);
+        return query
                 .setParameter(NativeQueryParams.VALUE, value)
                 .setParameter("lang", lang)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
@@ -202,13 +211,16 @@ public class ConceptSearchQueryRepository {
                 .getResultList();
     }
 
+    /** Synonymes, même règle que {@link #searchPreferredTermsFullText}. */
+    @SuppressWarnings("unchecked")
     public List<Object[]> searchAltTermsFullText(
             String value,
             String lang,
             String thesaurusId,
             boolean langSensitive
     ) {
-        return em.createNativeQuery("""
+        List<String> words = searchWords(value);
+        var query = em.createNativeQuery("""
             SELECT pt.id_concept, t.id_term, npt.lexical_value, t.lexical_value, c.status
             FROM non_preferred_term npt
             JOIN term t ON t.id_term = npt.id_term AND t.lang = npt.lang AND t.id_thesaurus = npt.id_thesaurus
@@ -216,16 +228,68 @@ public class ConceptSearchQueryRepository {
             JOIN concept c ON c.id_concept = pt.id_concept AND c.id_thesaurus = pt.id_thesaurus
             WHERE c.id_thesaurus = :thesaurusId
               AND c.status != 'CA'
-              AND npt.lexical_value_norm ILIKE '%' || unaccent(lower(:value)) || '%'
+            """ + wordStartConditions("npt.lexical_value_norm", words) + """
               AND (:langSensitive = false OR npt.lang = :lang)
-            ORDER BY similarity(npt.lexical_value_norm, unaccent(lower(:value))) DESC
+            """ + rankOrder("npt.lexical_value_norm") + """
             LIMIT 50
-            """)
+            """);
+        bindSearchWords(query, words);
+        return query
                 .setParameter(NativeQueryParams.VALUE, value)
                 .setParameter("lang", lang)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
                 .setParameter("langSensitive", langSensitive)
                 .getResultList();
+    }
+
+    /**
+     * Mots de la saisie (lettres et chiffres). Les lettres isolées d'une élision (« l' », « d' ») sont ignorées
+     * quand il reste d'autres mots.
+     */
+    static List<String> searchWords(String value) {
+        List<String> words = new ArrayList<>();
+        for (String w : StringUtils.defaultString(value).toLowerCase().split("[^\\p{L}\\p{N}]+")) {
+            if (!w.isEmpty()) {
+                words.add(w);
+            }
+        }
+        if (words.size() > 1) {
+            List<String> longer = words.stream().filter(w -> w.length() > 1).toList();
+            if (!longer.isEmpty()) {
+                return longer;
+            }
+        }
+        return words;
+    }
+
+    /**
+     * Pour chaque mot : {@code LIKE '%mot%'} (servi par l'index trigramme) puis {@code \m} (début de mot).
+     * Sans mot exploitable, retombe sur « contient » la saisie entière.
+     */
+    private static String wordStartConditions(String column, List<String> words) {
+        if (words.isEmpty()) {
+            return "  AND " + column + " ILIKE '%' || unaccent(lower(:value)) || '%'\n";
+        }
+        StringBuilder sql = new StringBuilder();
+        for (int i = 0; i < words.size(); i++) {
+            String w = "unaccent(lower(:w" + i + "))";
+            sql.append("  AND ").append(column).append(" LIKE '%' || ").append(w).append(" || '%'\n")
+               .append("  AND ").append(column).append(" ~ ('\\m' || ").append(w).append(")\n");
+        }
+        return sql.toString();
+    }
+
+    private static String rankOrder(String column) {
+        String v = "unaccent(lower(BTRIM(:value)))";
+        return "ORDER BY CASE WHEN " + column + " = " + v + " THEN 0 "
+                + "WHEN " + column + " LIKE " + v + " || '%' THEN 1 ELSE 2 END, "
+                + "similarity(" + column + ", unaccent(lower(:value))) DESC, LENGTH(" + column + ")\n";
+    }
+
+    private static void bindSearchWords(jakarta.persistence.Query query, List<String> words) {
+        for (int i = 0; i < words.size(); i++) {
+            query.setParameter("w" + i, words.get(i));
+        }
     }
 
     public List<String> searchPreferredTermsFullTextIds(
@@ -806,6 +870,68 @@ public class ConceptSearchQueryRepository {
     }
 
 
+
+    /**
+     * Libellés (préférentiels et synonymes) partagés par au moins deux concepts différents, dans une langue :
+     * une ligne par concept et par libellé, groupées par libellé (préférentiels d'abord).
+     * La comparaison ignore la casse et les espaces en trop, pas les accents (« côte » ≠ « cote »).
+     * Les candidats sont exclus ; un synonyme identique au préférentiel du même concept n'est pas un doublon.
+     */
+    @SuppressWarnings("unchecked")
+    public List<fr.cnrs.opentheso.concept.search.model.DuplicateLabelRow> findDuplicateLabelRows(
+            String thesaurusId, String lang) {
+        if (StringUtils.isAnyBlank(thesaurusId, lang)) {
+            return Collections.emptyList();
+        }
+        List<Object[]> rows = em.createNativeQuery("""
+            WITH labels AS (
+                SELECT c.id_concept,
+                       lower(btrim(regexp_replace(t.lexical_value, '\\s+', ' ', 'g'))) AS dup_key,
+                       t.lexical_value AS label,
+                       true AS preferred
+                FROM concept c
+                JOIN preferred_term pt ON pt.id_concept = c.id_concept AND pt.id_thesaurus = c.id_thesaurus
+                JOIN term t ON t.id_term = pt.id_term AND t.id_thesaurus = pt.id_thesaurus
+                WHERE c.id_thesaurus = :thesaurusId
+                  AND t.lang = :lang
+                  AND COALESCE(c.status, '') <> 'CA'
+                UNION
+                SELECT c.id_concept,
+                       lower(btrim(regexp_replace(npt.lexical_value, '\\s+', ' ', 'g'))),
+                       npt.lexical_value,
+                       false
+                FROM non_preferred_term npt
+                JOIN preferred_term pt ON pt.id_term = npt.id_term AND pt.id_thesaurus = npt.id_thesaurus
+                JOIN concept c ON c.id_concept = pt.id_concept AND c.id_thesaurus = pt.id_thesaurus
+                WHERE npt.id_thesaurus = :thesaurusId
+                  AND npt.lang = :lang
+                  AND COALESCE(c.status, '') <> 'CA'
+            ),
+            shared AS (
+                SELECT dup_key
+                FROM labels
+                WHERE dup_key <> ''
+                GROUP BY dup_key
+                HAVING COUNT(DISTINCT id_concept) > 1
+            )
+            SELECT l.dup_key, l.id_concept, l.preferred, l.label
+            FROM labels l
+            JOIN shared s ON s.dup_key = l.dup_key
+            ORDER BY l.dup_key, l.preferred DESC, l.id_concept
+            """)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .setParameter("lang", lang)
+                .getResultList();
+        List<fr.cnrs.opentheso.concept.search.model.DuplicateLabelRow> result = new ArrayList<>(rows.size());
+        for (Object[] row : rows) {
+            result.add(new fr.cnrs.opentheso.concept.search.model.DuplicateLabelRow(
+                    String.valueOf(row[0]),
+                    String.valueOf(row[1]),
+                    Boolean.TRUE.equals(row[2]),
+                    row[3] == null ? "" : row[3].toString()));
+        }
+        return result;
+    }
 
     private List<String> findDuplicatePreferredTerms(String thesaurusId, String lang) {
         return em.createNativeQuery("""

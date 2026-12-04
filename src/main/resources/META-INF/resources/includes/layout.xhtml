@@ -32,9 +32,9 @@
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-concept.css?v=20261130-geo"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-suggest.css?v=20261126-unread2"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-batch.css?v=20261130-foldall3"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-public.css?v=20261203-top"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-public.css?v=20261203-login"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-home.css?v=20261127-stsec"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-shell.css?v=20261130-head"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-shell.css?v=20261204-syngap"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-batch.css?v=20261120-sso"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-editors.css?v=20261127-gotop2"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-account.css?v=20261118-split"/>
@@ -94,7 +94,7 @@
           <option value="#{ul}">#{publicHomeBean.nativeName(ul)}</option>
         </ui:repeat>
       </select>
-      <a class="pv-login" href="#{request.contextPath}/thesauri?vue=pro&amp;connexion=1">
+      <a class="pv-login" href="#{request.contextPath}/thesauri?vue=pro&amp;connexion=1" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-login">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21"/><circle cx="12" cy="7" r="4"/></svg>
         #{localeBean.getMsg('home.public.login')}
       </a>
@@ -225,15 +225,15 @@
   show(".view-panel", main);
 })();
 </script>
-<script src="#{request.contextPath}/resources/js/core.js?v=20261124-facettes2"></script>
+<script src="#{request.contextPath}/resources/js/core.js?v=20261204-tblf5"></script>
 <script src="#{request.contextPath}/resources/js/settings.js?v=20261120-langfix"></script>
-<script src="#{request.contextPath}/resources/js/shell-ouverture.js?v=20261203-facettitle"></script>
+<script src="#{request.contextPath}/resources/js/shell-ouverture.js?v=20261204-tbltitle"></script>
 <script src="#{request.contextPath}/resources/js/shell-collections.js?v=20261127-pickclose"></script>
 <script src="#{request.contextPath}/resources/js/shell-relations.js?v=20261123-reltype2"></script>
 <script src="#{request.contextPath}/resources/js/shell-media.js?v=20261130-geo"></script>
 <script src="#{request.contextPath}/resources/js/shell-traductions.js?v=20261118-split"></script>
 <script src="#{request.contextPath}/resources/js/shell-notes.js?v=20261130-parts"></script>
-<script src="#{request.contextPath}/resources/js/shell-corpus.js?v=20261130-scrolltop2"></script>
+<script src="#{request.contextPath}/resources/js/shell-corpus.js?v=20261204-tblauth"></script>
 <script src="#{request.contextPath}/resources/js/shell-creation.js?v=20261118-split"></script>
 <script src="#{request.contextPath}/resources/js/shell-brouillon.js?v=20261130-mpoint"></script>
 <script src="#{request.contextPath}/resources/js/shell-brouillon-notes.js?v=20261130-nocand"></script>
@@ -242,13 +242,13 @@
 <script src="#{request.contextPath}/resources/js/shell-cartes.js?v=20261130-geo"></script>
 <script src="#{request.contextPath}/resources/js/concept-history.js?v=20261130-alt"></script>
 <script src="#{request.contextPath}/resources/js/tab-thesaurus.js?v=20261127-tab2"></script>
-<script src="#{request.contextPath}/resources/js/search.js?v=20261130-def"></script>
+<script src="#{request.contextPath}/resources/js/search.js?v=20261204-dup"></script>
 <script src="#{request.contextPath}/resources/js/tree.js?v=20261111-caret"></script>
-<script src="#{request.contextPath}/resources/js/table.js"></script>
+<script src="#{request.contextPath}/resources/js/table.js?v=20261204-tblfast"></script>
 <script src="#{request.contextPath}/resources/js/globe-ui.js?v=20261124-facettes2"></script>
 <script src="#{request.contextPath}/resources/js/collections-arbre.js?v=20261202-pubcoll"></script>
 <script src="#{request.contextPath}/resources/js/public-collection.js?v=20261202-pubcoll2"></script>
-<script src="#{request.contextPath}/resources/js/public-chrome.js?v=20261202-chrome"></script>
+<script src="#{request.contextPath}/resources/js/public-chrome.js?v=20261203-login"></script>
 <script src="#{request.contextPath}/resources/js/collections-fiche.js?v=20261118-split"></script>
 <script src="#{request.contextPath}/resources/js/collections-selecteur.js?v=20261118-split"></script>
 <script src="#{request.contextPath}/resources/js/selection-preferences.js?v=20261118-split"></script>
@@ -271,9 +271,9 @@
 <script src="#{request.contextPath}/resources/js/session.js"></script>
 <script src="#{request.contextPath}/resources/js/app-session.js?v=20261202-login"></script>
 <script src="#{request.contextPath}/resources/js/app-actions.js?v=20261130-parts"></script>
-<script src="#{request.contextPath}/resources/js/app-actions-fiche.js?v=20261130-foldall"></script>
-<script src="#{request.contextPath}/resources/js/app-bind.js?v=20261117-sectionopen"></script>
-<script src="#{request.contextPath}/resources/js/app-boot.js?v=20261130-focus"></script>
+<script src="#{request.contextPath}/resources/js/app-actions-fiche.js?v=20261204-tblf5"></script>
+<script src="#{request.contextPath}/resources/js/app-bind.js?v=20261204-tblf5"></script>
+<script src="#{request.contextPath}/resources/js/app-boot.js?v=20261204-tblauth"></script>
 <script src="#{request.contextPath}/resources/js/ia-proj-ac.js?v=20261111-projsearch"></script>
 </h:body>
 </f:view>

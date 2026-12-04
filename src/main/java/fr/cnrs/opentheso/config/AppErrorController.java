@@ -41,6 +41,9 @@ public class AppErrorController implements ErrorController {
         Throwable error = (Throwable) request.getAttribute(RequestDispatcher.ERROR_EXCEPTION);
         if (status >= 500) {
             log.error("Erreur {} [ref {}] sur {}", status, reference, path, error);
+        } else if (status == 404) {
+            // Les robots qui scannent le serveur (.env, .git, wp-config…) produisent des rafales de 404 : en DEBUG pour ne pas noyer le journal.
+            log.debug("Erreur {} [ref {}] sur {}", status, reference, path);
         } else {
             log.info("Erreur {} [ref {}] sur {}", status, reference, path);
         }

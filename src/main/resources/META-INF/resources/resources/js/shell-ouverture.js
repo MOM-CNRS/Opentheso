@@ -43,8 +43,11 @@ function resolveNodeType(el) {
 
 function openLabelFrom(el) {
   if (!el) return "";
-  const text = el.querySelector(".tn-text");
-  if (text && text.textContent.trim()) return text.textContent.trim();
+  /* Libellé de l'arbre (.tn-text) ou du tableau (.flat-text). Une ligne de tableau sans libellé ne donne
+     rien : son texte complet (statut, ID, dates…) n'est pas un titre de fiche. */
+  const text = el.querySelector(".tn-text, .flat-text");
+  if (text && text.textContent.trim()) return text.textContent.replace(/\s+/g, " ").trim();
+  if (el.tagName === "TR") return "";
   return (el.textContent || "").replace(/\s+/g, " ").trim();
 }
 

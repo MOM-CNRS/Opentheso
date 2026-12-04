@@ -4,6 +4,7 @@ import fr.cnrs.opentheso.concept.search.model.ConceptSearchKind;
 import fr.cnrs.opentheso.concept.search.model.ConceptSearchMode;
 import fr.cnrs.opentheso.concept.search.model.ConceptSearchResult;
 import fr.cnrs.opentheso.concept.search.model.ConceptSearchSuggestion;
+import fr.cnrs.opentheso.concept.search.model.DuplicateLabelRow;
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
 import fr.cnrs.opentheso.stats.service.StatEventService;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +33,8 @@ class ThesaurusBarSearchServiceTest {
     @Mock
     private ConceptSearchHydrationService conceptSearchHydrationService;
     @Mock
+    private ConceptSearchReadService conceptSearchReadService;
+    @Mock
     private AuthenticatedUserSource authenticatedUserSource;
     @Mock
     private StatEventService statEventService;
@@ -41,7 +44,63 @@ class ThesaurusBarSearchServiceTest {
     @BeforeEach
     void setUp() {
         service = new ThesaurusBarSearchService(
-                conceptSearchService, conceptSearchHydrationService, authenticatedUserSource, statEventService);
+                conceptSearchService, conceptSearchHydrationService, conceptSearchReadService,
+                authenticatedUserSource, statEventService);
+    }
+
+    @Test
+    void duplicates_listEveryConceptOfEachSharedLabelSideBySide() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
+        when(conceptSearchReadService.findDuplicateLabelRows("TH1", "fr")).thenReturn(List.of(
+                new DuplicateLabelRow("apocalypse", "C1", true, "Apocalypse"),
+                new DuplicateLabelRow("apocalypse", "C2", true, "apocalypse"),
+                new DuplicateLabelRow("boxe", "C3", true, "boxe"),
+                new DuplicateLabelRow("boxe", "C4", false, "boxe")));
+        when(conceptSearchHydrationService.hydrateAll(List.of("C1", "C2", "C3", "C4"), "TH1", "fr")).thenReturn(List.of(
+                new ConceptSearchResult("TH1", "C1", "Apocalypse", "fr", false, List.of(), List.of("Bible"), List.of()),
+                new ConceptSearchResult("TH1", "C2", "apocalypse", "fr", true, List.of(), List.of("genre littéraire"), List.of()),
+                new ConceptSearchResult("TH1", "C3", "boxe", "fr", false, List.of(), List.of("sport"), List.of()),
+                new ConceptSearchResult("TH1", "C4", "pugilat", "fr", false, List.of("boxe"), List.of("combat"), List.of())));
+
+        var response = service.programmed("TH1", "fr", "duplicates", 0, 24);
+
+        assertEquals(4, response.total());
+        assertEquals(List.of("C1", "C2", "C3", "C4"), response.hits().stream().map(h -> h.id()).toList());
+        assertEquals("Apocalypse", response.hits().get(1).group());
+        assertEquals("genre littéraire", response.hits().get(1).path());
+        assertTrue(response.hits().get(1).deprecated());
+        // Le synonyme en doublon est montré sur le concept qui le porte (libellé : son préférentiel)
+        assertEquals("pugilat", response.hits().get(3).label());
+        assertEquals("alt", response.hits().get(3).match());
+        assertEquals("boxe", response.hits().get(3).via());
+        assertEquals("boxe", response.hits().get(3).group());
+    }
+
+    @Test
+    void duplicates_pageNeverSplitsAGroup() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
+        when(conceptSearchReadService.findDuplicateLabelRows("TH1", "fr")).thenReturn(List.of(
+                new DuplicateLabelRow("a", "C1", true, "a"),
+                new DuplicateLabelRow("a", "C2", true, "a"),
+                new DuplicateLabelRow("a", "C3", false, "a"),
+                new DuplicateLabelRow("b", "C4", true, "b"),
+                new DuplicateLabelRow("b", "C5", true, "b")));
+        when(conceptSearchHydrationService.hydrateAll(anyList(), eq("TH1"), eq("fr"))).thenReturn(List.of());
+
+        var response = service.programmed("TH1", "fr", "duplicates", 0, 2);
+
+        assertEquals(5, response.total());
+        assertEquals(List.of("C1", "C2", "C3"), response.hits().stream().map(h -> h.id()).toList());
+    }
+
+    @Test
+    void duplicates_needAConcreteLanguage() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
+
+        var response = service.programmed("TH1", "all", "duplicates", 0, 24);
+
+        assertEquals(0, response.total());
+        verify(conceptSearchReadService, never()).findDuplicateLabelRows(eq("TH1"), isNull());
     }
 
     @Test
