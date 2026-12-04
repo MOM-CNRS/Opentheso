@@ -1,6 +1,7 @@
 package fr.cnrs.opentheso.ws.graphql.exception;
 
 import fr.cnrs.opentheso.ws.openapi.exception.ApiKeyInvalidException;
+import fr.cnrs.opentheso.ws.openapi.exception.UserCantWriteOnThesaurusException;
 import graphql.GraphQLError;
 import graphql.GraphqlErrorBuilder;
 import graphql.schema.DataFetchingEnvironment;
@@ -28,8 +29,7 @@ public class GraphQlExceptionResolver extends DataFetcherExceptionResolverAdapte
                     .errorType(ErrorType.UNAUTHORIZED)
                     .build();
         }
-        if (ex instanceof UserCantWriteOnThesaurusException
-                || ex instanceof fr.cnrs.opentheso.ws.openapi.exception.UserCantWriteOnThesaurusException) {
+        if (ex instanceof UserCantWriteOnThesaurusException) {
             String message = ex.getMessage();
             if (message == null || message.isBlank()) {
                 message = "Cet utilisateur ne peut pas modifier ce thésaurus.";
