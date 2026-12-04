@@ -138,19 +138,6 @@ public class ConceptNoteBlockEditorBean implements Serializable {
                 .toList();
     }
 
-    public List<ConceptWriteLanguage> languagesFor(NoteBlockEditRow row) {
-        String type = row == null ? "" : normalizeType(row.getTypeCode());
-        String current = row == null ? "" : normalizeLang(row.getLang());
-        Set<String> taken = usedLangsForTypeExcluding(type, row);
-        return thesaurusLanguages.stream()
-                .filter(lang -> lang != null && StringUtils.isNotBlank(lang.code()))
-                .filter(lang -> {
-                    String code = normalizeLang(lang.code());
-                    return code.equals(current) || !taken.contains(code);
-                })
-                .toList();
-    }
-
     public void save() {
         errorMessage = "";
         if (!isEditable() || !isEditing()) {

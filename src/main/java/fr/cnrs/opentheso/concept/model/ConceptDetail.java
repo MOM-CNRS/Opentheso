@@ -180,10 +180,6 @@ public record ConceptDetail(
         return isDeprecated();
     }
 
-    public boolean hasNotesOfType(String typeCode) {
-        return notes.stream().anyMatch(note -> org.apache.commons.lang3.Strings.CS.equals(note.typeCode(), typeCode));
-    }
-
     public List<ConceptNote> notesOfType(String typeCode) {
         return notes.stream()
                 .filter(note -> org.apache.commons.lang3.Strings.CS.equals(note.typeCode(), typeCode))

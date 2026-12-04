@@ -105,28 +105,6 @@ class ThesaurusPickerImportBeanTest {
     }
 
     @Test
-    void selectFormat_resetsLoadedFile() {
-        when(toolboxAccessPolicy.canCreateOrImportThesaurus(userSession)).thenReturn(true);
-        when(userSession.getCurrentUserId()).thenReturn(5);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        when(newThesaurusService.loadFormOptions(5, false)).thenReturn(new NewThesaurusFormOptions(
-                List.of(new LanguageOption("fr", "fr", "Français", "French")),
-                List.of(new ProjectOption(3, "Frantiq")),
-                false
-        ));
-        bean.open();
-        bean.setLoadDone(true);
-        bean.setTotalConcepts(12);
-
-        bean.selectFormat(ThesaurusPickerImportBean.FORMAT_CSV);
-
-        assertTrue(bean.isFormat(ThesaurusPickerImportBean.FORMAT_CSV));
-        assertFalse(bean.isLoadDone());
-        assertEquals(0, bean.getTotalConcepts());
-        assertEquals("3", bean.getSelectedProjectId());
-    }
-
-    @Test
     void cancel_leavesImportMode() {
         when(toolboxAccessPolicy.canCreateOrImportThesaurus(userSession)).thenReturn(true);
         when(userSession.getCurrentUserId()).thenReturn(5);

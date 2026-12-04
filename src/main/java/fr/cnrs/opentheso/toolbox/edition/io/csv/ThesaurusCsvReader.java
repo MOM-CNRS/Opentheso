@@ -234,40 +234,6 @@ public class ThesaurusCsvReader {
         }
     }
 
-        
-    public boolean readFileCsvForGetIdFromPrefLabelSetLang(Reader in) {
-        try {
-            CSVParser cSVParser = headerFormat(false).parse(in);
-           
-            Map<String, Integer> headers = cSVParser.getHeaderMap();
-
-            if(headers.keySet().size()>1) {
-                message = "Erreur, Une seule colonne est autorisée";
-                return false;
-            }
-            String[] values;
-            idLang = null;
-            for (String columnName : headers.keySet()) {
-                if (columnName.contains("@")) {
-                    values = columnName.split("@");
-                    if (values[1] != null) {
-                        idLang = values[1];
-                    }
-                } else {
-                    message = "Erreur, La langue doit être précisée exemple : skos:prefLabel@fr";
-                    return false;                    
-                }
-            }
-            if(idLang == null){
-                message = "Erreur, La langue n'a pas été trouvée";
-                return false;                  
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(ThesaurusCsvReader.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }              
     
     public boolean readFileCsvDeprecateConcepts(Reader in) {
         try {
@@ -316,64 +282,6 @@ public class ThesaurusCsvReader {
         }
         return false;
     }         
-
-    public boolean readFileConceptId(Reader in) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader()
-                    .setIgnoreEmptyLines(true).setIgnoreHeaderCase(true).setTrim(true).build();
-            CSVParser cSVParser = cSVFormat.parse(in);
-            String value;
-            nodeIdValues = new ArrayList<>();
-            for (CSVRecord csvRecord : cSVParser) {
-                NodeIdValue nodeIdValue = new NodeIdValue();
-                // setId, si l'identifiant n'est pas renseigné, on récupère un NULL
-                value = optionalColumn(csvRecord, COL_LOCAL_ID);
-                if (value == null) {
-                    continue;
-                }
-                nodeIdValue.setId(value);
-                nodeIdValues.add(nodeIdValue);
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(ThesaurusCsvReader.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
-
-    public boolean readFileIdentifier(Reader in) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader()
-                    .setIgnoreEmptyLines(true)
-                    .setIgnoreHeaderCase(true)
-                    .setTrim(true)
-                    .build();
-
-            CSVParser cSVParser = cSVFormat.parse(in);
-            nodeIdValues = new ArrayList<>();
-            Set<String> uniqueIds = new HashSet<>(); // pour éviter les doublons sur l'id
-
-            for (CSVRecord csvRecord : cSVParser) {
-                String id = optionalColumn(csvRecord, COL_IDENTIFIER);
-                if (id == null || id.isEmpty()) {
-                    continue;
-                }
-
-                // Vérification doublon
-                if (!uniqueIds.contains(id)) {
-                    NodeIdValue nodeIdValue = new NodeIdValue();
-                    nodeIdValue.setId(id);
-                    nodeIdValues.add(nodeIdValue);
-                    uniqueIds.add(id); // marque comme déjà ajouté
-                }
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(ThesaurusCsvReader.class.getName())
-                    .log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
 
     public boolean readFileArk(Reader in) {
         try {
@@ -607,55 +515,6 @@ public class ThesaurusCsvReader {
         return List.of();
     }
 
-    public List<String> readHeadersFileRelated(Reader in){
-        try {
-            CSVParser cSVParser = headerFormat().parse(in);
-            Map<String, Integer> headers = cSVParser.getHeaderMap();
-
-            ArrayList<String> headersRelated = new ArrayList<>();
-            for (String columnName : headers.keySet()) {
-                headersRelated.add(columnName);
-            }
-            return headersRelated;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(ThesaurusCsvReader.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return List.of();
-    }
-
-    /**
-     * permet de lire un fichier CSV complet pour importer les RT
-     *
-     * @param in
-     * @return
-     */
-    public boolean readFileRelated(Reader in) {
-        try {
-            CSVParser parser = headerFormat().parse(in);
-
-            // id -> valeurs related uniques
-            Map<String, Set<String>> relatedById = new HashMap<>();
-
-            for (CSVRecord csvRecord : parser) {
-                addRelatedRecord(relatedById, csvRecord);
-            }
-
-            // Si tu as besoin d'une structure finale plate (id, value)
-            nodeIdValues = new ArrayList<>();
-            relatedById.forEach((id, values) ->
-                    values.forEach(value ->
-                            nodeIdValues.add(new NodeIdValue(id, value))
-                    )
-            );
-
-            return true;
-
-        } catch (IOException ex) {
-            log.error(ex.getMessage());
-        }
-        return false;
-    }
-
     private void addRelatedRecord(Map<String, Set<String>> relatedById, CSVRecord csvRecord) {
         String id = optionalColumn(csvRecord, COL_LOCAL_ID);
         String related = optionalColumn(csvRecord, "skos:related");
@@ -797,43 +656,6 @@ public class ThesaurusCsvReader {
         return false;
     }
 
-    /**
-     * permet de lire un fichier CSV complet pour importer les notes avec option
-     * de vider les notes avant
-     *
-     * @param in
-     * @return
-     */
-    public boolean readFileTraduction(Reader in, String lang) {
-        try {
-            CSVParser cSVParser = headerFormat().parse(in);
-
-            String idConcept;
-            nodeIdValues = new ArrayList<>();
-
-            for (CSVRecord csvRecord : cSVParser) {
-                NodeIdValue nodeIdValue = new NodeIdValue();
-                // setId, si l'identifiant n'est pas renseigné, on récupère un NULL
-                idConcept = optionalColumn(csvRecord, COL_LOCAL_ID);
-                if (idConcept == null || idConcept.isEmpty()) {
-                    continue;
-                }
-                nodeIdValue.setId(idConcept);
-
-                // on récupère les labels
-                nodeIdValue = getPrefLabel(nodeIdValue, csvRecord, lang);
-
-                if (nodeIdValue != null) {
-                    nodeIdValues.add(nodeIdValue);
-                }
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(ThesaurusCsvReader.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
-
     private NodeIdValue getPrefLabel(NodeIdValue nodeIdValue, CSVRecord csvRecord, String lang) {
         String value;
         try {
@@ -873,29 +695,6 @@ public class ThesaurusCsvReader {
                 conceptObject = getNotes(conceptObject, csvRecord, false);
 
                 conceptObjects.add(conceptObject);
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(ThesaurusCsvReader.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
-    
-    /**
-     * permet de lire un fichier CSV complet pour récupérer données
-     * pour la valeur à remplacer par la nouvelle valeur 
-     *
-     * @param in
-     * @param usedLangs
-     * @return
-     */
-    public boolean readFileReplaceValueByNewValue(Reader in, List<String> usedLangs) {
-        try {
-            CSVParser cSVParser = headerFormat().parse(in);
-
-            nodeReplaceValueByValues = new ArrayList<>();
-            for (CSVRecord csvRecord : cSVParser) {
-                addReplaceValueRecord(csvRecord, usedLangs);
             }
             return true;
         } catch (IOException ex) {

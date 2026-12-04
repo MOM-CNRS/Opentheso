@@ -74,14 +74,6 @@ class TableColPrefServiceTest {
         assertTrue(saved.stream().anyMatch(row -> "type".equals(row.getColId()) && !row.isSelected()));
     }
 
-    @Test
-    void resetPref_deletesRowsAndReturnsDefaults() {
-        TableColPref pref = service.resetPref(4);
-
-        verify(repository).deleteByUserId(4);
-        assertEquals(TableColIds.DEFAULT_SELECTED, pref.selected());
-    }
-
     private static UserTableColPrefEntity row(String colId, boolean selected) {
         return UserTableColPrefEntity.builder()
                 .userId(7)

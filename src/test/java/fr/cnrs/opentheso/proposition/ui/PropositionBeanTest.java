@@ -610,7 +610,6 @@ class PropositionBeanTest {
         lenient().when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
         lenient().when(propositionAccessPolicy.canAccessBoard(any(UserSession.class), any())).thenReturn(true);
         lenient().when(rightsService.isAdminOfThesaurusProject(any(), any())).thenReturn(true);
-        lenient().when(propositionAccessPolicy.canReview(any(UserSession.class), any(), any())).thenReturn(true);
         lenient().when(propositionAccessPolicy.canDecide(any(UserSession.class), any(), any(), any())).thenReturn(true);
         lenient().when(propositionAccessPolicy.isSameAuthor(any(), any(), any())).thenReturn(false);
         lenient().when(localeBean.getMsg(any())).thenAnswer(invocation -> invocation.getArgument(0));

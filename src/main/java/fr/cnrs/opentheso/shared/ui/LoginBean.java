@@ -52,10 +52,6 @@ public class LoginBean implements Serializable {
         return appConfig.isKeycloakEnabled();
     }
 
-    public boolean hasLoginError() {
-        return StringUtils.isNotBlank(loginError);
-    }
-
     public void login() {
         clearLoginError();
         boolean missingUser = StringUtils.isBlank(username);

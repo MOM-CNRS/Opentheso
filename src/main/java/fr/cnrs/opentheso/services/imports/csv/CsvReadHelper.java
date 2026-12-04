@@ -56,43 +56,6 @@ public class CsvReadHelper {
         this.delimiter = delimiter;
         conceptObjects = new ArrayList<>();
     }
-        
-    public boolean readFileCsvForGetIdFromPrefLabelSetLang(Reader in) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader()
-                    .setIgnoreEmptyLines(true).setIgnoreHeaderCase(true).setTrim(true).build();
-
-            CSVParser cSVParser = cSVFormat.parse(in);
-           
-            Map<String, Integer> headers = cSVParser.getHeaderMap();
-
-            if(headers.keySet().size()>1) {
-                message = "Erreur, Une seule colonne est autorisée";
-                return false;
-            }
-            String values[];
-            idLang = null;
-            for (String columnName : headers.keySet()) {
-                if (columnName.contains("@")) {
-                    values = columnName.split("@");
-                    if (values[1] != null) {
-                        idLang = values[1];
-                    }
-                } else {
-                    message = "Erreur, La langue doit être précisée exemple : skos:prefLabel@fr";
-                    return false;                    
-                }
-            }
-            if(idLang == null){
-                message = "Erreur, La langue n'a pas été trouvée";
-                return false;                  
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(CsvReadHelper.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }              
     
     /**
      * permet de lire un fichier CSV complet pour importer les alignements
@@ -156,85 +119,6 @@ public class CsvReadHelper {
         }
         return false;
     }         
-
-    /**
-     * permet de lire un fichier CSV complet pour importer les alignements
-     *
-     * @param in
-     * @return
-     */
-    public boolean readFileIdentifier(Reader in) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader()
-                    .setIgnoreEmptyLines(true)
-                    .setIgnoreHeaderCase(true)
-                    .setTrim(true)
-                    .build();
-
-            CSVParser cSVParser = cSVFormat.parse(in);
-            nodeIdValues = new ArrayList<>();
-            Set<String> uniqueIds = new HashSet<>(); // pour éviter les doublons sur l'id
-
-            for (CSVRecord record : cSVParser) {
-                String id;
-                try {
-                    id = record.get("identifier");
-                    if (id == null || id.isEmpty()) {
-                        continue;
-                    }
-                } catch (Exception e) {
-                    continue;
-                }
-
-                // Vérification doublon
-                if (!uniqueIds.contains(id)) {
-                    NodeIdValue nodeIdValue = new NodeIdValue();
-                    nodeIdValue.setId(id);
-                    nodeIdValues.add(nodeIdValue);
-                    uniqueIds.add(id); // marque comme déjà ajouté
-                }
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(CsvReadHelper.class.getName())
-                    .log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
-
-     /**
-     * permet de lire un fichier CSV complet pour importer les alignements
-     *
-     * @param in
-     * @return
-     */
-    public boolean readFileConceptId(Reader in) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader()
-                    .setIgnoreEmptyLines(true).setIgnoreHeaderCase(true).setTrim(true).build();
-            CSVParser cSVParser = cSVFormat.parse(in);
-            String value;
-            nodeIdValues = new ArrayList<>();
-            for (CSVRecord record : cSVParser) {
-                NodeIdValue nodeIdValue = new NodeIdValue();
-                // setId, si l'identifiant n'est pas renseigné, on récupère un NULL
-                try {
-                    value = record.get("localid");
-                    if (value == null) {
-                        continue;
-                    }
-                    nodeIdValue.setId(value);
-                } catch (Exception e) {
-                    continue;
-                }
-                nodeIdValues.add(nodeIdValue);
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(CsvReadHelper.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
     
     /**
      * permet de lire un fichier CSV complet pour importer les alignements
@@ -569,83 +453,6 @@ public class CsvReadHelper {
         return null;        
     }
 
-    public ArrayList<String > readHeadersFileRelated (Reader in){
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader().setDelimiter(delimiter)
-                    .setIgnoreEmptyLines(true).setIgnoreHeaderCase(true).setTrim(true).build();
-            CSVParser cSVParser = cSVFormat.parse(in);
-            Map<String, Integer> headers = cSVParser.getHeaderMap();
-
-            ArrayList<String> headersRelated = new ArrayList<>();
-            for (String columnName : headers.keySet()) {
-                headersRelated.add(columnName);
-            }
-            return headersRelated;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(CsvReadHelper.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return null;
-    }
-
-    /**
-     * permet de lire un fichier CSV complet pour importer les RT
-     *
-     * @param in
-     * @param headerSourceAlign
-     * @return
-     */
-    public boolean readFileRelated(Reader in, ArrayList<String> headerSourceAlign) {
-        try {
-            CSVFormat format = CSVFormat.DEFAULT.builder()
-                    .setHeader()
-                    .setDelimiter(delimiter)
-                    .setIgnoreEmptyLines(true)
-                    .setIgnoreHeaderCase(true)
-                    .setTrim(true)
-                    .build();
-
-            CSVParser parser = format.parse(in);
-
-            // id -> valeurs related uniques
-            Map<String, Set<String>> relatedById = new HashMap<>();
-
-            for (CSVRecord record : parser) {
-
-                String id;
-                String related;
-
-                try {
-                    id = record.get("localid");
-                    related = record.get("skos:related");
-                } catch (Exception e) {
-                    continue;
-                }
-
-                if (StringUtils.isBlank(id) || StringUtils.isBlank(related)) {
-                    continue;
-                }
-
-                relatedById
-                        .computeIfAbsent(id, k -> new HashSet<>())
-                        .add(related);
-            }
-
-            // Si tu as besoin d'une structure finale plate (id, value)
-            nodeIdValues = new ArrayList<>();
-            relatedById.forEach((id, values) ->
-                    values.forEach(value ->
-                            nodeIdValues.add(new NodeIdValue(id, value))
-                    )
-            );
-
-            return true;
-
-        } catch (IOException ex) {
-            log.error(ex.getMessage());
-        }
-        return false;
-    }
-
 
     /**
      * permet de lire un fichier CSV complet pour importer les alignements
@@ -788,49 +595,6 @@ public class CsvReadHelper {
         return false;
     }
 
-    /**
-     * permet de lire un fichier CSV complet pour importer les notes avec option
-     * de vider les notes avant
-     *
-     * @param in
-     * @return
-     */
-    public boolean readFileTraduction(Reader in, String lang) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader().setDelimiter(delimiter)
-                    .setIgnoreEmptyLines(true).setIgnoreHeaderCase(true).setTrim(true).build();
-            CSVParser cSVParser = cSVFormat.parse(in);
-
-            String idConcept;
-            nodeIdValues = new ArrayList<>();
-
-            for (CSVRecord record : cSVParser) {
-                NodeIdValue nodeIdValue = new NodeIdValue();
-                // setId, si l'identifiant n'est pas renseigné, on récupère un NULL
-                try {
-                    idConcept = record.get("localid");
-                    if (idConcept == null || idConcept.isEmpty()) {
-                        continue;
-                    }
-                    nodeIdValue.setId(idConcept);
-                } catch (Exception e) {
-                    continue;
-                }
-
-                // on récupère les labels
-                nodeIdValue = getPrefLabel(nodeIdValue, record, lang);
-
-                if (nodeIdValue != null) {
-                    nodeIdValues.add(nodeIdValue);
-                }
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(CsvReadHelper.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
-
     private NodeIdValue getPrefLabel(NodeIdValue nodeIdValue, CSVRecord record, String lang) {
         String value;
         try {
@@ -884,73 +648,6 @@ public class CsvReadHelper {
         }
         return false;
     }
-    
-    /**
-     * permet de lire un fichier CSV complet pour récupérer données
-     * pour la valeur à remplacer par la nouvelle valeur 
-     *
-     * @param in
-     * @param usedLangs
-     * @return
-     */
-    public boolean readFileReplaceValueByNewValue(Reader in, List<String> usedLangs) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader().setDelimiter(delimiter)
-                    .setIgnoreEmptyLines(true).setIgnoreHeaderCase(true).setTrim(true).build();
-            CSVParser cSVParser = cSVFormat.parse(in);
-
-            String idConcept;
-            nodeReplaceValueByValues = new ArrayList<>();
-            for (CSVRecord record : cSVParser) {
-                // setId, si l'identifiant n'est pas renseigné, on récupère un NULL 
-                try {
-                    idConcept = record.get("localid");
-                    if (idConcept == null || idConcept.isEmpty()) {
-                        continue;
-                    }
-                } catch (Exception e) {
-                    System.out.println(e.getMessage());
-                    continue;
-                }                
-                for (String idLang1 : usedLangs) {
-                    NodeReplaceValueByValue nodeReplaceValueByValue = new NodeReplaceValueByValue();
-                    // on récupère les prefLabels 
-                    nodeReplaceValueByValue = getValueAndPropertyPrefLabel(nodeReplaceValueByValue, record, idLang1);     
-                    if (nodeReplaceValueByValue != null) {
-                        nodeReplaceValueByValue.setIdConcept(idConcept);
-                        nodeReplaceValueByValues.add(nodeReplaceValueByValue);
-                    }
-                    NodeReplaceValueByValue nodeReplaceValueByValue2 = new NodeReplaceValueByValue();
-                    // on récupère les altLabels 
-                    nodeReplaceValueByValue2 = getValueAndPropertyAltLabel(nodeReplaceValueByValue2, record, idLang1);     
-                    if (nodeReplaceValueByValue2 != null) {
-                        nodeReplaceValueByValue2.setIdConcept(idConcept);
-                        nodeReplaceValueByValues.add(nodeReplaceValueByValue2);
-                    }   
-                    NodeReplaceValueByValue nodeReplaceValueByValue3 = new NodeReplaceValueByValue();
-                    // on récupère les définitions
-                    nodeReplaceValueByValue3 = getValueAndPropertyDefinition(nodeReplaceValueByValue3, record, idLang1);     
-                    if (nodeReplaceValueByValue3 != null) {
-                        nodeReplaceValueByValue3.setIdConcept(idConcept);
-                        nodeReplaceValueByValues.add(nodeReplaceValueByValue3);
-                    }                     
-                    
-                }
-                 // on récupère les BTs 
-                NodeReplaceValueByValue nodeReplaceValueByValue = new NodeReplaceValueByValue();
-                nodeReplaceValueByValue = getValueAndPropertyBT(nodeReplaceValueByValue, record);     
-                if (nodeReplaceValueByValue != null) {
-                    nodeReplaceValueByValue.setIdConcept(idConcept);
-                    nodeReplaceValueByValues.add(nodeReplaceValueByValue);
-                }                  
-                 
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(CsvReadHelper.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }    
     
     private NodeReplaceValueByValue getValueAndPropertyPrefLabel(NodeReplaceValueByValue nodeReplaceValueByValue, CSVRecord record,
             String idLang) {

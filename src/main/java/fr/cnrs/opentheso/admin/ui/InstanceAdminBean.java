@@ -353,55 +353,6 @@ public class InstanceAdminBean implements Serializable {
         reloadThesaurusMembers();
     }
 
-    public void goBack() {
-        if (memberRemoveConfirmOpen) {
-            closeMemberRemoveConfirm();
-            return;
-        }
-        if (memberEditUserId != null) {
-            closeMemberEditRole();
-            return;
-        }
-        if (createThesaurusMemberOpen) {
-            closeCreateThesaurusMember();
-            return;
-        }
-        if (addMemberOpen) {
-            closeAddMember();
-            return;
-        }
-        if (createConfirmOpen) {
-            closeCreateConfirm();
-            return;
-        }
-        if (deleteConfirmOpen) {
-            closeDeleteConfirm();
-            return;
-        }
-        if (createUserOpen || editUserOpen) {
-            closeUserForms();
-            return;
-        }
-        if (createProjectOpen || renameProjectOpen || deleteProjectConfirmOpen
-                || addThesaurusOpen || editThesaurusOpen || deleteThesaurusConfirmOpen
-                || moveThesaurusOpen) {
-            closeProjectForms();
-            return;
-        }
-        if (openProjectId != null) {
-            openProjectId = null;
-            return;
-        }
-        if (StringUtils.isNotBlank(openThesaurusId)) {
-            openThesaurusId = null;
-            clearMemberState();
-            return;
-        }
-        if (StringUtils.isNotBlank(section)) {
-            openHome();
-        }
-    }
-
     public String getHomeUrl() {
         return contextPath() + "/admin/instance";
     }

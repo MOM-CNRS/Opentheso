@@ -573,13 +573,6 @@ public class ThesaurusPickerBean implements Serializable {
         return code;
     }
 
-    public void selectTab(String tab) {
-        if (TAB_MEMBER.equals(tab) || TAB_PUBLIC.equals(tab) || TAB_ALL.equals(tab)) {
-            activeTab = tab;
-            invalidateFilterCache();
-        }
-    }
-
     public void toggleSort(String column) {
         if (Strings.CS.equals(sortColumn, column)) {
             sortAscending = !sortAscending;

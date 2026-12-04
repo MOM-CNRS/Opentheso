@@ -37,22 +37,6 @@ public class ProjectAdminQueryRepository {
     }
 
     @SuppressWarnings("unchecked")
-    public List<ProjectSummaryRow> findProjectsByLabel(String label) {
-        String sql = """
-                SELECT id_group, label_group
-                FROM user_group_label
-                WHERE LOWER(label_group) LIKE LOWER(CONCAT('%', :label, '%'))
-                ORDER BY LOWER(label_group)
-                """;
-        List<Object[]> rows = entityManager.createNativeQuery(sql)
-                .setParameter("label", label)
-                .getResultList();
-        return rows.stream()
-                .map(row -> new ProjectSummaryRow(((Number) row[0]).intValue(), (String) row[1]))
-                .toList();
-    }
-
-    @SuppressWarnings("unchecked")
     public List<ProjectSummaryRow> findAccessibleProjectsForUser(int userId) {
         String sql = """
                 SELECT ugl.id_group, ugl.label_group

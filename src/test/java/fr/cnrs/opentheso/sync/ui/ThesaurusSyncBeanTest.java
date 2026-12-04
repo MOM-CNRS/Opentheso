@@ -483,34 +483,6 @@ class ThesaurusSyncBeanTest {
     }
 
     @Test
-    void refreshPreparation_exposesPendingConceptsAndFieldLabels() {
-        stubAccess(true);
-        bean.setThesaurusId("TH1");
-        when(thesaurusSyncSendService.prepare("TH1")).thenReturn(
-                new ThesaurusSyncSendService.SyncPreparation(
-                        "TH1", "https://m", "THM", "k", 2, "fr", null,
-                        List.of(new SyncPendingConcept("C1", "Chat", List.of("prefLabel", "note")))));
-
-        try (MockedStatic<MessageUtils> ignored = mockStatic(MessageUtils.class)) {
-            bean.refreshPreparation();
-        }
-
-        assertTrue(bean.isPendingVisible());
-        assertFalse(bean.isPendingExpanded());
-        assertFalse(bean.isPendingTableVisible());
-        assertEquals(1, bean.getPendingConcepts().size());
-        assertEquals("C1", bean.getPendingConcepts().get(0).id());
-        assertEquals("Libellé préféré, Note", bean.pendingFieldsLabel(bean.getPendingConcepts().get(0)));
-        assertEquals(1, bean.getPendingHiddenCount());
-        assertEquals("Libellé préféré (fr) — Chat → Chat domestique",
-                bean.formatChange(new SyncFieldChange(
-                        "prefLabel", "fr", "UPDATE", "Chat", "Chat domestique")));
-
-        bean.togglePendingExpanded();
-        assertTrue(bean.isPendingTableVisible());
-    }
-
-    @Test
     void pendingTable_isCollapsedByDefaultAndPaginates() {
         stubAccess(true);
         bean.setThesaurusId("TH1");

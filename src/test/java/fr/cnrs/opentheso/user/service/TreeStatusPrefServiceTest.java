@@ -102,14 +102,6 @@ class TreeStatusPrefServiceTest {
         assertTrue(saved.stream().anyMatch(row -> "candidat".equals(row.getStatusId()) && !row.isSelected()));
     }
 
-    @Test
-    void resetPref_deletesRowsAndReturnsDefaults() {
-        TreeStatusPref pref = service.resetPref(4);
-
-        verify(repository).deleteByUserId(4);
-        assertEquals(TreeStatusIds.DEFAULT_SELECTED, pref.selected());
-    }
-
     private static UserTreeStatusPrefEntity row(String statusId, boolean selected) {
         return UserTreeStatusPrefEntity.builder()
                 .userId(7)

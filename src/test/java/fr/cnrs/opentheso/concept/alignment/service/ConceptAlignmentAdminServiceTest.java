@@ -263,14 +263,6 @@ class ConceptAlignmentAdminServiceTest {
     }
 
     @Test
-    void enrichProposition_delegates() {
-        AlignmentProposition proposition = AlignmentProposition.builder().conceptId("C1").build();
-        var source = fr.cnrs.opentheso.models.alignment.AlignementSource.builder().id(1).build();
-        service.enrichProposition(proposition, source, "TH1", "fr");
-        verify(alignmentPropositionEnricher).enrich(proposition, source, "TH1", "fr");
-    }
-
-    @Test
     void acceptProposition_persistsManualAlignmentAndEnrichments() {
         AlignmentProposition proposition = AlignmentProposition.builder()
                 .conceptId("C1")

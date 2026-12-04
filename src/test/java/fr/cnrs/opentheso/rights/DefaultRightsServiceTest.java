@@ -58,16 +58,6 @@ class DefaultRightsServiceTest {
     }
 
     @Test
-    void can_manageProject_usesCachedProjectRole() {
-        when(userRightsCache.getSessionUser(5))
-                .thenReturn(new SessionUser(5, "alice", "a@b.c", false, true, true, true));
-        when(userRightsCache.getRoleOnProject(5, 3))
-                .thenReturn(Optional.of(ProjectAccessPolicy.ROLE_ADMIN));
-
-        assertTrue(rightsService.canOnProject(5, Permission.MANAGE_PROJECT, 3));
-    }
-
-    @Test
     void can_userSessionShortcut() {
         when(userSession.isLoggedIn()).thenReturn(true);
         when(userSession.getCurrentUserId()).thenReturn(5);

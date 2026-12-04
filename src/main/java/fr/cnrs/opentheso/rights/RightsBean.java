@@ -38,14 +38,6 @@ public class RightsBean implements Serializable {
         return rightsService.can(userSession, permission, AuthTarget.thesaurus(thesaurusId));
     }
 
-    public boolean canOnProject(String permissionName, int projectId) {
-        Permission permission = parse(permissionName);
-        if (permission == null) {
-            return false;
-        }
-        return rightsService.can(userSession, permission, AuthTarget.project(projectId));
-    }
-
     public void refresh() {
         Integer userId = userSession.getCurrentUserId();
         if (userId != null) {

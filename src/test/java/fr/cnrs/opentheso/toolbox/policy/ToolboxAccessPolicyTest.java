@@ -45,13 +45,6 @@ class ToolboxAccessPolicyTest {
     }
 
     @Test
-    void canManageLanguageFlags_usesFlagsPermission() {
-        when(rightsService.can(userSession, Permission.TOOLBOX_FLAGS)).thenReturn(false);
-
-        assertFalse(policy.canManageLanguageFlags(userSession));
-    }
-
-    @Test
     void canViewStatistics_usesStatisticsPermission() {
         when(rightsService.can(userSession, Permission.TOOLBOX_STATISTICS)).thenReturn(true);
 

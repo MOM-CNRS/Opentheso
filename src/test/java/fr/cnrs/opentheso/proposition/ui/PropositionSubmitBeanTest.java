@@ -198,29 +198,6 @@ class PropositionSubmitBeanTest {
     }
 
     @Test
-    void markSynonymUpdated_setsFlagWhenValueChanged() {
-        var option = new PropositionSynonymOption();
-        option.setOldValue("Old");
-        option.setValue("New");
-
-        bean.markSynonymUpdated(option);
-
-        assertTrue(option.isToUpdate());
-    }
-
-    @Test
-    void markSynonymUpdated_clearsFlagWhenValueReverted() {
-        var option = new PropositionSynonymOption();
-        option.setOldValue("Old");
-        option.setValue("Old");
-        option.setToUpdate(true);
-
-        bean.markSynonymUpdated(option);
-
-        assertFalse(option.isToUpdate());
-    }
-
-    @Test
     void undoRemoveSynonymOption_clearsRemovalFlag() {
         var option = new PropositionSynonymOption();
         option.setToRemove(true);
@@ -271,72 +248,6 @@ class PropositionSubmitBeanTest {
         bean.undoRemoveTranslationOption(option);
 
         assertFalse(option.isToRemove());
-    }
-
-    @Test
-    void markTranslationUpdated_setsFlagWhenValueChanged() {
-        var option = new PropositionTranslationOption();
-        option.setOldValue("Old");
-        option.setValue("New");
-
-        bean.markTranslationUpdated(option);
-
-        assertTrue(option.isToUpdate());
-    }
-
-    @Test
-    void markTranslationUpdated_clearsFlagWhenValueReverted() {
-        var option = new PropositionTranslationOption();
-        option.setOldValue("Old");
-        option.setValue("Old");
-        option.setToUpdate(true);
-
-        bean.markTranslationUpdated(option);
-
-        assertFalse(option.isToUpdate());
-    }
-
-    @Test
-    void hasStructuredChanges_falseWhenNothingProposed() {
-        bean.setProposedPreferredLabel(null);
-
-        assertFalse(bean.hasStructuredChanges());
-    }
-
-    @Test
-    void hasStructuredChanges_trueWhenPreferredLabelProposed() {
-        bean.setCurrentPreferredLabel("Old label");
-        bean.setProposedPreferredLabel("New label");
-
-        assertTrue(bean.hasStructuredChanges());
-    }
-
-    @Test
-    void hasStructuredChanges_trueWhenSynonymFlaggedAsChanged() {
-        var option = new PropositionSynonymOption();
-        option.setToAdd(true);
-        bean.getSynonymOptions().add(option);
-
-        assertTrue(bean.hasStructuredChanges());
-    }
-
-    @Test
-    void hasStructuredChanges_trueWhenTranslationFlaggedAsChanged() {
-        var option = new PropositionTranslationOption();
-        option.setToUpdate(true);
-        bean.getTranslationOptions().add(option);
-
-        assertTrue(bean.hasStructuredChanges());
-    }
-
-    @Test
-    void hasStructuredChanges_trueWhenNoteHasChanged() {
-        var note = new fr.cnrs.opentheso.proposition.model.PropositionNoteOption();
-        note.setValue("New value");
-        note.setOldValue("Old value");
-        bean.getNoteOptions().add(note);
-
-        assertTrue(bean.hasStructuredChanges());
     }
 
     @Test

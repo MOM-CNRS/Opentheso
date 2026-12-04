@@ -74,17 +74,6 @@ public class AdminCatalogService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
-    public List<ProjectSummary> searchProjects(boolean superAdmin, String query) {
-        SuperAdminAccessPolicy.requireResolvedSuperAdmin(superAdmin);
-        if (query == null || query.isBlank()) {
-            return List.of();
-        }
-        return projectAdminQueryRepository.findProjectsByLabel(query.trim()).stream()
-                .map(AdminMapper::toProjectSummary)
-                .toList();
-    }
-
     /**
      * Thésaurus d'un projet, pour un super-admin ou un administrateur de ce projet.
      */
@@ -107,14 +96,6 @@ public class AdminCatalogService {
     }
 
     public record ManagedProject(int id, String name, List<AdminThesaurus> thesauri) {
-    }
-
-    @Transactional(readOnly = true)
-    public List<AdminThesaurusOption> listThesauriOfProject(boolean superAdmin, int projectId) {
-        SuperAdminAccessPolicy.requireResolvedSuperAdmin(superAdmin);
-        return projectAdminQueryRepository.findThesauriOfProject(projectId, defaultWorkLanguage).stream()
-                .map(AdminMapper::toThesaurusOption)
-                .toList();
     }
 
     @Transactional(readOnly = true)

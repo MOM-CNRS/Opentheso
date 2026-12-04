@@ -29,10 +29,6 @@ public class GraphViewReadService {
         return loadView(Integer.parseInt(viewId));
     }
 
-    public List<GraphViewSummary> reloadViewsForUser(int userId) {
-        return new ArrayList<>(loadViewsForUser(userId));
-    }
-
     public GraphViewSummary requireViewForUser(int viewId, int userId) {
         if (!graphViewQueryRepository.isViewOwnedByUser(viewId, userId)) {
             throw new fr.cnrs.opentheso.graph.exception.GraphViewNotFoundException(viewId);

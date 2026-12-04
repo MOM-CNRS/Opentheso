@@ -53,12 +53,6 @@ public class ConceptBlockLayoutService {
         return layout;
     }
 
-    @Transactional
-    public ConceptBlockLayout resetLayout(int userId) {
-        repository.deleteByUserId(userId);
-        return ConceptBlockLayout.defaults();
-    }
-
     public ConceptBlockLayout normalize(List<String> order, Iterable<String> collapsed) {
         LinkedHashSet<String> normalizedOrder = new LinkedHashSet<>();
         if (order != null) {

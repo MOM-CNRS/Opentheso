@@ -72,10 +72,6 @@ public class UserSession implements Serializable {
         return rightsService.can(this, Permission.SUPER_ADMIN);
     }
 
-    public boolean hasRoleAsAdmin() {
-        return resolveSessionUser().map(SessionUser::projectAdmin).orElse(false);
-    }
-
     public boolean isContributor() {
         return resolveSessionUser().map(SessionUser::contributor).orElse(false);
     }
@@ -129,13 +125,6 @@ public class UserSession implements Serializable {
             return "Contributeur";
         }
         return "Lecteur";
-    }
-
-    /**
-     * Force le rechargement des droits (profil / rôles) au prochain accès.
-     */
-    public void invalidateRightsCache() {
-        invalidateCache();
     }
 
     private Optional<SessionUser> resolveSessionUser() {

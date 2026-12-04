@@ -46,26 +46,6 @@ public class NewThesaurusBean implements Serializable {
         return toolboxAccessPolicy.canCreateOrImportThesaurus(userSession);
     }
 
-    public void prepareForm() {
-        if (!isFormAvailable()) {
-            editor = NewThesaurusEditor.empty();
-            languages = Collections.emptyList();
-            projects = Collections.emptyList();
-            return;
-        }
-        var options = newThesaurusService.loadFormOptions(
-                userSession.getCurrentUserId(),
-                userSession.isSuperAdmin()
-        );
-        editor = NewThesaurusEditor.empty();
-        languages = options.languages();
-        projects = options.projects();
-        superAdmin = options.superAdmin();
-        if (!superAdmin && projects.size() == 1) {
-            editor.setSelectedProjectId(String.valueOf(projects.get(0).id()));
-        }
-    }
-
     public void create() {
         if (!isFormAvailable()) {
             return;

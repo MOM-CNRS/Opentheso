@@ -75,18 +75,6 @@ class GraphViewReadServiceTest {
     }
 
     @Test
-    void reloadViewsForUser_returnsCopyOfViews() {
-        when(graphViewQueryRepository.findViewsByUserId(5)).thenReturn(List.of(
-                new GraphViewListRow(1, "Alpha", "desc", "[]")
-        ));
-
-        var result = service.reloadViewsForUser(5);
-
-        assertEquals(1, result.size());
-        assertEquals("Alpha", result.get(0).getName());
-    }
-
-    @Test
     void requireViewForUser_throwsWhenNotOwned() {
         when(graphViewQueryRepository.isViewOwnedByUser(9, 5)).thenReturn(false);
 

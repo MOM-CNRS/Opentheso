@@ -45,24 +45,6 @@ public class NavigationBean implements Serializable {
         redirect("/thesauri");
     }
 
-    public void redirectToInstanceAdmin() throws IOException {
-        if (!userSession.canAccessSuperAdminScreen()) {
-            redirect("/thesauri");
-            return;
-        }
-        activePageName = "instanceAdminV2";
-        redirect(INSTANCE_ADMIN_PATH);
-    }
-
-    public void redirectToPreference() throws IOException {
-        if (!userSession.isLoggedIn()) {
-            redirect("/thesauri");
-            return;
-        }
-        activePageName = "preferenceV2";
-        redirect(buildSettingUrl(PREFERENCE_XHTML));
-    }
-
     public int getSessionTimeoutInMilliseconds() {
         return sessionConfig.getSessionTimeoutInMilliseconds();
     }

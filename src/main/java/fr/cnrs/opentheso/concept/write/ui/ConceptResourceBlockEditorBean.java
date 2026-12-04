@@ -149,58 +149,6 @@ public class ConceptResourceBlockEditorBean implements Serializable {
         resetForm(false);
     }
 
-    public void addResourceRow() {
-        if (!isEditingLinks()) {
-            return;
-        }
-        resourceRows.add(new ExternalResourceEditRow("", ""));
-    }
-
-    public void removeResourceRow(int index) {
-        if (!isEditingLinks() || index < 0 || index >= resourceRows.size()) {
-            return;
-        }
-        resourceRows.remove(index);
-    }
-
-    public void addImageRow() {
-        if (!isEditingImages()) {
-            return;
-        }
-        imageRows.add(new ImageEditRow(0, "", "", "", ""));
-    }
-
-    public void removeImageRow(int index) {
-        if (!isEditingImages() || index < 0 || index >= imageRows.size()) {
-            return;
-        }
-        imageRows.remove(index);
-    }
-
-    public void addGpsAtClick() {
-        if (!isEditingGps()) {
-            return;
-        }
-        String lat = normalizeCoord(clickLatitude);
-        String lng = normalizeCoord(clickLongitude);
-        if (!isCoord(lat) || !isCoord(lng)) {
-            return;
-        }
-        gpsRows.add(new GpsEditRow(lat, lng));
-        clickLatitude = "";
-        clickLongitude = "";
-    }
-
-    public void closePolygon() {
-        if (!isCanClosePolygon()) {
-            return;
-        }
-        GpsEditRow first = gpsRows.get(0);
-        gpsRows.add(new GpsEditRow(
-                org.apache.commons.lang3.StringUtils.trimToEmpty(first.getLatitude()),
-                org.apache.commons.lang3.StringUtils.trimToEmpty(first.getLongitude())));
-    }
-
     public void save() {
         errorMessage = "";
         if (!isEditable() || !isEditing()) {

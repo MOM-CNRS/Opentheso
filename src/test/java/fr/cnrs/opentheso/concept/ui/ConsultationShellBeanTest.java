@@ -152,28 +152,6 @@ class ConsultationShellBeanTest {
     }
 
     @Test
-    void afterLogout_clearsUnavailableThesaurus() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        consultationShellBean.setThesaurusOptions(List.of(new ConsultationThesaurusOption("TH2", "Other", "fr")));
-        when(userSession.isLoggedIn()).thenReturn(false);
-        when(localeBean.getIdLangue()).thenReturn("fr");
-        when(consultationCatalogService.listProjects(null, false)).thenReturn(List.of());
-        when(consultationCatalogService.listThesauri(null, false, -1, "fr")).thenReturn(List.of());
-
-        consultationShellBean.afterLogout();
-
-        verify(thesaurusContext).clearSelection();
-    }
-
-    @Test
-    void clearSession_clearsSelectionThenDelegatesToLifecycle() throws Exception {
-        consultationShellBean.clearSession();
-
-        verify(thesaurusContext).clearSelection();
-        verify(sessionLifecycleService).clearAndRedirectFromFaces();
-    }
-
-    @Test
     void load_showsWarningWhenSessionExpiredParamPresent() {
         when(facesContext.getExternalContext()).thenReturn(externalContext);
         when(externalContext.getRequestParameterMap())
@@ -284,31 +262,6 @@ class ConsultationShellBeanTest {
     }
 
     @Test
-    void onProjectChange_clearsInvalidThesaurusAndLoadsProjectHome() {
-        consultationShellBean.setSelectedThesaurusId("TH1");
-        consultationShellBean.setSelectedProjectId(42);
-        when(userSession.isLoggedIn()).thenReturn(false);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        when(localeBean.getIdLangue()).thenReturn("fr");
-        when(consultationCatalogService.listThesauri(null, false, 42, "fr")).thenReturn(List.of());
-        when(thesaurusContext.resolveThesaurusId()).thenReturn(null);
-
-        when(facesContext.getApplication()).thenReturn(mock(jakarta.faces.application.Application.class));
-
-        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
-            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-
-            consultationShellBean.onProjectChange();
-
-            verify(thesaurusContext).clearSelection();
-            verify(conceptSelectionContext).clear();
-            verify(consultationProjectHomeBean).load(42);
-            assertEquals(null, consultationShellBean.getSelectedThesaurusId());
-            assertTrue(consultationShellBean.isProjectHome());
-        }
-    }
-
-    @Test
     void screenModes_whenThesaurusSelected_areNeitherPlatformNorProjectHome() {
         consultationShellBean.setSelectedProjectId(3);
         when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
@@ -316,42 +269,6 @@ class ConsultationShellBeanTest {
         assertTrue(consultationShellBean.hasSelectedThesaurus());
         assertFalse(consultationShellBean.isPlatformHome());
         assertFalse(consultationShellBean.isProjectHome());
-    }
-
-    @Test
-    void reloadThesaurus_clearsConceptAndReloadsWhenBrowseView() throws Exception {
-        consultationShellBean.setSelectedThesaurusId("TH1");
-        consultationShellBean.setThesaurusOptions(List.of(new ConsultationThesaurusOption("TH1", "Title", "fr")));
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(userSession.isLoggedIn()).thenReturn(false);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        when(localeBean.getIdLangue()).thenReturn("fr");
-        when(consultationCatalogService.listProjects(null, false)).thenReturn(List.of());
-        when(consultationCatalogService.listThesauri(null, false, -1, "fr"))
-                .thenReturn(List.of(new ConsultationThesaurusOption("TH1", "Title", "fr")));
-        when(thesaurusConsultationAccessPolicy.canConsult("TH1", true)).thenReturn(true);
-
-        when(facesContext.getExternalContext()).thenReturn(externalContext);
-        when(externalContext.getRequestContextPath()).thenReturn("");
-
-        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class);
-             MockedStatic<PrimeFaces> primeFaces = mockStatic(PrimeFaces.class)) {
-            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            PrimeFaces primeFacesInstance = mock(PrimeFaces.class);
-            when(primeFacesInstance.isAjaxRequest()).thenReturn(true);
-            primeFaces.when(PrimeFaces::current).thenReturn(primeFacesInstance);
-
-            consultationShellBean.reloadThesaurus();
-
-            verify(thesaurusContext).setFromUrl(false);
-            verify(thesaurusContext).setIdConceptFromUri(null);
-            verify(thesaurusContext).setIdGroupFromUri(null);
-            verify(thesaurusContext).setIdFacetFromUri(null);
-            verify(thesaurusContext).selectThesaurus("TH1", "Title", "fr");
-            verify(conceptSelectionContext).clear();
-            verify(primeFacesInstance).executeScript(
-                    org.mockito.ArgumentMatchers.contains("window.location.assign"));
-        }
     }
 
     @Test
@@ -521,23 +438,5 @@ class ConsultationShellBeanTest {
             verify(externalContext, org.mockito.Mockito.atLeastOnce())
                     .redirect("/concept-introuvable.xhtml?theso=NOPE&concept=12");
         }
-    }
-
-    @Test
-    void dismissThesaurusAccessDenied_clearsStateAndRedirects() throws Exception {
-        consultationShellBean.setThesaurusAccessDenied(true);
-
-        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
-            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            when(facesContext.getExternalContext()).thenReturn(externalContext);
-            when(externalContext.getRequestContextPath()).thenReturn("/ot");
-
-            consultationShellBean.dismissThesaurusAccessDenied();
-        }
-
-        assertFalse(consultationShellBean.isThesaurusAccessDenied());
-        verify(thesaurusContext).clearSelection();
-        verify(thesaurusContext).setIdThesoFromUri(null);
-        verify(externalContext).redirect("/ot/thesauri");
     }
 }

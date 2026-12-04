@@ -36,15 +36,4 @@ class AdminMapperTest {
         assertTrue(mapped.privateThesaurus());
         assertEquals(created, mapped.createdAt());
     }
-
-    @Test
-    void toProjectSummary_andThesaurusOption() {
-        var project = AdminMapper.toProjectSummary(new ProjectSummaryRow(8, "P8"));
-        var option = AdminMapper.toThesaurusOption(new ProjectThesaurusRow("TH2", "Flore", false));
-
-        assertEquals(8, project.id());
-        assertEquals("P8", project.name());
-        assertEquals("TH2", option.id());
-        assertEquals("Flore", option.title());
-    }
 }

@@ -57,8 +57,4 @@ public final class ToolboxMapper {
                 row.displayLabel()
         );
     }
-
-    public static LanguageFlag toLanguageFlag(LanguageOptionRow row) {
-        return new LanguageFlag(row.code(), row.countryCode());
-    }
 }

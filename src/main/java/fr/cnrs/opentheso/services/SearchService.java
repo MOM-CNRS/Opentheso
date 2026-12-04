@@ -56,45 +56,6 @@ public class SearchService {
     private final DataSource dataSource;
     private final ConceptService conceptService;
 
-    public List<NodeSearchMini> searchAutoCompletionForRelation(String value, String idLang, String idThesaurus, boolean includeDeprecated) {
-
-        // Nettoyage de la requête utilisateur
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
-        value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(value);
-
-        // Initialisation de la liste des résultats
-        List<NodeSearchMini> results = new ArrayList<>();
-
-        // Appel à la méthode nativeQuery pour les termes préférés
-        List<Object[]> preferred = includeDeprecated
-                ? searchRepository.searchPreferredLabels(value, idLang, idThesaurus)
-                : searchRepository.searchPreferredLabelsWithoutDeprecated(value, idLang, idThesaurus);
-
-        for (Object[] row : preferred) {
-            NodeSearchMini mini = new NodeSearchMini();
-            mini.setIdConcept((String) row[0]);
-            mini.setPrefLabel((String) row[1]);
-            mini.setAltLabel(false);
-            results.add(mini);
-        }
-
-        // Appel à la méthode nativeQuery pour les termes non-préférés (synonymes)
-        List<Object[]> alt = includeDeprecated
-                ? searchRepository.searchAltLabelsWithDeprecated(value, idLang, idThesaurus)
-                : searchRepository.searchAltLabelsWithoutDeprecated(value, idLang, idThesaurus);
-
-        for (Object[] row : alt) {
-            NodeSearchMini mini = new NodeSearchMini();
-            mini.setIdConcept((String) row[0]);
-            mini.setAltLabelValue(((String) row[1]).split(" ->")[0]);
-            mini.setPrefLabel(((String) row[1]).split(" ->")[1]);
-            mini.setAltLabel(true);
-            results.add(mini);
-        }
-
-        return results;
-    }
-
     public List<fr.cnrs.opentheso.models.candidats.NodeConceptSearch> searchConceptWSV2(String value, String idLang, String idGroup, String idTheso) {
         List<fr.cnrs.opentheso.models.candidats.NodeConceptSearch> results = new ArrayList<>();
 
@@ -737,16 +698,6 @@ public class SearchService {
     }
 
 
-
-    public List<String> searchConceptDuplicated(String idTheso, String idLang) {
-        Set<String> duplicates = new HashSet<>();
-
-        duplicates.addAll(searchRepository.findDuplicatePreferredTerms(idTheso, idLang));
-        duplicates.addAll(searchRepository.findPreferredAndAltLabelDuplicates(idTheso, idLang));
-        duplicates.addAll(searchRepository.findDuplicateAltLabels(idTheso, idLang));
-
-        return new ArrayList<>(duplicates);
-    }
 
     public List<NodeAutoCompletion> searchAutoCompletionWS(String value, String idLang, String[] idGroupsArray,
                                                            String idTheso, boolean withNotes) {

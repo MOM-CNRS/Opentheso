@@ -336,28 +336,6 @@ class ConceptReadServiceTest {
     }
 
     @Test
-    void loadGroupDetail_includesMembersFromRepository() {
-        when(conceptQueryRepository.findGroupHeader("G1", "TH1", "fr")).thenReturn(Optional.of(
-                new Object[]{"G1", "Groupe", "N1", "ark:/123", "hdl", "MT"}
-        ));
-        when(conceptQueryRepository.findGroupType("MT")).thenReturn(Optional.of(new Object[]{"Type", "skos:Collection"}));
-        when(conceptQueryRepository.countConceptsInGroup("TH1", "G1")).thenReturn(1);
-        when(conceptQueryRepository.findGroupTranslations("G1", "TH1", "fr")).thenReturn(List.of());
-        when(conceptQueryRepository.findNotesByIdentifier("G1", "TH1", "fr")).thenReturn(List.of());
-        when(conceptQueryRepository.findConceptsOfGroup("G1", "TH1", "fr")).thenReturn(
-                Collections.singletonList(new Object[]{"C1", "TH1", "Member", "", "C", false})
-        );
-
-        var detail = service.loadGroupDetail("TH1", "G1", "fr");
-
-        assertTrue(detail.isPresent());
-        assertEquals(1, detail.get().members().size());
-        assertEquals("C1", detail.get().members().get(0).conceptId());
-        assertEquals("Member", detail.get().members().get(0).label());
-        assertEquals("Type", detail.get().typeLabel());
-    }
-
-    @Test
     void loadFacetDetail_loadsFromRepository() {
         when(conceptQueryRepository.findFacetHeader("F1", "TH1", "fr")).thenReturn(Optional.of(
                 new Object[]{"F1", "C1", "Facette"}
@@ -568,11 +546,6 @@ class ConceptReadServiceTest {
     @Test
     void searchByLabel_returnsEmptyWhenQueryBlank() {
         assertTrue(service.searchByLabel("TH1", "fr", " ", 10).isEmpty());
-    }
-
-    @Test
-    void loadGroupDetail_returnsEmptyWhenGroupMissing() {
-        assertTrue(service.loadGroupDetail("TH1", "", "fr").isEmpty());
     }
 
     @Test

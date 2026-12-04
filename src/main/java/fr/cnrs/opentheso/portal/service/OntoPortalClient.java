@@ -46,10 +46,6 @@ public class OntoPortalClient {
         UNREADABLE
     }
 
-    public boolean ontologyExists(String portalUrl, String apiKey, String acronym) {
-        return probeOntology(portalUrl, apiKey, acronym) == OntologyProbe.PRESENT;
-    }
-
     public OntologyProbe probeOntology(String portalUrl, String apiKey, String acronym) {
         URI uri = URI.create(withApiKey(ontologyUrl(portalUrl, acronym), apiKey));
         HttpResponse<String> response = send(HttpRequest.newBuilder()

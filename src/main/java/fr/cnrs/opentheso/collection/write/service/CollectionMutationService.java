@@ -92,22 +92,6 @@ public class CollectionMutationService {
     }
 
     @Transactional
-    public MutationResult updateType(UpdateCollectionTypeCommand command) {
-        if (StringUtils.isBlank(command.typeCode())) {
-            return MutationResult.validationError("Le type est obligatoire !");
-        }
-        Optional<ConceptGroup> group = conceptGroupRepository.findByIdGroupAndIdThesaurus(
-                command.collectionId(), command.thesaurusId());
-        if (group.isEmpty()) {
-            return MutationResult.validationError(COLLECTION_NOT_FOUND);
-        }
-        group.get().setIdTypeCode(command.typeCode());
-        group.get().setModified(Dates.nowUtilDate());
-        conceptGroupRepository.save(group.get());
-        return MutationResult.ok("Le type a bien été modifié");
-    }
-
-    @Transactional
     public MutationResult deleteCollection(DeleteCollectionCommand command) {
         Optional<ConceptGroup> group = conceptGroupRepository.findByIdGroupAndIdThesaurus(
                 command.collectionId(), command.thesaurusId());
@@ -285,16 +269,6 @@ public class CollectionMutationService {
     }
 
     @Transactional
-    public MutationResult removeAllMembers(RemoveAllMembersFromCollectionCommand command) {
-        changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.COLLECTION,
-                command.collectionId(), null, "DELETE", null);
-        conceptGroupConceptRepository.deleteAllByIdGroupAndIdThesaurus(
-                command.collectionId(), command.thesaurusId());
-        touchCollection(command.thesaurusId(), command.collectionId());
-        return MutationResult.ok("Tous les concepts ont été retirés de la collection");
-    }
-
-    @Transactional
     public MutationResult createCollection(CreateCollectionCommand command) {
         if (StringUtils.isBlank(command.label())) {
             return MutationResult.validationError(LABEL_REQUIRED);
@@ -368,51 +342,6 @@ public class CollectionMutationService {
         collectionIdentifierAssignmentService.assignOnCreation(
                 command.thesaurusId(), collectionId, command.label());
         return MutationResult.ok("La sous-collection a bien été créée", collectionId);
-    }
-
-    @Transactional
-    public MutationResult moveCollection(MoveCollectionCommand command) {
-        String collectionId = command.collectionId();
-        String currentParent = relationGroupRepository
-                .findByIdThesaurusAndIdGroup2AndRelation(command.thesaurusId(), collectionId, "sub")
-                .map(RelationGroup::getIdGroup1)
-                .orElse(null);
-
-        if (command.moveToRoot()) {
-            if (StringUtils.isBlank(currentParent)) {
-                return MutationResult.validationError("Déplacement à la même place !");
-            }
-            relationGroupRepository.deleteByIdGroup1AndIdGroup2AndIdThesaurus(
-                    currentParent, collectionId, command.thesaurusId());
-            touchCollection(command.thesaurusId(), collectionId);
-            return MutationResult.ok("Déplacement réussi !");
-        }
-
-        if (StringUtils.isBlank(command.targetParentCollectionId())) {
-            return MutationResult.validationError("Pas de sélection !");
-        }
-        if (collectionId.equalsIgnoreCase(command.targetParentCollectionId())) {
-            return MutationResult.validationError("Déplacement impossible !");
-        }
-        if (isMoveToDescending(collectionId, command.targetParentCollectionId(), command.thesaurusId())) {
-            return MutationResult.validationError("Déplacement impossible !");
-        }
-        if (StringUtils.isNotBlank(currentParent)
-                && currentParent.equalsIgnoreCase(command.targetParentCollectionId())) {
-            return MutationResult.validationError("Déplacement à la même place !");
-        }
-        if (StringUtils.isNotBlank(currentParent)) {
-            relationGroupRepository.deleteByIdGroup1AndIdGroup2AndIdThesaurus(
-                    currentParent, collectionId, command.thesaurusId());
-        }
-        relationGroupRepository.save(RelationGroup.builder()
-                .idGroup1(command.targetParentCollectionId().toLowerCase())
-                .idGroup2(collectionId.toLowerCase())
-                .idThesaurus(command.thesaurusId())
-                .relation("sub")
-                .build());
-        touchCollection(command.thesaurusId(), collectionId);
-        return MutationResult.ok("Déplacement réussi !");
     }
 
     private String createGroupEntity(

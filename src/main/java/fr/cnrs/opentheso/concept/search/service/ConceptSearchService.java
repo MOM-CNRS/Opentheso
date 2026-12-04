@@ -71,23 +71,6 @@ public class ConceptSearchService {
     }
 
     @Transactional(readOnly = true)
-    public List<ConceptSearchResult> searchDuplicates(String thesaurusId, String lang) {
-        // Pas de resolveLang("all") → null : les doublons exigent une langue concrète (legacy currentLang).
-        if (StringUtils.isAnyBlank(thesaurusId, lang) || "all".equalsIgnoreCase(lang)) {
-            return Collections.emptyList();
-        }
-        List<ConceptSearchResult> results = new ArrayList<>();
-        for (String label : conceptSearchReadService.findDuplicateLabels(thesaurusId, lang)) {
-            var mapped = conceptSearchReadService.hydrateResultFromLabel(label, thesaurusId, lang);
-            if (mapped != null) {
-                results.add(mapped);
-            }
-        }
-        results.sort(Comparator.naturalOrder());
-        return List.copyOf(results);
-    }
-
-    @Transactional(readOnly = true)
     public List<ConceptSearchResult> searchForbiddenRelationships(String thesaurusId, String lang) {
         return hydrateIds(conceptSearchReadService.findForbiddenRelationshipConceptIds(thesaurusId), thesaurusId, lang);
     }

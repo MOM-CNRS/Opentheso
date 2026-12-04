@@ -193,47 +193,6 @@ public class EditionBean implements Serializable {
         }
     }
 
-    public void showNewThesaurus() {
-        if (!isCanCreateOrImport()) {
-            return;
-        }
-        children.newThesaurusBean().prepareForm();
-        currentView = EditionView.NEW;
-    }
-
-    public void showImportSkos() {
-        if (!isCanCreateOrImport()) {
-            return;
-        }
-        children.skosImportBean().init();
-        currentView = EditionView.IMPORT_SKOS;
-    }
-
-    public void showImportCsv() {
-        if (!isCanCreateOrImport()) {
-            return;
-        }
-        children.csvImportBean().init();
-        currentView = EditionView.IMPORT_CSV;
-    }
-
-    public void showImportCsvStructure() {
-        if (!isCanCreateOrImport()) {
-            return;
-        }
-        children.csvStructuredImportBean().init();
-        currentView = EditionView.IMPORT_CSV_STRUCTURE;
-    }
-
-    public void showModifyThesaurus(EditionThesaurusSummary thesaurus) {
-        if (!canAccessScreen()) {
-            return;
-        }
-        selectedThesaurusForAction = thesaurus;
-        children.modifyThesaurusBean().load(thesaurus.id());
-        currentView = EditionView.MODIFY;
-    }
-
     public void showModifyThesaurusById(String thesaurusId) {
         if (!canAccessScreen() || StringUtils.isBlank(thesaurusId)) {
             return;
@@ -291,18 +250,6 @@ public class EditionBean implements Serializable {
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
-    }
-
-    public void showThesaurusStatistics(EditionThesaurusSummary thesaurus) {
-        var stats = session.editionThesaurusService().loadStatistics(thesaurus.id());
-        var message = new FacesMessage(
-                FacesMessage.SEVERITY_INFO,
-                session.localeBean().getMsg("info"),
-                session.localeBean().getMsg("candidat.total_concepts") + " = " + stats.conceptCount() + "\n"
-                        + session.localeBean().getMsg("candidat.titre") + " = " + stats.candidateCount() + "\n"
-                        + session.localeBean().getMsg("search.deprecated") + " = " + stats.deprecatedCount()
-        );
-        FacesContext.getCurrentInstance().addMessage(null, message);
     }
 
     private void resetToListView() {

@@ -54,13 +54,6 @@ class GraphVisualizationUrlServiceTest {
     }
 
     @Test
-    void resolveWorkLanguageForThesaurus_usesPreferenceWhenAvailable() {
-        when(thesaurusWorkLanguageService.resolveForThesaurus("TH1")).thenReturn("en");
-
-        assertEquals("en", service.resolveWorkLanguageForThesaurus("TH1"));
-    }
-
-    @Test
     void buildVisualizationUrl_returnsNullWhenViewMissing() throws Exception {
         when(graphViewReadService.loadView("9")).thenReturn(null);
 
@@ -94,51 +87,6 @@ class GraphVisualizationUrlServiceTest {
             }
         }
         throw new IllegalArgumentException("dataUrl parameter not found in: " + viewerUrl);
-    }
-
-    @Test
-    void buildThesaurusTreeDataUrl_usesResolvedLanguage() {
-        String url = service.buildThesaurusTreeDataUrl("http://localhost:8080/opentheso/", "TH1", null);
-
-        assertEquals("http://localhost:8080/opentheso/openapi/v1/concept/TH1/thesoGraph?lang=fr", url);
-    }
-
-    @Test
-    void buildBranchTreeDataUrl_includesConceptAndLanguage() {
-        String url = service.buildBranchTreeDataUrl("http://localhost:8080/opentheso/", "TH1", "C1", "en");
-
-        assertEquals("http://localhost:8080/opentheso/openapi/v1/concept/TH1/C1/graph/?lang=en", url);
-    }
-
-    @Test
-    void buildBranchTreeDataUrl_returnsNullWhenConceptMissing() {
-        assertNull(service.buildBranchTreeDataUrl("http://localhost:8080/opentheso", "TH1", " ", "fr"));
-    }
-
-    @Test
-    void appendTitle_encodesTitleParameter() {
-        String url = service.appendTitle("http://localhost/graph", "Ma vue");
-
-        assertTrue(url.contains("title=Ma+vue"));
-    }
-
-    @Test
-    void appendTitle_returnsOriginalUrlWhenTitleBlank() {
-        String url = "http://localhost/graph?data=1";
-
-        assertEquals(url, service.appendTitle(url, " "));
-    }
-
-    @Test
-    void resolveWorkLanguageForThesaurus_returnsDefaultWhenThesaurusBlank() {
-        assertEquals("fr", service.resolveWorkLanguageForThesaurus(null));
-    }
-
-    @Test
-    void resolveWorkLanguageForThesaurus_fallsBackToDefaultWhenPreferenceMissing() {
-        when(thesaurusWorkLanguageService.resolveForThesaurus("TH1")).thenReturn("fr");
-
-        assertEquals("fr", service.resolveWorkLanguageForThesaurus("TH1"));
     }
 
     @Test

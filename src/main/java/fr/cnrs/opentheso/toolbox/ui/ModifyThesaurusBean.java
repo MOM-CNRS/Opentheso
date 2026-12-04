@@ -202,20 +202,6 @@ public class ModifyThesaurusBean implements Serializable {
         }
     }
 
-    public void onMetadataRowEdit(RowEditEvent<EditionMetadata> event) {
-        if (!canManage()) {
-            return;
-        }
-        try {
-            activeTabIndex = 1;
-            modifyThesaurusService.saveMetadata(thesaurusId, event.getObject());
-            refreshMetadata();
-            MessageUtils.showInformationMessage("Métadonnée mise à jour");
-        } catch (InvalidToolboxDataException e) {
-            MessageUtils.showErrorMessage(e.getMessage());
-        }
-    }
-
     public void deleteMetadata(EditionMetadata metadataRow) {
         if (!canManage() || metadataRow == null) {
             return;
@@ -238,29 +224,6 @@ public class ModifyThesaurusBean implements Serializable {
     private void ensureMutableMetadataList() {
         if (!(metadata instanceof ArrayList)) {
             metadata = metadata == null ? new ArrayList<>() : new ArrayList<>(metadata);
-        }
-    }
-
-    public void updateCollectionStatus(EditionCollectionNode collection) {
-        if (!canManage() || collection == null) {
-            return;
-        }
-        TreeNode<EditionCollectionNode> node = findCollectionNode(collectionRoot, collection.getId());
-        List<String> groupIds = new ArrayList<>();
-        groupIds.add(collection.getId());
-        if (node != null && CollectionUtils.isNotEmpty(node.getChildren())) {
-            collectDescendantIds(node, groupIds);
-            applyPrivateStatusToDescendants(node, collection.isPrivateCollection());
-        }
-        try {
-            modifyThesaurusService.updateCollectionsVisibility(thesaurusId, groupIds, collection.isPrivateCollection());
-            MessageUtils.showInformationMessage(String.format(
-                    "La collection %s est maintenant %s",
-                    collection.getLabel(),
-                    collection.isPrivateCollection() ? "privée" : "publique"
-            ));
-        } catch (RuntimeException e) {
-            MessageUtils.showErrorMessage("Erreur lors de la mise à jour de la visibilité de la collection");
         }
     }
 

@@ -490,41 +490,6 @@ class InstanceAdminBeanTest {
     }
 
     @Test
-    void goBack_fromCreateUser_closesForm() {
-        when(userSession.canAccessSuperAdminScreen()).thenReturn(true);
-        when(userSession.isSuperAdmin()).thenReturn(true);
-        when(adminCatalogService.listAllProjects(true)).thenReturn(List.of());
-        when(adminCatalogService.listProjectAssignableRoles(true)).thenReturn(List.of());
-        bean.setSection(InstanceAdminBean.SECTION_USERS);
-        bean.openCreateUser();
-
-        bean.goBack();
-
-        assertFalse(bean.isCreateUserOpen());
-        assertTrue(bean.isUsersSection());
-    }
-
-    @Test
-    void goBack_fromUsersSection_returnsToHome() {
-        bean.setSection(InstanceAdminBean.SECTION_USERS);
-
-        bean.goBack();
-
-        assertTrue(bean.isHome());
-    }
-
-    @Test
-    void goBack_fromMembers_returnsToThesauriList() {
-        bean.setSection(InstanceAdminBean.SECTION_THESAURI);
-        bean.setOpenThesaurusId("th1");
-
-        bean.goBack();
-
-        assertTrue(bean.isThesauriSection());
-        assertNull(bean.getOpenThesaurusId());
-    }
-
-    @Test
     void applySectionFromRequest_opensThesaurusMembers() {
         when(userSession.canAccessSuperAdminScreen()).thenReturn(true);
 
@@ -667,26 +632,6 @@ class InstanceAdminBeanTest {
         assertTrue(bean.isEditUserOpen());
         assertEquals("forbidden", bean.getEditUserError());
         verify(adminUserService, never()).updateUser(any(AdminUserService.UpdateUserRequest.class));
-    }
-
-    @Test
-    void goBack_fromEditUser_closesForm() {
-        when(userSession.canAccessSuperAdminScreen()).thenReturn(true);
-        when(userSession.isSuperAdmin()).thenReturn(true);
-        when(userProfileService.getProfile(7)).thenReturn(
-                new UserProfile(7, "alice", "a@t.fr", false, false, true, null, false));
-        when(userCommandRepository.findInstitution(7)).thenReturn(null);
-        when(userCommandRepository.isActive(7)).thenReturn(true);
-        when(adminUserService.listProjectRoles(true, 7)).thenReturn(List.of());
-        when(adminCatalogService.listAllProjects(true)).thenReturn(List.of());
-        when(adminCatalogService.listProjectAssignableRoles(true)).thenReturn(List.of());
-        bean.setSection(InstanceAdminBean.SECTION_USERS);
-        bean.openEditUser(7);
-
-        bean.goBack();
-
-        assertFalse(bean.isEditUserOpen());
-        assertTrue(bean.isUsersSection());
     }
 
     @Test

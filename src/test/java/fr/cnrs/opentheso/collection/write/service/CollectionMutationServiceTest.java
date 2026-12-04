@@ -149,18 +149,6 @@ class CollectionMutationServiceTest {
     }
 
     @Test
-    void updateType_updatesTypeCode() {
-        var group = ConceptGroup.builder().idGroup("g1").idThesaurus("TH1").idTypeCode("MT").build();
-        when(conceptGroupRepository.findByIdGroupAndIdThesaurus("g1", "TH1")).thenReturn(Optional.of(group));
-
-        var result = service.updateType(new UpdateCollectionTypeCommand("TH1", "g1", "CC"));
-
-        assertEquals(MutationOutcome.OK, result.outcome());
-        assertEquals("CC", group.getIdTypeCode());
-        verify(conceptGroupRepository).save(group);
-    }
-
-    @Test
     void addMember_addsAllBranchConcepts() {
         when(branchConceptSupport.collectBranchConceptIds("TH1", "C1")).thenReturn(List.of("C1", "C2", "C3"));
 
@@ -317,15 +305,6 @@ class CollectionMutationServiceTest {
     }
 
     @Test
-    void removeAllMembers_deletesAllMembershipsAndTouchesCollection() {
-        var result = service.removeAllMembers(new RemoveAllMembersFromCollectionCommand("TH1", "g1"));
-
-        assertEquals(MutationOutcome.OK, result.outcome());
-        verify(conceptGroupConceptRepository).deleteAllByIdGroupAndIdThesaurus("g1", "TH1");
-        verify(conceptGroupRepository).updateModifiedDate("g1", "TH1");
-    }
-
-    @Test
     void createSubgroup_rejectsMissingParent() {
         var result = service.createSubgroup(new CreateSubgroupCommand("TH1", "", "fr", "Sub", "", "MT", 7));
 
@@ -347,29 +326,5 @@ class CollectionMutationServiceTest {
         assertEquals("g9", captor.getValue().getIdGroup2());
         assertEquals("sub", captor.getValue().getRelation());
         verify(collectionIdentifierAssignmentService).assignOnCreation("TH1", "g9", "Sub");
-    }
-
-    @Test
-    void moveCollection_rejectsMoveToDescendant() {
-        when(relationGroupRepository.findByIdThesaurusAndIdGroup2AndRelation("TH1", "g1", "sub"))
-                .thenReturn(Optional.of(RelationGroup.builder().idGroup1("g0").idGroup2("g1").build()));
-        when(relationGroupRepository.findChildGroupIds("TH1", "g1")).thenReturn(List.of("g2"));
-        when(relationGroupRepository.findChildGroupIds("TH1", "g2")).thenReturn(List.of());
-
-        var result = service.moveCollection(new MoveCollectionCommand("TH1", "g1", "g2", false));
-
-        assertEquals(MutationOutcome.VALIDATION_ERROR, result.outcome());
-        verify(relationGroupRepository, never()).save(any());
-    }
-
-    @Test
-    void moveCollection_movesToRoot() {
-        when(relationGroupRepository.findByIdThesaurusAndIdGroup2AndRelation("TH1", "g1", "sub"))
-                .thenReturn(Optional.of(RelationGroup.builder().idGroup1("g0").idGroup2("g1").build()));
-
-        var result = service.moveCollection(new MoveCollectionCommand("TH1", "g1", null, true));
-
-        assertEquals(MutationOutcome.OK, result.outcome());
-        verify(relationGroupRepository).deleteByIdGroup1AndIdGroup2AndIdThesaurus("g0", "g1", "TH1");
     }
 }

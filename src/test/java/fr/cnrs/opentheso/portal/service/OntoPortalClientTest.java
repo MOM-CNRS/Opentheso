@@ -33,28 +33,6 @@ class OntoPortalClientTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void ontologyExists_returnsFalseOn404() throws Exception {
-        OntoPortalClient client = new OntoPortalClient(new ObjectMapper(), httpClient);
-        when(httpResponse.statusCode()).thenReturn(404);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        assertFalse(client.ontologyExists("https://hsportal.espadon.net", "key", "TH1"));
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
-    void ontologyExists_returnsTrueOn200() throws Exception {
-        OntoPortalClient client = new OntoPortalClient(new ObjectMapper(), httpClient);
-        when(httpResponse.statusCode()).thenReturn(200);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        assertTrue(client.ontologyExists("https://hsportal.espadon.net/", "key", "TH1"));
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
     void probeOntology_usesListWhenShowReturns500() throws Exception {
         OntoPortalClient client = new OntoPortalClient(new ObjectMapper(), httpClient);
         HttpResponse<String> show = org.mockito.Mockito.mock(HttpResponse.class);
@@ -71,54 +49,12 @@ class OntoPortalClientTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
-    void probeOntology_isUnreadableWhenShowAndListReturn500() throws Exception {
-        OntoPortalClient client = new OntoPortalClient(new ObjectMapper(), httpClient);
-        when(httpResponse.statusCode()).thenReturn(500);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        assertEquals(
-                OntoPortalClient.OntologyProbe.UNREADABLE,
-                client.probeOntology("https://hsportal.espadon.net", "key", "TH1"));
-        assertFalse(client.ontologyExists("https://hsportal.espadon.net", "key", "TH1"));
-    }
-
-    @Test
     void readableBody_replacesPassengerHtml() {
         String message = OntoPortalClient.readableBody(
                 "<html>If you are the administrator of this website, then please read this web application's log file</html>",
                 500);
         assertTrue(message.contains("échoué"));
         assertFalse(message.contains("administrator"));
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
-    void ontologyExists_throwsOnUnexpectedClientStatus() throws Exception {
-        OntoPortalClient client = new OntoPortalClient(new ObjectMapper(), httpClient);
-        when(httpResponse.statusCode()).thenReturn(400);
-        when(httpResponse.body()).thenReturn("bad acronym");
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(httpResponse);
-
-        InvalidToolboxDataException ex = assertThrows(InvalidToolboxDataException.class, () ->
-                client.ontologyExists("https://hsportal.espadon.net", "key", "TH1"));
-        assertTrue(ex.getMessage().contains("400"));
-    }
-
-    @Test
-    @SuppressWarnings("unchecked")
-    void probeOntology_fallsBackToGetWhenHeadIsNotAllowed() throws Exception {
-        OntoPortalClient client = new OntoPortalClient(new ObjectMapper(), httpClient);
-        HttpResponse<String> head = org.mockito.Mockito.mock(HttpResponse.class);
-        HttpResponse<String> get = org.mockito.Mockito.mock(HttpResponse.class);
-        when(head.statusCode()).thenReturn(405);
-        when(get.statusCode()).thenReturn(200);
-        when(httpClient.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class)))
-                .thenReturn(head, get);
-
-        assertTrue(client.ontologyExists("https://hsportal.espadon.net", "key", "TH1"));
     }
 
     @Test

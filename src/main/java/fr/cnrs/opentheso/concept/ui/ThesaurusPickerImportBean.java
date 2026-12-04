@@ -159,10 +159,6 @@ public class ThesaurusPickerImportBean implements Serializable {
         info = null;
     }
 
-    public void selectFormat(String next) {
-        setFormat(next);
-    }
-
     public boolean isFormat(String value) {
         return Strings.CS.equals(format, value);
     }

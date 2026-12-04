@@ -123,17 +123,6 @@ class ThesaurusPickerBeanTest {
     }
 
     @Test
-    void selectTab_filtersMemberAndPublic() {
-        bean.selectTab(ThesaurusPickerBean.TAB_MEMBER);
-        assertEquals(2, bean.getFilteredRows().size());
-        assertTrue(bean.getFilteredRows().stream().allMatch(ThesaurusPickerRow::isMember));
-
-        bean.selectTab(ThesaurusPickerBean.TAB_PUBLIC);
-        assertEquals(2, bean.getFilteredRows().size());
-        assertTrue(bean.getFilteredRows().stream().allMatch(ThesaurusPickerRow::isPublicAccess));
-    }
-
-    @Test
     void toggleSort_andQuery_filterRows() {
         bean.setQuery("Alpha");
         assertEquals(1, bean.getFilteredRows().size());

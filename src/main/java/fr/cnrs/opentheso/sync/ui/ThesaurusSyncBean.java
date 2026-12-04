@@ -512,10 +512,6 @@ public class ThesaurusSyncBean implements Serializable {
         return isPendingVisible() && pendingExpanded;
     }
 
-    public void togglePendingExpanded() {
-        pendingExpanded = !pendingExpanded;
-    }
-
     public List<SyncPendingConcept> getPagedPendingConcepts() {
         return pageOf(pendingConcepts, pendingPage);
     }
@@ -677,17 +673,6 @@ public class ThesaurusSyncBean implements Serializable {
             case "all" -> localeOrKey("sync.field.all");
             default -> key;
         };
-    }
-
-    public String pendingFieldsLabel(SyncPendingConcept row) {
-        if (row == null || row.changedFields() == null || row.changedFields().isEmpty()) {
-            return localeOrKey("sync.field.unknown");
-        }
-        List<String> labels = new ArrayList<>();
-        for (String key : row.changedFields()) {
-            labels.add(fieldLabel(key));
-        }
-        return String.join(", ", labels);
     }
 
     public String outcomeLabel(SyncConceptResult result) {

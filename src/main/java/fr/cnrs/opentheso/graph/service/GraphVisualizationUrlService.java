@@ -53,30 +53,6 @@ public class GraphVisualizationUrlService {
         return viewerBuilder.build().toString();
     }
 
-    public String appendTitle(String url, String title) {
-        if (StringUtils.isBlank(url) || StringUtils.isBlank(title)) {
-            return url;
-        }
-        String separator = url.contains("?") ? "&" : "?";
-        return url + separator + "title=" + java.net.URLEncoder.encode(title, StandardCharsets.UTF_8);
-    }
-
-    public String buildThesaurusTreeDataUrl(String baseUrl, String thesaurusId, String lang) {
-        String root = normalizeBaseUrl(baseUrl);
-        return root + "/openapi/v1/concept/" + encodePath(thesaurusId)
-                + "/thesoGraph?lang=" + resolveLanguage(lang);
-    }
-
-    public String buildBranchTreeDataUrl(String baseUrl, String thesaurusId, String conceptId, String lang) {
-        if (StringUtils.isAnyBlank(thesaurusId, conceptId)) {
-            return null;
-        }
-        String root = normalizeBaseUrl(baseUrl);
-        return root + "/openapi/v1/concept/" + encodePath(thesaurusId)
-                + "/" + encodePath(conceptId)
-                + "/graph/?lang=" + resolveLanguage(lang);
-    }
-
     private static String normalizeBaseUrl(String baseUrl) {
         if (StringUtils.isBlank(baseUrl)) {
             return "";
@@ -103,12 +79,5 @@ public class GraphVisualizationUrlService {
 
     private String resolveLanguage(String lang) {
         return StringUtils.isBlank(lang) ? defaultWorkLanguage : lang;
-    }
-
-    public String resolveWorkLanguageForThesaurus(String thesaurusId) {
-        if (StringUtils.isBlank(thesaurusId)) {
-            return defaultWorkLanguage;
-        }
-        return thesaurusWorkLanguageService.resolveForThesaurus(thesaurusId);
     }
 }
