@@ -7,20 +7,6 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-facesconfig_2_3.xsd"
     version="2.3">
-     <application>
-        <resource-bundle>
-            <base-name>hikari</base-name>
-            <var>conHikari</var>
-        </resource-bundle>
-        <message-bundle>hikari</message-bundle>
-    </application>
-     <application>
-        <resource-bundle>
-            <base-name>preferences</base-name>
-            <var>pref</var>
-        </resource-bundle>
-        <message-bundle>preferences</message-bundle>
-    </application>
     <application>
         <locale-config>
             <default-locale>fr</default-locale>
