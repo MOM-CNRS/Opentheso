@@ -20,6 +20,11 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://opentheso-db:5432/opentheso
       SPRING_DATASOURCE_USERNAME: opentheso
       SPRING_DATASOURCE_PASSWORD: opentheso
+      # Clés de chiffrement obligatoires (à définir dans un fichier .env à côté de ce fichier)
+      OPENTHESO_CRYPTO_KEY: ${OPENTHESO_CRYPTO_KEY:?définir OPENTHESO_CRYPTO_KEY}
+      OPENTHESO_CRYPTO_OPENARK_KEY: ${OPENTHESO_CRYPTO_OPENARK_KEY:?définir OPENTHESO_CRYPTO_OPENARK_KEY (32 caractères)}
+      # Serveur SMTP (surcharge du bloc smpt de application-prod.yaml si besoin)
+      # SPRING_MAIL_HOST: smtp.mondomaine.fr
 
 volumes:
   opentheso-data:

@@ -74,6 +74,17 @@ spring:
       enabled: true
       path: /graphiql
       endpoint: /graphql
+  # Serveur SMTP : sans spring.mail.host, Spring Boot ne crée pas de JavaMailSender
+  # et l'application ne démarre pas. Valeurs reprises du bloc smpt ci-dessous
+  # (surchargeables par variables d'environnement SPRING_MAIL_HOST, SPRING_MAIL_PORT…).
+  mail:
+    host: ${smpt.hostname}
+    port: ${smpt.portNumber}
+    protocol: ${smpt.protocol}
+    properties:
+      mail.smtp.auth: ${smpt.authorization}
+      mail.smtp.starttls.enable: false
+    default-encoding: UTF-8
 
 settings:
   workLanguage: fr
@@ -90,6 +101,15 @@ smpt:
   authorization: false
   mailFrom: opentheso@mondomaine.fr
   transportMail: smtp
+
+# Clés de chiffrement — obligatoires, propres à chaque instance et à conserver
+# (les clés API et mots de passe Ark déjà enregistrés en dépendent).
+#   OPENTHESO_CRYPTO_KEY          : chaîne secrète (clés API, AES-GCM + HMAC)
+#   OPENTHESO_CRYPTO_OPENARK_KEY  : exactement 32 caractères (AES)
+crypto:
+  key: ${OPENTHESO_CRYPTO_KEY}
+  openark:
+    key: ${OPENTHESO_CRYPTO_OPENARK_KEY}
 
 neo4j:
   serverName: localhost
