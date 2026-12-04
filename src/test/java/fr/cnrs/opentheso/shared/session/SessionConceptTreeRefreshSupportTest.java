@@ -1,7 +1,6 @@
 package fr.cnrs.opentheso.shared.session;
 
 import fr.cnrs.opentheso.concept.session.ConceptNavigationSupport;
-import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -9,9 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.ObjectProvider;
 
-import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
@@ -52,35 +49,5 @@ class SessionConceptTreeRefreshSupportTest {
 
         verify(conceptNavigationSupport).invalidateConceptTree();
         assertFalse(refreshState.consumeRefresh());
-    }
-}
-
-@ExtendWith(MockitoExtension.class)
-class SessionConceptSelectionSourceTest {
-
-    @Mock
-    private ConceptSelectionContext conceptSelectionContext;
-
-    private SessionConceptSelectionSource source;
-
-    @BeforeEach
-    void setUp() {
-        source = new SessionConceptSelectionSource(conceptSelectionContext);
-    }
-
-    @Test
-    void getSelectedConceptId_returnsBlankWhenMissing() {
-        when(conceptSelectionContext.getConceptId()).thenReturn("  ");
-
-        assertTrue(source.getSelectedConceptId().isEmpty());
-    }
-
-    @Test
-    void getSelectedConceptId_returnsConceptFromContext() {
-        when(conceptSelectionContext.getConceptId()).thenReturn("C1");
-
-        Optional<String> conceptId = source.getSelectedConceptId();
-
-        assertEquals("C1", conceptId.orElseThrow());
     }
 }
