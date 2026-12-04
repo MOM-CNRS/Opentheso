@@ -54,12 +54,6 @@ public class RelationGroupService {
         return CollectionUtils.isNotEmpty(relationGroups);
     }
 
-    public void removeGroupFromGroup(String idGroup, String idParent, String idThesaurus){
-
-        log.debug("Retirer le group id {} du group parent {}", idGroup, idParent);
-        relationGroupRepository.deleteByIdGroup1AndIdGroup2AndIdThesaurus(idParent, idGroup, idThesaurus);
-    }
-
     public List<String> getListGroupChildIdOfGroup(String idGroup, String idThesaurus) {
 
         log.debug("Recherche des sous-groupes de '{}' contenu dans le thésaurus '{}'", idGroup, idThesaurus);
@@ -90,12 +84,6 @@ public class RelationGroupService {
                     .idDoi(element[3] != null ? (String) element[3] : "")
                     .build()
         ).toList();
-    }
-
-    public void deleteRelationGroup(String idThesaurus, String idGroupFils) {
-
-        log.debug("Suppression de toutes les relations avec les groups id {}", idGroupFils);
-        relationGroupRepository.deleteByIdThesaurusAndIdGroup2(idThesaurus, idGroupFils);
     }
 
     @Transactional

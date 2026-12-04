@@ -131,14 +131,6 @@ public class ThesaurusService {
         ).toList();
     }
 
-    public void deleteThesaurusTraduction(String idThesaurus, String idLang) {
-
-        log.debug("Suppression de la traduction en {} du thésaurus {}", idLang, idThesaurus);
-        idThesaurus = fr.cnrs.opentheso.utils.StringUtils.convertString(idThesaurus);
-        thesaurusLabelRepository.deleteByIdThesaurusAndLang(idThesaurus, idLang);
-        log.debug("Suppression terminé de la traduction en {} du thésaurus {}", idLang, idThesaurus);
-    }
-
     public boolean isLanguageExistOfThesaurus(String idThesaurus, String idLang) {
 
         log.debug("Vérification si la traduction en langue {} est présente pour le thésaurus {}", idLang, idThesaurus);
@@ -180,21 +172,6 @@ public class ThesaurusService {
 
         log.debug("{} thésaurus trouvés", thesaurus.size());
         return thesaurus.stream().map(Thesaurus::getIdThesaurus).toList();
-    }
-
-    public boolean updateIdArkOfThesaurus(String idThesaurus, String idArk) {
-
-        log.debug("Mise à jour de l'idArk du thésaurus id {} avec la valeur {}", idThesaurus, idArk);
-        var thesaurus = thesaurusRepository.findById(idThesaurus);
-        if (thesaurus.isEmpty()) {
-            log.error("Le thésaurus avec id {} n'existe pas dans la base de données", idThesaurus);
-            return true;
-        }
-
-        thesaurus.get().setIdArk(idArk);
-        thesaurusRepository.save(thesaurus.get());
-        log.debug("Mise à jour thésaurus {} avec la nouvelle valeur d'idArk {}", idThesaurus, idArk);
-        return false;
     }
 
     public List<NodeIdValue> getAllThesaurus(boolean withPrivateThesaurus) {
@@ -451,17 +428,6 @@ public class ThesaurusService {
         return thesaurus;
     }
 
-    @Transactional
-    public boolean cleaningThesaurus(String idThesaurus) {
-
-        log.debug("Nettoyer du thésaurus {} des espaces et des null", idThesaurus);
-        termService.deleteTerm("", idThesaurus);
-        groupService.deleteConceptGroupRollBack("", idThesaurus);
-        groupService.cleanGroup();
-        conceptService.cleanConcept();
-        return true;
-    }
-
     public boolean deleteThesaurus(String idThesaurus) {
 
         log.debug("Suppression du thésaurus id {}", idThesaurus);
@@ -536,10 +502,5 @@ public class ThesaurusService {
         conceptService.updateThesaurusId(oldIdThesaurus, newIdThesaurus);
 
         return true;
-    }
-
-    public void deleteDroitByThesaurus(String idThesaurusToDelete) {
-
-        userGroupThesaurusRepository.deleteByIdThesaurus(idThesaurusToDelete);
     }
 }

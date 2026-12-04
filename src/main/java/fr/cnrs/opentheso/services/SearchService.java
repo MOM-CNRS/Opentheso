@@ -56,35 +56,6 @@ public class SearchService {
     private final DataSource dataSource;
     private final ConceptService conceptService;
 
-    public List<NodeIdValue> searchAutoCompletionForRelationIdValue(String value, String idLang, String idTheso) {
-
-        var processedValue = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(
-                fr.cnrs.opentheso.utils.StringUtils.convertString(value));
-
-        List<NodeIdValue> results = new ArrayList<>();
-        // Preferred terms
-        var preferred = searchRepository.searchPreferredLabels(processedValue, idLang, idTheso);
-        for (Object[] row : preferred) {
-            results.add(NodeIdValue.builder()
-                    .id((String) row[0])
-                    .value((String) row[1])
-                    .build());
-        }
-
-        // Non-preferred terms
-        var nonPreferred = searchRepository.searchAltLabels(processedValue, idLang, idTheso);
-        for (Object[] row : nonPreferred) {
-            if (results.stream().noneMatch(element -> ((String) row[1]).equalsIgnoreCase(element.getValue()))) {
-                results.add(NodeIdValue.builder()
-                        .id((String) row[0])
-                        .value((String) row[1])
-                        .build());
-            }
-        }
-
-        return results;
-    }
-
     public List<NodeSearchMini> searchAutoCompletionForRelation(String value, String idLang, String idThesaurus, boolean includeDeprecated) {
 
         // Nettoyage de la requête utilisateur
@@ -122,36 +93,6 @@ public class SearchService {
         }
 
         return results;
-    }
-
-    public List<NodeSearchMini> searchAutoCompletionForCustomRelation(String value, String idLang, String idTheso) {
-        String cleanedValue = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(
-                fr.cnrs.opentheso.utils.StringUtils.convertString(value));
-
-        List<NodeSearchMini> result = new ArrayList<>();
-
-        List<Object[]> preferredResults = searchRepository.searchPreferredCustomRelations(cleanedValue, idLang, idTheso);
-        for (Object[] row : preferredResults) {
-            result.add(NodeSearchMini.builder()
-                    .idConcept((String) row[0])
-                    .prefLabel((String) row[1])
-                    .conceptType((String) row[2])
-                    .altLabel(false)
-                    .build());
-        }
-
-        List<Object[]> altResults = searchRepository.searchAltCustomRelations(cleanedValue, idLang, idTheso);
-        for (Object[] row : altResults) {
-            result.add(NodeSearchMini.builder()
-                    .idConcept((String) row[0])
-                    .altLabelValue((String) row[1])
-                    .prefLabel(row[1].toString().split("->")[1].trim()) // récupération du PT
-                    .conceptType((String) row[2])
-                    .altLabel(true)
-                    .build());
-        }
-
-        return result;
     }
 
     public List<fr.cnrs.opentheso.models.candidats.NodeConceptSearch> searchConceptWSV2(String value, String idLang, String idGroup, String idTheso) {
@@ -559,31 +500,6 @@ public class SearchService {
         return results;
     }
 
-    public List<String> searchIdConceptFromNotes(String rawValue, String lang, String thesaurusId) {
-
-        var value = fr.cnrs.opentheso.utils.StringUtils.convertString(rawValue);
-        value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(value);
-
-        var likeClause = "";
-        var values = value.trim().split(" ");
-        for (String value1 : values) {
-            likeClause += "and (f_unaccent(lower(note.lexicalvalue)) like '%" + value1 + "%') ";
-        }
-
-        return entityManager.createNativeQuery("SELECT DISTINCT preferred_term.id_concept "
-                + "FROM note, preferred_term, concept "
-                + "WHERE concept.id_concept = preferred_term.id_concept "
-                + "AND concept.id_thesaurus = preferred_term.id_thesaurus "
-                + "AND preferred_term.id_thesaurus = note.id_thesaurus "
-                + "AND preferred_term.id_concept = note.identifier "
-                + likeClause
-                + "AND note.id_thesaurus = '"+ thesaurusId +"' "
-                + "AND note.lang = '" + lang + "' "
-                + "AND concept.status != 'CA' "
-                + "LIMIT 50;")
-                .getResultList();
-    }
-
     public List<String> searchAutoCompletionWSForWidget(String value, String idLang, String[] idGroups, String idTheso) {
         List<String> nodeIds = new ArrayList<>();
 
@@ -968,27 +884,6 @@ public class SearchService {
         }
 
         return new ArrayList<>(conceptIds);
-    }
-
-    public List<NodeIdValue> searchTermForIndex(String value, String lang, String theso, boolean permuted, boolean synonym) {
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
-        value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(value);
-
-        List<NodeIdValue> results = new ArrayList<>();
-
-        if (synonym) {
-            results.addAll(searchRepository.searchSynonymsPrefix(value, lang, theso));
-            if (permuted) {
-                results.addAll(searchRepository.searchSynonymsPermuted(value, lang, theso));
-            }
-        } else {
-            results.addAll(searchRepository.searchTermsPrefix(value, lang, theso));
-            if (permuted) {
-                results.addAll(searchRepository.searchTermsPermuted(value, lang, theso));
-            }
-        }
-
-        return results;
     }
 
 }

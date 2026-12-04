@@ -242,14 +242,6 @@ public class EditionBean implements Serializable {
         currentView = EditionView.MODIFY;
     }
 
-    public void showSyncThesaurus(String thesaurusId) {
-        if (!canAccessScreen() || StringUtils.isBlank(thesaurusId)) {
-            return;
-        }
-        children.thesaurusSyncBean().init(thesaurusId);
-        currentView = EditionView.SYNC;
-    }
-
     public void showExport(EditionThesaurusSummary thesaurus, EditionView exportView) {
         selectedThesaurusForAction = thesaurus;
         currentView = exportView;

@@ -86,23 +86,6 @@ public class ModifyThesaurusBean implements Serializable {
         refreshAll();
     }
 
-    public void prepareAddLanguage() {
-        addLanguageEditor = AddLanguageEditor.empty();
-    }
-
-    public void prepareEditLanguage(EditionThesaurusLanguage language) {
-        editLanguageEditor = EditLanguageEditor.from(
-                language.code(),
-                language.countryCode(),
-                language.displayLabel(),
-                language.label()
-        );
-    }
-
-    public void prepareChangeId() {
-        changeIdEditor = ChangeThesaurusIdEditor.forThesaurus(thesaurusId);
-    }
-
     public void changeSourceLanguage() {
         if (!canManage()) {
             return;
@@ -128,18 +111,6 @@ public class ModifyThesaurusBean implements Serializable {
             MessageUtils.showInformationMessage(privateThesaurus
                     ? "Le thésaurus est maintenant privé"
                     : "Le thésaurus est maintenant public");
-        } catch (InvalidToolboxDataException e) {
-            MessageUtils.showErrorMessage(e.getMessage());
-        }
-    }
-
-    public void saveThesaurusRole() {
-        if (!canManage()) {
-            return;
-        }
-        try {
-            modifyThesaurusService.updateMasterRole(thesaurusId, masterThesaurus);
-            MessageUtils.showInformationMessage("Rôle du thésaurus enregistré");
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
@@ -231,15 +202,6 @@ public class ModifyThesaurusBean implements Serializable {
         }
     }
 
-    public void addMetadataRow() {
-        if (!canManage()) {
-            return;
-        }
-        ensureMutableMetadataList();
-        activeTabIndex = 1;
-        metadata.add(EditionMetadata.emptyRow());
-    }
-
     public void onMetadataRowEdit(RowEditEvent<EditionMetadata> event) {
         if (!canManage()) {
             return;
@@ -276,18 +238,6 @@ public class ModifyThesaurusBean implements Serializable {
     private void ensureMutableMetadataList() {
         if (!(metadata instanceof ArrayList)) {
             metadata = metadata == null ? new ArrayList<>() : new ArrayList<>(metadata);
-        }
-    }
-
-    public void clearMetadataLanguage(EditionMetadata metadataRow) {
-        if (metadataRow != null && StringUtils.isNotBlank(metadataRow.getType())) {
-            metadataRow.setLanguage("");
-        }
-    }
-
-    public void clearMetadataType(EditionMetadata metadataRow) {
-        if (metadataRow != null && StringUtils.isNotBlank(metadataRow.getLanguage())) {
-            metadataRow.setType("");
         }
     }
 

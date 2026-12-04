@@ -252,10 +252,6 @@ public class PropositionBean implements Serializable {
         return thesaurusId != null && rightsService.isAdminOfThesaurusProject(userSession, thesaurusId);
     }
 
-    public void showPropositionDrawer() {
-        refresh();
-    }
-
     /**
      * Clic du bouton header : recharge liste + compteurs des deux onglets, puis ouvre la boîte.
      */
@@ -293,10 +289,6 @@ public class PropositionBean implements Serializable {
 
     public void showAllPropositions() {
         showAll = true;
-        refresh();
-    }
-
-    public void toggleShowAll() {
         refresh();
     }
 
@@ -369,14 +361,6 @@ public class PropositionBean implements Serializable {
         String path = StringUtils.defaultString(context.getRequestServletPath())
                 + StringUtils.defaultString(context.getRequestPathInfo());
         return path.contains("proposition/review");
-    }
-
-    public void openReviewById(int propositionId) {
-        requestedPropositionId = Integer.toString(propositionId);
-        restoreFromRequest();
-        if (!consultation) {
-            clearConsultation();
-        }
     }
 
     private static PropositionSummary toSummary(PropositionDetail detail) {
@@ -728,57 +712,6 @@ public class PropositionBean implements Serializable {
         }
         reviewFields.add(toReviewField(change, fieldTitle(change), true));
         newReviewValue = "";
-    }
-
-    public void prepareConfirm(String action) {
-        pendingAction = action;
-        confirmMessage = resolveConfirmMessage(action);
-    }
-
-    /** Actions Facelets void (évite navigation JSF sur boolean). */
-    public void askApprove() {
-        prepareConfirm("approuverProposition");
-    }
-
-    public void askRefuse() {
-        prepareConfirm("refuserProposition");
-    }
-
-    public void askDelete() {
-        prepareConfirm("supprimerProposition");
-    }
-
-    public void confirmDecision() {
-        executePendingAction();
-    }
-
-    public void cancelConfirm() {
-        pendingAction = null;
-        confirmMessage = null;
-    }
-
-    public void closeReview() {
-        boolean dedicated = dedicatedReview;
-        clearConsultation();
-        if (dedicated) {
-            redirectToBoard();
-        }
-    }
-
-    public void executePendingAction() {
-        if (StringUtils.isBlank(pendingAction)) {
-            return;
-        }
-        switch (pendingAction) {
-            case "approuverProposition" -> approveSelected();
-            case "refuserProposition" -> refuseSelected();
-            case "supprimerProposition" -> deleteSelected();
-            default -> {
-                // Unknown confirm actions are ignored.
-            }
-        }
-        pendingAction = null;
-        confirmMessage = null;
     }
 
     private String resolveConfirmMessage(String action) {

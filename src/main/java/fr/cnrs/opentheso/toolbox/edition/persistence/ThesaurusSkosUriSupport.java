@@ -35,19 +35,6 @@ public final class ThesaurusSkosUriSupport {
         return StringUtils.defaultString(preferences.getOriginalUri());
     }
 
-    public static String uriForThesaurus(String thesaurusId, String originalUri, Preferences preferences) {
-        if (preferences.isOriginalUriIsArk()) {
-            return preferences.getOriginalUri() + "/" + preferences.getIdNaan() + "/" + thesaurusId;
-        }
-        if (preferences.isOriginalUriIsHandle()) {
-            return SkosUriFragments.HANDLE + thesaurusId;
-        }
-        if (StringUtils.isNotEmpty(originalUri)) {
-            return originalUri + SkosUriFragments.IDT_PATH + thesaurusId;
-        }
-        return originalUri + SkosUriFragments.IDT_PATH + thesaurusId;
-    }
-
     public static String uriFromId(String id, Preferences preferences, String baseUrl) {
         var uriBase = Strings.CS.removeEnd(baseUrl, "/");
         if (preferences.isOriginalUriIsArk()) {
@@ -57,10 +44,6 @@ public final class ThesaurusSkosUriSupport {
             return uriBase + SkosUriFragments.IDT_PATH + id;
         }
         return uriBase + SkosUriFragments.IDT_PATH + id;
-    }
-
-    public static String uriForFacet(String facetId, String thesaurusId, String originalUri) {
-        return originalUri + SkosUriFragments.IDF_PATH + facetId + SkosUriFragments.IDT + thesaurusId;
     }
 
     public static String buildConceptUri(NodeUri nodeUri, String thesaurusId, String conceptId,

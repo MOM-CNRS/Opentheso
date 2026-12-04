@@ -177,13 +177,6 @@ public class ConceptResourceBlockEditorBean implements Serializable {
         imageRows.remove(index);
     }
 
-    public void addGpsRow() {
-        if (!isEditingGps()) {
-            return;
-        }
-        gpsRows.add(new GpsEditRow());
-    }
-
     public void addGpsAtClick() {
         if (!isEditingGps()) {
             return;
@@ -196,13 +189,6 @@ public class ConceptResourceBlockEditorBean implements Serializable {
         gpsRows.add(new GpsEditRow(lat, lng));
         clickLatitude = "";
         clickLongitude = "";
-    }
-
-    public void removeGpsRow(int index) {
-        if (!isEditingGps() || index < 0 || index >= gpsRows.size()) {
-            return;
-        }
-        gpsRows.remove(index);
     }
 
     public void closePolygon() {

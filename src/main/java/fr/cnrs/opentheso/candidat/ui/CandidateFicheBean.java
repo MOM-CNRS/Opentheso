@@ -235,10 +235,6 @@ public class CandidateFicheBean implements Serializable {
         return candidat == null ? 0 : Math.max(0, candidat.getNbrParticipant());
     }
 
-    public void toggleActions() {
-        actionsOpen = !actionsOpen;
-    }
-
     public void toggleAcceptMode() {
         if (!isCanValidate()) {
             return;

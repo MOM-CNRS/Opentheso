@@ -128,19 +128,6 @@ public class CandidatService {
         return idNewCandidat;
     }
 
-    public boolean updateCandidatStatus(String idConcept, String idThesaurus, int statusId) {
-        var candidatStatus = candidatStatusRepository.findAllByIdConceptAndIdThesaurus(idConcept, idThesaurus);
-        if (candidatStatus.isPresent()) {
-            var newStatus = statusRepository.findById(statusId);
-            if (newStatus.isPresent()) {
-                candidatStatus.get().setStatus(newStatus.get());
-                candidatStatusRepository.save(candidatStatus.get());
-                return true;
-            }
-        }
-        return false;
-    }
-
     public String saveNewTerm(Term term, String idConcept, int idUser) throws SQLException {
 
         return termService.addTerm(term, idConcept, idUser);
@@ -148,39 +135,6 @@ public class CandidatService {
 
     public void updateIntitule(String intitule, String idThesaurus, String lang, String idTerm) {
         termService.updateIntitule(intitule, idTerm, idThesaurus, lang);
-    }
-
-    public void updateDetailsCondidat(CandidatDto candidatSelected) {
-
-        //update domaine
-        groupService.deleteAllGroupOfConcept(candidatSelected.getIdConcepte(), candidatSelected.getIdThesaurus());
-        
-        for (NodeIdValue collection : candidatSelected.getCollections()) {
-            groupService.addNewDomaine(collection.getId(), candidatSelected.getIdThesaurus(), candidatSelected.getIdConcepte());
-        }
-
-        // gestion des relations
-        relationService.deleteAllRelationOfConcept(candidatSelected.getIdConcepte(), candidatSelected.getIdThesaurus());
-
-        //update terme générique
-        if (!CollectionUtils.isEmpty(candidatSelected.getTermesGenerique())) {
-            candidatSelected.getTermesGenerique().forEach(nodeBT ->
-                    relationService.addHierarchicalRelation(candidatSelected.getIdConcepte(), candidatSelected.getIdThesaurus(), "BT", nodeBT.getId()));
-        }
-
-        //update terme associés
-        if (!CollectionUtils.isEmpty(candidatSelected.getTermesAssocies())) {
-            candidatSelected.getTermesAssocies().forEach(nodeRT ->
-                    relationService.addHierarchicalRelation(candidatSelected.getIdConcepte(), candidatSelected.getIdThesaurus(), "RT", nodeRT.getId()));
-        }
-
-        // Employé pour
-        nonPreferredTermService.deleteEMByIdTermAndLang(candidatSelected.getIdTerm(), candidatSelected.getIdThesaurus(), candidatSelected.getLang());
-        
-        if(!candidatSelected.getEmployePourList().isEmpty()) {
-            candidatSelected.getEmployePourList().forEach(employe -> termService.addSynonyme(employe, candidatSelected.getIdThesaurus(), candidatSelected.getLang(),
-                    candidatSelected.getIdTerm()));
-        }
     }
 
     public void getCandidatDetails(CandidatDto candidatSelected, String idThesaurus) {
@@ -591,12 +545,6 @@ public class CandidatService {
                 .noteSource(source)
                 .idConcept(idConcept)
                 .build());
-    }
-
-    public void deleteVoteByNoteId(int idNote, String idThesaurus, String idConcept) {
-
-        log.debug("Suppression des votes par note id {}", idNote);
-        candidatVoteRepository.deleteAllByIdThesaurusAndIdConceptAndIdNote(idThesaurus, idConcept, String.valueOf(idNote));
     }
 
     public void deleteAllCandidatsByThesaurus(String idThesaurus) {

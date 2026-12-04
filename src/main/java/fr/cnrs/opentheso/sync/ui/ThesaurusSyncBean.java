@@ -564,10 +564,6 @@ public class ThesaurusSyncBean implements Serializable {
         return isIncomingVisible() && incomingExpanded;
     }
 
-    public void toggleIncomingExpanded() {
-        incomingExpanded = !incomingExpanded;
-    }
-
     public List<SyncIncomingRow> getPagedIncomingRows() {
         return pageOf(incomingRows, incomingPage);
     }
@@ -609,27 +605,12 @@ public class ThesaurusSyncBean implements Serializable {
         return Math.max(0, incomingTotal - shown);
     }
 
-    public String incomingFieldsLabel(SyncIncomingRow row) {
-        if (row == null || row.getChangedFields() == null || row.getChangedFields().isEmpty()) {
-            return localeOrKey("sync.field.unknown");
-        }
-        List<String> labels = new ArrayList<>();
-        for (String key : row.getChangedFields()) {
-            labels.add(fieldLabel(key));
-        }
-        return String.join(", ", labels);
-    }
-
     public boolean isResultVisible() {
         return !getLastResults().isEmpty();
     }
 
     public boolean isResultTableVisible() {
         return isResultVisible() && resultExpanded;
-    }
-
-    public void toggleResultExpanded() {
-        resultExpanded = !resultExpanded;
     }
 
     public List<SyncConceptResult> getPagedLastResults() {

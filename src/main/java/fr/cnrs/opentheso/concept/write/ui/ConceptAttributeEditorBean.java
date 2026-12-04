@@ -85,11 +85,6 @@ public class ConceptAttributeEditorBean implements Serializable {
                 && !hasOutgoingCustomRelations();
     }
 
-    public void prepareEditNotation() {
-        refreshCurrentConceptLabel();
-        notation = currentNotation();
-    }
-
     public boolean isTypeDone() {
         return typeRun.isDone();
     }
@@ -126,24 +121,6 @@ public class ConceptAttributeEditorBean implements Serializable {
         }
         typeRun.setErrorMessage(null);
         selectedConceptType = StringUtils.trimToEmpty(code);
-    }
-
-    public void submitUpdateNotation() {
-        Integer userId = requireUserId();
-        if (userId == null || !isNotationEditAvailable() || !conceptSelectionContext.hasSelection()) {
-            MessageUtils.showErrorMessage(unauthorized());
-            return;
-        }
-        var command = new UpdateNotationCommand(
-                thesaurusContext.resolveThesaurusId(),
-                conceptSelectionContext.getConceptId(),
-                userId,
-                contributorName(),
-                notation
-        );
-        if (handleNotationMutationResult(conceptAttributeMutationService.updateNotation(command))) {
-            notation = StringUtils.trimToEmpty(notation);
-        }
     }
 
     public void submitUpdateConceptType() {
@@ -190,14 +167,6 @@ public class ConceptAttributeEditorBean implements Serializable {
         typeRun.reset();
         applyConceptTypeToBranch = false;
         appliedToBranch = false;
-    }
-
-    public String formatConceptTypeOption(ConceptWriteConceptType type) {
-        if (type == null) {
-            return "";
-        }
-        String reciprocal = type.reciprocal() ? " (R)" : "";
-        return formatConceptTypeLabel(type) + " (" + type.code() + reciprocal + ")";
     }
 
     public String formatConceptTypeLabel(ConceptWriteConceptType type) {

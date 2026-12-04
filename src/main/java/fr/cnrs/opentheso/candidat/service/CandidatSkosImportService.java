@@ -30,18 +30,6 @@ public class CandidatSkosImportService {
         );
     }
 
-    public void importCandidatesForThesaurus(
-            SKOSXmlDocument document,
-            String thesaurusId,
-            int userId,
-            String sourceLang,
-            ProgressCallback progressCallback
-    ) throws IOException {
-        var preferences = thesaurusPreferencesProvider.findPreferences(thesaurusId)
-                .orElseThrow(() -> new IOException("Préférences du thésaurus introuvables"));
-        importCandidates(document, thesaurusId, userId, -1, sourceLang, preferences, progressCallback);
-    }
-
     public void importCandidates(
             SKOSXmlDocument document,
             String thesaurusId,

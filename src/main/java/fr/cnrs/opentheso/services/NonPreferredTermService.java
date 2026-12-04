@@ -91,22 +91,6 @@ public class NonPreferredTermService {
     }
 
 
-    public boolean updateStatusNonPreferredTerm(String idTerm, String value, String idLang, String idTheso, boolean isHidden, int idUser) {
-        log.debug("Début du mise à jour du status du synonyme " + idTerm);
-        var nonPreferredTerm = nonPreferredTermRepository.findByIdTermAndLexicalValueAndLangAndIdThesaurus(idTerm, value, idLang, idTheso);
-
-        if (nonPreferredTerm.isPresent()) {
-            log.debug("Mise à jour du status synonyme");
-            nonPreferredTerm.get().setHiden(isHidden);
-            nonPreferredTerm.get().setModified(new Date());
-            nonPreferredTermRepository.save(nonPreferredTerm.get());
-
-            saveTrace(idTerm, value, idTheso, idLang, idUser, isHidden, "update");
-            return true;
-        }
-        return false;
-    }
-
     private void saveTrace(String idTerm, String lexicalValue, String idThesaurus, String idLang, int idUser, boolean isHidden, String action) {
         log.debug("Enregistrement du trace de l'action du mise à jour");
         String normalized = ConceptChangeLog.normalizeActionPublic(action);
@@ -132,20 +116,6 @@ public class NonPreferredTermService {
             log.error("Error while getting NonPreferredTerm of Term: " + idConcept, e);
             return new ArrayList<>();
         }
-    }
-
-    @Transactional
-    public void deleteEMByIdTermAndLangAndLexical(String idTerm, String idThesaurus, String idLang, String lexicalValue) {
-
-        log.debug("Suppression du terme id {} (langue : {} et thésaurus id {} et lexicalValue {})", idTerm, idLang, idThesaurus, lexicalValue);
-        nonPreferredTermRepository.deleteByIdThesaurusAndIdTermAndLangAndLexicalValue(idThesaurus, idTerm, idLang, lexicalValue);
-    }
-
-    @Transactional
-    public void deleteEMByIdTermAndLang(String idTerm, String idThesaurus, String idLang) {
-
-        log.debug("Suppression du terme id {} (langue : {} et thésaurus id {})", idTerm, idLang, idThesaurus);
-        nonPreferredTermRepository.deleteByIdThesaurusAndIdTermAndLang(idThesaurus, idTerm, idLang);
     }
 
     private void journal(ConceptChangeLog.Change change) {

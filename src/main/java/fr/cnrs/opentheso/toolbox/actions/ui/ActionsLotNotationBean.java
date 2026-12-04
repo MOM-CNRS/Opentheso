@@ -91,10 +91,6 @@ public class ActionsLotNotationBean implements Serializable {
                 ActionsLotMessages.NO_VALID_LINE);
     }
 
-    public void downloadImportTemplate() {
-        writeDownload("modele-notations.csv", notationService.templateBytes());
-    }
-
     private boolean guardAccess() {
         return ActionsLotUiSupport.guardAccess(toolboxAccessPolicy, userSession, thesaurusContext);
     }

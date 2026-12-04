@@ -393,11 +393,6 @@ public class MyProjectsBean implements Serializable {
         return selectedProjectId == null;
     }
 
-    public String projectDotColor(int projectId) {
-        String[] palette = {"#1f7a5c", "#2f5fd0", "#9a3b2e", "#5b4bb8", "#b45309", "#0f766e"};
-        return palette[Math.floorMod(projectId, palette.length)];
-    }
-
     public void prepareCreateDialog() {
         newProjectName = null;
     }

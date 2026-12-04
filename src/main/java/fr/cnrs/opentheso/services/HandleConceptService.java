@@ -36,29 +36,6 @@ public class HandleConceptService {
         return true;
     }
 
-    public boolean generateIdHandle(String idConcept, String idThesaurus) {
-
-        var preference = preferenceService.getThesaurusPreferences(idThesaurus);
-        if (preference == null || !preference.isUseArkLocal()) {
-            return false;
-        }
-
-        if (preference.isUseHandleWithCertificat()) {
-            var privateUri = "?idc=" + idConcept + "&idt=" + idThesaurus;
-            var idHandle = handleHelper.addIdHandle(privateUri, preference);
-            if (idHandle == null) {
-                log.error("Erreur pendant l'ajout du l'id Handle : " + handleService.getMessage());
-                return false;
-            }
-            return updateHandleIdOfConcept(idConcept, idThesaurus, idHandle);
-        } else {
-            handleService.applyNodePreference(preference);
-            handleService.connectHandle();
-
-            return creationHandle(idConcept, idThesaurus, preference);
-        }
-    }
-
     private boolean creationHandle(String idConcept, String idThesaurus, Preferences preference) {
 
         var privateUri = preference.getCheminSite() + "?idc=" + idConcept + "&idt=" + idThesaurus;
@@ -74,44 +51,6 @@ public class HandleConceptService {
         }
         idHandle = handleService.getPrefix() + "/" + idHandle;
         return updateHandleIdOfConcept(idConcept, idThesaurus, idHandle);
-    }
-
-    public boolean generateHandleId(List<String> idConcepts, String idThesaurus) {
-
-        var preference = preferenceService.getThesaurusPreferences(idThesaurus);
-        if (preference == null || !preference.isUseArkLocal()) {
-            return false;
-        }
-
-        String privateUri;
-
-        if (preference.isUseHandleWithCertificat()) {
-            // cas de chez Huma-Num
-            for (String idConcept : idConcepts) {
-                privateUri = "?idc=" + idConcept + "&idt=" + idThesaurus;
-                var idHandle = handleHelper.addIdHandle(privateUri, preference);
-                if (idHandle == null) {
-                    log.error("Erreur pendant l'ajout du handle : " + handleService.getMessage());
-                    return false;
-                }
-                if (!updateHandleIdOfConcept(idConcept, idThesaurus, idHandle)) {
-                    return false;
-                }
-            }
-            return true;
-        } else {
-            // cas de Handle Standard
-            //  HandleService hs = HandleService.getInstance();
-            handleService.applyNodePreference(preference);
-            if(!handleService.connectHandle()){
-                return false;
-            }
-
-            for (String idConcept : idConcepts) {
-                if (creationHandle(idConcept, idThesaurus, preference)) return false;
-            }
-            return true;
-        }
     }
 
     public void deleteIdHandle(String idConcept, String idHandle, String idThesaurus) {

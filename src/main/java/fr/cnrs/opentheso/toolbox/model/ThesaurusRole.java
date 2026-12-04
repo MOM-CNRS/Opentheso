@@ -23,18 +23,4 @@ public enum ThesaurusRole {
     public boolean isMaster() {
         return this == MASTER;
     }
-
-    public static ThesaurusRole fromMasterFlag(boolean master) {
-        return master ? MASTER : SLAVE;
-    }
-
-    public static ThesaurusRole fromSkosValue(String value) {
-        if (value == null) {
-            return SLAVE;
-        }
-        if ("master".equalsIgnoreCase(value.trim())) {
-            return MASTER;
-        }
-        return SLAVE;
-    }
 }

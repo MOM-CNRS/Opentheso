@@ -18,15 +18,5 @@ public enum ResourceType {
     public String getRdfName() {
         return rdfName;
     }
-
-    public static ResourceType fromRdfName(String name) {
-        if (name == null) return null;
-        for (ResourceType type : values()) {
-            if (type.rdfName.equalsIgnoreCase(name.trim())) {
-                return type;
-            }
-        }
-        return null;
-    }
 }
 

@@ -113,18 +113,6 @@ public class GroupService {
                 .build();
     }
 
-    public void saveUserGroupThesaurus(UserGroupThesaurus userGroupThesaurus) {
-
-        log.debug("Enregistrement du nouveau user group Thesaurus");
-        userGroupThesaurusRepository.save(userGroupThesaurus);
-    }
-
-    public void deleteRelationConceptGroupConcept(String idGroup, String idConcept, String idThesaurus) {
-
-        log.debug("Suppression de la relation entre le concept id {} et le group id {}", idConcept, idGroup);
-        conceptGroupConceptRepository.deleteByIdGroupAndIdConceptAndIdThesaurus(idGroup, idConcept, idThesaurus);
-    }
-
     public boolean removeAllConceptsFromThisGroup(String idGroup, String idThesaurus) {
 
         log.debug("Suppression du lien entre le group {} et les conceptes rattachés à ce dernier", idGroup);
@@ -169,28 +157,6 @@ public class GroupService {
 
         log.debug("Changement de la visibilité du group {} en {}", idGroup, isPrivate);
         conceptGroupRepository.updateVisibility(idGroup, idThesaurus, isPrivate);
-    }
-
-    public List<NodeIdValue> searchGroup(String idThesaurus, String idLang, String text) {
-
-        log.debug("Recherche la liste des groups pour l'autocomplétion avec la valeur {} dans le thésaurus {} (langue : {})",
-                text, idThesaurus, idLang);
-
-        text = fr.cnrs.opentheso.utils.StringUtils.convertString(text);
-        var results = conceptGroupLabelRepository.searchGroups(idThesaurus, idLang, text);
-        if (CollectionUtils.isEmpty(results)) {
-            log.debug("Aucun group trouvé avec la valeur {} dans le thésaurus {} (langue : {})", text, idThesaurus, idLang);
-            return List.of();
-        }
-
-        log.debug("{} groups trouvés pour l'autocomplétion avec la valeur {} dans le thésaurus {} (langue : {})",
-                results.size(), text, idThesaurus, idLang);
-        return results.stream()
-                .map(element -> NodeIdValue.builder()
-                        .id((String) element[0])
-                        .value((String) element[1])
-                        .build())
-                .toList();
     }
 
     public List<NodeAutoCompletion> getAutoCompletionGroup(String idThesaurus, String idLang, String text) {
@@ -434,42 +400,6 @@ public class GroupService {
         return groups.stream().map(ConceptGroup::getIdGroup).toList();
     }
 
-    public boolean deleteGroupTraduction(String idGroup, String idThesaurus, String idLang) {
-
-        log.debug("Suppression de la traduction du group id {}", idGroup);
-        var conceptGroupLabel = conceptGroupLabelRepository.findAllByIdThesaurusAndIdGroupAndLang(idThesaurus, idGroup, idLang);
-        if (conceptGroupLabel.isEmpty()) {
-            log.error("Aucun concept group n'est trouvé avec l'id Group {}", idGroup);
-            return false;
-        }
-
-        conceptGroupLabelRepository.deleteAllByIdGroupAndIdThesaurusAndLang(idGroup, idThesaurus, idLang);
-        log.debug("Fin de la suppression de la traduction du group id {}", idGroup);
-        return true;
-    }
-
-    @Transactional
-    public boolean renameGroup(String label, String idLang, String idGroup, String idThesaurus, int idUser) {
-
-        log.debug("Mise à jour du nom du group id {}", idGroup);
-        var conceptGroupLabel = conceptGroupLabelRepository.findAllByIdThesaurusAndIdGroupAndLang(idThesaurus, idGroup, idLang);
-        if (conceptGroupLabel.isEmpty()) {
-            log.error("Aucun concept group n'est trouvé avec l'id Group {}", idGroup);
-            return false;
-        }
-
-        log.debug("Mise à jour du nom du group dans la base de données");
-        conceptGroupLabel.get(0).setLexicalValue(fr.cnrs.opentheso.utils.StringUtils.convertString(label));
-        conceptGroupLabel.get(0).setModified(new Date());
-        conceptGroupLabelRepository.save(conceptGroupLabel.get(0));
-
-        addGroupTraductionHistoriqueRollBack(idGroup, idThesaurus, idLang, label, idUser);
-        updateModifiedDate(idGroup, idThesaurus);
-
-        log.debug("Fin de la mise à jour du nom du group id {}", idGroup);
-        return true;
-    }
-
     public void updateModifiedDate(String idGroup, String idThesaurus) {
 
         log.debug("Mise à jour de la date de modification du group id {}", idGroup);
@@ -602,57 +532,6 @@ public class GroupService {
                         .title(element.getLexicalValue())
                         .build()
                 ).toList();
-    }
-
-    @Transactional
-    public boolean addIdArkGroup(String idThesaurus, String idGroup, String labelGroup) {
-
-        log.debug("Génération de l'id Ark pour le group");
-
-        var preferenceThesaurus = preferenceService.getThesaurusPreferences(idThesaurus);
-        if (preferenceThesaurus == null) {
-            log.error("Aucune préférence n'est trouvé pour le thésaurus {}", idThesaurus);
-            return false;
-        }
-
-        if (preferenceThesaurus.isUseArkLocal()) {
-            log.debug("L'indicateur 'useArkLocal' pour le group {} est activé", idGroup);
-            generateArkIdLocal(idThesaurus, idGroup);
-            return true;
-        }
-
-        ArkHelper2 arkHelper2 = new ArkHelper2(preferenceThesaurus);
-        if (!arkHelper2.login()) {
-            log.debug("Erreur de connexion au serveur Ark !");
-            return false;
-        }
-
-        if (preferenceThesaurus.isUseArk()) {
-
-            var privateUri = "?idg=" + idGroup.toLowerCase() + "&idt=" + idThesaurus;
-            var nodeMetaData = NodeMetaData.builder()
-                    .title(labelGroup)
-                    .creator("")
-                    .dcElementsList(new ArrayList<>())
-                    .build();
-
-            if (!arkHelper2.addArk(privateUri, nodeMetaData)) {
-                throw new RuntimeException("Erreur lors de l'ajout d'un ark du group " + idGroup);
-            }
-
-            if (!updateArkIdOfGroup(idGroup, idThesaurus, arkHelper2.getIdArk())) {
-                throw new RuntimeException("Erreur lors la mise à jour du l'id Ark du group " + idGroup);
-            }
-
-            if (preferenceThesaurus.isGenerateHandle()) {
-                if (!updateHandleIdOfGroup(idGroup, idThesaurus, arkHelper2.getIdHandle())) {
-                    throw new RuntimeException("Erreur lors la mise à jour du handle du group " + idGroup);
-                }
-            }
-        }
-
-        updateModifiedDate(idGroup, idThesaurus);
-        return true;
     }
 
     public NodeUri getThisGroupIds(String idGroup, String idThesaurus) {
@@ -850,20 +729,6 @@ public class GroupService {
         return CollectionUtils.isNotEmpty(groups);
     }
 
-    public void deleteConceptGroupRollBack(String idGroup, String idThesaurus) {
-
-        log.debug("Suppression du groupe id {} et ses traductions !", idGroup);
-
-        log.debug("Suppression de toutes les traductions du groupe id {}", idGroup);
-        conceptGroupLabelRepository.deleteByIdThesaurusAndIdGroup(idThesaurus, idGroup);
-
-        log.debug("Suppression du groupe id {}", idGroup);
-        conceptGroupRepository.deleteByIdThesaurusAndIdGroup(idThesaurus, idGroup);
-
-        log.debug("Suppression de toutes les relations avec le groupe id {}", idGroup);
-        relationGroupService.deleteRelationGroup(idThesaurus, idGroup);
-    }
-
     public String getIdThesaurusFromArkId(String arkId) {
 
         log.debug("Recherche de l'idThesaurus pour l'arkId : {}", arkId);
@@ -890,15 +755,6 @@ public class GroupService {
                     .idDoi(row[3] != null ? (String) row[3] : "")
                     .build()
         ).toList();
-    }
-
-    public void cleanGroup() {
-
-        log.debug("Nettoyage des valeurs des notations");
-        conceptGroupRepository.cleanNotation();
-
-        log.debug("Nettoyage des valeurs des idTypeCode");
-        conceptGroupRepository.cleanIdTypeCode();
     }
 
     public void deleteAllGroupsByThesaurus(String idThesaurus) {
@@ -943,16 +799,6 @@ public class GroupService {
             nodeIdValues.add(nodeIdValue);
         }
         return nodeIdValues;
-    }
-
-    public void addNewDomaine(String idGroup, String idThesaurus, String idConcept) {
-
-        log.debug("Création d'un nouveau group");
-        conceptGroupConceptRepository.save(ConceptGroupConcept.builder()
-                .idGroup(idGroup)
-                .idConcept(idConcept)
-                .idThesaurus(idThesaurus)
-                .build());
     }
 
     public List<ConceptGroupLabel> findAllByIdThesaurusAndLang(String idThesaurus, String idLang) {

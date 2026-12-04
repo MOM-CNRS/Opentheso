@@ -286,55 +286,6 @@ public class PropositionSubmitBean implements Serializable {
                 .toList();
     }
 
-    public void prepareRenamePreferredLabel() {
-        renameDraftLabel = isPreferredLabelChanged() ? proposedPreferredLabel : currentPreferredLabel;
-    }
-
-    public void confirmRenamePreferredLabel() {
-        if (StringUtils.isBlank(renameDraftLabel)) {
-            proposedPreferredLabel = currentPreferredLabel;
-            MessageUtils.showErrorMessage("Le libellé ne peut pas être vide");
-            return;
-        }
-        proposedPreferredLabel = renameDraftLabel.trim();
-        hideDialog("propRenameLabel");
-    }
-
-    public void prepareAddSynonym() {
-        newSynonymValue = "";
-        newSynonymHidden = false;
-        if (StringUtils.isBlank(newSynonymLang) && !availableLanguages.isEmpty()) {
-            newSynonymLang = availableLanguages.get(0).code();
-        }
-    }
-
-    public void prepareAddTranslation() {
-        newTranslationValue = "";
-        List<ConceptWriteLanguage> free = getLanguagesWithoutTranslation();
-        newTranslationLang = free.isEmpty() ? null : free.get(0).code();
-    }
-
-    public void prepareAddNote() {
-        newNoteTypeCode = "note";
-        newNoteValue = "";
-        if (conceptSelectionContext.hasSelection()) {
-            newNoteLang = conceptSelectionContext.getSummary().lang();
-        } else if (availableLanguages.isEmpty()) {
-            newNoteLang = null;
-        } else {
-            newNoteLang = availableLanguages.get(0).code();
-        }
-    }
-
-    public void prepareEditNote(PropositionNoteOption option) {
-        noteBeingEdited = option;
-    }
-
-    public void confirmEditNote() {
-        noteBeingEdited = null;
-        hideDialog("propEditNote");
-    }
-
     public void clearNote(PropositionNoteOption option) {
         if (option == null) {
             return;

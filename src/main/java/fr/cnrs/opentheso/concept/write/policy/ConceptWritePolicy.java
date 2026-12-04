@@ -44,10 +44,6 @@ public class ConceptWritePolicy {
         return rightsService.can(userSession, Permission.MUTATE_CONCEPT_STRUCTURE, currentThesaurusTarget());
     }
 
-    public boolean canMutateCustomRelations(UserSession userSession, boolean deprecated) {
-        return canMutateHierarchicalRelations(userSession, deprecated);
-    }
-
     public boolean canMutateMedia(UserSession userSession, boolean deprecated) {
         return canMutateLexicalContent(userSession, deprecated);
     }

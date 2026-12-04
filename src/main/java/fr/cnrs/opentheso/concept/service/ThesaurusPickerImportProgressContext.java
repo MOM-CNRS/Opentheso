@@ -20,20 +20,6 @@ public final class ThesaurusPickerImportProgressContext {
     private ThesaurusPickerImportProgressContext() {
     }
 
-    public static void runWith(Sink sink, Runnable work) {
-        Sink previous = HOLDER.get();
-        HOLDER.set(sink);
-        try {
-            work.run();
-        } finally {
-            if (previous != null) {
-                HOLDER.set(previous);
-            } else {
-                HOLDER.remove();
-            }
-        }
-    }
-
     public static <T> T callWith(Sink sink, Callable<T> work) throws Exception {
         return callWith(sink, null, work);
     }

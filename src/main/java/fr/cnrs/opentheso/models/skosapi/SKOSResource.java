@@ -929,8 +929,4 @@ public class SKOSResource {
         return sKOSReplaces;
     }
 
-    public void setsKOSReplaces(ArrayList<SKOSReplaces> sKOSReplaces) {
-        this.sKOSReplaces = sKOSReplaces;
-    }
-
 }

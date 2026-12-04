@@ -137,10 +137,6 @@ public class ActionsLotArkBean implements Serializable {
         }
     }
 
-    public void downloadImportTemplate() {
-        writeDownload("modele-identifiants-ark.csv", arkService.templateBytes());
-    }
-
     public void generateFromConceptId() {
         if (!guardAccess()) {
             return;

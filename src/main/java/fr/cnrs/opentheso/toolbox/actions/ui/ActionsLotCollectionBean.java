@@ -90,10 +90,6 @@ public class ActionsLotCollectionBean implements Serializable {
                 ActionsLotMessages.NO_VALID_LINE);
     }
 
-    public void downloadImportTemplate() {
-        writeDownload("modele-collections.csv", collectionService.templateBytes());
-    }
-
     private boolean guardAccess() {
         return ActionsLotUiSupport.guardAccess(toolboxAccessPolicy, userSession, thesaurusContext);
     }

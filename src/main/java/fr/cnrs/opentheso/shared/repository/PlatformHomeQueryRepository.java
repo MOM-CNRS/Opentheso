@@ -31,29 +31,6 @@ public class PlatformHomeQueryRepository {
         return Optional.of(rows.get(0));
     }
 
-    @Transactional
-    public boolean upsertHomePageHtml(String lang, String html) {
-        int updated = entityManager.createNativeQuery("""
-                        UPDATE homepage
-                        SET htmlcode = :html
-                        WHERE lang = :lang
-                        """)
-                .setParameter("html", html)
-                .setParameter("lang", lang)
-                .executeUpdate();
-        if (updated > 0) {
-            return true;
-        }
-        int inserted = entityManager.createNativeQuery("""
-                        INSERT INTO homepage (lang, htmlcode)
-                        VALUES (:lang, :html)
-                        """)
-                .setParameter("lang", lang)
-                .setParameter("html", html)
-                .executeUpdate();
-        return inserted > 0;
-    }
-
     @SuppressWarnings("unchecked")
     public Optional<String> findGoogleAnalyticsCode() {
         List<String> rows = entityManager.createNativeQuery("""
@@ -66,24 +43,5 @@ public class PlatformHomeQueryRepository {
             return Optional.empty();
         }
         return Optional.of(rows.get(0));
-    }
-
-    @Transactional
-    public void saveGoogleAnalyticsCode(String code) {
-        int updated = entityManager.createNativeQuery("""
-                        UPDATE info
-                        SET googleanalytics = :code
-                        """)
-                .setParameter("code", code)
-                .executeUpdate();
-        if (updated > 0) {
-            return;
-        }
-        entityManager.createNativeQuery("""
-                        INSERT INTO info (version_opentheso, version_bdd, googleanalytics)
-                        VALUES ('0.0.0', 'xyz', :code)
-                        """)
-                .setParameter("code", code)
-                .executeUpdate();
     }
 }

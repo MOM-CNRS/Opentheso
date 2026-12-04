@@ -205,10 +205,6 @@ public record ConceptDetail(
         return hasMediaData();
     }
 
-    public boolean hasCustomRelations() {
-        return !customRelations.isEmpty();
-    }
-
     public List<ConceptCustomRelationItem> outgoingCustomRelations() {
         if (customRelations == null || customRelations.isEmpty()) {
             return Collections.emptyList();
@@ -246,9 +242,5 @@ public record ConceptDetail(
 
     public boolean getHasReciprocalCustomRelations() {
         return hasReciprocalCustomRelations();
-    }
-
-    public boolean hasCorpusLinks() {
-        return !corpusLinks.isEmpty();
     }
 }

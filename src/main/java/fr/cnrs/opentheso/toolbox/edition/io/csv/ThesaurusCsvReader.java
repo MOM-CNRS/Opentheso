@@ -316,37 +316,6 @@ public class ThesaurusCsvReader {
         }
         return false;
     }         
-    
-    /**
-     * permet de lire un fichier CSV complet pour importer les alignements
-     *
-     * @param in
-     * @return
-     */
-    public boolean readFileCsvForGetIdFromPrefLabel(Reader in) {
-        try {
-            CSVFormat cSVFormat = CSVFormat.DEFAULT.builder().setHeader()
-                    .setIgnoreEmptyLines(true).setIgnoreHeaderCase(true).setTrim(true).build();
-
-            CSVParser cSVParser = cSVFormat.parse(in);
-            String value;
-            nodeCompareThesos = new ArrayList<>();
-            for (CSVRecord csvRecord : cSVParser) {
-                NodeCompareTheso nodeCompareTheso = new NodeCompareTheso();
-                // setId, si l'identifiant n'est pas renseigné, on récupère un NULL 
-                value = optionalColumn(csvRecord, "skos:prefLabel@" + idLang);
-                if (value == null) {
-                    continue;
-                }
-                nodeCompareTheso.setOriginalPrefLabel(value);
-                nodeCompareThesos.add(nodeCompareTheso);
-            }
-            return true;
-        } catch (IOException ex) {
-            java.util.logging.Logger.getLogger(ThesaurusCsvReader.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return false;
-    }
 
     public boolean readFileConceptId(Reader in) {
         try {

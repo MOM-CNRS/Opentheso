@@ -342,20 +342,6 @@ public class ConceptIdentifierEditorBean implements Serializable {
         return true;
     }
 
-    public void submitGenerateArkForConceptsWithoutArk() {
-        String resolvedThesaurusId = thesaurusContext.resolveThesaurusId();
-        if (!isArkBatchGenerationAvailable() || StringUtils.isBlank(resolvedThesaurusId)) {
-            MessageUtils.showErrorMessage(unauthorized());
-            return;
-        }
-        List<String> conceptIds = conceptRepository.findAllIdConceptsWithoutArk(resolvedThesaurusId);
-        if (CollectionUtils.isEmpty(conceptIds)) {
-            MessageUtils.showInformationMessage(msg("concept.arkNoneFlash", "Aucun concept sans ARK"));
-            return;
-        }
-        submitGenerateArkForConcepts(conceptIds, true);
-    }
-
     public boolean submitGenerateAllArk() {
         arkRun.setErrorMessage(null);
         if (!isArkBatchGenerationAvailable()) {

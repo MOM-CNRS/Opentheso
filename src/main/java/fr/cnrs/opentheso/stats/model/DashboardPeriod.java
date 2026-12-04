@@ -38,19 +38,4 @@ public enum DashboardPeriod {
         }
         return LAST_30_DAYS;
     }
-
-    public static DashboardPeriod fromParam(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return LAST_30_DAYS;
-        }
-        try {
-            return fromDays(Integer.parseInt(raw.trim()));
-        } catch (NumberFormatException ignored) {
-            try {
-                return DashboardPeriod.valueOf(raw.trim().toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException ignoredToo) {
-                return LAST_30_DAYS;
-            }
-        }
-    }
 }

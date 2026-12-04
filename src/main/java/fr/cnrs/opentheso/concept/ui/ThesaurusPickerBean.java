@@ -529,28 +529,8 @@ public class ThesaurusPickerBean implements Serializable {
         return StringUtils.isNotBlank(display) ? StringUtils.capitalize(display) : code.toUpperCase(Locale.ROOT);
     }
 
-    /** Libellé du filtre : 🇫🇷 Français */
-    public String languageOptionLabel(String lang) {
-        String code = normalizeLangCode(lang);
-        if (code.isEmpty()) {
-            return "";
-        }
-        return languageFlag(code) + " " + languageLabel(code);
-    }
-
     /** Langues tenues sur une seule ligne avant le bouton +N. */
     private static final int LANG_ONE_LINE = 3;
-
-    /** Premières langues affichées en chips (le reste passe dans +N). */
-    public List<String> visibleLanguages(List<String> languages) {
-        if (languages == null || languages.isEmpty()) {
-            return List.of();
-        }
-        if (languages.size() <= LANG_ONE_LINE + 1) {
-            return languages;
-        }
-        return languages.subList(0, LANG_ONE_LINE);
-    }
 
     /** Langue masquée tant que le +N n'a pas été déplié. */
     public boolean isCollapsedLanguage(List<String> languages, int index) {
@@ -600,11 +580,6 @@ public class ThesaurusPickerBean implements Serializable {
         }
     }
 
-    public void clearQuery() {
-        query = "";
-        invalidateFilterCache();
-    }
-
     public void toggleSort(String column) {
         if (Strings.CS.equals(sortColumn, column)) {
             sortAscending = !sortAscending;
@@ -618,42 +593,6 @@ public class ThesaurusPickerBean implements Serializable {
 
     public boolean isSortedBy(String column) {
         return Strings.CS.equals(sortColumn, column);
-    }
-
-    public void toggleColumnsMenu() {
-        columnsMenuOpen = !columnsMenuOpen;
-    }
-
-    public void closeColumnsMenu() {
-        columnsMenuOpen = false;
-    }
-
-    public void toggleColumn(String key) {
-        if ("name".equals(key)) {
-            return;
-        }
-        for (ColumnCfg cfg : columnCfg) {
-            if (Strings.CS.equals(cfg.getKey(), key)) {
-                cfg.setOn(!cfg.isOn());
-                return;
-            }
-        }
-    }
-
-    public void moveColumnUp(String key) {
-        moveColumn(key, -1);
-    }
-
-    public void moveColumnDown(String key) {
-        moveColumn(key, 1);
-    }
-
-    public void resetColumns() {
-        columnCfg = defaultColumnCfg();
-        if (!isLoggedIn()) {
-            applyGuestColumnDefaults();
-        }
-        invalidateFilterCache();
     }
 
     private void applyGuestColumnDefaults() {
@@ -688,13 +627,6 @@ public class ThesaurusPickerBean implements Serializable {
         listFlashToken = Long.toString(System.currentTimeMillis());
         listFlashError = error;
         listFlashReport = report;
-    }
-
-    public void clearListFlash() {
-        listFlashMessage = null;
-        listFlashToken = null;
-        listFlashError = false;
-        listFlashReport = false;
     }
 
     public void openThesaurus() throws IOException {
@@ -844,14 +776,6 @@ public class ThesaurusPickerBean implements Serializable {
         editLanguageTitleRows = List.of();
         editPrivateThesaurus = false;
         editError = null;
-    }
-
-    public void chooseEditPublicVisibility() {
-        editPrivateThesaurus = false;
-    }
-
-    public void chooseEditPrivateVisibility() {
-        editPrivateThesaurus = true;
     }
 
     public void generateEditArk() {
@@ -1034,28 +958,6 @@ public class ThesaurusPickerBean implements Serializable {
         }
     }
 
-    public void chooseMasterRole() {
-        if (createEditor == null) {
-            createEditor = NewThesaurusEditor.empty();
-        }
-        createEditor.setMaster(true);
-    }
-
-    public void chooseCopyRole() {
-        if (createEditor == null) {
-            createEditor = NewThesaurusEditor.empty();
-        }
-        createEditor.setMaster(false);
-    }
-
-    public void choosePublicVisibility() {
-        createEditor.setPrivateThesaurus(false);
-    }
-
-    public void choosePrivateVisibility() {
-        createEditor.setPrivateThesaurus(true);
-    }
-
     public String getCreateVisibility() {
         return createEditor != null && createEditor.isPrivateThesaurus() ? "private" : "public";
     }
@@ -1065,24 +967,6 @@ public class ThesaurusPickerBean implements Serializable {
             createEditor = NewThesaurusEditor.empty();
         }
         createEditor.setPrivateThesaurus(Strings.CI.equals(visibility, "private"));
-    }
-
-    public void selectCreateLanguage() {
-        if (createEditor == null) {
-            createEditor = NewThesaurusEditor.empty();
-        }
-        FacesContext faces = FacesContext.getCurrentInstance();
-        String code = faces != null
-                ? faces.getExternalContext().getRequestParameterMap().get("createLangCode")
-                : null;
-        createEditor.setSelectedLanguage(StringUtils.defaultString(code));
-    }
-
-    public void selectCreateLanguage(String code) {
-        if (createEditor == null) {
-            createEditor = NewThesaurusEditor.empty();
-        }
-        createEditor.setSelectedLanguage(StringUtils.defaultString(code));
     }
 
     public List<LanguageOption> getCreatePossibleChoices() {
@@ -1177,19 +1061,6 @@ public class ThesaurusPickerBean implements Serializable {
         return editLanguages.stream()
                 .filter(language -> !Strings.CI.equals(language.code(), editLanguage))
                 .toList();
-    }
-
-    public void selectEditLanguage() {
-        String code = requestParam("editLangCode");
-        if (StringUtils.isBlank(code)) {
-            return;
-        }
-        String previous = editLanguage;
-        editLanguage = code.trim();
-        if (StringUtils.isNotBlank(previous) && !previous.equalsIgnoreCase(editLanguage)) {
-            includeEditPossible(previous);
-        }
-        editPossibleLanguages.removeIf(lang -> lang.equalsIgnoreCase(editLanguage));
     }
 
     public boolean isEditLanguageSelected(String code) {
@@ -1385,13 +1256,6 @@ public class ThesaurusPickerBean implements Serializable {
 
     public String getCreateSelectedLanguageLabel() {
         return languageLabel(createEditor != null ? createEditor.getSelectedLanguage() : null);
-    }
-
-    public String languageOptionForCreate(LanguageOption lang) {
-        if (lang == null) {
-            return "";
-        }
-        return languageOptionLabel(lang.code());
     }
 
     private void moveColumn(String key, int delta) {

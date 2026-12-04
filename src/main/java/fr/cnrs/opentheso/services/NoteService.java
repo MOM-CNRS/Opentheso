@@ -295,14 +295,6 @@ public class NoteService {
                 .build();
     }
 
-    public void deleteThisNote(int idNote, String identifier, String idLang, String idThesaurus, String noteTypeCode,
-                                  String oldNote, int idUser) {
-
-        log.debug("Suppression de la note id {}", idNote);
-        noteRepository.deleteByIdAndIdThesaurus(idNote, idThesaurus);
-        addConceptNoteHistorique(identifier, idLang, idThesaurus, oldNote, noteTypeCode, "delete", idUser);
-    }
-
     public int getNbrNoteSansGroup(String idThesaurus, String idLang) {
 
         log.debug("Recherche du nombre de notes pour les concepts qui n'ont pas de collection dans le thésaurus id {}", idThesaurus);

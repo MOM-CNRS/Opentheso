@@ -209,51 +209,12 @@ public class FacetService {
         }).toList();
     }
 
-    public boolean updateFacetTraduction(String idFacet, String idThesaurus, String idLang, String lexicalValue) {
-
-        log.debug("Mise à jour de la valeur de la facette avec id {}", idFacet);
-        var facet = nodeLabelRepository.findByIdFacetAndIdThesaurusAndLang(idFacet, idThesaurus, idLang);
-        if (facet.isEmpty()) {
-            log.error("Aucune facette n'est trouvée avec l'id {}", idFacet);
-            return false;
-        }
-
-        lexicalValue = fr.cnrs.opentheso.utils.StringUtils.convertString(lexicalValue);
-        facet.get().setLexicalValue(lexicalValue);
-        nodeLabelRepository.save(facet.get());
-        log.debug("Mise à jour terminée de la facet id {}", idFacet);
-        return true;
-    }
-
-    public void updateFacetParent(String idConceptParent, String idFacet, String idThesaurus) {
-        log.debug("Mise à jour du concept parent pour la facet id {}", idFacet);
-        thesaurusArrayRepository.updateConceptParent(idConceptParent, idThesaurus, idFacet);
-    }
-
     public void deleteFacet(String idFacet, String idThesaurus) {
 
         log.debug("Suppression de la facet id {} avec ses relations", idFacet);
         thesaurusArrayRepository.deleteAllByIdThesaurusAndIdFacet(idThesaurus, idFacet);
         conceptFacetRepository.deleteAllByIdThesaurusAndIdFacet(idThesaurus, idFacet);
         nodeLabelRepository.deleteAllByIdThesaurusAndIdFacet(idThesaurus, idFacet);
-    }
-
-    public void deleteTraductionFacet(String idFacet, String idThesaurus, String idLang) {
-
-        log.debug("Suppression de la traduction en langue {} de la facette avec id {}", idLang, idFacet);
-        nodeLabelRepository.deleteAllByIdThesaurusAndIdFacetAndLang(idThesaurus, idFacet, idLang);
-    }
-
-    public void deleteConceptFromFacet(String idFacet, String idConcept, String idThesaurus) {
-
-        log.debug("Suppression de la facette avec id {}", idFacet);
-        conceptFacetRepository.deleteAllByIdConceptAndIdThesaurusAndIdFacet(idConcept, idThesaurus, idFacet);
-    }
-
-    public boolean checkExistenceFacetByNameAndLangAndThesaurus(String name, String lang, String idThesaurus) {
-
-        log.debug("Vérifier l'existence d'une facet par sa valeur {} (langue {})", name, lang);
-        return nodeLabelRepository.existsByIdThesaurusAndLexicalValueAndLang(idThesaurus, name, lang);
     }
 
 
@@ -286,20 +247,6 @@ public class FacetService {
                 .created(new Date())
                 .modified(new Date())
                 .build());
-    }
-
-    public void updateDateOfFacet(String idThesaurus, String idFacet, int contributor) {
-
-        log.debug("Mise à jour de la date de modification de la facet avec id {}", idFacet);
-        var thesaurusArray = thesaurusArrayRepository.findAllByIdThesaurusAndIdFacet(idThesaurus, idFacet);
-        if (thesaurusArray.isEmpty()) {
-            log.debug("Aucune facette n'est trouvée avec l'id {}", idFacet);
-            return;
-        }
-
-        thesaurusArray.get().setContributor(contributor);
-        thesaurusArray.get().setModified(new Date());
-        thesaurusArrayRepository.save(thesaurusArray.get());
     }
 
     public String getIdConceptParentOfFacet(String idFacet, String idThesaurus) {
@@ -356,21 +303,6 @@ public class FacetService {
                 idFacet, lowerGroups, idThesaurus, result.isPresent());
 
         return result.isPresent();
-    }
-
-    public List<NodeIdValue> searchFacet(String name, String lang, String idThesaurus) {
-
-        log.debug("Recherche des facettes contenant '{}' (lang='{}', thésaurus='{}')", name, lang, idThesaurus);
-        var normalized = fr.cnrs.opentheso.utils.StringUtils.convertString(name);
-        var rawResults = nodeLabelRepository.searchFacetsByName(normalized, lang, idThesaurus);
-
-        log.debug("{} facettes trouvées pour la recherche sur '{}'", rawResults.size(), name);
-        return rawResults.stream().map(row -> {
-            NodeIdValue node = new NodeIdValue();
-            node.setId((String) row[0]);
-            node.setValue((String) row[1]);
-            return node;
-        }).toList();
     }
 
     public List<NodeIdValue> getAllMembersOfFacetSorted(String idFacet, String idLang, String idTheso) {
