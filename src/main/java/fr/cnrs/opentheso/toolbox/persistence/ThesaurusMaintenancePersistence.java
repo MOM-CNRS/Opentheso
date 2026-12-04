@@ -213,15 +213,6 @@ public class ThesaurusMaintenancePersistence {
         }
     }
 
-    /**
-     * Complete missing BT/NT pairs and promote orphans to top concepts.
-     * Handles specialized roles (BTG/NTG, BTP/NTP) as well as BT/NT.
-     */
-    @Transactional
-    public boolean reorganizingThesaurus(String thesaurusId) {
-        return doReorganizingThesaurus(thesaurusId);
-    }
-
     private boolean doReorganizingThesaurus(String thesaurusId) {
         for (String idConcept : loadAllConceptIds(thesaurusId)) {
             reorganizeConceptRelations(idConcept, thesaurusId);

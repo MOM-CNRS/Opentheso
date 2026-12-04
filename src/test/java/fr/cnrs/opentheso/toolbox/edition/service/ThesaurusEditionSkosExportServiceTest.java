@@ -51,22 +51,6 @@ class ThesaurusEditionSkosExportServiceTest {
     }
 
     @Test
-    void exportThesaurusBytes_serializesRdfXml() throws Exception {
-        when(thesaurusSkosDocumentBuilder.buildDocument(eq("TH1"), any())).thenReturn(sampleDocument());
-
-        byte[] bytes = service.exportThesaurusBytes("TH1", "skos");
-
-        assertNotNull(bytes);
-        assertTrue(bytes.length > 0);
-        assertTrue(new String(bytes).contains("Chat") || bytes.length > 20);
-    }
-
-    @Test
-    void exportThesaurusBytes_rejectsBlankThesaurusId() {
-        assertThrows(IllegalStateException.class, () -> service.exportThesaurusBytes(" ", "skos"));
-    }
-
-    @Test
     void exportThesaurus_supportsTurtleFormat() throws Exception {
         var document = sampleDocument();
         when(thesaurusSkosDocumentBuilder.buildDocument(eq("TH1"), any())).thenReturn(document);

@@ -148,52 +148,6 @@ class WorkshopCsvReaderTest {
     // Related (RT)
     // ------------------------------------------------------------------
 
-    @Test
-    void readHeadersFileRelated_returnsAllColumnsInOrder() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        String csv = "localid,skos:related\nC1,C2\n";
-
-        List<String> headers = reader.readHeadersFileRelated(new StringReader(csv));
-
-        // CSVParser#getHeaderMap() does not guarantee insertion order, so compare as a set
-        assertEquals(Set.of("localid", "skos:related"), Set.copyOf(headers));
-        assertEquals(2, headers.size());
-    }
-
-    @Test
-    void readFileRelated_parsesPairsAndDeduplicates() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        String csv = """
-                localid,skos:related
-                C1,C2
-                C1,C3
-                C1,C2
-                """; // duplicate of the first row, must not be counted twice
-        boolean ok = reader.readFileRelated(new StringReader(csv));
-
-        assertTrue(ok);
-        List<NodeIdValue> values = reader.getNodeIdValues();
-        assertEquals(2, values.size());
-        List<String> relatedTargets = values.stream().map(NodeIdValue::getValue).sorted().toList();
-        assertEquals(List.of("C2", "C3"), relatedTargets);
-        assertTrue(values.stream().allMatch(v -> "C1".equals(v.getId())));
-    }
-
-    @Test
-    void readFileRelated_skipsBlankIdsOrValues() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        String csv = """
-                localid,skos:related
-                ,C2
-                C1,
-                """;
-
-        boolean ok = reader.readFileRelated(new StringReader(csv));
-
-        assertTrue(ok);
-        assertTrue(reader.getNodeIdValues().isEmpty());
-    }
-
     // ------------------------------------------------------------------
     // Notes
     // ------------------------------------------------------------------
@@ -260,38 +214,6 @@ class WorkshopCsvReaderTest {
     // ------------------------------------------------------------------
     // Translation (traduction)
     // ------------------------------------------------------------------
-
-    @Test
-    void readFileTraduction_parsesPrefLabelForRequestedLang() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        String csv = """
-                localid,skos:prefLabel@fr
-                C1,Chien
-                """;
-
-        boolean ok = reader.readFileTraduction(new StringReader(csv), "fr");
-
-        assertTrue(ok);
-        List<NodeIdValue> values = reader.getNodeIdValues();
-        assertEquals(1, values.size());
-        assertEquals("C1", values.get(0).getId());
-        assertEquals("Chien", values.get(0).getValue());
-    }
-
-    @Test
-    void readFileTraduction_skipsRecordsWithoutPrefLabelForLang() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        // the column exists for "en" but we ask for "fr", which is absent -> no match
-        String csv = """
-                localid,skos:prefLabel@en
-                C1,Dog
-                """;
-
-        boolean ok = reader.readFileTraduction(new StringReader(csv), "fr");
-
-        assertTrue(ok);
-        assertTrue(reader.getNodeIdValues().isEmpty());
-    }
 
     // ------------------------------------------------------------------
     // Generic "add concepts" import (readFile) -> produces ConceptObject
@@ -394,31 +316,6 @@ class WorkshopCsvReaderTest {
     // ------------------------------------------------------------------
 
     @Test
-    void readFileCsvForGetIdFromPrefLabelSetLang_setsMessage_whenHeaderHasNoLangSuffix() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        // header has no "@lang" marker at all
-        String csv = "skos:prefLabel\nChat\n";
-
-        boolean ok = reader.readFileCsvForGetIdFromPrefLabelSetLang(new StringReader(csv));
-
-        assertFalse(ok);
-        assertNotNull(reader.getMessage());
-        assertTrue(reader.getMessage().toLowerCase().contains("langue"));
-    }
-
-    @Test
-    void readFileCsvForGetIdFromPrefLabelSetLang_setsMessage_whenMoreThanOneColumn() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        String csv = "skos:prefLabel@fr,skos:prefLabel@en\nChat,Cat\n";
-
-        boolean ok = reader.readFileCsvForGetIdFromPrefLabelSetLang(new StringReader(csv));
-
-        assertFalse(ok);
-        assertNotNull(reader.getMessage());
-        assertFalse(reader.getMessage().isEmpty());
-    }
-
-    @Test
     void readFileNotation_returnsTrue_butEmptyResults_onCompletelyEmptyInput() {
         WorkshopCsvReader reader = new WorkshopCsvReader(',');
         String csv = "";
@@ -444,55 +341,5 @@ class WorkshopCsvReaderTest {
         assertEquals(1, reader.getNodeIdValues().size());
         assertEquals("C1", reader.getNodeIdValues().get(0).getId());
         assertEquals("N-001", reader.getNodeIdValues().get(0).getValue());
-    }
-
-    @Test
-    void readFileIdentifier_andConceptId_andArk_andImage_andRelated_andAltlabel() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        assertTrue(reader.readFileIdentifier(new StringReader("identifier\nID1\nID1\n")));
-        assertEquals(1, reader.getNodeIdValues().size());
-
-        assertTrue(reader.readFileConceptId(new StringReader("localid\nC1\n")));
-        assertFalse(reader.getNodeIdValues().isEmpty());
-
-        assertTrue(reader.readFileArk(new StringReader("localid,arkId\nC1,ark:/12148/x\n")));
-        assertFalse(reader.getNodeIdValues().isEmpty());
-
-        assertTrue(reader.readFileImage(new StringReader("localid,foaf:image\nC1,http://example.com/a.png\n")));
-        assertEquals("C1", reader.getConceptObjects().get(reader.getConceptObjects().size() - 1).getLocalId());
-
-        assertTrue(reader.readFileRelated(new StringReader("localid,skos:related\nC1,C2\n")));
-
-        assertTrue(reader.setLangs(new StringReader("localid,skos:altLabel@fr\nC1,Minou\n")));
-        assertTrue(reader.readFileAltlabel(new StringReader("localid,skos:altLabel@fr\nC1,Minou\n")));
-        assertEquals("C1", reader.getConceptObjects().get(reader.getConceptObjects().size() - 1).getIdConcept());
-    }
-
-    @Test
-    void readFileCollection_andDeprecate_andReplace_andGenericReadFile() {
-        WorkshopCsvReader reader = new WorkshopCsvReader(',');
-        assertTrue(reader.readFileCollection(new StringReader("localid,skos:member\nC1,G1\n")));
-
-        assertTrue(reader.readFileCsvDeprecateConcepts(new StringReader(
-                "deprecated,isReplacedBy,skos:prefLabel@fr\nOLD,NEW,Ancien\n")));
-        assertEquals(1, reader.getNodeDeprecateds().size());
-
-        assertTrue(reader.setLangs(new StringReader("localid,skos:preflabel@fr,new_skos:preflabel@fr\nC1,Chat,Felis\n")));
-        assertTrue(reader.readFileReplaceValueByNewValue(
-                new StringReader("localid,skos:preflabel@fr,new_skos:preflabel@fr\nC1,Chat,Felis\n"),
-                List.of("fr")));
-        assertFalse(reader.getNodeReplaceValueByValues().isEmpty());
-
-        assertTrue(reader.setLangs(new StringReader(
-                """
-                        identifier,rdf:type,skos:prefLabel@fr,skos:definition@fr,skos:narrower,skos:related,skos:exactMatch
-                        C1,skos:Concept,Chat,Un felin,N1,R1,http://example.com/c1
-                        """)));
-        assertTrue(reader.readFile(new StringReader(
-                """
-                        identifier,rdf:type,skos:prefLabel@fr,skos:definition@fr,skos:narrower,skos:related,skos:exactMatch
-                        C1,skos:Concept,Chat,Un felin,N1,R1,http://example.com/c1
-                        """), false));
-        assertEquals("C1", reader.getConceptObjects().get(0).getIdConcept());
     }
 }

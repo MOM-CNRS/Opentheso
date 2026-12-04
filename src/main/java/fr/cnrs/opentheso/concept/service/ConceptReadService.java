@@ -632,17 +632,6 @@ public class ConceptReadService {
         return conceptDetailEnrichmentService.loadCorpusLinks(thesaurusId, context);
     }
 
-    public CorpusSearchContext toCorpusSearchContext(ConceptSummary summary) {
-        if (summary == null) {
-            return null;
-        }
-        return new CorpusSearchContext(
-                summary.conceptId(),
-                summary.arkId(),
-                summary.preferredLabel()
-        );
-    }
-
     public record ConceptDetailLoadResult(ConceptDetail detail, ConceptFullSnapshot fullConcept) {
     }
 
@@ -667,14 +656,6 @@ public class ConceptReadService {
             return Collections.emptyList();
         }
         return conceptBreadcrumbReadService.loadBreadcrumbPaths(thesaurusId, conceptId, lang);
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<GroupDetailOverview> loadGroupDetail(String thesaurusId, String groupId, String lang) {
-        if (StringUtils.isAnyBlank(thesaurusId, groupId)) {
-            return Optional.empty();
-        }
-        return loadGroupDetailFromRepository(thesaurusId, groupId, lang);
     }
 
     private Optional<GroupDetailOverview> loadGroupDetailFromRepository(

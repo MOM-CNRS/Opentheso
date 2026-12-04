@@ -89,12 +89,6 @@ public class ThesaurusPublicReadService {
         return new ThesaurusLanguagesResponse(termRepository.searchDistinctLangInThesaurus(thesaurusId));
     }
 
-    public List<PublicThesaurusSummaryResponse> listPublicThesauri() {
-        return thesaurusRepository.findAllByIsPrivateFalseOrderByCreatedDesc().stream()
-                .map(this::toSummary)
-                .toList();
-    }
-
     public List<PublicThesaurusSummaryResponse> listByIds(List<String> thesaurusIds) {
         if (thesaurusIds == null || thesaurusIds.isEmpty()) {
             return List.of();

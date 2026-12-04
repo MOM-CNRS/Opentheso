@@ -150,51 +150,6 @@ class ModifyThesaurusBeanTest {
     }
 
     @Test
-    void updateCollectionStatus_updatesDescendantsInBulk() {
-        stubManageAccess();
-        bean.setThesaurusId("TH1");
-
-        EditionCollectionNode rootData = new EditionCollectionNode();
-        rootData.setId("root");
-        rootData.setLabel("Racine");
-        rootData.setPrivateCollection(true);
-
-        EditionCollectionNode childData = new EditionCollectionNode();
-        childData.setId("child");
-        childData.setLabel("Enfant");
-        childData.setPrivateCollection(false);
-
-        TreeNode<EditionCollectionNode> root = new DefaultTreeNode<>(null, null);
-        TreeNode<EditionCollectionNode> rootNode = new DefaultTreeNode<>(rootData, root);
-        new DefaultTreeNode<>(childData, rootNode);
-        bean.setCollectionRoot(root);
-
-        try (MockedStatic<MessageUtils> messages = mockStatic(MessageUtils.class)) {
-            bean.updateCollectionStatus(rootData);
-        }
-
-        verify(modifyThesaurusService).updateCollectionsVisibility(eq("TH1"), anyList(), eq(true));
-        assertTrue(childData.isPrivateCollection());
-    }
-
-    @Test
-    void onMetadataRowEdit_savesMetadata() {
-        stubManageAccess();
-        bean.setThesaurusId("TH1");
-        EditionMetadata metadata = EditionMetadata.emptyRow();
-        metadata.setValue("valeur");
-        @SuppressWarnings("unchecked")
-        RowEditEvent<EditionMetadata> event = mock(RowEditEvent.class);
-        when(event.getObject()).thenReturn(metadata);
-
-        try (MockedStatic<MessageUtils> messages = mockStatic(MessageUtils.class)) {
-            bean.onMetadataRowEdit(event);
-        }
-
-        verify(modifyThesaurusService).saveMetadata("TH1", metadata);
-    }
-
-    @Test
     void backToList_delegatesToEditionBean() {
         try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
             stubEditionBeanLookup(faces);

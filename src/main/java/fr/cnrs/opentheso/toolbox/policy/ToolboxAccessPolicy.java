@@ -24,10 +24,6 @@ public class ToolboxAccessPolicy {
         return rightsService.can(userSession, Permission.TOOLBOX_EDITION);
     }
 
-    public boolean canManageLanguageFlags(UserSession userSession) {
-        return rightsService.can(userSession, Permission.TOOLBOX_FLAGS);
-    }
-
     public boolean canAccessWorkshop(UserSession userSession) {
         return rightsService.can(userSession, Permission.ACCESS_WORKSHOP);
     }

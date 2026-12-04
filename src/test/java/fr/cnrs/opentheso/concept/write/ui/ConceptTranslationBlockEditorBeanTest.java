@@ -86,27 +86,6 @@ class ConceptTranslationBlockEditorBeanTest {
     }
 
     @Test
-    void startEditing_skipsWorkLanguageAndFillsAlts() {
-        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of(
-                new ConceptLabel("fr", "Chat", true, false),
-                new ConceptLabel("en", "Cat", true, false),
-                new ConceptLabel("en", "Kitty", false, false)
-        )));
-
-        bean.startEditing();
-
-        assertTrue(bean.isEditing());
-        assertEquals(1, bean.getRows().size());
-        assertEquals("en", bean.getRows().get(0).getLang());
-        assertEquals("Cat", bean.getRows().get(0).getValue());
-        assertEquals("Kitty", bean.getRows().get(0).getAlts());
-        assertTrue(bean.getRows().get(0).isExisting());
-        assertTrue(bean.languagesFor(bean.getRows().get(0)).stream()
-                .noneMatch(lang -> "fr".equals(lang.code())));
-        verify(conceptSelectionContext).update("TH1", thesaurusViewBean.getSelectedConcept());
-    }
-
-    @Test
     void save_skipsWhenNotAuthorized() {
         when(conceptWritePolicy.canMutateLexicalContent(userSession, false)).thenReturn(false);
         when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of()));

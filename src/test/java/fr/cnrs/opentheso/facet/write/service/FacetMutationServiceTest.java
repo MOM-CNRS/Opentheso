@@ -152,14 +152,6 @@ class FacetMutationServiceTest {
     }
 
     @Test
-    void removeAllMembers_deletesAllMembershipsForFacet() {
-        var result = service.removeAllMembers(new RemoveAllFacetMembersCommand("TH1", "F1"));
-
-        assertEquals(MutationOutcome.OK, result.outcome());
-        verify(conceptFacetRepository).deleteAllByIdThesaurusAndIdFacet("TH1", "F1");
-    }
-
-    @Test
     void deleteFacet_deletesArrayConceptAndLabelRows() {
         var result = service.deleteFacet(new DeleteFacetCommand("TH1", "F1"));
 

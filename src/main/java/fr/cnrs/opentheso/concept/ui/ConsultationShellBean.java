@@ -107,20 +107,6 @@ public class ConsultationShellBean implements Serializable {
     }
 
     /**
-     * Équivalent legacy {@code SelectedTheso#setSelectedProject} : met à jour la liste
-     * des thésaurus et le panneau d'accueil (AJAX, pas de redirect).
-     */
-    public void onProjectChange() {
-        refreshThesaurusOptions();
-        if (StringUtils.isNotBlank(selectedThesaurusId)
-                && thesaurusOptions.stream().noneMatch(option -> option.id().equals(selectedThesaurusId))) {
-            clearThesaurusSelection();
-        }
-        syncHomePanels();
-        refreshBrowseState();
-    }
-
-    /**
      * Applique {@code ?idt=} (sélection depuis le picker ou lien profond),
      * puis positionne l'écran sur l'accueil détail du thésaurus.
      */
@@ -270,45 +256,6 @@ public class ConsultationShellBean implements Serializable {
 
     public boolean isProjectHome() {
         return !hasSelectedThesaurus() && isProjectSelected();
-    }
-
-    /**
-     * Recharge le thésaurus courant (équivalent legacy {@code SelectedTheso#reloadSelectedTheso}).
-     */
-    public void reloadThesaurus() throws IOException {
-        thesaurusContext.setFromUrl(false);
-        thesaurusContext.setIdConceptFromUri(null);
-        thesaurusContext.setIdGroupFromUri(null);
-        thesaurusContext.setIdFacetFromUri(null);
-        conceptSelectionContext.clear();
-
-        refreshCatalog();
-        syncSelectionFromContext();
-
-        if (StringUtils.isNotBlank(selectedThesaurusId)) {
-            applyThesaurusSelection(selectedThesaurusId);
-        }
-        syncHomePanels();
-        navigateToBrowse();
-    }
-
-    public void clearSession() throws IOException {
-        thesaurusContext.clearSelection();
-        sessionLifecycleService.clearAndRedirectFromFaces();
-    }
-
-    public void afterLogout() {
-        refreshCatalog();
-        thesaurusAccessDenied = false;
-        pendingConsultationThesaurusId = null;
-        String currentThesaurusId = thesaurusContext.resolveThesaurusId();
-        if (StringUtils.isNotBlank(currentThesaurusId)
-                && thesaurusOptions.stream().noneMatch(option -> option.id().equals(currentThesaurusId))) {
-            thesaurusContext.clearSelection();
-            selectedThesaurusId = null;
-        } else {
-            syncSelectionFromContext();
-        }
     }
 
     public void refreshHeaderCatalog() {
@@ -509,23 +456,6 @@ public class ConsultationShellBean implements Serializable {
     public void clearThesaurusAccessDenied() {
         thesaurusAccessDenied = false;
         pendingConsultationThesaurusId = null;
-    }
-
-    /**
-     * Action du bouton retour sur la page Accès refusé :
-     * nettoie l'état session puis redirige vers le picker.
-     */
-    public void dismissThesaurusAccessDenied() throws IOException {
-        thesaurusAccessDenied = false;
-        pendingConsultationThesaurusId = null;
-        clearThesaurusSelection();
-        thesaurusContext.setIdThesoFromUri(null);
-        FacesContext facesContext = FacesContext.getCurrentInstance();
-        if (facesContext == null || facesContext.getResponseComplete()) {
-            return;
-        }
-        ExternalContext context = facesContext.getExternalContext();
-        context.redirect(context.getRequestContextPath() + "/thesauri");
     }
 
     /** Recharge l'état ViewScoped après changement de projet (réponse AJAX). */

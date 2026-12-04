@@ -14,11 +14,6 @@ class ApplicationUriServiceTest {
     }
 
     @Test
-    void resolveApplicationRootUrl_returnsEmptyWhenBaseUrlEmpty() {
-        assertEquals("", service.resolveApplicationRootUrl());
-    }
-
-    @Test
     void resolveUrl_returnsEmptyWhenBaseUrlEmpty() {
         assertEquals("", service.resolveUrl("/swagger-ui/index.html"));
         assertEquals("", service.resolveSwaggerUrl());

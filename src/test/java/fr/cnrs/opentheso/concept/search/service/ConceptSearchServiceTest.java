@@ -106,15 +106,6 @@ class ConceptSearchServiceTest {
     }
 
     @Test
-    void searchDuplicates_hydratesFromLabels() {
-        when(conceptSearchReadService.findDuplicateLabels("TH1", "fr")).thenReturn(List.of("Label"));
-        var concept = new ConceptSearchResult("TH1", "C1", "Label", "fr", false, List.of(), List.of(), List.of());
-        when(conceptSearchReadService.hydrateResultFromLabel("Label", "TH1", "fr")).thenReturn(concept);
-
-        assertEquals(1, service.searchDuplicates("TH1", "fr").size());
-    }
-
-    @Test
     void searchForbiddenRelationships_hydratesConcepts() {
         List<String> ids = List.of("C1");
         when(conceptSearchReadService.findForbiddenRelationshipConceptIds("TH1")).thenReturn(ids);

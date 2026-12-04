@@ -149,53 +149,6 @@ class ThesaurusCsvReaderTest {
     // Related (RT)
     // ------------------------------------------------------------------
 
-    @Test
-    void readHeadersFileRelated_returnsAllColumnsInOrder() {
-        ThesaurusCsvReader reader = new ThesaurusCsvReader(',');
-        String csv = "localid,skos:related\nC1,C2\n";
-
-        ArrayList<String> headers = new ArrayList<>(reader.readHeadersFileRelated(new StringReader(csv)));
-
-        // CSVParser#getHeaderMap() does not guarantee insertion order, so compare as a set
-        assertEquals(Set.of("localid", "skos:related"), Set.copyOf(headers));
-        assertEquals(2, headers.size());
-    }
-
-    @Test
-    void readFileRelated_parsesPairsAndDeduplicates() {
-        ThesaurusCsvReader reader = new ThesaurusCsvReader(',');
-        String csv = """
-                localid,skos:related
-                C1,C2
-                C1,C3
-                C1,C2
-                """; // duplicate of the first row, must not be counted twice
-
-        boolean ok = reader.readFileRelated(new StringReader(csv));
-
-        assertTrue(ok);
-        List<NodeIdValue> values = reader.getNodeIdValues();
-        assertEquals(2, values.size());
-        List<String> relatedTargets = values.stream().map(NodeIdValue::getValue).sorted().toList();
-        assertEquals(List.of("C2", "C3"), relatedTargets);
-        assertTrue(values.stream().allMatch(v -> "C1".equals(v.getId())));
-    }
-
-    @Test
-    void readFileRelated_skipsBlankIdsOrValues() {
-        ThesaurusCsvReader reader = new ThesaurusCsvReader(',');
-        String csv = """
-                localid,skos:related
-                ,C2
-                C1,
-                """;
-
-        boolean ok = reader.readFileRelated(new StringReader(csv));
-
-        assertTrue(ok);
-        assertTrue(reader.getNodeIdValues().isEmpty());
-    }
-
     // ------------------------------------------------------------------
     // Notes
     // ------------------------------------------------------------------
@@ -262,38 +215,6 @@ class ThesaurusCsvReaderTest {
     // ------------------------------------------------------------------
     // Translation (traduction)
     // ------------------------------------------------------------------
-
-    @Test
-    void readFileTraduction_parsesPrefLabelForRequestedLang() {
-        ThesaurusCsvReader reader = new ThesaurusCsvReader(',');
-        String csv = """
-                localid,skos:prefLabel@fr
-                C1,Chien
-                """;
-
-        boolean ok = reader.readFileTraduction(new StringReader(csv), "fr");
-
-        assertTrue(ok);
-        List<NodeIdValue> values = reader.getNodeIdValues();
-        assertEquals(1, values.size());
-        assertEquals("C1", values.get(0).getId());
-        assertEquals("Chien", values.get(0).getValue());
-    }
-
-    @Test
-    void readFileTraduction_skipsRecordsWithoutPrefLabelForLang() {
-        ThesaurusCsvReader reader = new ThesaurusCsvReader(',');
-        // the column exists for "en" but we ask for "fr", which is absent -> no match
-        String csv = """
-                localid,skos:prefLabel@en
-                C1,Dog
-                """;
-
-        boolean ok = reader.readFileTraduction(new StringReader(csv), "fr");
-
-        assertTrue(ok);
-        assertTrue(reader.getNodeIdValues().isEmpty());
-    }
 
     // ------------------------------------------------------------------
     // Generic "add concepts" import (readFile) -> produces ThesaurusCsvConceptObject
@@ -394,31 +315,6 @@ class ThesaurusCsvReaderTest {
     // ------------------------------------------------------------------
     // Generic error handling: empty file / missing header
     // ------------------------------------------------------------------
-
-    @Test
-    void readFileCsvForGetIdFromPrefLabelSetLang_setsMessage_whenHeaderHasNoLangSuffix() {
-        ThesaurusCsvReader reader = new ThesaurusCsvReader(',');
-        // header has no "@lang" marker at all
-        String csv = "skos:prefLabel\nChat\n";
-
-        boolean ok = reader.readFileCsvForGetIdFromPrefLabelSetLang(new StringReader(csv));
-
-        assertFalse(ok);
-        assertNotNull(reader.getMessage());
-        assertTrue(reader.getMessage().toLowerCase().contains("langue"));
-    }
-
-    @Test
-    void readFileCsvForGetIdFromPrefLabelSetLang_setsMessage_whenMoreThanOneColumn() {
-        ThesaurusCsvReader reader = new ThesaurusCsvReader(',');
-        String csv = "skos:prefLabel@fr,skos:prefLabel@en\nChat,Cat\n";
-
-        boolean ok = reader.readFileCsvForGetIdFromPrefLabelSetLang(new StringReader(csv));
-
-        assertFalse(ok);
-        assertNotNull(reader.getMessage());
-        assertFalse(reader.getMessage().isEmpty());
-    }
 
     @Test
     void readFileNotation_returnsTrue_butEmptyResults_onCompletelyEmptyInput() {

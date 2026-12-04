@@ -73,12 +73,4 @@ class ToolboxMapperTest {
         assertEquals("Titre FR", language.label());
         assertEquals("Français", language.displayLabel());
     }
-
-    @Test
-    void toLanguageFlag_mapsRow() {
-        var flag = ToolboxMapper.toLanguageFlag(new LanguageOptionRow("fr", "FR", "Français", "French"));
-
-        assertEquals("fr", flag.getIso6391());
-        assertEquals("FR", flag.getCountryCode());
-    }
 }

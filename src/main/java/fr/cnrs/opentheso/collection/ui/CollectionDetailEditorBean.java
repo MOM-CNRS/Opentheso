@@ -141,16 +141,6 @@ public class CollectionDetailEditorBean implements Serializable {
         return conceptWritePolicy.canMutateHierarchicalRelations(userSession, false);
     }
 
-    public void prepareModify() {
-        loadGroupTypes();
-        if (thesaurusBrowseBean.getSelectedGroup() == null) {
-            return;
-        }
-        label = thesaurusBrowseBean.getSelectedGroup().label();
-        notation = thesaurusBrowseBean.getSelectedGroup().notation();
-        typeCode = StringUtils.defaultIfBlank(thesaurusBrowseBean.getSelectedGroup().typeCode(), "MT");
-    }
-
     public List<ConceptWriteCollection> autocompleteCollection(String query) {
         return conceptWriteSearchService.autocompleteCollection(
                 query,
@@ -199,47 +189,6 @@ public class CollectionDetailEditorBean implements Serializable {
         ficheMessage = StringUtils.defaultString(result.message());
     }
 
-    public void submitModify() {
-        if (!canMutateSelectedCollection()) {
-            return;
-        }
-        var group = thesaurusBrowseBean.getSelectedGroup();
-        MutationResult renameResult = collectionMutationService.renamePreferredLabel(new RenameCollectionLabelCommand(
-                thesaurusContext.resolveThesaurusId(),
-                group.groupId(),
-                thesaurusContext.resolveWorkLanguage(),
-                label,
-                requireUserId()
-        ));
-        if (renameResult == null || !renameResult.success()) {
-            MessageUtils.showErrorMessage(renameResult != null ? renameResult.message() : "Erreur");
-            return;
-        }
-        if (StringUtils.isNotBlank(typeCode)) {
-            MutationResult typeResult = collectionMutationService.updateType(new UpdateCollectionTypeCommand(
-                    thesaurusContext.resolveThesaurusId(),
-                    group.groupId(),
-                    typeCode
-            ));
-            if (typeResult != null && !typeResult.success()) {
-                MessageUtils.showErrorMessage(typeResult.message());
-                return;
-            }
-        }
-        if (StringUtils.isNotBlank(notation)) {
-            MutationResult notationResult = collectionMutationService.updateNotation(new UpdateCollectionNotationCommand(
-                    thesaurusContext.resolveThesaurusId(),
-                    group.groupId(),
-                    notation
-            ));
-            if (notationResult != null && !notationResult.success()) {
-                MessageUtils.showErrorMessage(notationResult.message());
-                return;
-            }
-        }
-        handleMutation(MutationResult.ok("La collection a bien été modifiée"), "modifyCollectionDlg");
-    }
-
     public void submitDelete() {
         if (!canMutateSelectedCollection()) {
             return;
@@ -252,20 +201,6 @@ public class CollectionDetailEditorBean implements Serializable {
             thesaurusBrowseBean.invalidateCollectionTree();
             thesaurusBrowseBean.openThesaurusHome();
         }
-    }
-
-    public void submitAddMember() {
-        if (!canMutateSelectedCollection() || selectedConcept == null) {
-            MessageUtils.showErrorMessage("Sélection invalide !");
-            return;
-        }
-        var group = thesaurusBrowseBean.getSelectedGroup();
-        handleMutation(collectionMutationService.addMember(new AddMemberToCollectionCommand(
-                thesaurusContext.resolveThesaurusId(),
-                group.groupId(),
-                selectedConcept.conceptId(),
-                applyToBranch
-        )), applyToBranch ? "collectionAddBranchMemberDlg" : "addMemberToCollectionDlg");
     }
 
     public void submitRemoveMember(String conceptId) {
@@ -409,29 +344,6 @@ public class CollectionDetailEditorBean implements Serializable {
             thesaurusBrowseBean.focusGroup(createdGroupId);
         }
         parentCollectionId = "";
-    }
-
-    public void submitCreateRoot() {
-        if (!isManagerActionsAvailable()) {
-            MessageUtils.showErrorMessage(WriteUiMessages.UNAUTHORIZED_FALLBACK);
-            return;
-        }
-        Integer userId = requireUserId();
-        if (userId == null) {
-            MessageUtils.showErrorMessage(WriteUiMessages.UNAUTHORIZED_FALLBACK);
-            return;
-        }
-        MutationResult result = collectionMutationService.createCollection(new CreateCollectionCommand(
-                thesaurusContext.resolveThesaurusId(),
-                thesaurusContext.resolveWorkLanguage(),
-                label,
-                notation,
-                typeCode,
-                userId
-        ));
-        if (handleMutation(result, "createCollectionDlg") && StringUtils.isNotBlank(result.createdConceptId())) {
-            thesaurusBrowseBean.focusGroup(result.createdConceptId());
-        }
     }
 
     private boolean canMutateSelectedCollection() {

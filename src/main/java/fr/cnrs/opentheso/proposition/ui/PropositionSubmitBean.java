@@ -357,23 +357,6 @@ public class PropositionSubmitBean implements Serializable {
         hideDialog("propAddSynonym");
     }
 
-    public void applySynonymEdit(PropositionSynonymOption option) {
-        if (option == null) {
-            return;
-        }
-        if (option.isToAdd() || option.getOldValue() == null) {
-            hideDialog("propRenameSynonym");
-            return;
-        }
-        boolean valueChanged = !Strings.CS.equals(
-                StringUtils.defaultString(option.getOldValue()).trim(),
-                StringUtils.defaultString(option.getValue()).trim());
-        boolean hiddenChanged = option.isHidden() != option.isOldHidden();
-        option.setToUpdate(valueChanged || hiddenChanged);
-        option.setToRemove(false);
-        hideDialog("propRenameSynonym");
-    }
-
     public void removeSynonymOption(PropositionSynonymOption option) {
         if (option.getOldValue() == null || option.isToAdd()) {
             synonymOptions.remove(option);
@@ -385,10 +368,6 @@ public class PropositionSubmitBean implements Serializable {
 
     public void undoRemoveSynonymOption(PropositionSynonymOption option) {
         option.setToRemove(false);
-    }
-
-    public void markSynonymUpdated(PropositionSynonymOption option) {
-        applySynonymEdit(option);
     }
 
     public void addTranslationOption() {
@@ -407,22 +386,6 @@ public class PropositionSubmitBean implements Serializable {
         hideDialog("propAddTraduction");
     }
 
-    public void applyTranslationEdit(PropositionTranslationOption option) {
-        if (option == null) {
-            return;
-        }
-        if (option.isToAdd() || option.getOldValue() == null) {
-            hideDialog("propRenameTraduction");
-            return;
-        }
-        boolean valueChanged = !Strings.CS.equals(
-                StringUtils.defaultString(option.getOldValue()).trim(),
-                StringUtils.defaultString(option.getValue()).trim());
-        option.setToUpdate(valueChanged);
-        option.setToRemove(false);
-        hideDialog("propRenameTraduction");
-    }
-
     public void removeTranslationOption(PropositionTranslationOption option) {
         if (option.getOldValue() == null || option.isToAdd()) {
             translationOptions.remove(option);
@@ -434,18 +397,6 @@ public class PropositionSubmitBean implements Serializable {
 
     public void undoRemoveTranslationOption(PropositionTranslationOption option) {
         option.setToRemove(false);
-    }
-
-    public void markTranslationUpdated(PropositionTranslationOption option) {
-        applyTranslationEdit(option);
-    }
-
-    public boolean hasStructuredChanges() {
-        boolean labelChanged = isPreferredLabelChanged();
-        boolean synonymChanged = synonymOptions.stream().anyMatch(o -> o.isToAdd() || o.isToUpdate() || o.isToRemove());
-        boolean translationChanged = translationOptions.stream().anyMatch(o -> o.isToAdd() || o.isToUpdate() || o.isToRemove());
-        boolean noteChanged = noteOptions.stream().anyMatch(PropositionNoteOption::hasChanged);
-        return labelChanged || synonymChanged || translationChanged || noteChanged;
     }
 
     /**

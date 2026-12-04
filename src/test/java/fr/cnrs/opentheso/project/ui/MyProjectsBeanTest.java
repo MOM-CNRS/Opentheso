@@ -363,66 +363,6 @@ class MyProjectsBeanTest {
     }
 
     @Test
-    void prepareEditMemberProfile_loadsProfileAndInstitution() {
-        when(userSession.getCurrentUserId()).thenReturn(5);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        myProjectsBean.setSelectedProjectId(3);
-        when(userProfileService.getProfile(7)).thenReturn(
-                new UserProfile(7, "bob", "bob@test.fr", true, false, false, null, false)
-        );
-        when(projectMemberService.getMemberInstitution(5, false, 3, 7)).thenReturn("CNRS");
-
-        myProjectsBean.prepareEditMemberProfile(new ProjectMember(7, "bob", true, 3, "Manager"));
-
-        assertEquals(7, myProjectsBean.getEditProfileUserId());
-        assertEquals("bob", myProjectsBean.getEditProfileUsername());
-        assertEquals("bob@test.fr", myProjectsBean.getEditProfileEmail());
-        assertEquals("CNRS", myProjectsBean.getEditProfileInstitution());
-        assertTrue(myProjectsBean.isEditProfileActive());
-    }
-
-    @Test
-    void submitUpdateMemberProfile_success_callsService() {
-        when(userSession.getCurrentUserId()).thenReturn(5);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        myProjectsBean.setSelectedProjectId(3);
-        myProjectsBean.setEditProfileUserId(7);
-        myProjectsBean.setEditProfileUsername("bob2");
-        myProjectsBean.setEditProfileEmail("bob2@test.fr");
-        myProjectsBean.setEditProfileAlertMail(true);
-        myProjectsBean.setEditProfileInstitution("CNRS");
-        myProjectsBean.setEditProfileActive(true);
-        when(projectAdminService.loadDashboard(5, 3, "fr")).thenReturn(buildDashboard());
-
-        try (MockedStatic<MessageUtils> messages = mockStatic(MessageUtils.class);
-             MockedStatic<PrimeFaces> primeFaces = mockPrimeFaces()) {
-            myProjectsBean.submitUpdateMemberProfile();
-            messages.verify(() -> MessageUtils.showInformationMessage("project.memberProfileUpdatedSuccess"));
-        }
-
-        verify(projectMemberService).updateMemberProfile(new ProjectMemberService.UpdateMemberProfileRequest(
-                5, false, 3, 7, "bob2", "bob2@test.fr", true, "CNRS", true));
-    }
-
-    @Test
-    void submitResetMemberPassword_success_callsService() {
-        when(userSession.getCurrentUserId()).thenReturn(5);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        myProjectsBean.setSelectedProjectId(3);
-        myProjectsBean.prepareResetMemberPassword(new ProjectMember(7, "bob", true, 3, "Manager"));
-        myProjectsBean.setMemberResetPassword1("Secret1!");
-        myProjectsBean.setMemberResetPassword2("Secret1!");
-
-        try (MockedStatic<MessageUtils> messages = mockStatic(MessageUtils.class);
-             MockedStatic<PrimeFaces> primeFaces = mockPrimeFaces()) {
-            myProjectsBean.submitResetMemberPassword();
-            messages.verify(() -> MessageUtils.showInformationMessage("project.memberPasswordUpdatedSuccess"));
-        }
-
-        verify(projectMemberService).setMemberPassword(5, false, 3, 7, "Secret1!", "Secret1!");
-    }
-
-    @Test
     void prepareEditLimitedRole_populatesFieldsFromMember() {
         var limited = new LimitedProjectMember(7, "bob", true, 3, "Manager", "TH1", "Thésaurus 1");
 

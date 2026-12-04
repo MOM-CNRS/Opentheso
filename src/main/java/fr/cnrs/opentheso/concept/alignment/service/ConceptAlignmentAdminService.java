@@ -266,15 +266,6 @@ public class ConceptAlignmentAdminService {
         return propositions;
     }
 
-    public void enrichProposition(
-            AlignmentProposition proposition,
-            AlignementSource source,
-            String thesaurusId,
-            String lang
-    ) {
-        alignmentPropositionEnricher.enrich(proposition, source, thesaurusId, lang);
-    }
-
     /**
      * Persiste l'alignement choisi et les enrichissements cochés.
      */

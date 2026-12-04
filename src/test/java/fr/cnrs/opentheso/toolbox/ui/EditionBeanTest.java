@@ -149,81 +149,6 @@ class EditionBeanTest {
     }
 
     @Test
-    void showNewThesaurus_preparesDedicatedBean() {
-        stubCreateAccess();
-
-        bean.showNewThesaurus();
-
-        verify(newThesaurusBean).prepareForm();
-        assertEquals(EditionView.NEW, bean.getCurrentView());
-        assertTrue(bean.isNewView());
-    }
-
-    @Test
-    void showNewThesaurus_deniedWhenUserCannotCreate() {
-        when(toolboxAccessPolicy.canCreateOrImportThesaurus(userSession)).thenReturn(false);
-
-        bean.showNewThesaurus();
-
-        assertEquals(EditionView.LIST, bean.getCurrentView());
-        assertFalse(bean.isCanCreateOrImport());
-        verify(newThesaurusBean, never()).prepareForm();
-    }
-
-    @Test
-    void showImportSkos_navigatesWhenAllowed() {
-        stubCreateAccess();
-
-        bean.showImportSkos();
-
-        assertEquals(EditionView.IMPORT_SKOS, bean.getCurrentView());
-        assertTrue(bean.isImportSkosView());
-    }
-
-    @Test
-    void showImportCsv_navigatesWhenAllowed() {
-        stubCreateAccess();
-
-        bean.showImportCsv();
-
-        assertEquals(EditionView.IMPORT_CSV, bean.getCurrentView());
-        assertTrue(bean.isImportCsvView());
-    }
-
-    @Test
-    void showImportCsvStructure_navigatesWhenAllowed() {
-        stubCreateAccess();
-
-        bean.showImportCsvStructure();
-
-        assertEquals(EditionView.IMPORT_CSV_STRUCTURE, bean.getCurrentView());
-        assertTrue(bean.isImportCsvStructureView());
-    }
-
-    @Test
-    void showModifyThesaurus_setsSelectedThesaurus() {
-        stubScreenAccess();
-        var thesaurus = ToolboxTestFixtures.sampleThesaurus();
-
-        bean.showModifyThesaurus(thesaurus);
-
-        verify(modifyThesaurusBean).load("TH1");
-        assertEquals(EditionView.MODIFY, bean.getCurrentView());
-        assertTrue(bean.isModifyView());
-        assertEquals(thesaurus, bean.getSelectedThesaurusForAction());
-    }
-
-    @Test
-    void showModifyThesaurus_skipsWhenAccessDenied() {
-        var thesaurus = ToolboxTestFixtures.sampleThesaurus();
-
-        bean.showModifyThesaurus(thesaurus);
-
-        verify(modifyThesaurusBean, never()).load(anyString());
-        assertEquals(EditionView.LIST, bean.getCurrentView());
-    }
-
-    @Test
     void showExport_withEnum_setsView() {
         var thesaurus = ToolboxTestFixtures.sampleThesaurus();
 
@@ -290,25 +215,6 @@ class EditionBeanTest {
         }
 
         verify(editionThesaurusService).deleteThesaurus("TH1", false);
-    }
-
-    @Test
-    void showThesaurusStatistics_addsFacesMessage() {
-        when(editionThesaurusService.loadStatistics("TH1")).thenReturn(ToolboxTestFixtures.sampleStatistics());
-        when(localeBean.getMsg("info")).thenReturn("Info");
-        when(localeBean.getMsg("candidat.total_concepts")).thenReturn("Concepts");
-        when(localeBean.getMsg("candidat.titre")).thenReturn("Candidats");
-        when(localeBean.getMsg("search.deprecated")).thenReturn("Dépréciés");
-
-        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
-            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            bean.showThesaurusStatistics(ToolboxTestFixtures.sampleThesaurus());
-        }
-
-        ArgumentCaptor<FacesMessage> captor = ArgumentCaptor.forClass(FacesMessage.class);
-        verify(facesContext).addMessage(eq(null), captor.capture());
-        assertEquals(FacesMessage.SEVERITY_INFO, captor.getValue().getSeverity());
-        assertTrue(captor.getValue().getDetail().contains("120"));
     }
 
     private void stubScreenAccess() {

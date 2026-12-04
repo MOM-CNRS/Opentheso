@@ -49,10 +49,4 @@ public class TableColPrefService {
         repository.saveAll(rows);
         return new TableColPref(normalized);
     }
-
-    @Transactional
-    public TableColPref resetPref(int userId) {
-        repository.deleteByUserId(userId);
-        return TableColPref.defaults();
-    }
 }

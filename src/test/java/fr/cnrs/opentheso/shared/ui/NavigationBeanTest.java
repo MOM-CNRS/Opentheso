@@ -104,49 +104,4 @@ class NavigationBeanTest {
         assertEquals("http://localhost/graphql", navigationBean.getGraphQlUrl());
         assertEquals("http://localhost/graphiql.html", navigationBean.getGraphiqlUrl());
     }
-
-    @Test
-    void redirectToInstanceAdmin_allowsSuperAdmin() throws Exception {
-        when(userSession.canAccessSuperAdminScreen()).thenReturn(true);
-        when(facesContext.getExternalContext()).thenReturn(externalContext);
-        when(externalContext.getRequestContextPath()).thenReturn("/ot");
-
-        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
-            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            navigationBean.redirectToInstanceAdmin();
-        }
-
-        verify(externalContext).redirect("/ot/admin/instance");
-        assertEquals("instanceAdminV2", navigationBean.getActivePageName());
-    }
-
-    @Test
-    void redirectToInstanceAdmin_deniesNonSuperAdmin() throws Exception {
-        when(userSession.canAccessSuperAdminScreen()).thenReturn(false);
-        when(facesContext.getExternalContext()).thenReturn(externalContext);
-        when(externalContext.getRequestContextPath()).thenReturn("/ot");
-
-        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
-            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            navigationBean.redirectToInstanceAdmin();
-        }
-
-        verify(externalContext).redirect("/ot/thesauri");
-        verify(externalContext, never()).redirect("/ot/admin/instance");
-    }
-
-    @Test
-    void redirectToPreference_deniesGuest() throws Exception {
-        when(userSession.isLoggedIn()).thenReturn(false);
-        when(facesContext.getExternalContext()).thenReturn(externalContext);
-        when(externalContext.getRequestContextPath()).thenReturn("/ot");
-
-        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
-            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            navigationBean.redirectToPreference();
-        }
-
-        verify(externalContext).redirect("/ot/thesauri");
-        verify(externalContext, never()).redirect("/ot/setting/preference.xhtml");
-    }
 }

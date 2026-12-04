@@ -90,22 +90,6 @@ public class SessionLifecycleService {
         }
     }
 
-    /**
-     * Invalide la session puis redirige vers l'accueil V2 avec un marqueur d'expiration.
-     * Compatible requêtes AJAX JSF/PrimeFaces ({@link ExternalContext#redirect}).
-     */
-    public void expireAndRedirectFromFaces() throws IOException {
-        FacesContext facesContext = FacesContext.getCurrentInstance();
-        if (facesContext == null) {
-            return;
-        }
-        ExternalContext externalContext = facesContext.getExternalContext();
-        String redirectUrl = homeUrlWithSessionExpired(externalContext.getRequestContextPath());
-        invalidateCurrentFacesSessionQuietly();
-        externalContext.redirect(redirectUrl);
-        facesContext.responseComplete();
-    }
-
     public void logoutAndRedirectFromFaces() throws IOException {
         FacesContext facesContext = FacesContext.getCurrentInstance();
         if (facesContext == null) {
@@ -113,18 +97,6 @@ public class SessionLifecycleService {
         }
         ExternalContext externalContext = facesContext.getExternalContext();
         String redirectUrl = homeUrlWithLogout(externalContext.getRequestContextPath());
-        invalidateCurrentFacesSessionQuietly();
-        externalContext.redirect(redirectUrl);
-        facesContext.responseComplete();
-    }
-
-    public void clearAndRedirectFromFaces() throws IOException {
-        FacesContext facesContext = FacesContext.getCurrentInstance();
-        if (facesContext == null) {
-            return;
-        }
-        ExternalContext externalContext = facesContext.getExternalContext();
-        String redirectUrl = homeUrl(externalContext.getRequestContextPath());
         invalidateCurrentFacesSessionQuietly();
         externalContext.redirect(redirectUrl);
         facesContext.responseComplete();

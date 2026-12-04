@@ -236,22 +236,6 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
                 .toList();
     }
 
-    public List<ConceptWriteLanguage> languagesFor(TranslationBlockEditRow row) {
-        Set<String> taken = usedLangsExcluding(row);
-        String work = normalizeLang(editingLang);
-        String current = row == null ? "" : normalizeLang(row.getLang());
-        return thesaurusLanguages.stream()
-                .filter(lang -> lang != null && StringUtils.isNotBlank(lang.code()))
-                .filter(lang -> {
-                    String code = normalizeLang(lang.code());
-                    if (code.equals(work)) {
-                        return false;
-                    }
-                    return code.equals(current) || !taken.contains(code);
-                })
-                .toList();
-    }
-
     public void save() {
         errorMessage = "";
         if (!isEditable() || !isEditing()) {

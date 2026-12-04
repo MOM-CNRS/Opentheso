@@ -121,14 +121,6 @@ public class FacetMutationService {
     }
 
     @Transactional
-    public MutationResult removeAllMembers(RemoveAllFacetMembersCommand command) {
-        changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.FACET,
-                command.facetId(), null, "DELETE", null);
-        conceptFacetRepository.deleteAllByIdThesaurusAndIdFacet(command.thesaurusId(), command.facetId());
-        return MutationResult.ok("Tous les concepts ont été retirés de la facette");
-    }
-
-    @Transactional
     public MutationResult addTranslation(AddFacetTranslationCommand command) {
         if (StringUtils.isAnyBlank(command.lang(), command.label())) {
             return MutationResult.validationError("La langue et le libellé sont obligatoires !");

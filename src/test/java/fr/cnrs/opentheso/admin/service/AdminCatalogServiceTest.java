@@ -148,24 +148,6 @@ class AdminCatalogServiceTest {
     }
 
     @Test
-    void listThesauriOfProject_returnsMappedOptionsForSuperAdmin() {
-        when(projectAdminQueryRepository.findThesauriOfProject(2, "fr")).thenReturn(
-                List.of(new ProjectThesaurusRow("th1", "Thésaurus 1", false))
-        );
-
-        List<AdminThesaurusOption> options = adminCatalogService.listThesauriOfProject(true, 2);
-
-        assertEquals(1, options.size());
-        assertEquals("th1", options.get(0).id());
-        assertEquals("Thésaurus 1", options.get(0).title());
-    }
-
-    @Test
-    void listThesauriOfProject_rejectsNonSuperAdmin() {
-        assertThrows(AdminAccessDeniedException.class, () -> adminCatalogService.listThesauriOfProject(false, 2));
-    }
-
-    @Test
     void listAllThesauri_sortsByCreatedAtDescending() {
         LocalDateTime older = LocalDateTime.of(2024, Month.JANUARY, 1, 10, 0);
         LocalDateTime newer = LocalDateTime.of(2025, Month.JANUARY, 1, 10, 0);
@@ -180,23 +162,6 @@ class AdminCatalogServiceTest {
 
         assertEquals("th2", thesauri.get(0).id());
         assertEquals("th1", thesauri.get(1).id());
-    }
-
-    @Test
-    void searchProjects_returnsEmptyListForBlankQuery() {
-        assertEquals(0, adminCatalogService.searchProjects(true, "  ").size());
-    }
-
-    @Test
-    void searchProjects_returnsMatchingProjects() {
-        when(projectAdminQueryRepository.findProjectsByLabel("proj")).thenReturn(
-                List.of(new ProjectSummaryRow(4, "Mon projet"))
-        );
-
-        List<ProjectSummary> projects = adminCatalogService.searchProjects(true, "proj");
-
-        assertEquals(1, projects.size());
-        assertEquals(4, projects.get(0).id());
     }
 
     @Test

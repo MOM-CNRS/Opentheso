@@ -57,10 +57,4 @@ public class TreeStatusPrefService {
         repository.saveAll(rows);
         return new TreeStatusPref(normalized);
     }
-
-    @Transactional
-    public TreeStatusPref resetPref(int userId) {
-        repository.deleteByUserId(userId);
-        return TreeStatusPref.defaults();
-    }
 }

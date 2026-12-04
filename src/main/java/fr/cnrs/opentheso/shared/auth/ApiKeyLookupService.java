@@ -40,12 +40,6 @@ public class ApiKeyLookupService {
         }
     }
 
-    /** Identifiant du compte si la clé existe et n'est pas expirée. */
-    @Transactional
-    public Optional<Integer> findUserIdByApiKey(String apiKeyHeader) {
-        return lookup(apiKeyHeader).filter(ApiKeyMatch::valid).map(ApiKeyMatch::userId);
-    }
-
     /** Compte propriétaire de la clé, avec son état ; vide si la clé est inconnue. */
     @Transactional
     public Optional<ApiKeyMatch> lookup(String apiKeyHeader) {

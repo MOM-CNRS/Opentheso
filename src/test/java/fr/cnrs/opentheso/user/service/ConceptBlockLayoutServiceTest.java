@@ -78,14 +78,6 @@ class ConceptBlockLayoutServiceTest {
     }
 
     @Test
-    void resetLayout_deletesRows() {
-        ConceptBlockLayout layout = service.resetLayout(4);
-
-        verify(repository).deleteByUserId(4);
-        assertEquals(ConceptBlockLayout.defaults(), layout);
-    }
-
-    @Test
     void normalize_ignoresUnknownAndDeduplicates() {
         ConceptBlockLayout layout = service.normalize(
                 List.of("notes", "notes", "nope", "contexte"),

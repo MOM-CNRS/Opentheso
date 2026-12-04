@@ -917,18 +917,6 @@ public class ThesaurusViewBean implements Serializable {
         }
     }
 
-    public void searchCorpusLinks() {
-        corpusSearched = true;
-        if (selectedConcept == null || selectedConcept.getSummary() == null) {
-            displayedCorpusLinks = Collections.emptyList();
-            return;
-        }
-        displayedCorpusLinks = conceptReadService.loadCorpusLinks(
-                getId(),
-                conceptReadService.toCorpusSearchContext(selectedConcept.getSummary())
-        );
-    }
-
     public boolean isCorpusNoResult() {
         return corpusSearched && displayedCorpusLinks.isEmpty();
     }

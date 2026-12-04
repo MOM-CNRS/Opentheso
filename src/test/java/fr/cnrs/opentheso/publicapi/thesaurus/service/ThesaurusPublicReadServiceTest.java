@@ -150,37 +150,4 @@ class ThesaurusPublicReadServiceTest {
 
         assertEquals(List.of("fr", "en"), response.languages());
     }
-
-    @Test
-    void listPublicThesauri_mapsTypeAndTranslations() {
-        when(thesaurusRepository.findAllByIsPrivateFalseOrderByCreatedDesc())
-                .thenReturn(List.of(Thesaurus.builder().idThesaurus("TH1").build()));
-        when(thesaurusDcTermRepository.findAllByIdThesaurus("TH1"))
-                .thenReturn(List.of(ThesaurusDcTerm.builder().name("type").value("siamois").build()));
-        when(thesaurusLabelRepository.findDistinctLangByIdThesaurus("TH1")).thenReturn(List.of("fr"));
-        when(thesaurusLabelRepository.findByIdThesaurusAndLang("TH1", "fr"))
-                .thenReturn(Optional.of(ThesaurusLabel.builder().idThesaurus("TH1").lang("fr").title("Mon thésaurus").build()));
-
-        var response = service.listPublicThesauri();
-
-        assertEquals(1, response.size());
-        assertEquals("TH1", response.get(0).thesaurusId());
-        assertEquals("siamois", response.get(0).type());
-        assertEquals(1, response.get(0).labels().size());
-        assertEquals("fr", response.get(0).labels().get(0).lang());
-        assertEquals("Mon thésaurus", response.get(0).labels().get(0).title());
-    }
-
-    @Test
-    void listPublicThesauri_defaultsTypeToEmptyWhenNoDcTerm() {
-        when(thesaurusRepository.findAllByIsPrivateFalseOrderByCreatedDesc())
-                .thenReturn(List.of(Thesaurus.builder().idThesaurus("TH2").build()));
-        when(thesaurusDcTermRepository.findAllByIdThesaurus("TH2")).thenReturn(List.of());
-        when(thesaurusLabelRepository.findDistinctLangByIdThesaurus("TH2")).thenReturn(List.of());
-
-        var response = service.listPublicThesauri();
-
-        assertEquals("", response.get(0).type());
-        assertEquals(List.of(), response.get(0).labels());
-    }
 }

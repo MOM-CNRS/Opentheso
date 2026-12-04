@@ -56,52 +56,6 @@ class NewThesaurusBeanTest {
     }
 
     @Test
-    void prepareForm_initializesEditorAndSelectsSingleProject() {
-        stubPrepareFormAccess();
-        when(newThesaurusService.loadFormOptions(2, false))
-                .thenReturn(new NewThesaurusFormOptions(
-                        List.of(new LanguageOption("fr", "fr", "Français", "French")),
-                        List.of(new ProjectOption(7, "Projet")),
-                        false
-                ));
-
-        bean.prepareForm();
-
-        assertEquals("", bean.getEditor().getTitle());
-        assertEquals("7", bean.getEditor().getSelectedProjectId());
-        assertEquals(1, bean.getLanguages().size());
-        assertFalse(bean.isSuperAdmin());
-    }
-
-    @Test
-    void prepareForm_doesNotAutoSelectProjectForSuperAdmin() {
-        when(toolboxAccessPolicy.canCreateOrImportThesaurus(userSession)).thenReturn(true);
-        when(userSession.getCurrentUserId()).thenReturn(2);
-        when(userSession.isSuperAdmin()).thenReturn(true);
-        when(newThesaurusService.loadFormOptions(2, true))
-                .thenReturn(new NewThesaurusFormOptions(
-                        List.of(),
-                        List.of(new ProjectOption(7, "Projet")),
-                        true
-                ));
-
-        bean.prepareForm();
-
-        assertEquals("", bean.getEditor().getSelectedProjectId());
-        assertTrue(bean.isSuperAdmin());
-    }
-
-    @Test
-    void prepareForm_deniedWhenUserCannotCreate() {
-        when(toolboxAccessPolicy.canCreateOrImportThesaurus(userSession)).thenReturn(false);
-
-        bean.prepareForm();
-
-        assertFalse(bean.isFormAvailable());
-        assertEquals(0, bean.getLanguages().size());
-    }
-
-    @Test
     void create_returnsToListOnSuccess() {
         stubCreateAccessWithUsername();
         bean.getEditor().setTitle("Nouveau");

@@ -39,8 +39,4 @@ public final class AdminMapper {
     public static ProjectSummary toProjectSummary(ProjectSummaryRow row) {
         return new ProjectSummary(row.id(), row.name());
     }
-
-    public static AdminThesaurusOption toThesaurusOption(ProjectThesaurusRow row) {
-        return new AdminThesaurusOption(row.id(), row.title());
-    }
 }

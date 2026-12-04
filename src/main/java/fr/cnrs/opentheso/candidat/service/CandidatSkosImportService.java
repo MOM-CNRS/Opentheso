@@ -30,33 +30,6 @@ public class CandidatSkosImportService {
         );
     }
 
-    public void importCandidates(
-            SKOSXmlDocument document,
-            String thesaurusId,
-            int userId,
-            int groupId,
-            String sourceLang,
-            Preferences preferences,
-            ProgressCallback progressCallback
-    ) throws IOException {
-        conceptSkosRdfImportEngine.configureImport("yyyy-MM-dd", userId, groupId, sourceLang, preferences);
-        conceptSkosRdfImportEngine.setImportDocument(document);
-
-        var concepts = document.getConceptList();
-        if (concepts == null || concepts.isEmpty()) {
-            return;
-        }
-
-        int index = 0;
-        for (SKOSResource resource : concepts) {
-            index++;
-            if (progressCallback != null) {
-                progressCallback.onProgress(index, concepts.size());
-            }
-            conceptSkosRdfImportEngine.importConcept(resource, thesaurusId, true);
-        }
-    }
-
     private RDFFormat resolveFormat(int typeImport) {
         return switch (typeImport) {
             case 1 -> RDFFormat.JSONLD;

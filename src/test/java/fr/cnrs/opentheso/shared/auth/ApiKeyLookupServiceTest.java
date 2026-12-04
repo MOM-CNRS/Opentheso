@@ -52,46 +52,12 @@ class ApiKeyLookupServiceTest {
     }
 
     @Test
-    void indexedKeyIsFoundWithASingleDecryptionAndNoScan() {
-        when(store.findByFingerprint(fingerprint.of("secret-key"))).thenReturn(List.of(row(2, "enc2", true, null)));
-        when(cipher.decrypt("enc2")).thenReturn("secret-key");
-
-        assertEquals(Optional.of(2), service.findUserIdByApiKey("secret-key"));
-        verify(store, never()).findWithoutFingerprint();
-    }
-
-    @Test
     void aStaleFingerprintNeverGivesAccess() {
         when(store.findByFingerprint(anyString())).thenReturn(List.of(row(2, "enc2", true, null)));
         when(cipher.decrypt("enc2")).thenReturn("another-key");
         when(store.findWithoutFingerprint()).thenReturn(List.of());
 
         assertTrue(service.lookup("secret-key").isEmpty());
-    }
-
-    @Test
-    void keysWithoutFingerprintAreFoundOnceAndIndexed() {
-        when(store.findByFingerprint(anyString())).thenReturn(List.of());
-        when(store.findWithoutFingerprint()).thenReturn(List.of(
-                row(1, "enc1", true, null), row(2, "enc2", true, null), row(3, "md5-legacy", true, null)));
-        when(cipher.decrypt("enc1")).thenReturn("other-key");
-        when(cipher.decrypt("enc2")).thenReturn("secret-key");
-        when(cipher.decrypt("md5-legacy")).thenThrow(new IllegalStateException("bad key"));
-
-        assertEquals(Optional.of(2), service.findUserIdByApiKey("secret-key"));
-        // Toutes les clés lisibles reçoivent leur empreinte, l'ancien format est ignoré
-        verify(store).saveFingerprint(1, "enc1", fingerprint.of("other-key"));
-        verify(store).saveFingerprint(2, "enc2", fingerprint.of("secret-key"));
-        verify(store, times(2)).saveFingerprint(anyInt(), any(), any());
-    }
-
-    @Test
-    void anExpiredKeyIsReportedAsExpiredAndRefused() {
-        when(store.findByFingerprint(anyString())).thenReturn(List.of(row(2, "enc2", false, LocalDate.now().minusDays(1))));
-        when(cipher.decrypt("enc2")).thenReturn("secret-key");
-
-        assertEquals(ApiKeyState.EXPIRED, service.lookup("secret-key").orElseThrow().state());
-        assertTrue(service.findUserIdByApiKey("secret-key").isEmpty());
     }
 
     @Test

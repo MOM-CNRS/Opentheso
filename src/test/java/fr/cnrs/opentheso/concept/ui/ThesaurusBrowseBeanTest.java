@@ -203,95 +203,6 @@ class ThesaurusBrowseBeanTest {
     }
 
     @Test
-    void onNodeSelect_loadsConceptDetail() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var summary = new ConceptSummary(
-                "C1", "TH1", "Label", "fr", "valid", "ark", "concept", "N1", "2024", "2025", "admin"
-        );
-        var detail = new ConceptDetail(
-                summary,
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList()
-        );
-        stubLoadDetailWithSource("TH1", "C1", "fr", detail);
-
-        var nodeData = new ConceptTreeNodeData("C1", "Label", "C1", "concept", false);
-        var event = org.mockito.Mockito.mock(NodeSelectEvent.class);
-        var treeNode = new org.primefaces.model.DefaultTreeNode<>("concept", nodeData, null);
-        UIComponent component = org.mockito.Mockito.mock(UIComponent.class);
-        when(event.getTreeNode()).thenReturn(treeNode);
-        when(event.getComponent()).thenReturn(component);
-        when(component.getAttributes()).thenReturn(Map.of("treeMode", LeftTreeMode.CONCEPT));
-
-        bean.onNodeSelect(event);
-
-        assertEquals(detail, bean.getSelectedConcept());
-        assertTrue(bean.isConceptPanel());
-    }
-
-    @Test
-    void onNodeSelect_loadsGroupDetailInCollectionTab() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var group = new GroupDetailOverview("G1", "Groupe", "fr", "C", "Type", "skos:Collection", 3, "", "", "", List.of(), List.of(), List.of());
-        when(collectionReadService.loadDetail("TH1", "G1", "fr")).thenReturn(Optional.of(group));
-
-        var nodeData = new ConceptTreeNodeData("G1", "Groupe", "G1", "group", true);
-        var event = org.mockito.Mockito.mock(NodeSelectEvent.class);
-        var treeNode = new org.primefaces.model.DefaultTreeNode<>("group", nodeData, null);
-        UIComponent component = org.mockito.Mockito.mock(UIComponent.class);
-        when(event.getTreeNode()).thenReturn(treeNode);
-        when(event.getComponent()).thenReturn(component);
-        when(component.getAttributes()).thenReturn(Map.of("treeMode", LeftTreeMode.COLLECTION));
-
-        bean.onNodeSelect(event);
-
-        assertNull(bean.getSelectedConcept());
-        assertEquals(group, bean.getSelectedGroup());
-        assertTrue(bean.isGroupPanel());
-        verify(conceptReadService, never()).loadDetailWithSource(
-                org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any()
-        );
-    }
-
-    @Test
-    void onNodeExpand_loadsLazyChildren() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var parentData = new ConceptTreeNodeData("C1", "Parent", "C1", "concept", true);
-        var parentNode = new org.primefaces.model.DefaultTreeNode<>("concept", parentData, null);
-        new org.primefaces.model.DefaultTreeNode<>("default", ConceptTreeNodeData.dummy(), parentNode);
-        var childData = new ConceptTreeNodeData("C2", "Child", "C2", "file", false);
-        when(conceptReadService.loadChildNodes("C1", "concept", "TH1", "fr", LeftTreeMode.CONCEPT, false))
-                .thenReturn(List.of(childData));
-
-        var event = org.mockito.Mockito.mock(NodeExpandEvent.class);
-        UIComponent component = org.mockito.Mockito.mock(UIComponent.class);
-        when(event.getTreeNode()).thenReturn(parentNode);
-        when(event.getComponent()).thenReturn(component);
-        when(component.getAttributes()).thenReturn(Map.of("treeMode", LeftTreeMode.CONCEPT));
-
-        bean.onNodeExpand(event);
-
-        assertEquals(1, parentNode.getChildCount());
-        assertEquals("C2", ((ConceptTreeNodeData) parentNode.getChildren().get(0).getData()).nodeId());
-    }
-
-    @Test
     void focusGroup_switchesToCollectionTab() {
         bean.focusGroup("G1");
 
@@ -318,44 +229,6 @@ class ThesaurusBrowseBeanTest {
         assertEquals(LeftTreeMode.CONCEPT, bean.getActiveLeftTreeMode());
         assertEquals(0, bean.getLeftTabIndex());
         assertEquals(RightPanelMode.FACET, bean.getRightPanelMode());
-    }
-
-    @Test
-    void onNodeSelect_loadsFacetDetailInConceptTab() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var facet = new FacetDetailOverview("F1", "Facette", "fr", "C1", "Parent", List.of(), List.of(), List.of());
-        when(facetReadService.loadDetail("TH1", "F1", "fr")).thenReturn(Optional.of(facet));
-
-        var nodeData = new ConceptTreeNodeData("F1", "Facette", "F1", "facet", false);
-        var event = org.mockito.Mockito.mock(NodeSelectEvent.class);
-        var treeNode = new org.primefaces.model.DefaultTreeNode<>("facet", nodeData, null);
-        UIComponent component = org.mockito.Mockito.mock(UIComponent.class);
-        when(event.getTreeNode()).thenReturn(treeNode);
-        when(event.getComponent()).thenReturn(component);
-        when(component.getAttributes()).thenReturn(Map.of("treeMode", LeftTreeMode.CONCEPT));
-
-        bean.onNodeSelect(event);
-
-        assertNull(bean.getSelectedConcept());
-        assertEquals(facet, bean.getSelectedFacet());
-        assertTrue(bean.isFacetPanel());
-    }
-
-    @Test
-    void onIndexChange_searchesWithPermutedAndAltLabelOptions() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        bean.setIndexQuery("chat");
-        bean.setIndexPermuted(true);
-        bean.setIndexWithAltLabel(true);
-        when(conceptReadService.searchIndex("TH1", "fr", "chat", true, true, 100))
-                .thenReturn(List.of(new ConceptTreeNodeData("C1", "Chat", "C1", "concept", false)));
-
-        bean.onIndexChange();
-
-        assertEquals(1, bean.getIndexResults().size());
-        verify(conceptReadService).searchIndex("TH1", "fr", "chat", true, true, 100);
     }
 
     @Test
@@ -591,28 +464,6 @@ class ThesaurusBrowseBeanTest {
     }
 
     @Test
-    void onRightTabChange_setsAlignmentTabIndex() {
-        ReflectionTestUtils.setField(bean, "rightPanelMode", RightPanelMode.CONCEPT);
-        when(userSession.getCurrentUserId()).thenReturn(1);
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(rightsService.canOnThesaurus(1, fr.cnrs.opentheso.rights.Permission.MANAGE_THESAURUS, "TH1"))
-                .thenReturn(true);
-        var adminBean = org.mockito.Mockito.mock(ConceptAlignmentAdminBean.class);
-        when(conceptAlignmentAdminBean.getObject()).thenReturn(adminBean);
-
-        var event = org.mockito.Mockito.mock(org.primefaces.event.TabChangeEvent.class);
-        var tab = org.mockito.Mockito.mock(org.primefaces.component.tabview.Tab.class);
-        when(event.getTab()).thenReturn(tab);
-        when(tab.getId()).thenReturn("viewTabAlignement");
-
-        bean.onRightTabChange(event);
-
-        // Concept(0), Collection(1), Alignement(2)
-        assertEquals(2, bean.getRightTabIndex());
-        verify(adminBean).openForCurrentConcept();
-    }
-
-    @Test
     void openGroup_activatesCollectionTab() {
         when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
         when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
@@ -652,65 +503,6 @@ class ThesaurusBrowseBeanTest {
         bean.logOpenedCollection();
 
         verify(consultationViewLogger).logCollection("Groupe", "fr", "G1", "Pactols", "TH1", "fr");
-    }
-
-    @Test
-    void onLeftTabChange_switchesToIndexMode() {
-        var event = org.mockito.Mockito.mock(org.primefaces.event.TabChangeEvent.class);
-        var tab = org.mockito.Mockito.mock(org.primefaces.component.tabview.Tab.class);
-        when(event.getTab()).thenReturn(tab);
-        when(tab.getId()).thenReturn("viewTabList");
-
-        bean.onLeftTabChange(event);
-
-        assertEquals(LeftTreeMode.INDEX, bean.getActiveLeftTreeMode());
-        assertEquals(1, bean.getLeftTabIndex());
-    }
-
-    @Test
-    void onNodeSelect_onRootOpensHome() {
-        var nodeData = new ConceptTreeNodeData("root", "Root", "", "root", true);
-        var event = org.mockito.Mockito.mock(NodeSelectEvent.class);
-        var treeNode = new org.primefaces.model.DefaultTreeNode<>("root", nodeData, null);
-        UIComponent component = org.mockito.Mockito.mock(UIComponent.class);
-        when(event.getTreeNode()).thenReturn(treeNode);
-        when(event.getComponent()).thenReturn(component);
-        when(component.getAttributes()).thenReturn(Map.of("treeMode", LeftTreeMode.CONCEPT));
-
-        bean.onNodeSelect(event);
-
-        assertTrue(bean.isHomePanel());
-    }
-
-    @Test
-    void onIndexSelect_opensConcept() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var summary = new ConceptSummary("C1", "TH1", "Label", "fr", "C", "", "concept", "", "", "", "");
-        stubLoadDetailWithSource("TH1", "C1", "fr", new ConceptDetail(
-                        summary,
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList(),
-                        Collections.emptyList()
-                ));
-        var selected = new ConceptTreeNodeData("C1", "Label", "C1", "concept", false);
-        var event = org.mockito.Mockito.mock(org.primefaces.event.SelectEvent.class);
-        when(event.getObject()).thenReturn(selected);
-
-        bean.onIndexSelect(event);
-
-        assertEquals("C1", bean.getIndexSelected().nodeId());
-        assertTrue(bean.isConceptPanel());
     }
 
     @Test
@@ -754,36 +546,6 @@ class ThesaurusBrowseBeanTest {
         bean.focusGroup("G1");
 
         assertEquals(group, bean.getSelectedGroup());
-    }
-
-    @Test
-    void onIndexChange_clearsResultsWhenQueryBlank() {
-        bean.setIndexQuery(" ");
-
-        bean.onIndexChange();
-
-        assertTrue(bean.getIndexResults().isEmpty());
-    }
-
-    @Test
-    void onNodeSelect_loadsGroupDetailInArbreTab() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var group = new GroupDetailOverview("G1", "Groupe", "fr", "C", "Type", "skos:Collection", 3, "", "", "", List.of(), List.of(), List.of());
-        when(collectionReadService.loadDetail("TH1", "G1", "fr")).thenReturn(Optional.of(group));
-
-        var nodeData = new ConceptTreeNodeData("G1", "Groupe", "G1", "group", true);
-        var event = org.mockito.Mockito.mock(NodeSelectEvent.class);
-        var treeNode = new org.primefaces.model.DefaultTreeNode<>("group", nodeData, null);
-        UIComponent component = org.mockito.Mockito.mock(UIComponent.class);
-        when(event.getTreeNode()).thenReturn(treeNode);
-        when(event.getComponent()).thenReturn(component);
-        when(component.getAttributes()).thenReturn(Map.of("treeMode", LeftTreeMode.ARBRE));
-
-        bean.onNodeSelect(event);
-
-        assertEquals(group, bean.getSelectedGroup());
-        assertTrue(bean.isGroupPanel());
     }
 
     @Test
@@ -846,19 +608,6 @@ class ThesaurusBrowseBeanTest {
     }
 
     @Test
-    void onLeftTabChange_switchesToArbreMode() {
-        var event = org.mockito.Mockito.mock(org.primefaces.event.TabChangeEvent.class);
-        var tab = org.mockito.Mockito.mock(org.primefaces.component.tabview.Tab.class);
-        when(event.getTab()).thenReturn(tab);
-        when(tab.getId()).thenReturn("viewTabConceptTree");
-
-        bean.onLeftTabChange(event);
-
-        assertEquals(LeftTreeMode.ARBRE, bean.getActiveLeftTreeMode());
-        assertEquals(3, bean.getLeftTabIndex());
-    }
-
-    @Test
     void countBranchConcepts_loadsBranchSize() {
         when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
         var summary = new ConceptSummary("C1", "TH1", "Label", "fr", "C", "", "concept", "", "", "", "");
@@ -883,40 +632,6 @@ class ThesaurusBrowseBeanTest {
         bean.countBranchConcepts();
 
         assertEquals(7, bean.getBranchConceptCount());
-    }
-
-    @Test
-    void onNoteLanguageToggle_refreshesDisplayedNotesFromFullConcept() {
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var summary = new ConceptSummary("C1", "TH1", "Label", "fr", "C", "", "concept", "", "", "", "");
-        bean.setSelectedConcept(new ConceptDetail(
-                summary,
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList(),
-                Collections.emptyList()
-        ));
-        ConceptFullSnapshot fullConcept = new ConceptFullSnapshot();
-        fullConcept.setIdentifier("C1");
-        ConceptSnapshotNote frenchNote = new ConceptSnapshotNote(1, "fr", "valeur", "");
-        fullConcept.setNotes(List.of(frenchNote));
-        ConceptSnapshotNote englishNote = new ConceptSnapshotNote(2, "en", "value", "");
-        fullConcept.setDefinitions(List.of(englishNote));
-        ReflectionTestUtils.setField(bean, "selectedFullConcept", fullConcept);
-        bean.setShowAllNoteLanguages(true);
-
-        bean.onNoteLanguageToggle();
-
-        assertEquals(2, bean.getDisplayedNotes().size());
     }
 
     @Test
@@ -952,64 +667,6 @@ class ThesaurusBrowseBeanTest {
 
         assertTrue(bean.isHaveActiveCorpus());
         verify(conceptReadService).hasActiveCorpus("TH1");
-    }
-
-    @Test
-    void searchCorpusLinks_showsNoResultWhenEmpty() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var summary = new ConceptSummary("C1", "TH1", "Label", "fr", "C", "", "concept", "", "", "", "");
-        ConceptFullSnapshot fullConcept = new ConceptFullSnapshot();
-        fullConcept.setIdentifier("C1");
-        stubLoadDetailWithSource("TH1", "C1", "fr", minimalConceptDetail(summary), fullConcept);
-        var context = new CorpusSearchContext("C1", "", "Label");
-        when(conceptReadService.toCorpusSearchContext(summary)).thenReturn(context);
-        when(conceptReadService.loadCorpusLinks("TH1", context)).thenReturn(Collections.emptyList());
-
-        bean.openConcept("C1", false);
-        bean.searchCorpusLinks();
-
-        assertTrue(bean.isCorpusSearched());
-        assertTrue(bean.isCorpusNoResult());
-        assertFalse(bean.hasDisplayedCorpusLinks());
-    }
-
-    @Test
-    void searchCorpusLinks_loadsLinksOnDemand() {
-        when(thesaurusContext.resolveThesaurusId()).thenReturn("TH1");
-        when(thesaurusContext.resolveWorkLanguage()).thenReturn("fr");
-        var summary = new ConceptSummary("C1", "TH1", "Label", "fr", "C", "", "concept", "", "", "", "");
-        ConceptFullSnapshot fullConcept = new ConceptFullSnapshot();
-        fullConcept.setIdentifier("C1");
-        stubLoadDetailWithSource("TH1", "C1", "fr", minimalConceptDetail(summary), fullConcept);
-        var context = new CorpusSearchContext("C1", "", "Label");
-        when(conceptReadService.toCorpusSearchContext(summary)).thenReturn(context);
-        when(conceptReadService.loadCorpusLinks("TH1", context)).thenReturn(List.of(
-                new ConceptCorpusLinkItem("Gallica", "http://gallica.bnf.fr/C1", 0, true, true)
-        ));
-
-        bean.openConcept("C1", false);
-        bean.searchCorpusLinks();
-
-        verify(conceptReadService).loadCorpusLinks("TH1", context);
-        assertEquals(1, bean.getDisplayedCorpusLinks().size());
-        assertTrue(bean.hasDisplayedCorpusLinks());
-        assertTrue(bean.isCorpusSearched());
-        assertFalse(bean.isCorpusNoResult());
-    }
-
-    @Test
-    void searchCorpusLinks_marksCorpusSearchedWhenConceptMissing() {
-        bean.setSelectedConcept(null);
-
-        bean.searchCorpusLinks();
-
-        assertTrue(bean.getDisplayedCorpusLinks().isEmpty());
-        assertTrue(bean.isCorpusSearched());
-        verify(conceptReadService, never()).loadCorpusLinks(
-                org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any()
-        );
     }
 
     @Test

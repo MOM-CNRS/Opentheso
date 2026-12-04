@@ -54,16 +54,6 @@ public class NewThesaurusEditor implements Serializable {
         possibleLanguages.add(normalized);
     }
 
-    public void togglePossible(String code) {
-        String normalized = StringUtils.trimToEmpty(code);
-        if (normalized.isEmpty() || normalized.equalsIgnoreCase(StringUtils.defaultString(selectedLanguage))) {
-            return;
-        }
-        if (!possibleLanguages.removeIf(lang -> lang.equalsIgnoreCase(normalized))) {
-            possibleLanguages.add(normalized);
-        }
-    }
-
     private void excludePrincipal() {
         possibleLanguages.removeIf(lang -> lang.equalsIgnoreCase(StringUtils.defaultString(selectedLanguage)));
     }

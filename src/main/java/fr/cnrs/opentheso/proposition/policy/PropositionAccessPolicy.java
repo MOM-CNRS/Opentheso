@@ -75,15 +75,6 @@ public class PropositionAccessPolicy {
                 .orElse(false);
     }
 
-    /** Ouvrir une revue : board + suggestions activées. */
-    public boolean canReview(UserSession userSession, String thesaurusId, String workLang) {
-        return canAccessBoard(userSession, thesaurusId) && isSuggestionEnabled(thesaurusId, workLang);
-    }
-
-    public boolean canReview(int userId, String thesaurusId, String workLang) {
-        return canAccessBoard(userId, thesaurusId) && isSuggestionEnabled(thesaurusId, workLang);
-    }
-
     /**
      * L'auteur d'une proposition peut la traiter lui-même s'il est super-administrateur
      * ou administrateur du projet du thésaurus. Un gestionnaire auteur doit laisser décider un autre.

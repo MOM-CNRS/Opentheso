@@ -102,19 +102,6 @@ class PropositionAccessPolicyTest {
     }
 
     @Test
-    void canReview_requiresBoardAndSuggestion() {
-        stubLoggedUser(7, false);
-        when(rightsService.roleOnThesaurus(7, "TH1")).thenReturn(Optional.of(3));
-        when(thesaurusPreferenceService.loadPreferencesOrNull("TH1", "fr"))
-                .thenReturn(prefs(true));
-        assertTrue(policy.canReview(userSession, "TH1", "fr"));
-
-        when(thesaurusPreferenceService.loadPreferencesOrNull("TH1", "fr"))
-                .thenReturn(prefs(false));
-        assertFalse(policy.canReview(userSession, "TH1", "fr"));
-    }
-
-    @Test
     void canDecide_blocksAuthorAndRequiresBoardAccess() {
         stubLoggedUser(7, false);
         when(rightsService.roleOnThesaurus(7, "TH1")).thenReturn(Optional.of(3));

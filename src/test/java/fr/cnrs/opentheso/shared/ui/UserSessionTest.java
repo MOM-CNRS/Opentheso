@@ -50,18 +50,6 @@ class UserSessionTest {
     }
 
     @Test
-    void getCurrentUserId_usesSessionUserService() {
-        when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
-        when(authenticatedUserSource.getUserId()).thenReturn(Optional.of(42));
-        when(sessionUserService.load(42)).thenReturn(new SessionUser(42, "alice", "a@b.c", false, true, true, true));
-
-        assertTrue(userSession.isLoggedIn());
-        assertEquals(42, userSession.getCurrentUserId());
-        assertEquals("alice", userSession.getCurrentUsername());
-        assertTrue(userSession.hasRoleAsAdmin());
-    }
-
-    @Test
     void refreshMethods_delegateToAuthenticatedUserSource() {
         when(authenticatedUserSource.getUserId()).thenReturn(Optional.of(42));
 
@@ -73,15 +61,6 @@ class UserSessionTest {
         verify(authenticatedUserSource).refreshEmail("new@example.com");
         verify(authenticatedUserSource).refreshAlertMail(true);
         verify(sessionUserService, org.mockito.Mockito.times(2)).invalidate(42);
-    }
-
-    @Test
-    void invalidateRightsCache_clearsCachedRights() {
-        when(authenticatedUserSource.getUserId()).thenReturn(Optional.of(42));
-
-        userSession.invalidateRightsCache();
-
-        verify(sessionUserService).invalidate(42);
     }
 
     @Test

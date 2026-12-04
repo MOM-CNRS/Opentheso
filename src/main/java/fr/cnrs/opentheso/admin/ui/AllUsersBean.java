@@ -102,38 +102,6 @@ public class AllUsersBean implements Serializable {
         newPasswordConfirmation = null;
     }
 
-    public void onNewProjectChange() {
-        newLimitedOnThesaurus = false;
-        newSelectedThesaurusIds = Collections.emptyList();
-        if (newProjectId == null || !userSession.canAccessSuperAdminScreen()) {
-            newProjectThesauri = Collections.emptyList();
-            return;
-        }
-        newProjectThesauri = adminCatalogService.listThesauriOfProject(true, newProjectId);
-    }
-
-    public void prepareEditDialog(int userId) {
-        selectedUserId = userId;
-        var profile = userProfileService.getProfile(userId);
-        editUsername = profile.username();
-        editEmail = profile.email();
-        editAlertMail = profile.alertMail();
-        // Autorisation ≠ présence d'une clé générée (hasApiKey).
-        editHasApiKey = ApiKeyPolicy.isSectionVisible(profile);
-        editKeyNeverExpire = profile.keyNeverExpire();
-        editApiKeyExpiresAt = profile.keyExpiresAt();
-    }
-
-    public void onEditHasApiKeyChange() {
-        if (editHasApiKey && !editKeyNeverExpire && editApiKeyExpiresAt == null) {
-            editKeyNeverExpire = true;
-        }
-        if (!editHasApiKey) {
-            editKeyNeverExpire = false;
-            editApiKeyExpiresAt = null;
-        }
-    }
-
     public void createUser() {
         if (!requireSuperAdmin()) {
             return;
@@ -171,20 +139,6 @@ public class AllUsersBean implements Serializable {
             load();
             PrimeFaces.current().executeScript("PF('editUser').hide();");
             refreshPage();
-        } catch (InvalidProfileDataException e) {
-            MessageUtils.showErrorMessage(e.getMessage());
-        }
-    }
-
-    public void updateApiKey() {
-        if (!requireSuperAdmin() || selectedUserId == null) {
-            return;
-        }
-        try {
-            adminUserService.updateApiKeySettings(
-                    true, selectedUserId, editHasApiKey, editKeyNeverExpire, editApiKeyExpiresAt);
-            MessageUtils.showInformationMessage(localeBean.getMsg("profile.apiKeyUpdatedSuccess"));
-            PrimeFaces.current().executeScript("PF('editUser').hide();");
         } catch (InvalidProfileDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }

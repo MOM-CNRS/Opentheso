@@ -17,11 +17,6 @@ public class ApplicationUriService {
         return protocol + request.getHeader("host") + request.getContextPath();
     }
 
-    public String resolveApplicationRootUrl() {
-        String base = resolveApplicationBaseUrl();
-        return base.isEmpty() ? base : base + "/";
-    }
-
     public String resolveUrl(String path) {
         String base = resolveApplicationBaseUrl();
         if (base.isEmpty()) {

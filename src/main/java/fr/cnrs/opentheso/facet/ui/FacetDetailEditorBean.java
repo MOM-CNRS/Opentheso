@@ -157,13 +157,6 @@ public class FacetDetailEditorBean implements Serializable {
         return List.of("scopeNote", "example", "historyNote", "editorialNote", "changeNote");
     }
 
-    public void prepareModify() {
-        if (thesaurusBrowseBean.getSelectedFacet() == null) {
-            return;
-        }
-        label = thesaurusBrowseBean.getSelectedFacet().label();
-    }
-
     private void submitAddChildUnderFacetInternal(boolean forced) {
         if (!canMutateSelectedFacet()) {
             return;
@@ -307,19 +300,6 @@ public class FacetDetailEditorBean implements Serializable {
                 && !"done".equals(createRunState);
     }
 
-    public void submitModify() {
-        if (!canMutateSelectedFacet()) {
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.renamePreferredLabel(new RenameFacetLabelCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId(),
-                thesaurusContext.resolveWorkLanguage(),
-                label
-        )), "modifyFacetDlg");
-    }
-
     public void submitDelete() {
         if (!canMutateSelectedFacet()) {
             return;
@@ -332,20 +312,6 @@ public class FacetDetailEditorBean implements Serializable {
             thesaurusBrowseBean.invalidateConceptTree();
             thesaurusBrowseBean.openConcept(facet.parentConceptId());
         }
-    }
-
-    public void submitAddMember() {
-        if (!canMutateSelectedFacet() || selectedConcept == null) {
-            MessageUtils.showErrorMessage(INVALID_SELECTION);
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.addMember(new AddFacetMemberCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId(),
-                selectedConcept.conceptId(),
-                applyToBranch
-        )), applyToBranch ? "facetAddBranchMemberDlg" : "addMemberToFacetDlg");
     }
 
     public void submitRemoveMember(String conceptId) {
@@ -412,11 +378,6 @@ public class FacetDetailEditorBean implements Serializable {
             success += " — certaines informations n'ont pas pu être enregistrées";
         }
         flashCreateSuccess(success);
-    }
-
-    public void cancelCreate() {
-        resetCreateForm();
-        composing = false;
     }
 
     private void persistCreateExtras(String facetId) {

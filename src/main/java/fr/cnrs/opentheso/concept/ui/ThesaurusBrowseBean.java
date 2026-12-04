@@ -293,70 +293,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
         return thesaurusContext.resolveWorkLanguage();
     }
 
-    public void onLeftTabChange(TabChangeEvent<?> event) {
-        activeLeftTreeMode = resolveTreeMode(event.getTab().getId());
-        leftTabIndex = switch (event.getTab().getId()) {
-            case "viewTabList" -> 1;
-            case "viewTabGroups" -> 2;
-            case "viewTabConceptTree" -> 3;
-            default -> 0;
-        };
-        // Comme legacy : changer d'onglet gauche ne réinitialise pas le panneau droit
-        ensureTreeBuilt(activeLeftTreeMode);
-    }
-
-    public void onRightTabChange(TabChangeEvent<?> event) {
-        if (event.getTab() == null) {
-            return;
-        }
-        String tabId = event.getTab().getId();
-        if ("viewTabAlignement".equals(tabId)) {
-            activateRightTab(RightTabKey.ALIGNMENT);
-            conceptAlignmentAdminBean.getObject().openForCurrentConcept();
-        } else if ("viewTabGroup".equals(tabId)) {
-            activateRightTab(RightTabKey.COLLECTION);
-        } else if ("viewTabSuggestion".equals(tabId)) {
-            activateRightTab(RightTabKey.SUGGESTION);
-        } else {
-            activateRightTab(RightTabKey.CONCEPT);
-        }
-    }
-
-    public void onNodeExpand(NodeExpandEvent event) {
-        LeftTreeMode mode = resolveTreeModeFromComponent(event);
-        DefaultTreeNode<Object> node = (DefaultTreeNode<Object>) event.getTreeNode();
-        if (node.getChildCount() == 1 && isDummyChild(node)) {
-            node.getChildren().clear();
-            ConceptTreeNodeData data = (ConceptTreeNodeData) node.getData();
-            loadChildren(node, data, mode);
-        }
-    }
-
-    public void onNodeSelect(NodeSelectEvent event) {
-        LeftTreeMode mode = resolveTreeModeFromComponent(event);
-        TreeNode<Object> newlySelected = event.getTreeNode();
-        // Un seul nœud sélectionné dans les arbres gauches (comme legacy).
-        selectSingleTreeNode(newlySelected);
-        ConceptTreeNodeData data = newlySelected == null ? null : (ConceptTreeNodeData) newlySelected.getData();
-        if (data == null || data.isDummy() || "root".equals(data.nodeType()) || "....".equals(data.nodeId())) {
-            openThesaurusHome();
-            refreshAfterTreeSelection();
-            return;
-        }
-        if (data.isGroup() && (mode == LeftTreeMode.COLLECTION || mode == LeftTreeMode.ARBRE)) {
-            openGroup(data.nodeId());
-            refreshAfterTreeSelection();
-            return;
-        }
-        if (ConceptTreeNodeKinds.FACET.equals(data.nodeType())) {
-            openFacet(data.nodeId());
-            refreshAfterTreeSelection();
-            return;
-        }
-        openConcept(data.nodeId(), false);
-        refreshAfterTreeSelection();
-    }
-
     private void refreshAfterTreeSelection() {
         if (!PrimeFaces.current().isAjaxRequest()) {
             return;
@@ -366,30 +302,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
                 "containerIndex:formRightTab",
                 "containerIndex:tabTree"
         );
-    }
-
-    public void onIndexChange() {
-        if (!isScreenAvailable() || StringUtils.isBlank(indexQuery)) {
-            indexResults = Collections.emptyList();
-            return;
-        }
-        indexResults = conceptReadService.searchIndex(
-                thesaurusContext.resolveThesaurusId(),
-                thesaurusContext.resolveWorkLanguage(),
-                indexQuery,
-                indexPermuted,
-                indexWithAltLabel,
-                100
-        );
-    }
-
-    public void onIndexSelect(SelectEvent<ConceptTreeNodeData> event) {
-        ConceptTreeNodeData selected = event.getObject();
-        if (selected == null || StringUtils.isBlank(selected.nodeId())) {
-            return;
-        }
-        indexSelected = selected;
-        openConcept(selected.nodeId());
     }
 
     public void openThesaurusHome() {
@@ -842,19 +754,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
         haveMoreNarrowers = moreRemain;
     }
 
-    public void searchCorpusLinks() {
-        if (selectedConcept == null || selectedConcept.summary() == null) {
-            displayedCorpusLinks = Collections.emptyList();
-            corpusSearched = true;
-            return;
-        }
-        displayedCorpusLinks = conceptReadService.loadCorpusLinks(
-                thesaurusContext.resolveThesaurusId(),
-                conceptReadService.toCorpusSearchContext(selectedConcept.summary())
-        );
-        corpusSearched = true;
-    }
-
     public boolean hasDisplayedCorpusLinks() {
         return !displayedCorpusLinks.isEmpty();
     }
@@ -1002,10 +901,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
                 || StringUtils.isNotBlank(selectedConcept.summary().notation());
     }
 
-    public void onNoteLanguageToggle() {
-        refreshConceptDisplayData();
-    }
-
     public void countBranchConcepts() {
         if (selectedConcept == null || selectedConcept.summary() == null) {
             branchConceptCount = 0;
@@ -1023,10 +918,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
 
     public boolean isHasDisplayedNotes() {
         return hasDisplayedNotes();
-    }
-
-    public boolean hasNotesOfType(String typeCode) {
-        return displayedNotes.stream().anyMatch(note -> Strings.CS.equals(note.typeCode(), typeCode));
     }
 
     public List<ConceptNote> notesOfType(String typeCode) {

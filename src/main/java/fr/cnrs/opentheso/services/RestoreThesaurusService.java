@@ -92,48 +92,6 @@ public class RestoreThesaurusService {
         return true;
     }
 
-    /**
-     * Fonction qui permet de restructurer le thésaurus en ajoutant les NT et les BT qui manquent
-     * elle permet aussi de sortir les termes orphelins si nécessaire
-     */
-    @Transactional
-    public boolean reorganizingThesaurus(String idThesaurus) {
-
-        // récupération de tous les Id concepts du thésaurus
-        var tabIdConcept = conceptService.getAllIdConceptOfThesaurus(idThesaurus);
-
-        for (String idConcept : tabIdConcept) {
-            var idBT = relationService.getListIdBT(idConcept, idThesaurus);
-            var idConcept1WhereIsNT = relationService.getListIdWhichHaveNt(idConcept, idThesaurus);
-            if (idBT.isEmpty() && idConcept1WhereIsNT.isEmpty()) {
-                if (!conceptService.isTopConcept(idConcept, idThesaurus)) {
-                    // le concept est orphelin
-                    conceptService.setTopConceptTag(true, idConcept, idThesaurus);
-                }
-            } else {
-                if (!(new HashSet<>(idBT).containsAll(idConcept1WhereIsNT))) {
-                    //alors il manque des BT
-                    ArrayList<String> BTmiss = new ArrayList<>(idConcept1WhereIsNT);
-                    BTmiss.removeAll(idBT);
-                    //on ajoute la différence
-                    for (String miss : BTmiss) {
-                        relationService.addHierarchicalRelation(idConcept, idThesaurus, "BT", miss);
-                    }
-                }
-                if (!(new HashSet<>(idConcept1WhereIsNT).containsAll(idBT))) {
-                    //il manque des NT pour certain idBT
-                    ArrayList<String> NTmiss = new ArrayList<>(idBT);
-                    NTmiss.removeAll(idConcept1WhereIsNT);
-                    //on jaoute la différence
-                    for (String miss : NTmiss) {
-                        relationService.addHierarchicalRelation(miss, idThesaurus, "NT", idConcept);
-                    }
-                }
-            }
-        }
-        return true;
-    }
-
     public void generateSitemap(String idThesaurus) {
 
         if(StringUtils.isEmpty(idThesaurus)) return;

@@ -96,53 +96,6 @@ class CollectionDetailEditorBeanTest {
     }
 
     @Test
-    void prepareModify_loadsSelectedGroupFields() {
-        when(thesaurusBrowseBean.getSelectedGroup()).thenReturn(GROUP);
-        when(conceptGroupTypeRepository.findAll()).thenReturn(List.of());
-
-        bean.prepareModify();
-
-        assertEquals("Collection", bean.getLabel());
-        assertEquals("N1", bean.getNotation());
-        assertEquals("MT", bean.getTypeCode());
-    }
-
-    @Test
-    void submitAddMember_rejectsMissingConcept() {
-        when(userSession.getCurrentUserId()).thenReturn(7);
-        when(thesaurusBrowseBean.getSelectedGroup()).thenReturn(GROUP);
-
-        try (MockedStatic<MessageUtils> messageUtils = mockStatic(MessageUtils.class)) {
-            bean.submitAddMember();
-            messageUtils.verify(() -> MessageUtils.showErrorMessage("Sélection invalide !"));
-        }
-        verify(collectionMutationService, never()).addMember(any());
-    }
-
-    @Test
-    void submitAddMember_delegatesToService() {
-        when(userSession.getCurrentUserId()).thenReturn(7);
-        when(thesaurusBrowseBean.getSelectedGroup()).thenReturn(GROUP);
-        bean.setSelectedConcept(new ConceptSearchSuggestion("C1", "Concept", null, false));
-        when(collectionMutationService.addMember(new AddMemberToCollectionCommand("TH1", "g1", "C1", false)))
-                .thenReturn(MutationResult.ok("Le concept a été ajouté à la collection"));
-        when(collectionReadService.loadDetail("TH1", "g1", "fr")).thenReturn(Optional.of(GROUP));
-
-        PrimeFaces primeFaces = mock(PrimeFaces.class);
-        PrimeFaces.Ajax ajax = mock(PrimeFaces.Ajax.class);
-        lenient().when(primeFaces.ajax()).thenReturn(ajax);
-        try (MockedStatic<PrimeFaces> primeFacesStatic = mockStatic(PrimeFaces.class);
-             MockedStatic<MessageUtils> messageUtils = mockStatic(MessageUtils.class)) {
-            primeFacesStatic.when(PrimeFaces::current).thenReturn(primeFaces);
-
-            bean.submitAddMember();
-
-            verify(collectionMutationService).addMember(new AddMemberToCollectionCommand("TH1", "g1", "C1", false));
-            messageUtils.verify(() -> MessageUtils.showInformationMessage("Le concept a été ajouté à la collection"));
-        }
-    }
-
-    @Test
     void submitCreateFromView_rejectsBlankName() {
         bean.setLabel("  ");
 
@@ -191,27 +144,6 @@ class CollectionDetailEditorBeanTest {
         ));
         verify(collectionMutationService, never()).createCollection(any());
         verify(thesaurusBrowseBean).focusGroup("g100");
-    }
-
-    @Test
-    void submitCreateRoot_focusesCreatedCollection() {
-        when(userSession.getCurrentUserId()).thenReturn(7);
-        bean.setLabel("Root");
-        when(collectionMutationService.createCollection(any(CreateCollectionCommand.class)))
-                .thenReturn(MutationResult.ok("La collection a bien été créée", "g99"));
-
-        PrimeFaces primeFaces = mock(PrimeFaces.class);
-        PrimeFaces.Ajax ajax = mock(PrimeFaces.Ajax.class);
-        lenient().when(primeFaces.ajax()).thenReturn(ajax);
-        try (MockedStatic<PrimeFaces> primeFacesStatic = mockStatic(PrimeFaces.class);
-             MockedStatic<MessageUtils> messageUtils = mockStatic(MessageUtils.class)) {
-            primeFacesStatic.when(PrimeFaces::current).thenReturn(primeFaces);
-
-            bean.submitCreateRoot();
-
-            verify(thesaurusBrowseBean).invalidateCollectionTree();
-            verify(thesaurusBrowseBean).focusGroup("g99");
-        }
     }
 
     @Test
@@ -283,34 +215,6 @@ class CollectionDetailEditorBeanTest {
         assertFalse(bean.isBulkOk());
         assertEquals("Choisissez une collection.", bean.getBulkMessage());
         verify(collectionMutationService, never()).addConceptsToCollection(any(), any(), any());
-    }
-
-    @Test
-    void submitModify_updatesTypeAndLabel() {
-        when(userSession.getCurrentUserId()).thenReturn(7);
-        when(thesaurusBrowseBean.getSelectedGroup()).thenReturn(GROUP);
-        bean.setLabel("Updated");
-        bean.setTypeCode("CC");
-        bean.setNotation("N2");
-        when(collectionMutationService.renamePreferredLabel(any()))
-                .thenReturn(MutationResult.ok("La collection a bien été modifiée"));
-        when(collectionMutationService.updateType(new UpdateCollectionTypeCommand("TH1", "g1", "CC")))
-                .thenReturn(MutationResult.ok("Le type a bien été modifié"));
-        when(collectionMutationService.updateNotation(any()))
-                .thenReturn(MutationResult.ok("La notation a bien été modifiée"));
-        when(collectionReadService.loadDetail("TH1", "g1", "fr")).thenReturn(Optional.of(GROUP));
-
-        PrimeFaces primeFaces = mock(PrimeFaces.class);
-        PrimeFaces.Ajax ajax = mock(PrimeFaces.Ajax.class);
-        lenient().when(primeFaces.ajax()).thenReturn(ajax);
-        try (MockedStatic<PrimeFaces> primeFacesStatic = mockStatic(PrimeFaces.class);
-             MockedStatic<MessageUtils> ignored = mockStatic(MessageUtils.class)) {
-            primeFacesStatic.when(PrimeFaces::current).thenReturn(primeFaces);
-
-            bean.submitModify();
-
-            verify(collectionMutationService).updateType(new UpdateCollectionTypeCommand("TH1", "g1", "CC"));
-        }
     }
 
     @Test
