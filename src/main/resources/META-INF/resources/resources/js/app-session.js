@@ -498,60 +498,6 @@ document.addEventListener("keydown", (e) => {
   card.click();
 });
 
-function goAfterLogin(url) {
-  if (document.body) document.body.setAttribute("data-logged-in", "1");
-  closeAccountMenu();
-  const next = (url || "").trim() || window.location.href;
-  const sep = next.includes("?") ? "&" : "?";
-  window.location.replace(next + sep + "_r=" + Date.now());
-}
-
-function loginDoneTarget() {
-  const done = document.getElementById("previewLoginDone");
-  if (done && done.getAttribute("data-ok") === "1") {
-    return done.getAttribute("data-after-login") || "";
-  }
-  return null;
-}
-
-window.onPreviewLoginAjax = function (data) {
-  const go = document.querySelector("#previewLoginForm .login-go");
-  if (data.status === "begin") {
-    if (go) go.classList.add("is-busy");
-    return;
-  }
-  if (data.status === "complete") {
-    if (loginDoneTarget() !== null) closeAccountMenu();
-    return;
-  }
-  if (data.status === "success") {
-    const doneUrl = loginDoneTarget();
-    if (doneUrl !== null) {
-      goAfterLogin(doneUrl);
-      return;
-    }
-    const form = document.getElementById("previewLoginForm");
-    if (!form) {
-      goAfterLogin("");
-      return;
-    }
-    if (!form.classList.contains("is-error") && !form.querySelector(".login-alert")) {
-      goAfterLogin(form.getAttribute("data-after-login"));
-      return;
-    }
-    if (go) go.classList.remove("is-busy");
-    openLoginMenu();
-    return;
-  }
-  if (data.status === "error") {
-    const doneUrl = loginDoneTarget();
-    if (doneUrl !== null) {
-      goAfterLogin(doneUrl);
-      return;
-    }
-    if (go) go.classList.remove("is-busy");
-  }
-};
 document.addEventListener("DOMContentLoaded", function () {
   if (document.body && document.body.getAttribute("data-logged-in") === "1") {
     closeAccountMenu();

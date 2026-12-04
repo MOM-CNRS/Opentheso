@@ -22,14 +22,6 @@ function setCreateRowState(row, ok, lockAttr) {
   if (lock) lock.hidden = ok;
 }
 
-function currentConceptParentId() {
-  const el = liveDetailState();
-  const kind = ((el && el.getAttribute("data-kind")) || "").toLowerCase();
-  const id = ((el && el.getAttribute("data-id")) || (!state.home && state.conceptId) || "").trim();
-  if (!id || kind !== "concept") return "";
-  return id;
-}
-
 function currentConceptParentLabel() {
   const el = liveDetailState();
   return ((el && el.getAttribute("data-pref")) || "").trim();

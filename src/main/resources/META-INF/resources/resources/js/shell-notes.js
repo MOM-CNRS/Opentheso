@@ -112,12 +112,6 @@ function cvNoteUsedTypes(lang, exceptIndex) {
   return used;
 }
 
-function firstFreeConceptNoteType(lang) {
-  const used = cvNoteUsedTypes(lang, -1);
-  const types = cvNoteTypes();
-  return types.find((type) => !used[type.code]) || null;
-}
-
 function closeConceptNoteLang() {
   const btn = cvNoteEl("btn");
   if (!btn || !btn.classList.contains("is-open")) return false;

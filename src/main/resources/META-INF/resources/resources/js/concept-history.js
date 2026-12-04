@@ -422,8 +422,4 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
   else scan();
-  window.reloadConceptHistory = function () {
-    document.querySelectorAll(".chg").forEach(box => { box._histKey = null; });
-    scan();
-  };
 })();
