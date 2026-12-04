@@ -57,10 +57,6 @@ public class CandidatAccessPolicy {
         return isThesaurusAdmin(userSession, thesaurusId);
     }
 
-    public boolean canTransfer(UserSession userSession, String thesaurusId) {
-        return isThesaurusAdmin(userSession, thesaurusId);
-    }
-
     /**
      * Traitement (insérer / rejeter) : admin du thésaurus ou super-admin,
      * y compris pour ses propres candidats.

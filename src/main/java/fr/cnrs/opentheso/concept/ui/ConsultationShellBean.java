@@ -292,11 +292,6 @@ public class ConsultationShellBean implements Serializable {
         navigateToBrowse();
     }
 
-    public void clearFromUrl() throws IOException {
-        thesaurusContext.setFromUrl(false);
-        navigateToBrowse();
-    }
-
     public void clearSession() throws IOException {
         thesaurusContext.clearSelection();
         sessionLifecycleService.clearAndRedirectFromFaces();

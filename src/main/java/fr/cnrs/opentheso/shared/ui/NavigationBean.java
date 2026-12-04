@@ -45,35 +45,6 @@ public class NavigationBean implements Serializable {
         redirect("/thesauri");
     }
 
-    public void redirectToCandidat() throws IOException {
-        requireThesaurus();
-        activePageName = "candidatV2";
-        redirect("/candidat/candidats.xhtml");
-    }
-
-    public void redirectToGraph() throws IOException {
-        activePageName = "graphV2";
-        redirect(buildSettingUrl("/graph/graphe.xhtml"));
-    }
-
-    public void redirectToMyProfile() throws IOException {
-        if (!userSession.isLoggedIn()) {
-            redirect("/thesauri");
-            return;
-        }
-        activePageName = "myAccountV2";
-        redirect("/user/compte.xhtml");
-    }
-
-    public void redirectToMyProjects() throws IOException {
-        activePageName = "myProjectV2";
-        redirect("/project/projets.xhtml");
-    }
-
-    public void redirectToAllUsers() throws IOException {
-        redirectToInstanceAdmin();
-    }
-
     public void redirectToInstanceAdmin() throws IOException {
         if (!userSession.canAccessSuperAdminScreen()) {
             redirect("/thesauri");
@@ -83,16 +54,6 @@ public class NavigationBean implements Serializable {
         redirect(INSTANCE_ADMIN_PATH);
     }
 
-    public void redirectToAllProjects() throws IOException {
-        activePageName = "projectsV2";
-        redirect("/admin/projets");
-    }
-
-    public void redirectToAllThesauri() throws IOException {
-        activePageName = "thesauriV2";
-        redirect("/admin/thesauri.xhtml");
-    }
-
     public void redirectToPreference() throws IOException {
         if (!userSession.isLoggedIn()) {
             redirect("/thesauri");
@@ -100,52 +61,6 @@ public class NavigationBean implements Serializable {
         }
         activePageName = "preferenceV2";
         redirect(buildSettingUrl(PREFERENCE_XHTML));
-    }
-
-    public void redirectToIdentifier() throws IOException {
-        if (!userSession.isLoggedIn()) {
-            redirect("/thesauri");
-            return;
-        }
-        activePageName = "identifierV2";
-        redirect(buildSettingUrl(PREFERENCE_XHTML));
-    }
-
-    public void redirectToCorpus() throws IOException {
-        if (!userSession.isLoggedIn()) {
-            redirect("/thesauri");
-            return;
-        }
-        activePageName = "corpusV2";
-        redirect(buildSettingUrl(PREFERENCE_XHTML));
-    }
-
-    public void redirectToEdition() throws IOException {
-        activePageName = "editionV2";
-        redirect("/setting/parametres.xhtml");
-    }
-
-    public void redirectToFlag() throws IOException {
-        activePageName = "flagV2";
-        redirect("/toolbox/actions-lot.xhtml");
-    }
-
-    public void redirectToWorkshop() throws IOException {
-        requireThesaurus();
-        activePageName = "atelierV2";
-        redirect("/toolbox/atelier.xhtml");
-    }
-
-    public void redirectToMaintenance() throws IOException {
-        requireThesaurus();
-        activePageName = "serviceV2";
-        redirect("/toolbox/maintenance.xhtml");
-    }
-
-    public void redirectToStatistics() throws IOException {
-        requireThesaurus();
-        activePageName = "statisticV2";
-        redirect("/toolbox/statistiques.xhtml");
     }
 
     public int getSessionTimeoutInMilliseconds() {

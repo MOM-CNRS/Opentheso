@@ -871,10 +871,6 @@ public class InstanceAdminBean implements Serializable {
         }
     }
 
-    public void addEditProjectMembership() {
-        commitEditProjectMembership();
-    }
-
     public void removeEditProjectMembership(int index) {
         if (editProjectMemberships == null || index < 0 || index >= editProjectMemberships.size()) {
             return;
@@ -1302,10 +1298,6 @@ public class InstanceAdminBean implements Serializable {
             this.usersStatusFilter = next;
             usersPage = 0;
         }
-    }
-
-    public void onUsersFilterChange() {
-        usersPage = 0;
     }
 
     public void onUsersPageSizeChange() {
@@ -2040,16 +2032,6 @@ public class InstanceAdminBean implements Serializable {
 
     public int getSelectedAddThesaurusCount() {
         return selectedAddThesaurusIds == null ? 0 : selectedAddThesaurusIds.size();
-    }
-
-    public String thesaurusProjectLabel(AdminThesaurus thesaurus) {
-        if (thesaurus == null) {
-            return "";
-        }
-        if (thesaurus.projectId() <= 0 || StringUtils.isBlank(thesaurus.projectName())) {
-            return localeBean.getMsg("admin.projects.thesauri.add.noProject");
-        }
-        return thesaurus.projectName();
     }
 
     private int indexOfSelectedAddThesaurus(String thesaurusId) {

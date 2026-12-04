@@ -54,21 +54,6 @@ public class ImageService {
         }
     }
 
-    public void updateExternalImage(String idConcept, String idThesaurus, NodeImage nodeImage) {
-
-        var image = ImageExterne.builder()
-                .id(nodeImage.getId())
-                .imageCreator(nodeImage.getCreator())
-                .externalUri(nodeImage.getUri())
-                .imageName(nodeImage.getImageName())
-                .imageCopyright(nodeImage.getCopyRight())
-                .idThesaurus(idThesaurus)
-                .idConcept(idConcept)
-                .build();
-
-        imagesRepository.save(image);
-    }
-
     public ImageExterne addExternalImage(String idConcept, String idThesaurus, String imageName, String copyRight,
                                  String uri, String creator, int idUser) {
 

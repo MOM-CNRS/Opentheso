@@ -94,24 +94,12 @@ public class WorkshopBulkImportPersistence {
         return languageRepository.findAllOrderByCodePays();
     }
 
-    public List<UserGroupLabel> findUserProjects(int userId) {
-        return userRepository.findById(userId)
-                .map(user -> Boolean.TRUE.equals(user.getIsSuperAdmin())
-                        ? userGroupLabelRepository.findAll()
-                        : userGroupLabelRepository.findProjectsByRole(userId, 2))
-                .orElseGet(List::of);
-    }
-
     public List<UserGroupLabel> findProjectsByRole(int userId, int roleId) {
         return userGroupLabelRepository.findProjectsByRole(userId, roleId);
     }
 
     public String getUserDisplayName(int userId) {
         return userRepository.findById(userId).map(user -> StringUtils.defaultString(user.getUsername())).orElse("");
-    }
-
-    public void refreshAfterBulkImport(String thesaurusId) {
-        // no-op
     }
 
     public String getIdConceptFromArkId(String arkId, String idThesaurus) {
@@ -443,15 +431,6 @@ public class WorkshopBulkImportPersistence {
                 .imageCopyright(copyRight)
                 .externalUri(uri.trim())
                 .build());
-    }
-
-    public boolean hasExternalImage(String idConcept, String idThesaurus, String uri) {
-        if (StringUtils.isBlank(uri)) {
-            return false;
-        }
-        String expected = uri.trim();
-        return imagesRepository.findAllByIdConceptAndIdThesaurus(idConcept, idThesaurus).stream()
-                .anyMatch(image -> expected.equals(image.getExternalUri()));
     }
 
     public void deleteImages(String idThesaurus, String idConcept) {

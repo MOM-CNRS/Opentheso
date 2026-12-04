@@ -106,10 +106,6 @@ public class ActionsLotAltLabelBean implements Serializable {
                 ActionsLotMessages.NO_VALID_LINE);
     }
 
-    public void downloadImportTemplate() {
-        writeDownload("modele-formes-alternatives.csv", altLabelService.templateBytes());
-    }
-
     public void onDeleteFileSelected() {
         try {
             byte[] bytes = readPart(deleteUpload);
@@ -204,10 +200,6 @@ public class ActionsLotAltLabelBean implements Serializable {
             deletePanel.setBusy(false);
             updateDeletePanel();
         }
-    }
-
-    public void downloadDeleteTemplate() {
-        writeDownload("modele-formes-alternatives-suppression.csv", altLabelService.templateBytes());
     }
 
     private boolean guardAccess() {

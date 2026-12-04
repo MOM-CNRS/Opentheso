@@ -45,10 +45,4 @@ public class AlignmentProposition implements Serializable {
 
     @Builder.Default
     private List<SelectedResource> images = new ArrayList<>();
-
-    public boolean hasEnrichments() {
-        return (traductions != null && !traductions.isEmpty())
-                || (definitions != null && !definitions.isEmpty())
-                || (images != null && !images.isEmpty());
-    }
 }

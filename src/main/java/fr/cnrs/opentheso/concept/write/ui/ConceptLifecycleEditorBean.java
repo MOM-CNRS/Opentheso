@@ -228,15 +228,6 @@ public class ConceptLifecycleEditorBean implements Serializable {
         refreshCurrentPreferredLabel();
     }
 
-    public void prepareAddReplacedBy() {
-        replacedBySearchSelected = null;
-        refreshCurrentPreferredLabel();
-    }
-
-    public void prepareDeleteReplacedBy() {
-        refreshCurrentPreferredLabel();
-    }
-
     public String getCreateErrorMessage() {
         return createRun.getErrorMessage();
     }
@@ -304,71 +295,6 @@ public class ConceptLifecycleEditorBean implements Serializable {
         handleLegacyMutationResult(conceptLifecycleMutationService.approveConcept(command), summary.conceptId(),
                 MutationRefreshMode.STRUCTURAL);
         legacyHide("approveConceptDlg");
-    }
-
-    public void submitAddReplacedBy() {
-        if (!isStatusActionsAvailable() || !conceptSelectionContext.hasSelection()) {
-            legacyError(unauthorized());
-            return;
-        }
-        Integer userId = userSession.getCurrentUserId();
-        if (userId == null || replacedBySearchSelected == null
-                || StringUtils.isBlank(replacedBySearchSelected.conceptId())) {
-            legacyError(msg("write.noSelection", "Pas de concept sélectionné !"));
-            return;
-        }
-        var summary = conceptSelectionContext.getSummary();
-        handleLegacyMutationResult(
-                conceptLifecycleMutationService.addReplacedBy(new AddReplacedByCommand(
-                        thesaurusContext.resolveThesaurusId(),
-                        summary.conceptId(),
-                        replacedBySearchSelected.conceptId(),
-                        userId,
-                        contributorName())),
-                summary.conceptId(),
-                MutationRefreshMode.PANEL_ONLY);
-        legacyHide("addReplacedByDlg");
-    }
-
-    public void submitDeleteReplacedBy(String targetConceptId) {
-        if (!isStatusActionsAvailable() || !conceptSelectionContext.hasSelection()) {
-            legacyError(unauthorized());
-            return;
-        }
-        Integer userId = userSession.getCurrentUserId();
-        if (userId == null) {
-            return;
-        }
-        var summary = conceptSelectionContext.getSummary();
-        handleLegacyMutationResult(
-                conceptLifecycleMutationService.deleteReplacedBy(new DeleteReplacedByCommand(
-                        thesaurusContext.resolveThesaurusId(),
-                        summary.conceptId(),
-                        targetConceptId,
-                        userId,
-                        contributorName())),
-                summary.conceptId(),
-                MutationRefreshMode.PANEL_ONLY);
-    }
-
-    public void prepareRename() {
-        duplicateLabelWarning = false;
-        source = "";
-        if (conceptSelectionContext.hasSelection()) {
-            currentPreferredLabel = conceptSelectionContext.getSummary().preferredLabel();
-            preferredLabel = "";
-        } else {
-            currentPreferredLabel = "";
-            preferredLabel = "";
-        }
-    }
-
-    public void submitRename() {
-        submitRenameInternal(false);
-    }
-
-    public void submitRenameForced() {
-        submitRenameInternal(true);
     }
 
     public boolean isCreateReady() {

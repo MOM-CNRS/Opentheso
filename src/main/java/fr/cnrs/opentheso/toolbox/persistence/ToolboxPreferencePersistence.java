@@ -129,10 +129,6 @@ public class ToolboxPreferencePersistence {
         return true;
     }
 
-    public void deletePreferences(String thesaurusId) {
-        preferencesRepository.deleteByIdThesaurus(thesaurusId);
-    }
-
     public void updateThesaurusId(String oldIdThesaurus, String newIdThesaurus) {
         preferencesRepository.updateThesaurusId(newIdThesaurus, oldIdThesaurus);
     }

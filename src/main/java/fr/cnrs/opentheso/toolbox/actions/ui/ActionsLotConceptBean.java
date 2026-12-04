@@ -275,22 +275,6 @@ public class ActionsLotConceptBean implements Serializable {
         writeDownload("comparaison-theso.csv", csv);
     }
 
-    public void downloadAddTemplate() {
-        writeDownload("modele-concepts-ajout.csv", conceptService.addTemplateBytes());
-    }
-
-    public void downloadMergeTemplate() {
-        writeDownload("modele-concepts-remplacer.csv", conceptService.mergeTemplateBytes());
-    }
-
-    public void downloadDeprecateTemplate() {
-        writeDownload("modele-concepts-obsolete.csv", conceptService.deprecateTemplateBytes());
-    }
-
-    public void downloadCompareTemplate() {
-        writeDownload("modele-concepts-comparer.csv", conceptService.compareTemplateBytes());
-    }
-
     private <C extends java.io.Serializable> void acceptFile(
             Part part,
             ActionsLotImportPanelState<C> panel,

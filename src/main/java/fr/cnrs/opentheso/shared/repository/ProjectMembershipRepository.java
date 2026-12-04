@@ -50,19 +50,6 @@ public class ProjectMembershipRepository {
     }
 
     @Transactional
-    public void updateProjectRole(int userId, int roleId, int projectId) {
-        entityManager.createNativeQuery("""
-                        UPDATE user_role_group
-                        SET id_role = :roleId
-                        WHERE id_user = :userId AND id_group = :projectId
-                        """)
-                .setParameter(NativeQueryParams.USER_ID, userId)
-                .setParameter(NativeQueryParams.ROLE_ID, roleId)
-                .setParameter(NativeQueryParams.PROJECT_ID, projectId)
-                .executeUpdate();
-    }
-
-    @Transactional
     public void deleteProjectRole(int userId, int projectId) {
         entityManager.createNativeQuery("""
                         DELETE FROM user_role_group

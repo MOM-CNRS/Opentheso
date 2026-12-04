@@ -136,10 +136,6 @@ public class ThesaurusStatisticsService {
         return toolboxStatisticsPersistence.exportConceptReport(rows);
     }
 
-    public ByteArrayInputStream toStream(byte[] content) {
-        return new ByteArrayInputStream(content);
-    }
-
     private StatisticsLanguageCoverage toLanguageCoverage(LanguageCoverageRow row) {
         return new StatisticsLanguageCoverage(row.code(), row.label(), row.translatedCount());
     }

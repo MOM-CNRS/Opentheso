@@ -98,10 +98,6 @@ public class ActionsLotImageBean implements Serializable {
                 ActionsLotMessages.NO_VALID_LINE);
     }
 
-    public void downloadImportTemplate() {
-        writeDownload("modele-images.csv", imageService.templateBytes());
-    }
-
     private boolean guardAccess() {
         return ActionsLotUiSupport.guardAccess(toolboxAccessPolicy, userSession, thesaurusContext);
     }

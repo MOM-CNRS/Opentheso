@@ -349,19 +349,6 @@ public class RelationService {
                 idConceptBT, idConceptNT, "NT");
     }
 
-    @Transactional
-    public void deleteRelationRT(String idConcept1, String idThesaurus, String idConcept2, int idUser) {
-
-        log.debug("Suppression la relation entre le terme associé {} au concept {}", idConcept1, idConcept2);
-        addRelationHistorique(idConcept1, idThesaurus, idConcept2, "RT", idUser, "DEL");
-
-        hierarchicalRelationshipRepository.deleteAllByIdThesaurusAndIdConcept1AndIdConcept2AndRole(idThesaurus,
-                idConcept1, idConcept2, "RT");
-
-        hierarchicalRelationshipRepository.deleteAllByIdThesaurusAndIdConcept1AndIdConcept2AndRole(idThesaurus,
-                idConcept2, idConcept1, "RT");
-    }
-
     private void addRelationHistorique(String idConcept1, String idThesaurus, String idConcept2, String role, int idUser, String action) {
 
         log.debug("Enregistrement un nouveau historique des relations");
@@ -392,72 +379,6 @@ public class RelationService {
                 .build());
     }
 
-    @Transactional
-    public void addRelationNT(String idConcept, String idThesaurus, String idConceptNT, int idUser) {
-
-        log.debug("Ajouter une relation entre le terme spécifique {} et le concept {}", idConcept, idConceptNT);
-        addRelationHistorique(idConcept, idThesaurus, idConceptNT, "NT", idUser, "ADD");
-
-        hierarchicalRelationshipRepository.save(HierarchicalRelationship.builder()
-                .idConcept1(idConcept)
-                .idConcept2(idConceptNT)
-                .idThesaurus(idThesaurus)
-                .role("NT")
-                .build());
-
-        hierarchicalRelationshipRepository.save(HierarchicalRelationship.builder()
-                .idConcept1(idConceptNT)
-                .idConcept2(idConcept)
-                .idThesaurus(idThesaurus)
-                .role("BT")
-                .build());
-    }
-
-    /**
-     * permet de changer la relation entre deux concepts concept1 = concept de
-     * départ concept2 = concept d'arriver directRelation = la relation à mettre
-     * en place exp NT, NTI ...inverseRelation = la relation reciproque qu'il
-     * faut ajouter exp : BT, BTI ...
-     */
-    @Transactional
-    public boolean updateRelationNT(String idConcept1, String idConcept2, String idThesaurus, String directRelation, String inverseRelation, int idUser) {
-
-        hierarchicalRelationshipRepository.updateRole(directRelation, idConcept1, idConcept2, idThesaurus);
-        hierarchicalRelationshipRepository.updateRole(inverseRelation, idConcept2, idConcept1, idThesaurus);
-
-        addRelationHistorique(idConcept1, idThesaurus, idConcept2, directRelation, idUser, "UPDATE");
-        return true;
-    }
-
-    @Transactional
-    public boolean addRelationRT(String idConcept1, String idThesaurus, String idConcept2, int idUser) {
-        try {
-            log.debug("Ajouter une relation associative entre les deux concepts {} et {}", idConcept1, idConcept2);
-            addRelationHistorique(idConcept1, idThesaurus, idConcept2, "RT", idUser, "ADD");
-            hierarchicalRelationshipRepository.save(
-                    HierarchicalRelationship.builder()
-                            .idConcept1(idConcept1)
-                            .idConcept2(idConcept2)
-                            .idThesaurus(idThesaurus)
-                            .role("RT")
-                            .build()
-            );
-            hierarchicalRelationshipRepository.save(
-                    HierarchicalRelationship.builder()
-                            .idConcept1(idConcept2)
-                            .idConcept2(idConcept1)
-                            .idThesaurus(idThesaurus)
-                            .role("RT")
-                            .build()
-            );
-
-            return true;
-        } catch (Exception e) {
-            log.error("Erreur lors de l'ajout de la relation RT", e);
-            return false;
-        }
-    }
-
 
     @Transactional
     public void deleteCustomRelationship(String idConcept1, String idThesaurus, String idConcept2, int idUser,
@@ -473,43 +394,6 @@ public class RelationService {
         }
 
         addRelationHistorique(idConcept1, idThesaurus, idConcept2, "QUALIFIER", idUser, "DEL");;
-    }
-
-    @Transactional
-    public void deleteRelationNT(String idConcept1, String idThesaurus, String idConcept2, int idUser) {
-
-        log.debug("Supprimer une relation entre un terme spécifique au concept {}", idConcept1);
-        addRelationHistorique(idConcept1, idThesaurus, idConcept2, "RT", idUser, "DELETE");
-
-        hierarchicalRelationshipRepository.deleteAllByIdThesaurusAndIdConcept1AndIdConcept2AndRole(idThesaurus,
-                idConcept1, idConcept2, "NT");
-
-        hierarchicalRelationshipRepository.deleteAllByIdThesaurusAndIdConcept1AndIdConcept2AndRole(idThesaurus,
-                idConcept2, idConcept1, "BT");
-    }
-
-    @Transactional
-    public void addCustomRelationship(String idConcept1, String idThesaurus, String idConcept2, int idUser,
-                                         String relationType, boolean isReciprocal) {
-
-        log.debug("Ajouter une relation personnalisée entre le concept {} et le concept {}", idConcept1, idConcept2);
-        hierarchicalRelationshipRepository.save(HierarchicalRelationship.builder()
-                .idConcept1(idConcept1)
-                .idConcept2(idConcept2)
-                .idThesaurus(idThesaurus)
-                .role(relationType)
-                .build());
-
-        if(isReciprocal) {
-            hierarchicalRelationshipRepository.save(HierarchicalRelationship.builder()
-                    .idConcept1(idConcept2)
-                    .idConcept2(idConcept1)
-                    .idThesaurus(idThesaurus)
-                    .role(relationType)
-                    .build());
-        }
-
-        addRelationHistorique(idConcept1, idThesaurus, idConcept2, relationType, idUser, "ADD");
     }
 
 

@@ -639,83 +639,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
         return isSuggestionEnabled();
     }
 
-    /**
-     * Comme legacy {@code propositionBean.switchToNouvelleProposition} :
-     * prépare le formulaire et bascule sur l'onglet Suggestion.
-     */
-    public void openNouvelleProposition() {
-        if (!suggestionEnabled || !isConceptPanel()) {
-            return;
-        }
-        propositionBean.getObject().clearConsultation();
-        propositionSubmitBean.getObject().prepare();
-        propositionRubriqueVisible = true;
-        activateRightTab(RightTabKey.SUGGESTION);
-    }
-
-    /**
-     * Consultation d'une proposition depuis le tiroir (comme legacy {@code onSelectConcept}).
-     */
-    public void openPropositionConsultation(PropositionSummary proposition) {
-        if (proposition == null || StringUtils.isAnyBlank(proposition.thesaurusId(), proposition.conceptId())) {
-            return;
-        }
-
-        String thesaurusId = proposition.thesaurusId().trim();
-        boolean thesaurusChanged = !thesaurusId.equalsIgnoreCase(
-                StringUtils.defaultString(thesaurusContext.resolveThesaurusId()));
-
-        if (thesaurusChanged) {
-            thesaurusContext.selectThesaurus(thesaurusId);
-            if (StringUtils.isNotBlank(proposition.lang())) {
-                thesaurusContext.changeWorkLanguage(proposition.lang().trim());
-            }
-            loadConsultationPreferences();
-            invalidateConceptTree();
-            ensureTreeBuilt(activeLeftTreeMode);
-            loadThesaurusHome();
-        } else if (StringUtils.isNotBlank(proposition.lang())
-                && !proposition.lang().equalsIgnoreCase(thesaurusContext.resolveWorkLanguage())) {
-            thesaurusContext.changeWorkLanguage(proposition.lang().trim());
-        }
-
-        if (!suggestionEnabled) {
-            MessageUtils.showWarnMessage(
-                    // même message que legacy
-                    "La suggestion est désactivée pour le thésaurus dans lequel la proposition sélectionnée appartient !"
-            );
-            return;
-        }
-
-        openConcept(proposition.conceptId().trim(), true);
-        propositionBean.getObject().openReview(proposition);
-        propositionRubriqueVisible = true;
-        activateRightTab(RightTabKey.SUGGESTION);
-    }
-
-    /**
-     * Retour à l'onglet Concept (équivalent legacy {@code annuler} / switchToConceptOnglet).
-     */
-    public void closeProposition() {
-        propositionBean.getObject().clearConsultation();
-        propositionRubriqueVisible = false;
-        activateRightTab(RightTabKey.CONCEPT);
-    }
-
-    public void submitNouvelleProposition() {
-        if (propositionSubmitBean.getObject().submit()) {
-            closeProposition();
-        }
-    }
-
-    public void executePropositionDecision() {
-        propositionBean.getObject().executePendingAction();
-        if (!propositionBean.getObject().isConsultation()) {
-            propositionRubriqueVisible = false;
-            activateRightTab(RightTabKey.CONCEPT);
-        }
-    }
-
     public void openConcept(String conceptId) {
         openConcept(conceptId, true);
     }
@@ -843,19 +766,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
                 consultedGroupId,
                 thesaurusContext.resolveWorkLanguage()
         ).ifPresent(this::logConceptView);
-    }
-
-    /**
-     * Recharge l'arbre concept (comme legacy {@code tree.reloadSelectedConcept}).
-     */
-    public void reloadConceptTree() {
-        manySiblings = false;
-        invalidateConceptTree();
-        ensureTreeBuilt(LeftTreeMode.CONCEPT);
-        if (selectedConcept != null && selectedConcept.summary() != null && autoExpandTree) {
-            syncConceptTreeSelection(selectedConcept.summary().conceptId());
-            scrollToSelectedNode();
-        }
     }
 
     public void setAlphabeticSort() {
@@ -1096,10 +1006,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
         refreshConceptDisplayData();
     }
 
-    public void onSynonymLanguageToggle() {
-        refreshConceptDisplayData();
-    }
-
     public void countBranchConcepts() {
         if (selectedConcept == null || selectedConcept.summary() == null) {
             branchConceptCount = 0;
@@ -1109,13 +1015,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
                 thesaurusContext.resolveThesaurusId(),
                 selectedConcept.summary().conceptId()
         );
-    }
-
-    public void focusConceptInTree() {
-        if (selectedConcept == null || selectedConcept.summary() == null) {
-            return;
-        }
-        syncConceptTreeSelection(selectedConcept.summary().conceptId());
     }
 
     public boolean hasDisplayedNotes() {
@@ -1132,23 +1031,6 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
 
     public List<ConceptNote> notesOfType(String typeCode) {
         return displayedNotes.stream()
-                .filter(note -> Strings.CS.equals(note.typeCode(), typeCode))
-                .toList();
-    }
-
-    public boolean hasFacetNotesOfType(String typeCode) {
-        if (selectedFacet == null || selectedFacet.notes() == null) {
-            return false;
-        }
-        return selectedFacet.notes().stream()
-                .anyMatch(note -> Strings.CS.equals(note.typeCode(), typeCode));
-    }
-
-    public List<ConceptNote> facetNotesOfType(String typeCode) {
-        if (selectedFacet == null || selectedFacet.notes() == null) {
-            return List.of();
-        }
-        return selectedFacet.notes().stream()
                 .filter(note -> Strings.CS.equals(note.typeCode(), typeCode))
                 .toList();
     }

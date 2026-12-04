@@ -396,14 +396,6 @@ public class CandidatBoardBean implements Serializable {
         MessageUtils.showInformationMessage(localeBean.getMsg("candidat.reactivateOk"));
     }
 
-    public void exportSelectedSkos() {
-        exportCandidates();
-    }
-
-    public void exportPendingSkos() {
-        exportCandidates();
-    }
-
     public void exportCandidates() {
         if (!isCanExport()) {
             return;
@@ -436,48 +428,6 @@ public class CandidatBoardBean implements Serializable {
         } catch (Exception ex) {
             MessageUtils.showErrorMessage(
                     ex.getMessage() != null ? ex.getMessage() : localeBean.getMsg("candidat.exportError"));
-        }
-    }
-
-    public void importSkos() {
-        if (!isCanImport()) {
-            return;
-        }
-        if (importUpload == null) {
-            MessageUtils.showWarnMessage(localeBean.getMsg("candidat.board.import"));
-            return;
-        }
-        String thesaurusId = thesaurusViewBean.getId();
-        Integer userId = userSession.getCurrentUserId();
-        if (StringUtils.isBlank(thesaurusId) || userId == null) {
-            return;
-        }
-        String lang = StringUtils.defaultIfBlank(
-                thesaurusViewBean.getSelectedLang(),
-                thesaurusContext.resolveWorkLanguage());
-        var error = new StringBuilder();
-        try (InputStream inputStream = importUpload.getInputStream()) {
-            var loadedFile = candidatSkosImportService.loadSkosFile(inputStream, 0, lang, error);
-            if (!error.isEmpty() || loadedFile.document() == null
-                    || loadedFile.document().getConceptList() == null
-                    || loadedFile.document().getConceptList().isEmpty()) {
-                MessageUtils.showErrorMessage(
-                        !error.isEmpty() ? error.toString() : localeBean.getMsg("candidat.board.import"));
-                return;
-            }
-            candidatSkosImportService.importCandidatesForThesaurus(
-                    loadedFile.document(),
-                    thesaurusId,
-                    userId,
-                    lang,
-                    null
-            );
-            importUpload = null;
-            load(thesaurusId);
-            MessageUtils.showInformationMessage(localeBean.getMsg("candidat.board.import"));
-        } catch (Exception ex) {
-            MessageUtils.showErrorMessage(
-                    ex.getMessage() != null ? ex.getMessage() : localeBean.getMsg("candidat.board.import"));
         }
     }
 

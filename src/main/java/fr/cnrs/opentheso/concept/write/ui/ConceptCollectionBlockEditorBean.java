@@ -68,15 +68,6 @@ public class ConceptCollectionBlockEditorBean implements Serializable {
         return editing && FICHE_CARD.equals(thesaurusViewBean.getFicheEditCard());
     }
 
-    public void startBelongingEditing() {
-        if (conceptLabelBlockEditorBean.isEditable()) {
-            conceptLabelBlockEditorBean.startBranchEditing();
-        }
-        if (isEditable()) {
-            startEditing();
-        }
-    }
-
     public void startEditing() {
         if (!isEditable()) {
             return;

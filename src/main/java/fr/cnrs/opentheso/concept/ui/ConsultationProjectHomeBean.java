@@ -86,55 +86,6 @@ public class ConsultationProjectHomeBean implements Serializable {
         return userSession.isLoggedIn() && userSession.isSuperAdmin() && !editing;
     }
 
-    public void onDescriptionLangChange() {
-        applyDescription(selectedDescriptionLang);
-    }
-
-    public void startEdit() {
-        if (!userSession.isSuperAdmin()) {
-            return;
-        }
-        if (allLangs.isEmpty()) {
-            allLangs = consultationProjectHomeService.listAllLanguages();
-        }
-        editing = true;
-        editLang = StringUtils.isNotBlank(selectedDescriptionLang)
-                ? selectedDescriptionLang
-                : localeBean.getIdLangue();
-        consultationProjectHomeService.findDescription(projectId, editLang)
-                .ifPresentOrElse(
-                        desc -> {
-                            descriptionEntityId = desc.getId();
-                            editHtml = desc.getDescription();
-                        },
-                        () -> {
-                            descriptionEntityId = null;
-                            editHtml = "";
-                        }
-                );
-    }
-
-    public void onEditLangChange() {
-        consultationProjectHomeService.findDescription(projectId, editLang)
-                .ifPresentOrElse(
-                        desc -> {
-                            descriptionEntityId = desc.getId();
-                            editHtml = desc.getDescription();
-                        },
-                        () -> {
-                            descriptionEntityId = null;
-                            editHtml = "";
-                        }
-                );
-    }
-
-    public void cancelEdit() {
-        editing = false;
-        editHtml = null;
-        editLang = null;
-        applyDescription(selectedDescriptionLang);
-    }
-
     public void saveDescription() {
         if (!userSession.isSuperAdmin()) {
             return;
@@ -172,14 +123,6 @@ public class ConsultationProjectHomeBean implements Serializable {
             applyDescription(descriptionLangs.get(0).iso6391());
         }
         MessageUtils.showWarnMessage("Description supprimée avec succès !");
-    }
-
-    public String flagUrlForSelectedDescription() {
-        return flagUrl(selectedDescriptionLang);
-    }
-
-    public String flagUrlForEditLang() {
-        return flagUrl(editLang);
     }
 
     private String flagUrl(String iso6391) {

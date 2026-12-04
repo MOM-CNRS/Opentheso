@@ -134,17 +134,6 @@ public class AllUsersBean implements Serializable {
         }
     }
 
-    public void preparePasswordDialog(int userId) {
-        selectedUserId = userId;
-        resetPassword = null;
-        resetPasswordConfirmation = null;
-    }
-
-    public void prepareDeleteDialog(int userId, String username) {
-        selectedUserId = userId;
-        editUsername = username;
-    }
-
     public void createUser() {
         if (!requireSuperAdmin()) {
             return;
@@ -197,19 +186,6 @@ public class AllUsersBean implements Serializable {
             MessageUtils.showInformationMessage(localeBean.getMsg("profile.apiKeyUpdatedSuccess"));
             PrimeFaces.current().executeScript("PF('editUser').hide();");
         } catch (InvalidProfileDataException e) {
-            MessageUtils.showErrorMessage(e.getMessage());
-        }
-    }
-
-    public void resetUserPassword() {
-        if (!requireSuperAdmin() || selectedUserId == null) {
-            return;
-        }
-        try {
-            adminUserService.updatePassword(true, selectedUserId, resetPassword, resetPasswordConfirmation);
-            MessageUtils.showInformationMessage(localeBean.getMsg("profile.passwordChangedSuccess"));
-            PrimeFaces.current().executeScript("PF('resetPassword').hide();");
-        } catch (InvalidPasswordException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
     }

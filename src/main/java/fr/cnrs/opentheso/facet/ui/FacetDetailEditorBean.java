@@ -164,69 +164,6 @@ public class FacetDetailEditorBean implements Serializable {
         label = thesaurusBrowseBean.getSelectedFacet().label();
     }
 
-    public void prepareAddTranslation() {
-        loadLanguages();
-        translationLang = firstAvailableTranslationLang();
-        translationValue = "";
-    }
-
-    public void prepareEditTranslations() {
-        if (thesaurusBrowseBean.getSelectedFacet() == null) {
-            translationsToEdit = Collections.emptyList();
-            return;
-        }
-        translationsToEdit = thesaurusBrowseBean.getSelectedFacet().translations().stream()
-                .map(t -> new TranslationEditRow(t.lang(), t.value()))
-                .toList();
-    }
-
-    public void prepareDeleteTranslation() {
-        loadLanguages();
-        selectedTranslationLang = thesaurusContext.resolveWorkLanguage();
-    }
-
-    public void prepareAddMember() {
-        selectedConcept = null;
-        applyToBranch = false;
-    }
-
-    /**
-     * Prépare la création d'un nouveau concept rattaché au parent de la facette puis ajouté comme membre.
-     */
-    public void prepareAddChildUnderFacet() {
-        if (thesaurusBrowseBean.getSelectedFacet() == null) {
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        parentConceptLabel = StringUtils.isNotBlank(facet.parentConceptLabel())
-                ? facet.parentConceptLabel()
-                : "(" + facet.parentConceptId() + ")";
-        childPreferredLabel = "";
-        childNotation = "";
-        childCustomConceptId = "";
-        childSource = "";
-        childNarrowerRelationType = "NT";
-        childDuplicateLabelWarning = false;
-        availableCollections = conceptWriteMetadataService.listCollections(
-                thesaurusContext.resolveThesaurusId(),
-                thesaurusContext.resolveWorkLanguage()
-        );
-        ntRelationTypes = conceptWriteMetadataService.listNtRelationTypes();
-        childSelectedGroupId = "";
-    }
-
-    public void submitAddChildUnderFacet() {
-        submitAddChildUnderFacetInternal(false);
-    }
-
-    public void submitAddChildUnderFacetForced() {
-        submitAddChildUnderFacetInternal(true);
-    }
-
-    public void cancelChildDuplicate() {
-        childDuplicateLabelWarning = false;
-    }
-
     private void submitAddChildUnderFacetInternal(boolean forced) {
         if (!canMutateSelectedFacet()) {
             return;
@@ -280,33 +217,6 @@ public class FacetDetailEditorBean implements Serializable {
         }
     }
 
-    public void prepareAddBranchMember() {
-        selectedConcept = null;
-        applyToBranch = true;
-    }
-
-    public void prepareRemoveBranchMember() {
-        prepareAddBranchMember();
-    }
-
-    public void prepareChangeParent() {
-        selectedParentConcept = null;
-        parentConceptLabel = "";
-        if (thesaurusBrowseBean.getSelectedFacet() == null) {
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        parentConceptLabel = StringUtils.isNotBlank(facet.parentConceptLabel())
-                ? facet.parentConceptLabel()
-                : "(" + facet.parentConceptId() + ")";
-    }
-
-    public void prepareCreate() {
-        loadLanguages();
-        resetCreateForm();
-        selectedParentConcept = null;
-    }
-
     /**
      * Création d'une facette sous le concept courant (menu + de l'arbre).
      */
@@ -346,10 +256,6 @@ public class FacetDetailEditorBean implements Serializable {
 
     public void createFacetDraft() {
         persistFacetDraft(false);
-    }
-
-    public void createFacetDraftAndContinue() {
-        persistFacetDraft(true);
     }
 
     public void cancelFacetDraft() {
@@ -401,15 +307,6 @@ public class FacetDetailEditorBean implements Serializable {
                 && !"done".equals(createRunState);
     }
 
-    public List<ConceptSearchSuggestion> autocompleteConcept(String query) {
-        return conceptWriteSearchService.autocompleteRelationTarget(
-                query,
-                thesaurusContext.resolveWorkLanguage(),
-                thesaurusContext.resolveThesaurusId(),
-                false
-        );
-    }
-
     public void submitModify() {
         if (!canMutateSelectedFacet()) {
             return;
@@ -437,45 +334,6 @@ public class FacetDetailEditorBean implements Serializable {
         }
     }
 
-    public void submitAddTranslation() {
-        if (!canMutateSelectedFacet()) {
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.addTranslation(new AddFacetTranslationCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId(),
-                translationLang,
-                translationValue
-        )), "addFacetTranslationDlg");
-    }
-
-    public void submitUpdateTranslation(TranslationEditRow translation) {
-        if (!canMutateSelectedFacet() || translation == null) {
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.updateTranslation(new UpdateFacetTranslationCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId(),
-                translation.getLang(),
-                translation.getValue()
-        )), null);
-        prepareEditTranslations();
-    }
-
-    public void submitDeleteTranslation() {
-        if (!canMutateSelectedFacet()) {
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.deleteTranslation(new DeleteFacetTranslationCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId(),
-                selectedTranslationLang
-        )), "deleteFacetTranslationDlg");
-    }
-
     public void submitAddMember() {
         if (!canMutateSelectedFacet() || selectedConcept == null) {
             MessageUtils.showErrorMessage(INVALID_SELECTION);
@@ -490,20 +348,6 @@ public class FacetDetailEditorBean implements Serializable {
         )), applyToBranch ? "facetAddBranchMemberDlg" : "addMemberToFacetDlg");
     }
 
-    public void submitRemoveBranchMember() {
-        if (!canMutateSelectedFacet() || selectedConcept == null) {
-            MessageUtils.showErrorMessage(INVALID_SELECTION);
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.removeMember(new RemoveFacetMemberCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId(),
-                selectedConcept.conceptId(),
-                true
-        )), "facetRemoveBranchMemberDlg");
-    }
-
     public void submitRemoveMember(String conceptId) {
         if (!canMutateSelectedFacet() || StringUtils.isBlank(conceptId)) {
             return;
@@ -515,30 +359,6 @@ public class FacetDetailEditorBean implements Serializable {
                 conceptId,
                 false
         )), null);
-    }
-
-    public void submitRemoveAllMembers() {
-        if (!canMutateSelectedFacet()) {
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.removeAllMembers(new RemoveAllFacetMembersCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId()
-        )), "removeAllMembersFromFacetDlg");
-    }
-
-    public void submitChangeParent() {
-        if (!canMutateSelectedFacet() || selectedParentConcept == null) {
-            MessageUtils.showErrorMessage(INVALID_SELECTION);
-            return;
-        }
-        var facet = thesaurusBrowseBean.getSelectedFacet();
-        handleMutation(facetMutationService.updateParent(new UpdateFacetParentCommand(
-                thesaurusContext.resolveThesaurusId(),
-                facet.facetId(),
-                selectedParentConcept.conceptId()
-        )), "changeFacetParentDlg");
     }
 
     public void submitCreate() {

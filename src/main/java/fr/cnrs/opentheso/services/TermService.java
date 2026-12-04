@@ -471,38 +471,6 @@ public class TermService {
         return synonymes.stream().map(NodeEMProjection::getLexicalValue).toList();
     }
 
-    @Transactional
-    public void addSynonyme(String intitule, String idThesaurus, String lang, String idTerm) {
-
-        log.debug("Ajout d'un nouveau synonymes");
-        nonPreferredTermRepository.save(NonPreferredTerm.builder()
-                .lexicalValue(intitule)
-                .lang(lang)
-                .idThesaurus(idThesaurus)
-                .hiden(false)
-                .idTerm(idTerm)
-                .created(new Date())
-                .modified(new Date())
-                .build());
-    }
-
-    public void addNewTerme(Term term) {
-
-        log.debug("Ajout d'un nouveau terme");
-        term.setLexicalValue(fr.cnrs.opentheso.utils.StringUtils.convertString(term.getLexicalValue()));
-        termRepository.save(fr.cnrs.opentheso.entites.Term.builder()
-                .idTerm(term.getIdTerm())
-                .lexicalValue(term.getLexicalValue())
-                .lang(term.getLang())
-                .idThesaurus(term.getIdThesaurus())
-                .status(term.getStatus())
-                .contributor(term.getContributor())
-                .creator(term.getCreator())
-                .created(new Date())
-                .modified(new Date())
-                .build());
-    }
-
     public boolean isAltLabelExist(String title, String idThesaurus, String idLang) {
 
         log.debug("Vérifier si le synonyme {} existe dans le thésaurus {}", title, idThesaurus);

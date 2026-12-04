@@ -125,18 +125,6 @@ public class ThesaurusExportBean implements Serializable {
         }
     }
 
-    public void onFilterByGroupToggle() {
-        if (filterByGroup) {
-            exportByGroup = false;
-        }
-    }
-
-    public void onExportByGroupToggle() {
-        if (exportByGroup) {
-            filterByGroup = false;
-        }
-    }
-
     public StreamedContent getDownloadFile() {
         return switch (StringUtils.defaultIfBlank(downloadMode, "skos")) {
             case "csv" -> downloadCsv();

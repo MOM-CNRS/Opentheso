@@ -112,10 +112,6 @@ public class ActionsLotAlignmentBean implements Serializable {
                 ActionsLotMessages.NO_VALID_LINE);
     }
 
-    public void downloadImportTemplate() {
-        writeDownload("modele-alignements.csv", alignmentService.importTemplateBytes());
-    }
-
     /* ── Delete ── */
 
     public void onDeleteFileSelected() {
@@ -154,10 +150,6 @@ public class ActionsLotAlignmentBean implements Serializable {
                         deletePanel.getValidCandidates(),
                         requireThesaurusId()),
                 "Aucune ligne valide à supprimer.");
-    }
-
-    public void downloadDeleteTemplate() {
-        writeDownload("modele-alignements-suppression.csv", alignmentService.deleteTemplateBytes());
     }
 
     /* ── Export ── */

@@ -108,26 +108,6 @@ public class ConceptFicheMenuBean implements Serializable {
         closeDialogs();
     }
 
-    public void submitCreateFacet() {
-        facetDetailEditorBean.submitCreate();
-        if (!"done".equals(facetDetailEditorBean.getCreateRunState())) {
-            return;
-        }
-        String facetId = facetDetailEditorBean.getCreatedFacetId();
-        thesaurusBrowseBean.invalidateConceptTree();
-        thesaurusViewBean.reloadTree();
-        if (StringUtils.isNotBlank(facetId)) {
-            thesaurusViewBean.setRevealId(facetId);
-            thesaurusViewBean.revealInTree();
-        }
-        refreshConsult();
-    }
-
-    public void cancelCreateFacet() {
-        facetDetailEditorBean.cancelCreate();
-        closeDialogs();
-    }
-
     public void prepareEditConceptType() {
         attributeEditorBean.prepareEditConceptType();
         openDialog("cvDlgEditType");
@@ -490,10 +470,6 @@ public class ConceptFicheMenuBean implements Serializable {
         closeDialogs();
         thesaurusViewBean.reloadTree();
         refreshConsult();
-    }
-
-    public void dismissDialog() {
-        closeDialogs();
     }
 
     private void refreshConsult() {

@@ -79,48 +79,6 @@ public class UserRoleGroupService {
     }
 
     @Transactional
-    public boolean addUserRoleOnTheso(int idUser, int idRole, int idGroup, List<String> idThesaurusList) {
-
-        var user = userRepository.findById(idUser);
-        if (user.isEmpty()) {
-            log.error("L'utilisateur id {} n'existe pas", idUser);
-            return false;
-        }
-
-        var role = roleRepository.findById(idRole);
-        if (role.isEmpty()) {
-            log.error("Le rôle id {} n'existe pas", idRole);
-            return false;
-        }
-
-        var group = userGroupLabelRepository.findById(idGroup);
-        if (group.isEmpty()) {
-            log.error("Le group id {} n'existe pas", idGroup);
-            return false;
-        }
-
-        userRoleGroupRepository.deleteByUserAndGroup(user.get(), group.get());
-
-        for (String idThesaurus : idThesaurusList) {
-            var thesaurus = thesaurusRepository.findById(idThesaurus);
-            if (thesaurus.isEmpty()) {
-                log.error("Le thésaurus id {} n'existe pas", idThesaurus);
-                return false;
-            }
-
-            var userRoleGroupOn = UserRoleOnlyOn.builder()
-                    .user(user.get())
-                    .role(role.get())
-                    .group(group.get())
-                    .thesaurus(thesaurus.get())
-                    .build();
-            userRoleOnlyOnRepository.save(userRoleGroupOn);
-        }
-
-        return true;
-    }
-
-    @Transactional
     public boolean updateUserRoleOnGroup(int idUser, int idRole, int idGroup) {
 
         var user = userRepository.findById(idUser);
@@ -152,59 +110,6 @@ public class UserRoleGroupService {
         return true;
     }
 
-    @Transactional
-    public boolean updateLimitedRoleOnThesaurusForUser(int idUser,
-                                                       int oldIdRole, int newIdRole,
-                                                       String idTheso, int idGroup,
-                                                       boolean limitOnThesaurus) {
-        var user = userRepository.findById(idUser);
-        if (user.isEmpty()) {
-            log.error("L'utilisateur id {} n'existe pas", idUser);
-            return false;
-        }
-        if(newIdRole == -1) {
-            log.error("Le role n'est pas connue {} ", newIdRole);
-            return false;
-        }
-        var group = userGroupLabelRepository.findById(idGroup);
-        if (group.isEmpty()) {
-            log.error("Le group id {} n'existe pas", idGroup);
-            return false;
-        }
-
-        if(limitOnThesaurus) {
-            var role_old = roleRepository.findById(oldIdRole);
-            if (role_old.isEmpty()) {
-                log.error("Le rôle id {} n'existe pas", oldIdRole);
-                return false;
-            }
-            var thesaurus = thesaurusService.getThesaurusById(idTheso);
-
-            // supprimer l'ancien role
-            userRoleOnlyOnRepository.deleteByUserAndGroupAndRoleAndThesaurus(
-                    user.get(),
-                    group.get(),
-                    role_old.get(),
-                    thesaurus
-            );
-            var role_new = roleRepository.findById(newIdRole);
-            if (role_old.isEmpty()) {
-                log.error("Le rôle id {} n'existe pas", newIdRole);
-                return false;
-            }
-            userRoleOnlyOnRepository.save(UserRoleOnlyOn.builder()
-                    .user(user.get())
-                    .role(role_new.get())
-                    .group(group.get())
-                    .thesaurus(thesaurus)
-                    .build());
-        } else {
-            userRoleOnlyOnRepository.deleteByUserAndGroup(user.get(), group.get());
-            addUserRoleOnGroup(user.get().getId(), newIdRole, idGroup);
-        }
-        return true;
-    }
-
     public boolean deleteByUserAndGroup(int idUser, int idGroup) {
 
         var user = userRepository.findById(idUser);
@@ -220,55 +125,6 @@ public class UserRoleGroupService {
 
         userRoleGroupRepository.deleteByUserAndGroup(user.get(), group.get());
         return true;
-    }
-
-    public boolean removeUserRoleOnThesaurus(int idUser, int idRole, int idGroup, String idThesaurus) {
-
-        log.debug("Suppression de l'utilisateur {} avec le rôle {} du thésaurus {} et le group {}", idUser, idRole, idThesaurus, idGroup);
-        var user = userRepository.findById(idUser);
-        if (user.isEmpty()) {
-            log.error("L'utilisateur id {} n'existe pas", idUser);
-            return false;
-        }
-
-        var role = roleRepository.findById(idRole);
-        if (role.isEmpty()) {
-            log.error("Le rôle id {} n'existe pas", idRole);
-            return false;
-        }
-
-        var group = userGroupLabelRepository.findById(idGroup);
-        if (group.isEmpty()) {
-            log.error("Le group id {} n'existe pas", idGroup);
-            return false;
-        }
-
-        var thesaurus = thesaurusService.getThesaurusById(idThesaurus);
-        if (thesaurus == null) {
-            log.error("Le thésaurus id {} n'existe pas", idThesaurus);
-            return false;
-        }
-
-        userRoleOnlyOnRepository.deleteByUserAndGroupAndRoleAndThesaurus(user.get(), group.get(), role.get(), thesaurus);
-        return true;
-    }
-
-    @Transactional
-    public boolean updateUserRoleLimitedForSelectedUser(int idUser, int idGroup, int idRole,
-                                                        List<String> idThesaurusList, boolean limitOnThesaurus) {
-        // contrôle si le role est uniquement sur une liste des thésaurus ou le projet entier
-        if(limitOnThesaurus) {
-            var user = userService.getById(idUser);
-            var userGroupLabel = userGroupLabelRepository.findById(idGroup);
-            if (userGroupLabel.isEmpty()) {
-                log.error("Aucun user group label existe avec l'id group {}", idGroup);
-                return false;
-            }
-            userRoleOnlyOnRepository.deleteByUserAndGroup(user, userGroupLabel.get());
-            return addUserRoleOnTheso(idUser, idRole, idGroup, idThesaurusList);
-        } else {
-            return updateUserRoleOnGroup(idUser, idRole, idGroup);
-        }
     }
 
     public List<NodeUserRoleGroup> getRoleProjectByUser(int idUser) {
@@ -290,17 +146,6 @@ public class UserRoleGroupService {
     public List<Roles> getAllRoles() {
         log.debug("Recherche de tous les roles disponible");
         return roleRepository.findAll();
-    }
-
-    public List<UserGroupLabel> findAllUserRoleGroup() {
-
-        log.debug("Recherche de tous les user role group disponible");
-        var users = userGroupLabelRepository.findAll();
-        if (users.isEmpty()) {
-        //    log.error("Aucun group n'est trouvé");
-            return List.of();
-        }
-        return users;
     }
 
     public UserGroupLabel getUserGroupLabelRepository(int idGroup) {

@@ -196,26 +196,6 @@ public class AlignmentService {
         }
     }
 
-    public List<NodeAlignmentType> searchAllAlignementTypes() {
-        log.debug("Recherche de la liste de tous les types d'alignements");
-        var alignementTypes = alignementTypeRepository.findAll();
-
-        if (CollectionUtils.isNotEmpty(alignementTypes)) {
-            log.debug("{} types d'alignements trouvés !", alignementTypes.size());
-            return alignementTypes.stream()
-                    .map(element -> NodeAlignmentType.builder()
-                            .id(element.getId())
-                            .isocode(element.getIsoCode())
-                            .label(element.getLabel())
-                            .labelSkos(element.getLabelSkos())
-                            .build())
-                    .collect(Collectors.toList());
-        } else {
-            log.warn("Aucun type d'alignement trouvé !");
-            return List.of();
-        }
-    }
-
     public HashMap<String, String> getAlignmentTypes() {
 
         log.debug("Rechercher des types d'alignements disponibles");
@@ -251,21 +231,6 @@ public class AlignmentService {
                         .alignement_id_type(element.getAlignement_id_type())
                         .build())
                 .toList();
-    }
-
-    public void updateAlignmentUrlStatut(int idAlignment, boolean newStatut, String idConcept, String idThesaurus) {
-
-        log.debug("Mise à jour du status de l'URL de l'alignement id {}, id Concept {} et id thesaurus {}", idAlignment, idConcept, idThesaurus);
-        var alignement = alignementRepository.findByInternalIdThesaurusAndInternalIdConceptAndId(idThesaurus, idConcept, idAlignment);
-
-        if(alignement.isEmpty()) {
-            log.error("L'alignement {} n'existe pas !", idAlignment);
-            return;
-        }
-
-        log.debug("Mise à jour de l'alignement dans la base");
-        alignement.get().setUrlAvailable(newStatut);
-        alignementRepository.save(alignement.get());
     }
 
     public List<NodeSelectedAlignment> getSelectedAlignementOfThisThesaurus(String idThesaurus) {

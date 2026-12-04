@@ -15,10 +15,6 @@ public class PreferenceService {
 
     private final PreferencesRepository preferencesRepository;
 
-    public void updatePersistentNameTheso(String idTheso, String persistentNameTheso) {
-        preferencesRepository.updatePreferredName(idTheso, persistentNameTheso);
-    }
-
     public void initPreferences(String idThesaurus, String workLanguage) {
 
         // contrôle du (preferredname s'il existe avant), si oui, il faut l'incrémenter
@@ -52,15 +48,6 @@ public class PreferenceService {
                 .webservices(true)
                 .breadcrumb(true)
                 .build());
-    }
-
-    public void addPreference(Preferences preference, String idThesaurus) {
-
-        log.debug("Formatage des données de preférence");
-        var preferenceToSave = normalizePreferencesDatas(preference);
-
-        log.debug("Ajout des préférences du thésaurus {} dans la base de données", idThesaurus);
-        preferencesRepository.save(preferenceToSave);
     }
 
     public boolean isPreferredNameExist(String idThesaurus, String preferredName) {

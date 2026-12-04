@@ -78,34 +78,6 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
 
-    public User findByMailAndPasswordMigrated(String mail, String rawPassword) {
-        Optional<User> userOpt = userRepository.findByMail(mail);
-        if (userOpt.isEmpty()) return null;
-
-        User user = userOpt.get();
-        String storedHash = user.getPassword();
-        boolean matches = false;
-        if(storedHash == null) {
-            return null;
-        }
-
-        if (storedHash.startsWith("$2a$") || storedHash.startsWith("$2b$")) {
-            // mot de passe déjà en BCrypt
-            matches = passwordEncoder.matches(rawPassword, storedHash);
-        } else {
-            // mot de passe MD5
-            matches = MD5Password.getEncodedPassword(rawPassword).equals(storedHash);
-
-            // Migration vers BCrypt
-            if (matches) {
-                user.setPassword(passwordEncoder.encode(rawPassword));
-                userRepository.save(user);
-            }
-        }
-
-        return matches ? user : null;
-    }
-
     public Optional<User> findById(Integer idUser) {
         return userRepository.findById(idUser);
     }
@@ -438,37 +410,6 @@ public class UserService {
         return thesaurusIds;
     }
 
-    public boolean updateUserInformation(Integer idUSer, String userName, String password, String email, Boolean alertMail) {
-        log.debug("Mise à jour des données utilisateur avec id {}", idUSer);
-        var userOpt = userRepository.findById(idUSer);
-        if (userOpt.isEmpty()) {
-            log.debug("L'utilisateur avec id {} n'existe pas", idUSer);
-            return false;
-        }
-
-        var user = userOpt.get();
-
-        if (StringUtils.isNotEmpty(userName)) {
-            user.setUsername(userName);
-        }
-
-        if (StringUtils.isNotEmpty(password)) {
-            // Ici, password est déjà encodé en BCrypt
-            user.setPassword(password);
-        }
-
-        if (StringUtils.isNotEmpty(email)) {
-            user.setMail(email);
-        }
-
-        if (alertMail != null) {
-            user.setAlertMail(alertMail);
-        }
-
-        userRepository.save(user);
-        return true;
-    }
-
     public User getUserByApiKey(String apiKey) {
 
         var user = userRepository.findByApiKey(apiKey);
@@ -588,14 +529,6 @@ public class UserService {
         return nodeUserGroupUsers;
     }
 
-    @Transactional
-    public void deleteUserById(int idUser) {
-
-        log.debug("Supprimer l'utilisateur id {}", idUser);
-        passwordResetTokenRepository.deleteByUserId(idUser);
-        userRepository.deleteById(idUser);
-    }
-
     public User getUserByMail(String mail) {
 
         log.debug("Recherche de l'utilisateur par mail {}", mail);
@@ -605,11 +538,6 @@ public class UserService {
             return null;
         }
         return user.get();
-    }
-
-    public User saveUser(User user) {
-        log.debug("Ajout du nouveau utilisateur");
-        return userRepository.save(user);
     }
 
     public List<UserRoleOnlyOn> getAllThesaurusByUsers(int idUser) {

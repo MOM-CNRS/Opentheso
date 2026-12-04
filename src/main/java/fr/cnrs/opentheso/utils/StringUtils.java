@@ -122,27 +122,6 @@ public class StringUtils {
     }
 
     /**
-     * Fonction qui permet de normaliser les textes pour un script SQL à
-     * appliquer en Java
-     *
-     * @param s
-     * @return
-     */
-    public static String normalizeStringForSQL(String s) {
-        if (s == null) {
-            return null;
-        }
-        // normalisation of words for XML
-        s = s.replaceAll("&", "&amp;");
-        s = s.replaceAll("\"", " ");
-        s = s.replace("\"", " ");
-        s = s.replaceAll("\n", " ");
-        s = s.replaceAll("\t", " ");
-//        s = s.replaceAll("'", " ");
-        return s.trim();
-    }
-
-    /**
      * Fonction qui permet de normaliser les textes pour les documents XML
      *
      * @param s
@@ -161,64 +140,6 @@ public class StringUtils {
         s = s.replaceAll("&", "");
 
         return s;
-    }
-
-    /**
-     * Fonction qui permet de normaliser les textes pour les documents XML
-     *
-     * @param s
-     * @return
-     */
-    public static String clearStringForSerach(String s) {
-        if (s == null) {
-            return null;
-        }
-        // normalisation of words for XML
-        s = s.replaceAll("&", " ");
-        s = s.replaceAll("-", " ");
-        s = s.replaceAll("_", " ");
-        s = s.replaceAll("/", " ");
-        s = s.replaceAll("(", " ");
-        s = s.replaceAll(")", " ");
-
-        return s;
-    }
-
-    public static String clearAngles(String s) {
-        if (s == null) {
-            return null;
-        }
-        boolean premiereAngle = false;
-        boolean deuxiemeAngle = false;
-        String aux = "";
-        char character;
-        for (int i = 0; i < s.length(); i++) {
-            character = s.charAt(i);
-            if (character == '<') {
-                premiereAngle = true;
-            }
-            if (!premiereAngle) {
-                aux += character;
-                deuxiemeAngle = false;
-            }
-            if (character == '>') {
-                deuxiemeAngle = true;
-                premiereAngle = false;
-            }
-        }
-        return aux;
-    }
-
-    /**
-     * permet de supprimer le retour à la ligne dans les commentaires, les notes ...
-     * @param text
-     * @return
-     */
-    public static String clearNewLine(String text) {
-        text = text.replace('\r', ' ');
-        text = text.replace('\n', ' ');
-        text = text.replace('\t', ' ');
-        return text;
     }
     
 }

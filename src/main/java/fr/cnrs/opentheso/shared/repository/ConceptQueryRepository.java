@@ -59,36 +59,6 @@ public class ConceptQueryRepository {
                 .getResultList();
     }
 
-    /**
-     * Toutes les collections du thésaurus (pour listes de sélection), un libellé par id —
-     * équivalent legacy {@code GroupService#getListConceptGroup}.
-     * Évite les doublons dus à des labels multiples sur le même groupe/langue.
-     */
-    @SuppressWarnings("unchecked")
-    public List<Object[]> findAllConceptGroupsForSelection(String thesaurusId, String lang) {
-        return em.createNativeQuery("""
-            SELECT cg.idgroup,
-                   COALESCE(
-                       (
-                           SELECT cgl.lexicalvalue
-                           FROM concept_group_label cgl
-                           WHERE cgl.idgroup = cg.idgroup
-                             AND cgl.idthesaurus = cg.idthesaurus
-                             AND cgl.lang = :lang
-                           ORDER BY cgl.id
-                           LIMIT 1
-                       ),
-                       cg.idgroup
-                   ) AS label
-            FROM concept_group cg
-            WHERE cg.idthesaurus = :thesaurusId
-            ORDER BY label
-            """)
-                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
-                .setParameter("lang", lang)
-                .getResultList();
-    }
-
     @SuppressWarnings("unchecked")
     public List<String> findConceptIdsInGroups(String thesaurusId, Collection<String> groupIds) {
         if (StringUtils.isBlank(thesaurusId) || groupIds == null || groupIds.isEmpty()) {
@@ -939,19 +909,6 @@ public class ConceptQueryRepository {
                 .setParameter("lang", lang)
                 .getResultList();
         return rows.isEmpty() ? Optional.empty() : Optional.of(rows.get(0));
-    }
-
-    public List<String> findBroaderConceptIds(String conceptId, String thesaurusId) {
-        return em.createNativeQuery("""
-            SELECT id_concept2
-            FROM hierarchical_relationship
-            WHERE id_thesaurus = :thesaurusId
-              AND id_concept1 = :conceptId
-              AND role LIKE 'BT%'
-            """)
-                .setParameter(NativeQueryParams.CONCEPT_ID, conceptId)
-                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
-                .getResultList();
     }
 
     /**

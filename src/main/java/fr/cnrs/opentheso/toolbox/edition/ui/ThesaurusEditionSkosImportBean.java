@@ -108,42 +108,6 @@ public class ThesaurusEditionSkosImportBean implements Serializable {
                 .orElse(allLangs.get(0).code());
     }
 
-    public void stateChangeListener(AjaxBehaviorEvent event) {
-        // Conservé pour compatibilité avec le composant JSF.
-    }
-
-    public void loadFileSkos(FileUploadEvent event) {
-        if (!PhaseId.INVOKE_APPLICATION.equals(event.getPhaseId())) {
-            event.setPhaseId(PhaseId.INVOKE_APPLICATION);
-            event.queue();
-            return;
-        }
-
-        var error = new StringBuilder();
-        existingThesaurusDetected = false;
-        existingThesaurusId = null;
-        importAsMaster = false;
-        try (InputStream inputStream = event.getFile().getInputStream()) {
-            if (StringUtils.isBlank(selectedLang)) {
-                selectedLang = resolveDefaultSourceLang();
-            }
-            var result = thesaurusEditionSkosImportService.loadSkosFile(inputStream, typeImport, selectedLang, error);
-            skosXmlDocument = result.document();
-            total = result.totalConcepts();
-            uri = result.uri();
-            loadDone = true;
-            detectExistingThesaurus();
-        } catch (Exception ex) {
-            loadDone = true;
-            error.append(ex.getMessage());
-        }
-
-        if (!error.isEmpty()) {
-            MessageUtils.showErrorMessage(error.toString());
-        }
-        PrimeFaces.current().executeScript("PF('waitDialog').hide();");
-    }
-
     private void detectExistingThesaurus() {
         existingThesaurusDetected = false;
         existingThesaurusId = null;
@@ -170,55 +134,6 @@ public class ThesaurusEditionSkosImportBean implements Serializable {
     public void onProjectChanged() {
         if (loadDone && skosXmlDocument != null) {
             detectExistingThesaurus();
-        }
-    }
-
-    public void importThesaurus() {
-        if (skosXmlDocument == null) {
-            MessageUtils.showErrorMessage("Aucun fichier SKOS chargé");
-            return;
-        }
-        Integer userId = userSession.getCurrentUserId();
-        if (userId == null) {
-            MessageUtils.showErrorMessage("Utilisateur invalide");
-            return;
-        }
-
-        try {
-            if (StringUtils.isBlank(selectedLang)) {
-                selectedLang = resolveDefaultSourceLang();
-            }
-            Integer projectId = StringUtils.isBlank(selectedProjectId) ? null : Integer.parseInt(selectedProjectId);
-            boolean asMaster = existingThesaurusDetected && importAsMaster;
-            String thesaurusId = thesaurusEditionSkosImportService.importNewThesaurus(
-                    skosXmlDocument,
-                    formatDate,
-                    userId,
-                    superAdmin,
-                    projectId,
-                    selectedLang,
-                    new ThesaurusEditionSkosImportService.SkosImportOptions(
-                            selectedIdentifier,
-                            prefixHandle,
-                            prefixDoi,
-                            persistentNameThesaurus,
-                            asMaster
-                    )
-            );
-            progressValue = 100;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(
-                    FacesMessage.SEVERITY_INFO,
-                    "Le thésaurus " + thesaurusId + " est correctement ajouté !",
-                    "import réussi"
-            ));
-            editionBean().showList();
-            PrimeFaces.current().ajax().update("messageIndex", "containerIndex");
-        } catch (NumberFormatException ex) {
-            MessageUtils.showErrorMessage("Projet invalide");
-        } catch (Exception ex) {
-            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), "Erreur pendant l'import SKOS"));
-        } finally {
-            PrimeFaces.current().executeScript("PF('waitDialog').hide();");
         }
     }
 

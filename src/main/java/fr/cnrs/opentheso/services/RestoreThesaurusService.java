@@ -51,41 +51,6 @@ public class RestoreThesaurusService {
     }
 
     @Transactional
-    public void reorganizing(String idThesaurus) {
-
-        if(StringUtils.isEmpty(idThesaurus)) return;
-
-        // nettoyage des null et d'espaces
-        if (!thesaurusService.cleaningThesaurus(idThesaurus)) {
-            MessageUtils.showErrorMessage("Erreur pendant la suppression des espaces et des null");
-            return;
-        }
-
-        // permet de détecter les concepts TT erronés : si le concept n'a pas de BT, alors, il est forcement TopTerme (en ignorant les candidats)
-        if(!reorganizingTopTermInThesaurus(idThesaurus)) {
-            MessageUtils.showErrorMessage("Erreur pendant la correction des TT");
-            return;
-        }
-
-        // complète le thésaurus par les relations qui manquent NT ou BT
-        if(!reorganizingThesaurus(idThesaurus)){
-            MessageUtils.showErrorMessage("Erreur pendant la correction des NT BT");
-            return;
-        }
-
-        // permet de detecter si le concept à un BT et il est aussi TopTerm, c'est incohérent, il faut alors supprimer le status TopTerm
-        if(!removeTopTermForConceptWithBT(idThesaurus)){
-            MessageUtils.showErrorMessage("Erreur pendant la suppression des BT pour les topTermes");
-            return;
-        }
-
-        // permet de supprimer les relations en boucle (100 -> BT -> 100) ou  (100 -> NT -> 100)ou (100 -> RT -> 100)
-        if(!removeSameRelations(idThesaurus)){
-            MessageUtils.showErrorMessage("Erreur pendant la suppression des relations en boucle");
-        }
-    }
-
-    @Transactional
     public boolean reorganizingTopTermInThesaurus(String idThesaurus) {
 
         // récupération des TopTerms en tenant compte des éventuelles erreurs donc par déduction
@@ -338,27 +303,5 @@ public class RestoreThesaurusService {
                 conceptService.updateConcept(concept);
             }
         }
-    }
-
-    public int generateArkLacal(String idThesaurus, boolean overwriteLocalArk) {
-
-        var count = 0;
-        var preference = preferenceService.getThesaurusPreferences(idThesaurus);
-        if(preference == null) {
-            MessageUtils.showErrorMessage("Pas de paramètres !! ");
-            return count;
-        }
-
-        var allConcepts = conceptService.getAllIdConceptOfThesaurus(idThesaurus);
-        for (String idConcept : allConcepts) {
-            var concept = conceptService.getConcept(idConcept, idThesaurus);
-            if(overwriteLocalArk || StringUtils.isEmpty(concept.getIdArk())) {
-                var idArk = ToolsHelper.getNewId(preference.getSizeIdArkLocal(), preference.isUppercaseForArk(), true);
-                var urlArk = preference.getNaanArkLocal() + "/" + preference.getPrefixArkLocal() + idArk;
-                conceptRepository.setIdArk(urlArk, new Date(), idConcept, idThesaurus);
-                count++;
-            }
-        }
-        return count;
     }
 }

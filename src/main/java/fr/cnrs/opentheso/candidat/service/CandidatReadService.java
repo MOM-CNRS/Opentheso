@@ -115,11 +115,6 @@ public class CandidatReadService {
         ));
     }
 
-    @Transactional(readOnly = true)
-    public Map<String, List<NodeIdValue>> loadBroaderTermsForConcepts(String thesaurusId, List<String> conceptIds, String lang) {
-        return doLoadBroaderTermsForConcepts(thesaurusId, conceptIds, lang);
-    }
-
     private Map<String, List<NodeIdValue>> doLoadBroaderTermsForConcepts(String thesaurusId, List<String> conceptIds, String lang) {
         if (StringUtils.isBlank(thesaurusId) || conceptIds == null || conceptIds.isEmpty()) {
             return Collections.emptyMap();

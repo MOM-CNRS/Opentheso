@@ -377,28 +377,6 @@ public class ConceptService {
         return true;
     }
 
-    public boolean deleteBranchConcept(String idConceptTop, String idThesaurus, boolean forceDeletePolyHierarchy) {
-
-        log.debug("Suppression du concept (id {}) avec ses relations et traductions", idConceptTop);
-        var idConcepts = getIdsOfBranch2(idThesaurus, idConceptTop);
-
-        // test si les concepts fils ont une poly-hiérarchie, on refuse la suppression (qui peut supprimer plusieurs branches
-        if(!forceDeletePolyHierarchy) {
-            for (String idConcept : idConcepts) {
-                if (relationService.isConceptHaveManyRelationBT(idConcept, idThesaurus)) {
-                    log.debug("Le concept id {} dispose de plusieurs relation de type BT", idConcept);
-                    return false;
-                }
-            }
-        }
-
-        // supprimer les concepts
-        for (String idConcept : idConcepts) {
-            deleteConcept(idConcept, idThesaurus);
-        }
-        return true;
-    }
-
     public List<String> getIdsOfBranch2(String idThesaurus, String idConceptDeTete) {
 
         List<String> lisIds = new ArrayList<>();
@@ -689,19 +667,6 @@ public class ConceptService {
         return updated > 0;
     }
 
-    @Transactional
-    public boolean moveBranchFromRootToConcept(String idConcept, String idNewConceptBT, String idThesaurus, int idUser) {
-
-        relationService.addRelationBT(idConcept, idThesaurus, idNewConceptBT, idUser);
-        return setTopConcept(idConcept, idThesaurus, false);
-    }
-
-    public boolean moveBranchFromConceptToRoot(String idConcept, String idOldConceptBT, String idThesaurus, int idUser) {
-
-        relationService.deleteRelationBT(idConcept, idThesaurus, idOldConceptBT, idUser);
-        return setTopConcept(idConcept, idThesaurus, true);
-    }
-
     public boolean updateNotation(String idConcept, String idThesaurus, String notation) {
 
         log.debug("Mise à jour du notation pour le concept {}", idConcept);
@@ -716,21 +681,6 @@ public class ConceptService {
             log.debug("Aucun concept trouvé avec cet idConcept/idThesaurus.");
             return false;
         }
-    }
-
-    public boolean moveBranchFromConceptToConcept(String idConcept, List<String> idOldBTsToDelete, String idNewConceptBT,
-                                                  String idThesaurus, int idUser) {
-
-        if (idOldBTsToDelete.size() == 1 && idOldBTsToDelete.get(0).equalsIgnoreCase(idNewConceptBT)) {
-            return true;
-        }
-
-        for (String idOldBT : idOldBTsToDelete) {
-            relationService.deleteRelationBT(idConcept, idThesaurus, idOldBT, idUser);
-        }
-
-        relationService.addRelationBT(idConcept, idThesaurus, idNewConceptBT, idUser);
-        return true;
     }
 
     public boolean haveChildren(String idThesaurus, String idConcept) {

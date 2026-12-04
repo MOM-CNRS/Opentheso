@@ -452,18 +452,6 @@ public class ExportRdf4jHelperNew {
         sKOSResource.addIdentifier(idGroup, SKOSProperty.IDENTIFIER);
         return sKOSResource;
     }
-
-    public List<SKOSResource> exportSelectedCollectionsV2(String idTheso, List<String> selectedGroups){
-        NodeGroupLabel nodeGroupLabel;
-        List<SKOSResource> skosResourcesList = new ArrayList<>();
-        for (String idGroup : selectedGroups) {
-            nodeGroupLabel = groupService.getNodeGroupLabel(idGroup, idTheso);
-            SKOSResource sKOSResource = new SKOSResource(getUriFromGroup(nodeGroupLabel), SKOSProperty.CONCEPT_GROUP);
-            sKOSResource.addRelation(nodeGroupLabel.getIdGroup(), getUriFromGroup(nodeGroupLabel), SKOSProperty.MICROTHESAURUS_OF);
-            skosResourcesList.add(addChildsGroupRecursiveV2(idTheso, idGroup, sKOSResource));
-        }
-        return skosResourcesList;
-    }
     
     private void addFacetMembers(SKOSResource sKOSResource, NodeFacet nodeFacet, String idTheso){
 
