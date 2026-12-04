@@ -47,8 +47,6 @@ spring:
     converters:
       preferred-json-mapper: jackson2
 
-  thymeleaf:
-    check-template-location: false
   servlet:
     multipart:
       enabled: true
