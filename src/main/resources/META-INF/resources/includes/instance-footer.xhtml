@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pied de page de l'instance (marque, mentions légales, sites publics) : accueil pro et accueil grand public. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+        <footer class="gv">
+          <a class="gv-brand" href="#{pickerFooterBean.brandUrl}" target="_blank" rel="noreferrer"
+             title="#{pickerFooterBean.brandLabel}">
+            <img class="gv-mark"
+                 src="#{pickerFooterBean.markUrl}"
+                 alt="#{pickerFooterBean.brandLabel}"/>
+          </a>
+          <nav class="gv-mentions" aria-label="#{localeBean.getMsg('legal.nav')}">
+            <a href="info/page.xhtml?code=mentions">#{legalPageBean.mentionsTitle}</a>
+            <a href="info/page.xhtml?code=donnees">#{legalPageBean.privacyTitle}</a>
+            <a href="info/page.xhtml?code=accessibilite">#{legalPageBean.accessibilityTitle}</a>
+            <span class="gv-lic">Code sous licence CeCILL</span>
+          </nav>
+          <ui:fragment rendered="#{not empty pickerFooterBean.links}">
+            <nav class="gv-links" aria-label="Sites publics">
+              <ui:repeat value="#{pickerFooterBean.links}" var="footerLink">
+                <a href="#{footerLink.url}" target="_blank" rel="noreferrer">#{footerLink.label}<span class="gv-ext" aria-hidden="true">↗</span></a>
+              </ui:repeat>
+            </nav>
+          </ui:fragment>
+        </footer>
+</ui:composition>

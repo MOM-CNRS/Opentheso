@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<!--
+  Accueil grand public (Paramètres de l'instance › Accueil grand public).
+  Recherche dans tous les thésaurus publics ; les résultats sont lus par public-home.js
+  (/api/public-search) et affichés sur cette même page.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+      lang="#{publicHomeBean.uiLang}" dir="#{publicHomeBean.uiLang eq 'ar' ? 'rtl' : 'ltr'}">
+<f:view encoding="UTF-8" contentType="text/html">
+<f:metadata>
+  <f:viewAction action="#{localeBean.applyToView}"/>
+  <f:viewAction action="#{publicHomeBean.checkEnabled}" onPostback="false"/>
+</f:metadata>
+<h:head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>#{localeBean.getMsg('home.public.title')} — Opentheso</title>
+  <meta name="description" content="#{localeBean.getMsg('home.public.lead', publicHomeBean.thesauri.size())}"/>
+  <base href="#{request.contextPath}/"/>
+  <link rel="icon" type="image/png" href="#{request.contextPath}/resources/img/O.png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/public-home.css?v=20261203-login"/>
+</h:head>
+<h:body styleClass="ph-body">
+  <a class="ph-skip" href="accueil#phMain">#{localeBean.getMsg('home.public.skip')}</a>
+  <header class="ph-top">
+    <div class="ph-top-in">
+      <a class="ph-brand" href="accueil" data-act="home">
+        <img src="#{request.contextPath}/resources/img/O.png" alt="" width="34" height="34"/>
+        <span class="ph-brand-t">
+          <span class="ph-brand-n">Opentheso</span>
+          <span class="ph-brand-s">#{localeBean.getMsg('home.public.tagline')}</span>
+        </span>
+      </a>
+      <form class="ph-top-search" id="phTopForm" role="search" hidden="hidden">
+        <label class="ph-sr" for="phTopQ">#{localeBean.getMsg('home.public.searchLabel')}</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="phTopQ" type="search" name="q" autocomplete="off"/>
+      </form>
+      <nav class="ph-nav" aria-label="#{localeBean.getMsg('home.public.nav')}">
+        <ui:fragment rendered="#{pickerHeaderBean.visible}">
+          <a class="ph-nav-gov" href="#{pickerHeaderBean.linkUrl}" target="_blank" rel="noreferrer">
+            <img src="#{pickerHeaderBean.markUrl}" alt="#{pickerHeaderBean.linkLabel}"/>
+          </a>
+        </ui:fragment>
+        <label class="ph-sr" for="phUiLang">#{localeBean.getMsg('home.public.uiLang')}</label>
+        <select id="phUiLang" class="ph-select ph-ui-lang" title="#{localeBean.getMsg('home.public.uiLang')}">
+          <ui:repeat value="#{publicHomeBean.uiLanguages}" var="ul">
+            <option value="#{ul}">#{publicHomeBean.nativeName(ul)}</option>
+          </ui:repeat>
+        </select>
+        <a class="ph-nav-l" href="accueil#phThesauri" data-act="show-thesauri">#{localeBean.getMsg('home.public.thesauri')}</a>
+        <ui:fragment rendered="#{not publicHomeBean.connected}">
+          <div class="ph-login-wrap">
+            <a class="ph-login" id="phLoginBtn" href="thesauri?vue=pro&amp;connexion=1"
+               aria-haspopup="dialog" aria-controls="menu-login" aria-expanded="#{empty loginBean.loginError ? 'false' : 'true'}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21"/><circle cx="12" cy="7" r="4"/></svg>
+              #{localeBean.getMsg('home.public.login')}
+            </a>
+            <!-- Même formulaire que la barre de gauche ; après la connexion, l'accueil pro (PublicHomeBean.checkEnabled) -->
+            <div class="ph-login-pop#{empty loginBean.loginError ? '' : ' is-open'}" id="menu-login">
+              <ui:include src="/includes/login-box.xhtml"/>
+            </div>
+          </div>
+        </ui:fragment>
+        <a class="ph-pro" href="thesauri?vue=pro" title="#{localeBean.getMsg('home.public.proHint')}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>
+          #{localeBean.getMsg('home.public.pro')}
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="phMain" class="ph-main"
+        data-api="#{request.contextPath}/api/public-search"
+        data-base="#{request.contextPath}/thesaurus/consultation.xhtml"
+        data-ui="#{publicHomeBean.uiLang}"
+        data-public-fiche="#{publicHomeBean.opensPublicFiche ? '1' : '0'}"
+        data-msg-summary="#{localeBean.getMsg('home.public.summary')}"
+        data-msg-summary-one="#{localeBean.getMsg('home.public.summaryOne')}"
+        data-msg-loading="#{localeBean.getMsg('home.public.loading')}"
+        data-msg-error="#{localeBean.getMsg('home.public.error')}"
+        data-msg-short="#{localeBean.getMsg('home.public.short')}"
+        data-msg-alt="#{localeBean.getMsg('home.public.viaAlt')}"
+        data-msg-def="#{localeBean.getMsg('home.public.viaDef')}"
+        data-msg-deprecated="#{localeBean.getMsg('home.public.deprecated')}"
+        data-msg-in="#{localeBean.getMsg('home.public.chipScope')}"
+        data-msg-without="#{localeBean.getMsg('home.public.chipWithout')}"
+        data-msg-domain="#{localeBean.getMsg('home.public.chipDomain')}"
+        data-msg-lang="#{localeBean.getMsg('home.public.chipLang')}"
+        data-msg-remove="#{localeBean.getMsg('home.public.removeFilter')}">
+
+    <!-- Accueil -->
+    <section class="ph-hero" id="phHero">
+      <div class="ph-hero-in">
+        <h1 class="ph-h1">#{localeBean.getMsg('home.public.h1')}</h1>
+        <p class="ph-lead">#{localeBean.getMsg('home.public.lead', publicHomeBean.thesauri.size())}</p>
+        <form class="ph-search" id="phForm" role="search">
+          <label class="ph-sr" for="phQ">#{localeBean.getMsg('home.public.searchLabel')}</label>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="phQ" type="search" name="q" autocomplete="off" minlength="2" maxlength="200"
+                 placeholder="#{localeBean.getMsg('home.public.placeholder')}"/>
+          <button type="submit" class="ph-search-go">#{localeBean.getMsg('home.public.search')}</button>
+        </form>
+        <div class="ph-scopes" role="group" aria-label="#{localeBean.getMsg('home.public.scopeLabel')}">
+          <span class="ph-scopes-l">#{localeBean.getMsg('home.public.scopeLabel')}</span>
+          <button type="button" class="ph-chip is-on" data-scope="all" aria-pressed="true">#{localeBean.getMsg('home.public.scope.all')}</button>
+          <button type="button" class="ph-chip" data-scope="pref" aria-pressed="false">#{localeBean.getMsg('home.public.scope.pref')}</button>
+          <button type="button" class="ph-chip" data-scope="alt" aria-pressed="false">#{localeBean.getMsg('home.public.scope.alt')}</button>
+          <button type="button" class="ph-chip" data-scope="def" aria-pressed="false">#{localeBean.getMsg('home.public.scope.def')}</button>
+          <span class="ph-scopes-sep" aria-hidden="true"></span>
+          <label class="ph-scopes-l" for="phLangHome">#{localeBean.getMsg('home.public.lang')}</label>
+          <select id="phLangHome" class="ph-select ph-select-round" data-filter="lang">
+            <option value="all">#{localeBean.getMsg('home.public.langAll')}</option>
+            <ui:repeat value="#{publicHomeBean.languages}" var="code">
+              <option value="#{code}">#{publicHomeBean.languageName(code)}</option>
+            </ui:repeat>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="ph-th" id="phThesauri" aria-labelledby="phThT">
+      <div class="ph-th-head">
+        <h2 id="phThT" class="ph-h2">#{localeBean.getMsg('home.public.browse')}</h2>
+        <ui:fragment rendered="#{publicHomeBean.domains.size() gt 1}">
+          <div class="ph-domains" role="group" aria-label="#{localeBean.getMsg('home.public.domainFilter')}">
+            <button type="button" class="ph-chip ph-chip-dark is-on" data-domain="" aria-pressed="true">#{localeBean.getMsg('home.public.domainAll')}</button>
+            <ui:repeat value="#{publicHomeBean.domains}" var="dom">
+              <button type="button" class="ph-chip ph-chip-dark" data-domain="#{dom}" aria-pressed="false">#{dom}</button>
+            </ui:repeat>
+          </div>
+        </ui:fragment>
+      </div>
+      <ui:fragment rendered="#{empty publicHomeBean.thesauri}">
+        <p class="ph-empty-t">#{localeBean.getMsg('home.public.noThesaurus')}</p>
+      </ui:fragment>
+      <ul class="ph-cards">
+        <ui:repeat value="#{publicHomeBean.thesauri}" var="th">
+          <li data-domains="#{publicHomeBean.domainKey(th)}">
+            <a class="ph-card" href="thesaurus/consultation.xhtml?idt=#{th.id}#{publicHomeBean.opensPublicFiche ? '&amp;vue=public&amp;src=accueil' : ''}">
+              <span class="ph-card-dom">#{empty th.domain ? '' : th.domain}</span>
+              <span class="ph-card-n">#{th.name}</span>
+              <ui:fragment rendered="#{not empty th.organization}">
+                <span class="ph-card-d">#{th.organization}</span>
+              </ui:fragment>
+              <span class="ph-card-f">
+                <span>#{localeBean.getMsg('home.public.terms', publicHomeBean.formatCount(th.terms))}</span>
+                <span class="ph-card-langs">#{publicHomeBean.languagesLabel(th)}</span>
+              </span>
+            </a>
+          </li>
+        </ui:repeat>
+      </ul>
+    </section>
+
+    <!-- Résultats -->
+    <div class="ph-res" id="phResults" hidden="hidden">
+      <aside class="ph-filters" id="phFilters" aria-labelledby="phFiltersT">
+        <div class="ph-filters-h">
+          <h2 id="phFiltersT" class="ph-h3">#{localeBean.getMsg('home.public.refine')}</h2>
+          <button type="button" class="ph-link" data-act="reset">#{localeBean.getMsg('home.public.reset')}</button>
+        </div>
+        <fieldset class="ph-fs">
+          <legend>#{localeBean.getMsg('home.public.whereFound')}</legend>
+          <button type="button" class="ph-row is-on" data-scope="all" aria-pressed="true">#{localeBean.getMsg('home.public.scope.all')}</button>
+          <button type="button" class="ph-row" data-scope="pref" aria-pressed="false">#{localeBean.getMsg('home.public.scope.pref')}</button>
+          <button type="button" class="ph-row" data-scope="alt" aria-pressed="false">#{localeBean.getMsg('home.public.scope.alt')}</button>
+          <button type="button" class="ph-row" data-scope="def" aria-pressed="false">#{localeBean.getMsg('home.public.scope.def')}</button>
+        </fieldset>
+        <fieldset class="ph-fs" id="phThFilter" hidden="hidden">
+          <legend>#{localeBean.getMsg('home.public.thesauri')}</legend>
+          <div id="phThList"></div>
+        </fieldset>
+        <div class="ph-fs">
+          <label class="ph-fs-l" for="phLangRes">#{localeBean.getMsg('home.public.lang')}</label>
+          <select id="phLangRes" class="ph-select" data-filter="lang">
+            <option value="all">#{localeBean.getMsg('home.public.langAll')}</option>
+            <ui:repeat value="#{publicHomeBean.languages}" var="code">
+              <option value="#{code}">#{publicHomeBean.languageName(code)}</option>
+            </ui:repeat>
+          </select>
+        </div>
+        <ui:fragment rendered="#{not empty publicHomeBean.domains}">
+          <div class="ph-fs">
+            <label class="ph-fs-l" for="phDomRes">#{localeBean.getMsg('home.public.domain')}</label>
+            <select id="phDomRes" class="ph-select" data-filter="domain">
+              <option value="">#{localeBean.getMsg('home.public.domainAll')}</option>
+              <ui:repeat value="#{publicHomeBean.domains}" var="dom">
+                <option value="#{dom}">#{dom}</option>
+              </ui:repeat>
+            </select>
+          </div>
+        </ui:fragment>
+        <details class="ph-adv">
+          <summary>#{localeBean.getMsg('home.public.advanced')}</summary>
+          <p>#{localeBean.getMsg('home.public.advancedHelp')} <code>pref:</code> <code>alt:</code> <code>def:</code> <code>id:</code> <code>domaine:</code> <code>projet:</code></p>
+        </details>
+      </aside>
+
+      <section class="ph-list" aria-labelledby="phResT">
+        <div class="ph-list-h">
+          <h1 id="phResT" class="ph-h2" tabindex="-1"></h1>
+          <button type="button" class="ph-filters-btn" id="phFiltersBtn" aria-controls="phFilters" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            #{localeBean.getMsg('home.public.filters')}
+          </button>
+          <span class="ph-sort">#{localeBean.getMsg('home.public.sortHint')}</span>
+        </div>
+        <div class="ph-active" id="phActive"></div>
+        <p class="ph-status" id="phStatus" role="status" aria-live="polite"></p>
+        <div class="ph-none" id="phNone" hidden="hidden">
+          <p class="ph-none-t">#{localeBean.getMsg('home.public.noneTitle')}</p>
+          <p class="ph-none-s">#{localeBean.getMsg('home.public.noneHelp')}</p>
+          <button type="button" class="ph-btn" data-act="reset">#{localeBean.getMsg('home.public.removeFilters')}</button>
+        </div>
+        <ol class="ph-hits" id="phHits"></ol>
+        <button type="button" class="ph-more" id="phMore" hidden="hidden">#{localeBean.getMsg('home.public.more')}</button>
+      </section>
+    </div>
+  </main>
+
+  <div class="ph-foot">
+    <div class="ph-foot-in">
+      <ui:include src="/includes/instance-footer.xhtml"/>
+    </div>
+  </div>
+  <script src="#{request.contextPath}/resources/js/public-home.js?v=20261203-enter"></script>
+</h:body>
+</f:view>
+</html>
