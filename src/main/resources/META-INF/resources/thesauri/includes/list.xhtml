@@ -197,6 +197,12 @@
               <span>#{localeBean.getMsg('isearch.back')}</span>
             </button>
             <span class="isr-sum" id="isSummary"></span>
+            <!-- Tablette et téléphone : la colonne Thésaurus s'ouvre au-dessus des résultats -->
+            <button type="button" class="isr-side-btn" id="isSideBtn" aria-controls="isSide" aria-expanded="false" hidden="hidden">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              <span>#{localeBean.getMsg('isearch.thesauri')}</span>
+              <span class="isr-side-btn-c" id="isSideBtnC"></span>
+            </button>
           </div>
           <div class="isr-grid">
             <aside class="isr-side" id="isSide" aria-label="#{localeBean.getMsg('isearch.thesauri')}">

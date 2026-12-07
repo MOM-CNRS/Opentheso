@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/theme.css?v=20261123-baralign"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/public-home.css?v=20261205-theme"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/public-home.css?v=20261207-topsearch"/>
 </h:head>
 <h:body styleClass="ph-body">
   <a class="ph-skip" href="accueil#phMain">#{localeBean.getMsg('home.public.skip')}</a>
@@ -58,13 +58,13 @@
             <option value="#{ul}">#{publicHomeBean.nativeName(ul)}</option>
           </ui:repeat>
         </select>
-        <a class="ph-nav-l" href="accueil#phThesauri" data-act="show-thesauri">#{localeBean.getMsg('home.public.thesauri')}</a>
         <ui:fragment rendered="#{not publicHomeBean.connected}">
           <div class="ph-login-wrap">
             <a class="ph-login" id="phLoginBtn" href="thesauri?vue=pro&amp;connexion=1"
+               title="#{localeBean.getMsg('home.public.login')}"
                aria-haspopup="dialog" aria-controls="menu-login" aria-expanded="#{empty loginBean.loginError ? 'false' : 'true'}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21"/><circle cx="12" cy="7" r="4"/></svg>
-              #{localeBean.getMsg('home.public.login')}
+              <span class="ph-btn-t">#{localeBean.getMsg('home.public.login')}</span>
             </a>
             <!-- Même formulaire que la barre de gauche ; après la connexion, l'accueil pro (PublicHomeBean.checkEnabled) -->
             <div class="ph-login-pop#{empty loginBean.loginError ? '' : ' is-open'}" id="menu-login">
@@ -72,9 +72,9 @@
             </div>
           </div>
         </ui:fragment>
-        <a class="ph-pro" href="thesauri?vue=pro" title="#{localeBean.getMsg('home.public.proHint')}">
+        <a class="ph-pro" href="thesauri?vue=pro" title="#{localeBean.getMsg('home.public.pro')} — #{localeBean.getMsg('home.public.proHint')}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>
-          #{localeBean.getMsg('home.public.pro')}
+          <span class="ph-btn-t">#{localeBean.getMsg('home.public.pro')}</span>
         </a>
       </nav>
     </div>
@@ -97,7 +97,8 @@
         data-msg-without="#{localeBean.getMsg('home.public.chipWithout')}"
         data-msg-domain="#{localeBean.getMsg('home.public.chipDomain')}"
         data-msg-lang="#{localeBean.getMsg('home.public.chipLang')}"
-        data-msg-remove="#{localeBean.getMsg('home.public.removeFilter')}">
+        data-msg-remove="#{localeBean.getMsg('home.public.removeFilter')}"
+        data-msg-th-shown="#{localeBean.getMsg('home.public.thShown')}">
 
     <!-- Accueil -->
     <section class="ph-hero" id="phHero">
@@ -144,7 +145,17 @@
       <ui:fragment rendered="#{empty publicHomeBean.thesauri}">
         <p class="ph-empty-t">#{localeBean.getMsg('home.public.noThesaurus')}</p>
       </ui:fragment>
-      <ul class="ph-cards">
+      <ui:fragment rendered="#{publicHomeBean.thesauri.size() gt 24}">
+        <div class="ph-th-tools">
+          <label class="ph-sr" for="phThQ">#{localeBean.getMsg('home.public.thFilter')}</label>
+          <div class="ph-th-q">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <input id="phThQ" type="search" autocomplete="off" placeholder="#{localeBean.getMsg('home.public.thFilterPh')}"/>
+          </div>
+          <p class="ph-th-count" id="phThCount" role="status" aria-live="polite"></p>
+        </div>
+      </ui:fragment>
+      <ul class="ph-cards" id="phCards">
         <ui:repeat value="#{publicHomeBean.thesauri}" var="th">
           <li data-domains="#{publicHomeBean.domainKey(th)}">
             <a class="ph-card" href="thesaurus/consultation.xhtml?idt=#{th.id}#{publicHomeBean.opensPublicFiche ? '&amp;vue=public&amp;src=accueil' : ''}">
@@ -161,6 +172,8 @@
           </li>
         </ui:repeat>
       </ul>
+      <p class="ph-empty-t" id="phThNone" hidden="hidden">#{localeBean.getMsg('home.public.thNone')}</p>
+      <button type="button" class="ph-more ph-th-more" id="phThMore" hidden="hidden">#{localeBean.getMsg('home.public.thMore')}</button>
     </section>
 
     <!-- Résultats -->
@@ -234,7 +247,7 @@
       <ui:include src="/includes/instance-footer.xhtml"/>
     </div>
   </div>
-  <script src="#{request.contextPath}/resources/js/public-home.js?v=20261207-resume"></script>
+  <script src="#{request.contextPath}/resources/js/public-home.js?v=20261207-nolink"></script>
 </h:body>
 </f:view>
 </html>

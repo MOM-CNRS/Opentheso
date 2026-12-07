@@ -311,6 +311,42 @@
     box.hidden = !box.children.length;
   }
 
+  /* ---------- liste des vocabulaires : filtre et affichage par tranches ---------- */
+
+  const TH_PAGE = 24;
+  const cards = Array.from(document.querySelectorAll("#phCards > li"));
+  const thQ = $("phThQ");
+  let thDomain = "";
+  let thShown = TH_PAGE;
+
+  function fold(value) {
+    return (value || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim();
+  }
+
+  const cardText = cards.map((li) => fold(li.textContent));
+
+  /** Domaine choisi + mots tapés (nom, organisme, domaine, langues), puis les TH_PAGE premiers seulement. */
+  function applyCards() {
+    const words = fold(thQ ? thQ.value : "").split(" ").filter(Boolean);
+    let matching = 0;
+    cards.forEach((li, i) => {
+      const doms = (li.getAttribute("data-domains") || "").split("|");
+      const ok = (!thDomain || doms.includes(thDomain)) && words.every((w) => cardText[i].includes(w));
+      if (ok) matching++;
+      li.hidden = !ok || matching > thShown;
+    });
+    $("phThMore").hidden = matching <= thShown;
+    $("phThNone").hidden = matching > 0 || cards.length === 0;
+    const count = $("phThCount");
+    if (count) count.textContent = msg("msgThShown", Math.min(matching, thShown), matching);
+  }
+
+  if (thQ) {
+    thQ.addEventListener("input", () => { thShown = TH_PAGE; applyCards(); });
+  }
+  $("phThMore").addEventListener("click", () => { thShown += TH_PAGE; applyCards(); });
+  applyCards();
+
   /* ---------- événements ---------- */
 
   function submit(input) {
@@ -348,10 +384,9 @@
         b.classList.toggle("is-on", on);
         b.setAttribute("aria-pressed", on ? "true" : "false");
       });
-      document.querySelectorAll(".ph-cards > li").forEach((li) => {
-        const doms = (li.getAttribute("data-domains") || "").split("|");
-        li.hidden = !!dom && !doms.includes(dom);
-      });
+      thDomain = dom || "";
+      thShown = TH_PAGE;
+      applyCards();
       return;
     }
     const act = e.target.closest("[data-act]");
@@ -365,13 +400,12 @@
       state.limit = PAGE;
       writeUrl(true);
       search();
-    } else if (name === "home" || name === "show-thesauri") {
+    } else if (name === "home") {
       e.preventDefault();
       state.q = "";
       writeUrl(true);
       showHome();
-      if (name === "show-thesauri") thesauriSection.scrollIntoView({ behavior: "smooth" });
-      else homeQ.focus();
+      homeQ.focus();
     }
   });
 

@@ -12,6 +12,9 @@
   var side = document.getElementById('isSideList');
   var summary = document.getElementById('isSummary');
   var back = document.getElementById('isBack');
+  var sidePanel = document.getElementById('isSide');
+  var sideBtn = document.getElementById('isSideBtn');
+  var sideBtnCount = document.getElementById('isSideBtnC');
   var body = document.querySelector('.tp-body');
   var tabs = document.getElementById('tpTabs') || document.querySelector('.tp-tabs');
   var MIN = 2;
@@ -73,6 +76,16 @@
     summary.textContent = text;
     list.innerHTML = '';
     side.innerHTML = '';
+    sideToggle(0);
+  }
+
+  /** Bouton « Thésaurus » (tablette, téléphone) : visible s'il y a des thésaurus, colonne refermée à chaque recherche. */
+  function sideToggle(count) {
+    if (!sideBtn || !sidePanel) return;
+    sideBtn.hidden = count < 1;
+    if (sideBtnCount) sideBtnCount.textContent = count > 0 ? String(count) : '';
+    sidePanel.classList.remove('is-open');
+    sideBtn.setAttribute('aria-expanded', 'false');
   }
 
   function render(data, query) {
@@ -95,6 +108,7 @@
       return;
     }
     summary.textContent = msg('summary', data.total, data.searchedCount) + domainNote;
+    sideToggle(groups.length);
     side.innerHTML = groups.map(function (g) {
       return '<label class="isr-side-it"><input type="checkbox" checked="checked" data-g="' + esc(g.thesaurusId) + '"/>'
         + '<span class="isr-side-n">' + esc(g.name) + ' <span class="isr-side-id">' + esc(g.thesaurusId) + '</span></span><span class="isr-side-c">' + g.total + '</span></label>';
@@ -177,6 +191,13 @@
     });
   }
   if (lang) lang.addEventListener('change', function () { run(true); });
+  if (sideBtn && sidePanel) {
+    sideBtn.addEventListener('click', function () {
+      var open = !sidePanel.classList.contains('is-open');
+      sidePanel.classList.toggle('is-open', open);
+      sideBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
   if (back) {
     back.addEventListener('click', function () {
       showResults(false);

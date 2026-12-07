@@ -971,10 +971,6 @@ button.tp-fi.tp-langf-btn{
 .isr-more{display:block;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--accent);text-decoration:none}
 .isr-more:hover{text-decoration:underline}
 .isr-empty{font-size:14px;color:var(--ink-3);padding:24px 0}
-@media (max-width:760px){
-  .isr-grid{grid-template-columns:minmax(0,1fr)}
-  .isr-side{position:static;display:none}
-}
 .isr-side-id{font:500 11px/1 var(--mono,ui-monospace,monospace);color:var(--ink-3)}
 .tp-body[hidden],.tp-tabs[hidden]{display:none!important}
 .isr-grp-dom{font-size:12px;color:var(--ink-3)}
@@ -982,10 +978,32 @@ button.tp-fi.tp-langf-btn{
 /* Résultats de la recherche dans tous les thésaurus : zone qui défile, comme le tableau. */
 @media (min-width:901px){
   body[data-page="thesauri"]:not(:has(.tp--create)):not(:has(.tp--import)):not(:has(.tp--export)) .isr-results:not([hidden]){
-    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px;padding-right:4px;scrollbar-width:thin
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px;padding-right:4px;scrollbar-width:thin;
+    container-type:size
   }
   .isr-head{position:sticky;top:0;z-index:2;background:var(--bg);padding:2px 0 10px;margin-bottom:4px}
   .isr-side{top:52px}
+  /* Colonne Thésaurus : jamais plus haute que la zone de résultats (52 px d'en-tête collé + 16 px de marge basse) */
+  body[data-page="thesauri"] .isr-results:not([hidden]) .isr-side{max-height:calc(100cqh - 68px)}
+}
+/* Colonne Thésaurus : le titre reste, la liste défile (ascenseur) */
+.isr-side{display:flex;flex-direction:column;max-height:calc(100vh - 140px)}
+#isSideList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 8px 0 6px;margin:0 -8px 0 -6px}
+.isr-side-btn{display:none;align-items:center;gap:6px;height:32px;margin-left:auto;padding:0 12px;border:1px solid var(--ink);border-radius:999px;
+  background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.isr-side-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.isr-side-btn-c{font:500 12px/1 var(--mono,ui-monospace,monospace);opacity:.8}
+.isr-side-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[dir="rtl"] .isr-side-btn{margin-left:0;margin-right:auto}
+/* Tablette et téléphone : une seule colonne, la liste des thésaurus s'ouvre avec le bouton, au-dessus des résultats */
+@media (max-width:900px){
+  .isr-grid{grid-template-columns:minmax(0,1fr)}
+  .isr-side{position:static;max-height:none;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface,#fff)}
+  .isr-side:not(.is-open){display:none}
+  #isSideList{max-height:min(320px,50vh)}
+  .isr-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .isr-side-btn{display:inline-flex}
+  .isr-side-btn[hidden]{display:none}
 }
 /* Cases de la colonne Thésaurus : style des cases de l'application (accent, coche blanche). */
 .isr-side-it{border-radius:var(--r-sm);padding:5px 6px;margin:0 -6px;transition:background .12s ease}
