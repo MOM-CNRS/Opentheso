@@ -1,0 +1,9 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+    <!-- Dictionnaire des textes JavaScript (clés js.*) dans la langue de l'interface. -->
+    <script>
+        window.OT_MSG = <h:outputText value="#{localeBean.jsMessagesJson}" escape="false"/>;
+        <h:outputText escape="false" value="window.otT = function (key) { var s = (window.OT_MSG || {})[key]; if (s == null) { s = key; } for (var i = 1; i &lt; arguments.length; i++) { s = s.split('{' + (i - 1) + '}').join(String(arguments[i])); } return s; };"/>
+    </script>
+</ui:composition>
