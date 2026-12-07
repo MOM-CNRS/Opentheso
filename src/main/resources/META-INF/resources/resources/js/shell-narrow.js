@@ -33,11 +33,13 @@ function setSidebarDrawer(open) {
       btn.setAttribute("title", label);
     }
   }
-  const fiche = document.getElementById("sbFicheBtn");
-  if (fiche) {
-    fiche.classList.toggle("is-on", !want);
-    fiche.setAttribute("aria-pressed", want ? "false" : "true");
-  }
+  // Bascule de la barre (vue pro) et du bandeau grand public (#pvTop) : le bouton de la vue affichée est coloré
+  [["sbFicheBtn", !want], ["pvPaneFiche", !want], ["pvPaneTree", want]].forEach(([id, on]) => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.classList.toggle("is-on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   const scrim = document.getElementById("sbScrim");
   if (scrim) scrim.hidden = !want;
 }

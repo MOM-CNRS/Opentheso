@@ -225,20 +225,38 @@ body.is-public-view .pv-top{display:flex;flex-wrap:wrap;align-items:center;gap:8
 .pv-sp{flex:1}
 .pv-select{height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);padding:0 8px;
   font:inherit;font-size:13.5px;color:var(--ink)}
-.pv-login{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;
-  border:1px solid var(--accent);color:var(--accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+/* Connexion : icône seule, le texte est dans l'infobulle (title) et aria-label */
+.pv-login{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 auto;border-radius:8px;
+  border:1px solid var(--accent);color:var(--accent);text-decoration:none}
 .pv-login:hover{background:var(--a-50)}
+.pv-login svg{width:18px;height:18px}
 .pv-panes{display:none;gap:4px}
-.pv-pane{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);
-  font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.pv-pane{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line-strong);background:var(--surface);font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.pv-pane svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-pane:hover{background:var(--a-50)}
+/* Vue affichée (Arbre ou Fiche) : bouton plein, couleur de l'application */
+.pv-pane.is-on,.pv-pane.is-on:hover{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 /* Arbre en tiroir (≤ 900 px) : les boutons Arbre / Fiche de la barre passent dans le bandeau */
 @media (max-width:900px){
   body.is-public-view .pv-panes{display:inline-flex}
+  /* Le tiroir de l'arbre s'ouvre sous le bandeau (hauteur mesurée par public-chrome.js) */
+  body.is-public-view .sidebar,body.is-public-view .sb-scrim{top:var(--pv-top-h,0px)}
+  /* Formulaire de connexion en feuille de bas d'écran, sur toute la largeur (comme en vue pro) */
+  body.is-public-view #menu-login{width:auto;max-width:none}
 }
+/* Téléphone : 1re ligne logo, retour, langue, connexion ; 2e ligne Arbre / Fiche sur toute la largeur */
 @media (max-width:640px){
-  body.is-public-view .pv-panes{order:5;width:100%}
+  body.is-public-view .pv-top{gap:8px}
+  body.is-public-view .pv-panes{order:5;flex:1 0 100%}
   body.is-public-view .pv-pane{flex:1}
   body.is-public-view .pv-brand-n{display:none}
+  /* Le retour prend la place libre et se raccourcit (…) plutôt que de pousser la connexion à la ligne */
+  body.is-public-view .pv-sp{display:none}
+  body.is-public-view .pv-back{flex:1 1 0;min-width:0;max-width:max-content;padding:0 10px}
+  body.is-public-view .pv-back svg{flex:0 0 auto}
+  body.is-public-view .pv-back-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.is-public-view .pv-select{margin-left:auto;padding:0 28px 0 10px;background-position:right 8px center}
 }
 .pv-select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5258' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;
   background-position:right 10px center;background-size:15px 15px;padding:0 32px 0 12px;cursor:pointer}

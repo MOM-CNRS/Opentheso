@@ -13,6 +13,14 @@
     const on = !!(s && s.getAttribute("data-public") === "1" && s.getAttribute("data-connected") !== "1");
     document.body.classList.toggle("is-public-view", on && !!document.getElementById("pvTop"));
     placeLoginPop();
+    syncBandHeight();
+  }
+
+  /** Hauteur du bandeau (1 ou 2 lignes) : l'arbre en tiroir s'ouvre dessous, les boutons Arbre / Fiche restent visibles. */
+  function syncBandHeight() {
+    const top = document.getElementById("pvTop");
+    const h = top && document.body.classList.contains("is-public-view") ? Math.round(top.getBoundingClientRect().bottom) : 0;
+    document.documentElement.style.setProperty("--pv-top-h", Math.max(0, h) + "px");
   }
 
   /** Formulaire de connexion de la barre (masquée en vue publique), placé sous « Se connecter ». */
@@ -50,7 +58,9 @@
       const user = document.getElementById("previewLoginUser");
       if (user) window.setTimeout(() => user.focus(), 30);
     });
-    window.addEventListener("resize", placeLoginPop);
+    window.addEventListener("resize", () => { placeLoginPop(); syncBandHeight(); });
+    const top = document.getElementById("pvTop");
+    if (top && typeof ResizeObserver === "function") new ResizeObserver(syncBandHeight).observe(top);
   }
 
   function initBand() {
