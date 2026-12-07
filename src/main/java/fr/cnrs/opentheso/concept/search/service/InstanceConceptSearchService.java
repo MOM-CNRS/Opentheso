@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,6 +46,7 @@ public class InstanceConceptSearchService {
 
     private final ConsultationCatalogService consultationCatalogService;
     private final ThesaurusBarSearchService thesaurusBarSearchService;
+    private final InstanceSearchPrefilter instanceSearchPrefilter;
 
     public List<ThesaurusPickerRow> publicThesauri(String uiLang) {
         return consultationCatalogService.listPickerThesauri(null, false, uiLang).stream()
@@ -66,9 +68,15 @@ public class InstanceConceptSearchService {
             return InstanceSearchResponse.empty(trimmed, filter.domain(), filter.project(), thesauri.size());
         }
         int size = perThesaurus > 0 ? Math.min(perThesaurus, MAX_PER_THESAURUS) : DEFAULT_PER_THESAURUS;
+        // Seuls les thésaurus où la recherche peut trouver quelque chose sont interrogés un par un
+        Set<String> candidates = instanceSearchPrefilter.candidates(trimmed,
+                thesauri.stream().map(ThesaurusPickerRow::id).toList());
         List<InstanceSearchGroup> groups = new ArrayList<>();
         int total = 0;
         for (ThesaurusPickerRow thesaurus : thesauri) {
+            if (candidates != null && !candidates.contains(thesaurus.id())) {
+                continue;
+            }
             ThesaurusBarSearchResponse response = thesaurusBarSearchService.preview(
                     thesaurus.id(), langFor(thesaurus, lang), trimmed, size);
             if (response.total() > 0) {

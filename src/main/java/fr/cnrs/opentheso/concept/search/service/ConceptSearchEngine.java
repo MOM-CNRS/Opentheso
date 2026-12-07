@@ -203,7 +203,7 @@ public class ConceptSearchEngine {
         };
     }
 
-    private static SearchClause leadClause(List<SearchClause> clauses) {
+    static SearchClause leadClause(List<SearchClause> clauses) {
         for (ConceptSearchMode mode : LEAD_ORDER) {
             for (SearchClause clause : clauses) {
                 if (clause.mode() == mode) {

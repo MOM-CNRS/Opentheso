@@ -519,7 +519,7 @@ public interface SearchRepository extends JpaRepository<Concept, Integer> {
                          AND term.id_thesaurus = preferred_term.id_thesaurus
                 WHERE term.id_thesaurus = :thesaurusId
                   AND unaccent(lower(term.lexical_value)) = unaccent(lower(:value))
-                  AND (:lang IS NULL OR term.lang = :lang)
+                  AND (CAST(:lang AS text) IS NULL OR term.lang = :lang)
                 ORDER BY term.lexical_value ASC
                 LIMIT 200
             """, nativeQuery = true)
@@ -537,7 +537,7 @@ public interface SearchRepository extends JpaRepository<Concept, Integer> {
                           AND term.id_thesaurus = preferred_term.id_thesaurus
                 WHERE non_preferred_term.id_thesaurus = :thesaurusId
                   AND unaccent(lower(non_preferred_term.lexical_value)) = unaccent(lower(:value))
-                  AND (:lang IS NULL OR non_preferred_term.lang = :lang)
+                  AND (CAST(:lang AS text) IS NULL OR non_preferred_term.lang = :lang)
                 ORDER BY non_preferred_term.lexical_value ASC
                 LIMIT 200
             """, nativeQuery = true)

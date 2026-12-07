@@ -32,7 +32,7 @@ public class ConceptSearchQueryRepository {
                 JOIN concept c ON pt.id_concept = c.id_concept AND pt.id_thesaurus = c.id_thesaurus
                 WHERE c.status != 'CA'
                   AND pt.id_thesaurus = :thesaurusId
-                  AND (:lang IS NULL OR t.lang = :lang)
+                  AND (CAST(:lang AS text) IS NULL OR t.lang = :lang)
                   AND unaccent(lower(t.lexical_value)) ~* ('(^|[^[:alpha:]])' || unaccent(lower(:value)))
             ) x
             ORDER BY x.sort_norm
@@ -56,7 +56,7 @@ public class ConceptSearchQueryRepository {
                 JOIN concept c ON c.id_concept = pt.id_concept AND c.id_thesaurus = pt.id_thesaurus
                 WHERE c.status != 'CA'
                   AND npt.id_thesaurus = :thesaurusId
-                  AND (:lang IS NULL OR npt.lang = :lang)
+                  AND (CAST(:lang AS text) IS NULL OR npt.lang = :lang)
                   AND unaccent(lower(npt.lexical_value)) ~* ('(^|[^[:alpha:]])' || unaccent(lower(:value)))
             ) x
             ORDER BY x.sort_norm
@@ -75,7 +75,7 @@ public class ConceptSearchQueryRepository {
             JOIN preferred_term pt ON pt.id_term = t.id_term AND pt.id_thesaurus = t.id_thesaurus
             JOIN concept c ON pt.id_concept = c.id_concept AND pt.id_thesaurus = c.id_thesaurus
             WHERE t.id_thesaurus = :thesaurusId
-              AND (:lang IS NULL OR t.lang = :lang)
+              AND (CAST(:lang AS text) IS NULL OR t.lang = :lang)
               AND c.status != 'CA'
               AND (' ' || lower(
                       unaccent(
@@ -139,7 +139,7 @@ public class ConceptSearchQueryRepository {
             JOIN term t ON pt.id_term = t.id_term AND pt.id_thesaurus = t.id_thesaurus
             JOIN note n ON c.id_concept = n.identifier AND c.id_thesaurus = n.id_thesaurus AND n.lang = t.lang
             WHERE n.notetypecode = 'definition'
-              AND (:lang IS NULL OR n.lang = :lang)
+              AND (CAST(:lang AS text) IS NULL OR n.lang = :lang)
               AND c.id_thesaurus = :thesaurusId
             """);
         appendWordFilters(sql, words.size());
@@ -151,7 +151,7 @@ public class ConceptSearchQueryRepository {
         return query.getResultList();
     }
 
-    private static List<String> definitionWords(String value) {
+    static List<String> definitionWords(String value) {
         if (StringUtils.isBlank(value)) {
             return Collections.emptyList();
         }
@@ -309,7 +309,7 @@ public class ConceptSearchQueryRepository {
                 LEFT JOIN concept_group_concept cgc ON c.id_concept = cgc.idconcept
                 LEFT JOIN concept_group cg ON cgc.idgroup = cg.idgroup
                 WHERE c.id_thesaurus = :thesaurusId
-                  AND (:lang IS NULL OR t.lang = :lang)
+                  AND (CAST(:lang AS text) IS NULL OR t.lang = :lang)
                   AND similarity(unaccent(lower(t.lexical_value)), unaccent(lower(:value))) > 0.2
                   AND c.status != 'CA'
                   AND (:anonymous = false OR cg.private IS NULL OR cg.private = false)
@@ -343,7 +343,7 @@ public class ConceptSearchQueryRepository {
                 LEFT JOIN concept_group_concept cgc ON c.id_concept = cgc.idconcept
                 LEFT JOIN concept_group cg ON cgc.idgroup = cg.idgroup
                 WHERE c.id_thesaurus = :thesaurusId
-                  AND (:lang IS NULL OR t.lang = :lang)
+                  AND (CAST(:lang AS text) IS NULL OR t.lang = :lang)
                   AND similarity(unaccent(lower(npt.lexical_value)), unaccent(lower(:value))) > 0.2
                   AND c.status != 'CA'
                   AND (:anonymous = false OR cg.private IS NULL OR cg.private = false)
@@ -496,7 +496,7 @@ public class ConceptSearchQueryRepository {
                 JOIN term t ON t.id_term = pt.id_term AND t.id_thesaurus = pt.id_thesaurus
                 WHERE pt.id_concept = c.id_concept
                   AND pt.id_thesaurus = c.id_thesaurus
-                  AND (:lang IS NULL OR t.lang = :lang)
+                  AND (CAST(:lang AS text) IS NULL OR t.lang = :lang)
                 LIMIT 1
             ), c.notation, c.id_concept)
             FROM concept c
@@ -545,7 +545,7 @@ public class ConceptSearchQueryRepository {
             JOIN concept c ON c.id_concept = pt.id_concept AND c.id_thesaurus = pt.id_thesaurus
             WHERE n.id_thesaurus = :thesaurusId
               AND n.notetypecode = 'definition'
-              AND (:lang IS NULL OR n.lang = :lang)
+              AND (CAST(:lang AS text) IS NULL OR n.lang = :lang)
               AND c.status != 'CA'
             """);
         appendWordFilters(sql, words.size());

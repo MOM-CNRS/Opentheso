@@ -99,6 +99,62 @@
     if (dom) dom.value = state.domain;
   }
 
+  /* ---------- dernière réponse gardée pour le retour depuis une fiche ---------- */
+
+  // La réponse affichée est gardée dans l'onglet (sessionStorage) : en revenant d'une fiche, la liste
+  // réapparaît sans relancer la recherche. Toute autre action (nouvelle recherche, filtre, rechargement
+  // de la page) interroge le serveur. Au-delà de RESUME_MAX_AGE, la recherche est relancée.
+  const RESUME_KEY = "ph.lastResults";
+  const RESUME_MAX_AGE = 10 * 60 * 1000;
+
+  function resumeKey() {
+    return JSON.stringify([state.q, state.scope, state.lang, state.domain,
+      Array.from(state.without).sort(), cfg.ui || ""]);
+  }
+
+  function saveResults(data) {
+    try {
+      sessionStorage.setItem(RESUME_KEY, JSON.stringify({
+        key: resumeKey(), limit: state.limit, at: Date.now(), scrollY: 0, data: data
+      }));
+    } catch (e) { /* stockage plein ou indisponible : rien n'est gardé */ }
+  }
+
+  function readSaved() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(RESUME_KEY) || "null");
+      if (!saved || saved.key !== resumeKey() || !saved.data) return null;
+      if (!(Date.now() - saved.at < RESUME_MAX_AGE)) return null;
+      return saved;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveScroll() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(RESUME_KEY) || "null");
+      if (!saved || results.hidden) return;
+      saved.scrollY = window.scrollY;
+      sessionStorage.setItem(RESUME_KEY, JSON.stringify(saved));
+    } catch (e) { /* rien */ }
+  }
+
+  /** Retour arrière ou lien « Retour aux résultats » : la liste gardée, si c'est la même recherche. */
+  function resume() {
+    if (state.q.length < 2) return false;
+    const saved = readSaved();
+    if (!saved) return false;
+    showResults();
+    ++requestId;
+    state.limit = saved.limit || PAGE;
+    lastResponse = saved.data;
+    render(saved.data);
+    results.removeAttribute("aria-busy");
+    requestAnimationFrame(() => window.scrollTo(0, saved.scrollY || 0));
+    return true;
+  }
+
   /* ---------- recherche ---------- */
 
   function search() {
@@ -133,6 +189,7 @@
           return;
         }
         render(data);
+        saveResults(data);
       })
       .catch(() => {
         if (id !== requestId) return;
@@ -403,12 +460,16 @@
     if (data && data.status === "success") setLogin(true, true);
   };
 
-  window.addEventListener("popstate", () => { readUrl(); search(); });
+  window.addEventListener("popstate", () => { readUrl(); if (!resume()) search(); });
+  // Position dans la liste, retrouvée au retour depuis la fiche
+  window.addEventListener("pagehide", saveScroll);
 
   readUrl();
   if (state.q.length >= 2) {
     try { sessionStorage.setItem("ph.lastSearch", location.pathname + location.search); } catch (e) { /* stockage indisponible */ }
-    search();
+    // Rechargement de la page (F5) : toujours une recherche neuve
+    const nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+    if (nav.type === "reload" || !resume()) search();
   }
   else showHome();
 })();

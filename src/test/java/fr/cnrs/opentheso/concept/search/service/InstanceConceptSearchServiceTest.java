@@ -24,7 +24,13 @@ class InstanceConceptSearchServiceTest {
 
     private final ConsultationCatalogService catalog = mock(ConsultationCatalogService.class);
     private final ThesaurusBarSearchService bar = mock(ThesaurusBarSearchService.class);
-    private final InstanceConceptSearchService service = new InstanceConceptSearchService(catalog, bar);
+    private final InstanceSearchPrefilter prefilter = mock(InstanceSearchPrefilter.class);
+    private final InstanceConceptSearchService service = new InstanceConceptSearchService(catalog, bar, prefilter);
+
+    {
+        // Par défaut, pas de pré-filtre : tous les thésaurus sont cherchés
+        when(prefilter.candidates(any(), any())).thenReturn(null);
+    }
 
     private static ThesaurusPickerRow row(String id, String name, boolean priv, List<String> langs) {
         return row(id, name, priv, langs, "");
@@ -64,6 +70,23 @@ class InstanceConceptSearchServiceTest {
         assertThat(response.total()).isEqualTo(13);
         assertThat(response.groups()).extracting("thesaurusId").containsExactly("th3", "th1");
         assertThat(response.groups().get(0).hits()).hasSize(2);
+    }
+
+    @Test
+    void search_asksOnlyTheThesauriKeptByThePrefilter() {
+        when(catalog.listPickerThesauri(isNull(), eq(false), any())).thenReturn(List.of(
+                row("th1", "Avec", false, List.of("fr")),
+                row("th2", "Sans", false, List.of("fr")),
+                row("th3", "Autre", false, List.of("fr"))));
+        when(prefilter.candidates(eq("amph"), eq(List.of("th1", "th2", "th3")))).thenReturn(java.util.Set.of("th1"));
+        when(bar.preview(eq("th1"), any(), eq("amph"), eq(5))).thenReturn(found(1, "amphore"));
+
+        InstanceSearchResponse response = service.search("amph", "", "fr", 0);
+
+        verify(bar, never()).preview(eq("th2"), any(), anyString(), anyInt());
+        verify(bar, never()).preview(eq("th3"), any(), anyString(), anyInt());
+        assertThat(response.searchedCount()).isEqualTo(3);
+        assertThat(response.groups()).extracting("thesaurusId").containsExactly("th1");
     }
 
     @Test
