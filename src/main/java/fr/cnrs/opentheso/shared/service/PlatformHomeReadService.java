@@ -26,11 +26,6 @@ public class PlatformHomeReadService {
                 .orElseGet(() -> platformHomeQueryRepository.findHomePageHtml(defaultWorkLanguage).orElse(""));
     }
 
-    @Transactional(readOnly = true)
-    public String getGoogleAnalyticsCode() {
-        return platformHomeQueryRepository.findGoogleAnalyticsCode().orElse("");
-    }
-
     public String getApplicationVersion() {
         return applicationVersion;
     }

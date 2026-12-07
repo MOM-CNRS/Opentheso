@@ -830,4 +830,10 @@ input.ia-mode-opt:focus-visible{
 }
 .ia-prefs-ok{margin:12px 0 0;font-size:13px;font-weight:650;color:#145c40}
 .ia-prefs-err{margin:12px 0 0;font-size:13px;font-weight:650;color:var(--danger,#b42318)}
+/* Code de suivi des visites (Matomo, Google Analytics…) */
+.ia-analytics{display:flex;flex-direction:column;gap:6px;padding:14px 0 4px}
+.ia-analytics .st-toggle-d{margin:0}
+.ia-analytics-code{width:100%;min-height:150px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--surface,#fff);color:var(--ink);font:12.5px/1.5 var(--mono,ui-monospace,monospace);resize:vertical;tab-size:2}
+.ia-analytics-code:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
 

@@ -1587,6 +1587,19 @@
                                                value="#{instanceSettingsBean.publicHomeOpensPublicFiche}"/>
                     </label>
                   </div>
+                  <!-- Code de suivi des visites (Matomo, Google Analytics…) : ajouté tel quel en bas de chaque page -->
+                  <div class="ia-analytics">
+                    <label class="st-toggle-l" for="iaPrefsAnalytics">#{localeBean.getMsg('admin.prefs.analytics')}</label>
+                    <p class="st-toggle-d">#{localeBean.getMsg('admin.prefs.analytics.desc')}</p>
+                    <h:inputTextarea id="iaPrefsAnalytics"
+                                     styleClass="ia-analytics-code"
+                                     rows="8"
+                                     value="#{instanceSettingsBean.analyticsCode}"
+                                     pt:spellcheck="false"
+                                     pt:autocomplete="off"
+                                     pt:maxlength="#{instanceSettingsBean.analyticsMaxLength}"
+                                     pt:placeholder="&lt;script&gt;…&lt;/script&gt;"/>
+                  </div>
                   <ui:fragment rendered="#{not empty instanceSettingsBean.message}">
                     <p class="#{instanceSettingsBean.messageError ? 'ia-prefs-err' : 'ia-prefs-ok'}" role="status">
                       #{instanceSettingsBean.message}
@@ -1596,7 +1609,7 @@
                                    styleClass="bo-btn primary st-save"
                                    value="#{localeBean.getMsg('admin.prefs.save')}"
                                    action="#{instanceSettingsBean.save}">
-                    <f:ajax execute="iaPrefsSuggestion iaPrefsLanguage iaPrefsRest iaPrefsApiV1 iaPrefsGraph iaPrefsPublicHome iaPrefsPublicHomeFiche @this"
+                    <f:ajax execute="iaPrefsSuggestion iaPrefsLanguage iaPrefsRest iaPrefsApiV1 iaPrefsGraph iaPrefsPublicHome iaPrefsPublicHomeFiche iaPrefsAnalytics @this"
                             render="iaPrefs :previewRailTools"/>
                   </h:commandButton>
                 </div>

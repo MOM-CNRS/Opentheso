@@ -314,10 +314,6 @@ public class ConsultationShellBean implements Serializable {
         return platformHomeReadService.getApplicationVersion();
     }
 
-    public String getGoogleAnalyticsCode() {
-        return platformHomeReadService.getGoogleAnalyticsCode();
-    }
-
     private void notifySessionLifecycleMessages() {
         FacesContext facesContext = FacesContext.getCurrentInstance();
         if (facesContext == null) {

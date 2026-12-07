@@ -44,13 +44,6 @@ class PlatformHomeReadServiceTest {
     }
 
     @Test
-    void getGoogleAnalyticsCode_returnsEmptyWhenMissing() {
-        when(repository.findGoogleAnalyticsCode()).thenReturn(Optional.empty());
-
-        assertEquals("", service.getGoogleAnalyticsCode());
-    }
-
-    @Test
     void getApplicationVersion_returnsConfiguredValue() {
         assertEquals("26.07.02", service.getApplicationVersion());
     }

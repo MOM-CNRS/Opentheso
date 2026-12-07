@@ -1,6 +1,7 @@
 package fr.cnrs.opentheso.suggestion.ui;
 
 import fr.cnrs.opentheso.admin.ui.InstanceAdminBean;
+import fr.cnrs.opentheso.shared.service.AnalyticsCodeService;
 import fr.cnrs.opentheso.shared.ui.LocaleBean;
 import fr.cnrs.opentheso.shared.ui.UserSession;
 import fr.cnrs.opentheso.suggestion.model.InstanceFeatures;
@@ -27,6 +28,7 @@ public class InstanceSettingsBean implements Serializable {
     private final transient LocaleBean localeBean;
     private final transient InstanceFeatureService instanceFeatureService;
     private final transient FeatureSuggestionMailer featureSuggestionMailer;
+    private final transient AnalyticsCodeService analyticsCodeService;
 
     private boolean suggestionEnabled = true;
     private boolean languageVisible = true;
@@ -35,6 +37,8 @@ public class InstanceSettingsBean implements Serializable {
     private boolean apiV1Enabled = true;
     private boolean publicHomeEnabled;
     private boolean publicHomeOpensPublicFiche = true;
+    /** Code de suivi des visites (Matomo, Google Analytics…), ajouté tel quel en bas de chaque page. */
+    private String analyticsCode = "";
     private boolean loaded;
     private String message;
     private boolean messageError;
@@ -74,6 +78,15 @@ public class InstanceSettingsBean implements Serializable {
         return publicHomeOpensPublicFiche;
     }
 
+    public String getAnalyticsCode() {
+        ensureLoaded();
+        return analyticsCode;
+    }
+
+    public int getAnalyticsMaxLength() {
+        return AnalyticsCodeService.MAX_LENGTH;
+    }
+
     public boolean isMailConfigured() {
         return featureSuggestionMailer.isConfigured();
     }
@@ -94,6 +107,8 @@ public class InstanceSettingsBean implements Serializable {
             return;
         }
         try {
+            // D'abord le code de suivi : s'il est refusé (trop long), rien n'est enregistré
+            analyticsCodeService.save(analyticsCode);
             instanceFeatureService.save(new InstanceFeatures(
                     suggestionEnabled, languageVisible, restApiVisible, graphApiVisible, apiV1Enabled,
                     publicHomeEnabled, publicHomeOpensPublicFiche));
@@ -101,6 +116,9 @@ public class InstanceSettingsBean implements Serializable {
             messageError = false;
             message = localeBean.getMsg("admin.prefs.saved");
             redirectHome(message);
+        } catch (IllegalArgumentException ex) {
+            messageError = true;
+            message = localeBean.getMsg("admin.prefs.analytics.tooLong", AnalyticsCodeService.MAX_LENGTH);
         } catch (RuntimeException ex) {
             log.warn("Enregistrement des paramètres d'instance impossible", ex);
             messageError = true;
@@ -135,6 +153,7 @@ public class InstanceSettingsBean implements Serializable {
         apiV1Enabled = features.apiV1Enabled();
         publicHomeEnabled = features.publicHomeEnabled();
         publicHomeOpensPublicFiche = features.publicHomeOpensPublicFiche();
+        analyticsCode = analyticsCodeService.current();
         loaded = true;
     }
 }

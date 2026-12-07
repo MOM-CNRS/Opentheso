@@ -44,4 +44,24 @@ public class PlatformHomeQueryRepository {
         }
         return Optional.of(rows.get(0));
     }
+
+    /** Code de suivi (Matomo, Google Analytics…) : toutes les lignes de {@code info}, ou une nouvelle si la table est vide. */
+    @Transactional
+    public void saveGoogleAnalyticsCode(String code) {
+        int updated = entityManager.createNativeQuery("""
+                        UPDATE info
+                        SET googleanalytics = :code
+                        """)
+                .setParameter("code", code)
+                .executeUpdate();
+        if (updated > 0) {
+            return;
+        }
+        entityManager.createNativeQuery("""
+                        INSERT INTO info (version_opentheso, version_bdd, googleanalytics)
+                        VALUES ('0.0.0', 'xyz', :code)
+                        """)
+                .setParameter("code", code)
+                .executeUpdate();
+    }
 }

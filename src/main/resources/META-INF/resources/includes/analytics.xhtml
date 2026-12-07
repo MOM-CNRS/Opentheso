@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Code de suivi des visites (Matomo, Google Analytics…), saisi dans Paramètres de l'instance › Préférences.
+  Écrit tel quel (escape="false") : seul le super-administrateur peut le modifier.
+  Inclus en bas de includes/layout.xhtml et de accueil.xhtml ; pas dans reset-password.xhtml (jeton dans l'adresse).
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html">
+  <h:outputText value="#{analyticsBean.code}" escape="false" rendered="#{not empty analyticsBean.code}"/>
+</ui:composition>
