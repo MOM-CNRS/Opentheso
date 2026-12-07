@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
 import fr.cnrs.opentheso.candidat.model.CandidatStatusCode;
@@ -193,8 +194,8 @@ public class ConceptTableConsultationService {
     static String statusLabel(String uiStatus) {
         return switch (uiStatus) {
             case "candidat" -> "Candidat";
-            case "insere" -> "Inséré";
-            case "rejete" -> "Rejeté";
+            case "insere" -> I18n.tr("java.svc.insere");
+            case "rejete" -> I18n.tr("java.svc.rejete");
             case ConceptTreeNodeKinds.DEPRECIE -> "Déprécié";
             default -> "Normal";
         };

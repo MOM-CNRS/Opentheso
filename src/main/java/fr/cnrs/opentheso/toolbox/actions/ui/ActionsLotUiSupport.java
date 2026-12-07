@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
@@ -28,7 +29,7 @@ final class ActionsLotUiSupport {
     }
 
     static String thesaurusTitle(ThesaurusContext context) {
-        return StringUtils.defaultIfBlank(context.getCurrentThesaurusTitle(), "thésaurus courant");
+        return StringUtils.defaultIfBlank(context.getCurrentThesaurusTitle(), I18n.tr("java.ui.thesaurusCourant"));
     }
 
     static boolean guardAccess(ToolboxAccessPolicy policy, UserSession session, ThesaurusContext context) {
@@ -37,7 +38,7 @@ final class ActionsLotUiSupport {
             return false;
         }
         if (StringUtils.isBlank(context.resolveThesaurusId())) {
-            MessageUtils.showErrorMessage("Vous devez choisir un thésaurus avant !");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.vousDevezChoisirThesaurusAvant"));
             return false;
         }
         return true;
@@ -47,14 +48,14 @@ final class ActionsLotUiSupport {
         try {
             byte[] bytes = readPart(upload);
             if (bytes.length == 0) {
-                panel.setGlobalError("Impossible de lire le fichier.");
+                panel.setGlobalError(I18n.tr("picker.import.loadError"));
                 return;
             }
             panel.acceptFile(fileNameOf(upload), bytes);
             toast(successToast);
         } catch (Exception ex) {
             panel.setGlobalError(ex.getMessage());
-            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), "Upload impossible"));
+            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.uploadImpossible")));
         } finally {
             update.run();
         }
@@ -85,7 +86,7 @@ final class ActionsLotUiSupport {
             out.write(content);
             out.flush();
         } catch (IOException ex) {
-            MessageUtils.showErrorMessage("Téléchargement impossible : " + ex.getMessage());
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.telechargementImpossible", ex.getMessage()));
         }
         faces.responseComplete();
     }
@@ -120,7 +121,7 @@ final class ActionsLotUiSupport {
             String readyLabel
     ) {
         if (!panel.isHasFile() || panel.getFileBytes() == null) {
-            panel.setGlobalError("Déposez un fichier CSV avant de valider.");
+            panel.setGlobalError(I18n.tr("java.ui.deposezFichierCsvAvantValider"));
             update.run();
             return;
         }
@@ -132,11 +133,11 @@ final class ActionsLotUiSupport {
                 MessageUtils.showErrorMessage(result.errorMessage());
                 toast(result.errorMessage(), true);
             } else if (result.hasErrors()) {
-                toast(result.errorCount() + " ligne(s) en erreur — " + result.validCount() + " valides", true);
+                toast(I18n.tr("java.ui.ligneSErreurValides", result.errorCount(), result.validCount()), true);
             } else {
                 String msg = result.validCount() + " " + readyLabel;
                 if (result.ignoredCount() > 0) {
-                    msg += " (" + result.ignoredCount() + " ignorée(s))";
+                    msg += I18n.tr("java.ui.ignoreeS", result.ignoredCount());
                 }
                 toast(msg);
             }

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.entites.ConceptDcTerm;
 import fr.cnrs.opentheso.models.concept.DCMIResource;
@@ -124,13 +125,13 @@ public class ActionsLotConceptService {
         if (ActionsLotMessages.SKOS_COLLECTION.equals(type)) {
             if (existingGroups.contains(identifier)) {
                 errors.add(new ActionsLotLineError(
-                        line, identifier, "Id", "Collection déjà présente dans le thésaurus"
+                        line, identifier, "Id", I18n.tr("java.svc.collectionDejaPresenteDansThesaurus")
                 ));
                 return;
             }
         } else if (existingConcepts.containsKey(identifier)) {
             errors.add(new ActionsLotLineError(
-                    line, identifier, "Id", "Identifiant déjà présent dans le thésaurus"
+                    line, identifier, "Id", I18n.tr("java.svc.identifiantDejaPresentDansThesaurus")
             ));
             return;
         } else if (row.getPrefLabels() == null || row.getPrefLabels().isEmpty()) {
@@ -184,7 +185,7 @@ public class ActionsLotConceptService {
         }
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " concept(s) / collection(s) ajouté(s).",
+                I18n.tr("java.svc.importTermineConceptSCollectionS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -330,7 +331,7 @@ public class ActionsLotConceptService {
         }
         return new ActionsLotApplyResult(
                 true,
-                "Remplacement terminé : " + applied + " concept(s) mis à jour.",
+                I18n.tr("java.svc.remplacementTermineConceptSMisJour", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -356,7 +357,7 @@ public class ActionsLotConceptService {
             try (Reader bodyReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.readFileCsvDeprecateConcepts(bodyReader)) {
                     return ActionsLotImportValidationResult.failure(
-                            "Lecture CSV impossible. Vérifiez le séparateur et les en-têtes (Id, isReplacedBy)."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateurTetes3")
                     );
                 }
             }
@@ -366,7 +367,7 @@ public class ActionsLotConceptService {
         }
         if (rows == null || rows.isEmpty()) {
             return ActionsLotImportValidationResult.failure(
-                    "Aucune ligne lue. Vérifiez le séparateur et les en-têtes (Id, isReplacedBy)."
+                    I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes5")
             );
         }
 
@@ -413,7 +414,7 @@ public class ActionsLotConceptService {
         String conceptId = resolved.get(localId);
         if (StringUtils.isBlank(conceptId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, "Id", "Identifiant introuvable dans le thésaurus"
+                    line, localId, "Id", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
@@ -423,7 +424,7 @@ public class ActionsLotConceptService {
             replacedConcept = resolved.get(replacedLocal);
             if (StringUtils.isBlank(replacedConcept)) {
                 errors.add(new ActionsLotLineError(
-                        line, localId, "isReplacedBy", "Concept de remplacement introuvable"
+                        line, localId, "isReplacedBy", I18n.tr("java.svc.conceptRemplacementIntrouvable")
                 ));
                 return;
             }
@@ -467,7 +468,7 @@ public class ActionsLotConceptService {
         }
         return new ActionsLotApplyResult(
                 true,
-                "Obsolescence terminée : " + applied + " concept(s) rendu(s) obsolète(s).",
+                I18n.tr("java.svc.obsolescenceTermineeConceptSRenduS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -530,18 +531,18 @@ public class ActionsLotConceptService {
             Map<String, Integer> headers = parser.getHeaderMap();
             if (headers == null || headers.size() != 1) {
                 return ActionsLotImportValidationResult.failure(
-                        "Une seule colonne est autorisée (ex. skos:prefLabel@fr)."
+                        I18n.tr("java.svc.seuleColonneEstAutoriseeExSkos")
                 );
             }
             String header = headers.keySet().iterator().next();
             if (header == null || !header.contains("@")) {
                 return ActionsLotImportValidationResult.failure(
-                        "La langue doit être précisée, exemple : skos:prefLabel@fr."
+                        I18n.tr("java.svc.langueDoitEtrePreciseeExempleSkos")
                 );
             }
             String lang = header.substring(header.indexOf('@') + 1).trim();
             if (StringUtils.isBlank(lang)) {
-                return ActionsLotImportValidationResult.failure("La langue n'a pas été trouvée.");
+                return ActionsLotImportValidationResult.failure(I18n.tr("java.svc.langueNPasEteTrouvee"));
             }
 
             List<ActionsLotLineError> errors = new ArrayList<>();
@@ -559,7 +560,7 @@ public class ActionsLotConceptService {
                 valid.add(new ActionsLotCompareCandidate(line, value.trim()));
             }
             if (rows == 0) {
-                return ActionsLotImportValidationResult.failure("Aucune ligne lue.");
+                return ActionsLotImportValidationResult.failure(I18n.tr("java.svc.aucuneLigneLue"));
             }
             return new ActionsLotImportValidationResult<>(
                     true, null, rows, valid.size(), errors.size(), 0, errors, valid, lang
@@ -624,7 +625,7 @@ public class ActionsLotConceptService {
         }
         if (!existing.contains(identifier)) {
             errors.add(new ActionsLotLineError(
-                    line, identifier, ActionsLotMessages.IDENTIFIER, "Identifiant introuvable dans le thésaurus"
+                    line, identifier, ActionsLotMessages.IDENTIFIER, I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
@@ -725,7 +726,7 @@ public class ActionsLotConceptService {
             try (Reader langsReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.setLangs(langsReader)) {
                     return new FullCsvParse(
-                            "Aucune langue détectée. Utilisez des colonnes du type skos:prefLabel@fr.",
+                            I18n.tr("java.svc.aucuneLangueDetecteeUtilisezColonnesType"),
                             List.of()
                     );
                 }
@@ -733,14 +734,14 @@ public class ActionsLotConceptService {
             try (Reader bodyReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.readFile(bodyReader, readEmpty)) {
                     return new FullCsvParse(
-                            "Lecture CSV impossible. Vérifiez le séparateur et les en-têtes.",
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateurTetes4"),
                             List.of()
                     );
                 }
             }
             List<ThesaurusCsvConceptObject> rows = reader.getConceptObjects();
             if (rows == null || rows.isEmpty()) {
-                return new FullCsvParse("Aucune ligne lue. Vérifiez le séparateur et les en-têtes.", List.of());
+                return new FullCsvParse(I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes6"), List.of());
             }
             return new FullCsvParse(null, rows);
         } catch (Exception ex) {

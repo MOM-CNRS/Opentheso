@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.ConceptAlignment;
 import fr.cnrs.opentheso.concept.model.ConceptAlignmentGroup;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
@@ -219,17 +220,17 @@ public class ConceptAlignmentBlockEditorBean implements Serializable {
         String uri = StringUtils.trimToEmpty(row.getUri());
         if (uri.isEmpty()) {
             if (row.isExisting()) {
-                errorMessage = "L'URI est obligatoire !";
+                errorMessage = I18n.tr("java.ui.uriEstObligatoire");
                 return false;
             }
             return true;
         }
         if (row.getTypeId() <= 0) {
-            errorMessage = "Le type d'alignement est obligatoire !";
+            errorMessage = I18n.tr("java.ui.typeAlignementEstObligatoire");
             return false;
         }
         if (!seenUris.add(uri.toLowerCase())) {
-            errorMessage = "Chaque URI ne peut apparaître qu'une fois.";
+            errorMessage = I18n.tr("java.ui.chaqueUriNePeutApparaitreQu");
             return false;
         }
         kept.add(row);
@@ -328,14 +329,14 @@ public class ConceptAlignmentBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
         if (result.outcome() == MutationOutcome.OK) {
             return true;
         }
-        errorMessage = StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -346,7 +347,7 @@ public class ConceptAlignmentBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Alignements enregistrés";
+        flashMessage = I18n.tr("java.ui.alignementsEnregistres");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());

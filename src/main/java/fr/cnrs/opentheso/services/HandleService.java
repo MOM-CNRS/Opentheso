@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.UnsupportedEncodingException;
@@ -250,7 +251,7 @@ public class HandleService {
                     nodePreference.getPathCertHandle(), nodePreference.getUrlApiHandle(), idHandle);
             if (!status) {
                 if (first) {
-                    message = "Id handle non supprimé :\n ";
+                    message = I18n.tr("java.svc.idHandleNonSupprime");
                     first = false;
                 }
                 message = message + idHandle + " ## ";

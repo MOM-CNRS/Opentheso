@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.shared.mail;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.mail.internet.MimeMessage;
@@ -32,7 +33,7 @@ public class SystemMailSender {
             if (FacesContext.getCurrentInstance() != null) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(
                         FacesMessage.SEVERITY_FATAL, "",
-                        "Adresse de l'expéditeur ou du destinataire manquante"));
+                        I18n.tr("java.svc.adresseExpediteurOuDestinataireManquante")));
             }
             return false;
         }
@@ -52,7 +53,7 @@ public class SystemMailSender {
             log.warn("Erreur pendant l'envoi du mail vers {}", recipient, ex);
             if (FacesContext.getCurrentInstance() != null) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(
-                        FacesMessage.SEVERITY_FATAL, "", "Erreur pendant l'envoi du mail"));
+                        FacesMessage.SEVERITY_FATAL, "", I18n.tr("java.svc.erreurPendantEnvoiMail")));
             }
             return false;
         }

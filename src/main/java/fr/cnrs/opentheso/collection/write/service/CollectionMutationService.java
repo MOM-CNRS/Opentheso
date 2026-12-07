@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.collection.write.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.entites.ConceptGroup;
 import fr.cnrs.opentheso.entites.ConceptGroupConcept;
@@ -70,7 +71,7 @@ public class CollectionMutationService {
         label.setModified(Dates.nowUtilDate());
         conceptGroupLabelRepository.save(label);
         touchCollection(command.thesaurusId(), command.collectionId());
-        return MutationResult.ok("La collection a bien été modifiée");
+        return MutationResult.ok(I18n.tr("java.ui.collectionUpdated"));
     }
 
     @Transactional
@@ -88,7 +89,7 @@ public class CollectionMutationService {
         group.get().setNotation(notation);
         group.get().setModified(Dates.nowUtilDate());
         conceptGroupRepository.save(group.get());
-        return MutationResult.ok("La notation a bien été modifiée");
+        return MutationResult.ok(I18n.tr("java.svc.notationBienEteModifiee"));
     }
 
     @Transactional
@@ -102,17 +103,17 @@ public class CollectionMutationService {
         conceptGroupLabelRepository.deleteByIdThesaurusAndIdGroup(command.thesaurusId(), command.collectionId());
         relationGroupRepository.deleteByIdThesaurusAndIdGroup2(command.thesaurusId(), command.collectionId());
         conceptGroupRepository.deleteByIdThesaurusAndIdGroup(command.thesaurusId(), command.collectionId());
-        return MutationResult.ok("La collection a bien été supprimée");
+        return MutationResult.ok(I18n.tr("java.svc.collectionBienEteSupprimee"));
     }
 
     @Transactional
     public MutationResult addTranslation(AddCollectionTranslationCommand command) {
         if (StringUtils.isAnyBlank(command.lang(), command.label())) {
-            return MutationResult.validationError("La langue et le libellé sont obligatoires !");
+            return MutationResult.validationError(I18n.tr("java.svc.langueLibelleSontObligatoires"));
         }
         if (!conceptGroupLabelRepository.findAllByIdThesaurusAndIdGroupAndLang(
                 command.thesaurusId(), command.collectionId(), command.lang()).isEmpty()) {
-            return MutationResult.duplicate("Une traduction existe déjà pour cette langue !");
+            return MutationResult.duplicate(I18n.tr("java.svc.traductionExisteDejaPourCetteLangue"));
         }
         conceptGroupLabelRepository.save(ConceptGroupLabel.builder()
                 .idGroup(command.collectionId().toLowerCase())
@@ -123,52 +124,52 @@ public class CollectionMutationService {
                 .modified(Dates.nowUtilDate())
                 .build());
         touchCollection(command.thesaurusId(), command.collectionId());
-        return MutationResult.ok("Traduction ajoutée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionAjouteeAvecSucces"));
     }
 
     @Transactional
     public MutationResult updateTranslation(UpdateCollectionTranslationCommand command) {
         if (StringUtils.isAnyBlank(command.lang(), command.label())) {
-            return MutationResult.validationError("La langue et le libellé sont obligatoires !");
+            return MutationResult.validationError(I18n.tr("java.svc.langueLibelleSontObligatoires"));
         }
         var labels = conceptGroupLabelRepository.findAllByIdThesaurusAndIdGroupAndLang(
                 command.thesaurusId(), command.collectionId(), command.lang());
         if (labels.isEmpty()) {
-            return MutationResult.validationError("Traduction introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.traductionIntrouvable"));
         }
         var label = labels.get(0);
         label.setLexicalValue(fr.cnrs.opentheso.utils.StringUtils.convertString(command.label()));
         label.setModified(Dates.nowUtilDate());
         conceptGroupLabelRepository.save(label);
         touchCollection(command.thesaurusId(), command.collectionId());
-        return MutationResult.ok("Traduction modifiée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionModifieeAvecSucces"));
     }
 
     @Transactional
     public MutationResult deleteTranslation(DeleteCollectionTranslationCommand command) {
         if (StringUtils.isBlank(command.lang())) {
-            return MutationResult.validationError("La langue est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.ui.langueEstObligatoire"));
         }
         if (conceptGroupLabelRepository.findAllByIdThesaurusAndIdGroupAndLang(
                 command.thesaurusId(), command.collectionId(), command.lang()).isEmpty()) {
-            return MutationResult.validationError("Traduction introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.traductionIntrouvable"));
         }
         conceptGroupLabelRepository.deleteAllByIdGroupAndIdThesaurusAndLang(
                 command.collectionId(), command.thesaurusId(), command.lang());
         touchCollection(command.thesaurusId(), command.collectionId());
-        return MutationResult.ok("Traduction supprimée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionSupprimeeAvecSucces"));
     }
 
     @Transactional
     public MutationResult addMember(AddMemberToCollectionCommand command) {
         if (StringUtils.isAnyBlank(command.collectionId(), command.conceptId())) {
-            return MutationResult.validationError("Sélection invalide !");
+            return MutationResult.validationError(I18n.tr("java.svc.selectionInvalide"));
         }
         List<String> conceptIds = command.applyToBranch()
                 ? branchConceptSupport.collectBranchConceptIds(command.thesaurusId(), command.conceptId())
                 : List.of(command.conceptId());
         if (CollectionUtils.isEmpty(conceptIds)) {
-            return MutationResult.validationError("Aucun concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptSelectionne"));
         }
         changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.COLLECTION,
                 command.collectionId().toLowerCase(), conceptIds, "ADD", null);
@@ -181,14 +182,14 @@ public class CollectionMutationService {
         }
         touchCollection(command.thesaurusId(), command.collectionId());
         return MutationResult.ok(command.applyToBranch()
-                ? "La branche a bien été ajoutée à la collection"
-                : "Le concept a été ajouté à la collection");
+                ? I18n.tr("java.svc.brancheBienEteAjouteeCollection")
+                : I18n.tr("java.svc.conceptEteAjouteCollection"));
     }
 
     @Transactional
     public MutationResult addConceptsToCollection(String thesaurusId, String collectionId, List<String> conceptIds) {
         if (StringUtils.isBlank(collectionId)) {
-            return MutationResult.validationError("Choisissez une collection.");
+            return MutationResult.validationError(I18n.tr("java.ui.choisissezCollection"));
         }
         Optional<ConceptGroup> group = findCollection(thesaurusId, collectionId.trim());
         if (group.isEmpty()) {
@@ -204,7 +205,7 @@ public class CollectionMutationService {
             }
         }
         if (wanted.isEmpty()) {
-            return MutationResult.validationError("Aucun concept à rattacher.");
+            return MutationResult.validationError(I18n.tr("java.ui.aucunConceptRattacher"));
         }
         Set<String> already = new LinkedHashSet<>();
         for (ConceptGroupConcept link : conceptGroupConceptRepository.findByIdGroupAndIdThesaurus(groupId, thesaurusId)) {
@@ -230,12 +231,11 @@ public class CollectionMutationService {
         }
         int skipped = wanted.size() - added;
         if (added == 0) {
-            return MutationResult.ok("Ces concepts sont déjà dans la collection.");
+            return MutationResult.ok(I18n.tr("java.svc.cesConceptsSontDejaDansCollection"));
         }
-        String plural = added > 1 ? "s" : "";
-        String message = added + " concept" + plural + " ajouté" + plural + " à la collection";
+        String message = I18n.tr(added > 1 ? "java.svc.collectionAdded.many" : "java.svc.collectionAdded.one", added);
         if (skipped > 0) {
-            message += " · " + skipped + " déjà membre" + (skipped > 1 ? "s" : "");
+            message += I18n.tr(skipped > 1 ? "java.svc.alreadyMember.many" : "java.svc.alreadyMember.one", skipped);
         }
         return MutationResult.ok(message);
     }
@@ -254,7 +254,7 @@ public class CollectionMutationService {
                 ? branchConceptSupport.collectBranchConceptIds(command.thesaurusId(), command.conceptId())
                 : List.of(command.conceptId());
         if (CollectionUtils.isEmpty(conceptIds)) {
-            return MutationResult.validationError("Aucun concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptSelectionne"));
         }
         changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.COLLECTION,
                 command.collectionId(), conceptIds, "DELETE", null);
@@ -264,8 +264,8 @@ public class CollectionMutationService {
         }
         touchCollection(command.thesaurusId(), command.collectionId());
         return MutationResult.ok(command.applyToBranch()
-                ? "La branche a bien été enlevée de la collection"
-                : "Le concept a bien été enlevé de la collection");
+                ? I18n.tr("java.svc.brancheBienEteEnleveeCollection")
+                : I18n.tr("java.svc.conceptBienEteEnleveCollection"));
     }
 
     @Transactional
@@ -286,7 +286,7 @@ public class CollectionMutationService {
         );
         collectionIdentifierAssignmentService.assignOnCreation(
                 command.thesaurusId(), collectionId, command.label());
-        return MutationResult.ok("La collection a bien été créée", collectionId);
+        return MutationResult.ok(I18n.tr("java.svc.collectionBienEteCreee"), collectionId);
     }
 
     @Transactional
@@ -341,7 +341,7 @@ public class CollectionMutationService {
                 .build());
         collectionIdentifierAssignmentService.assignOnCreation(
                 command.thesaurusId(), collectionId, command.label());
-        return MutationResult.ok("La sous-collection a bien été créée", collectionId);
+        return MutationResult.ok(I18n.tr("java.svc.sousCollectionBienEteCreee"), collectionId);
     }
 
     private String createGroupEntity(

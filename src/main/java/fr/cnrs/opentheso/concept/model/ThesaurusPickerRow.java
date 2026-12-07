@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.model;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
@@ -46,7 +47,7 @@ public record ThesaurusPickerRow(
 
     /** Libellé d'accès = visibilité du thésaurus (EL : {@code row.accessLabel}). */
     public String accessLabel() {
-        return privateThesaurus ? "Privé" : "Public";
+        return privateThesaurus ? I18n.tr("picker.edit.private") : "Public";
     }
 
     public String getAccessLabel() {
@@ -64,7 +65,7 @@ public record ThesaurusPickerRow(
 
     public String accessTitle() {
         if (privateThesaurus) {
-            return "Thésaurus privé";
+            return I18n.tr("picker.import.private");
         }
         return "Consultation publique";
     }
@@ -161,7 +162,7 @@ public record ThesaurusPickerRow(
     }
 
     public String syncLabel() {
-        return master ? "Maître" : "Copie";
+        return master ? I18n.tr("picker.sync.master") : "Copie";
     }
 
     public String getSyncLabel() {
@@ -219,9 +220,9 @@ public record ThesaurusPickerRow(
 
     public String roleTitle() {
         if (!hasRole()) {
-            return "Aucun rôle sur ce thésaurus";
+            return I18n.tr("java.svc.aucunRoleSurCeThesaurus");
         }
-        return "Votre rôle : " + roleLabel();
+        return I18n.tr("java.svc.votreRole", roleLabel());
     }
 
     public String getRoleTitle() {

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.setting.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
 import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
@@ -120,7 +121,7 @@ public class ThesaurusPreferenceBean implements Serializable {
         PreferenceEditor editor = getPreference();
         if (editor == null) {
             preferenceSaveError = true;
-            preferenceSaveMessage = "Aucune préférence à enregistrer.";
+            preferenceSaveMessage = I18n.tr("java.ui.aucunePreferenceEnregistrer");
             return;
         }
         PreferenceFlagSnapshot.apply(editor, preferenceFlags);
@@ -128,7 +129,7 @@ public class ThesaurusPreferenceBean implements Serializable {
         String thesaurusId = settingsAccess.getThesaurusId();
         if (thesaurusPreferenceService.isPreferredNameExist(thesaurusId, editor.getPreferredName())) {
             preferenceSaveError = true;
-            preferenceSaveMessage = "PreferredName existe déjà, veuillez en choisir un autre ! ";
+            preferenceSaveMessage = I18n.tr("java.ui.preferrednameExisteDejaVeuillezChoisirAutre");
             return;
         }
         if (editor.isUseOpenArk()) {
@@ -158,7 +159,7 @@ public class ThesaurusPreferenceBean implements Serializable {
             alignmentBean.load();
             thesaurusViewBean.applyPreferenceTreeSort(preference.isSortByNotation());
             thesaurusViewBean.clearLanguageDisplayPreference();
-            preferenceSaveMessage = "Paramètres enregistrés avec succès";
+            preferenceSaveMessage = I18n.tr("java.ui.parametresEnregistresAvecSucces");
         } catch (SettingAccessDeniedException | InvalidSettingDataException e) {
             preferenceSaveError = true;
             preferenceSaveMessage = e.getMessage();
@@ -206,11 +207,11 @@ public class ThesaurusPreferenceBean implements Serializable {
     private String validateOpenArkEditor(PreferenceEditor editor) {
         String server = StringUtils.trimToEmpty(editor.getServerOpenArk());
         if (StringUtils.isBlank(server)) {
-            return "OpenArk : URL du serveur obligatoire (ex. http://localhost:8080/api)";
+            return I18n.tr("java.ui.openarkUrlServeurObligatoireExHttp");
         }
         String serverLower = server.toLowerCase();
         if (!serverLower.startsWith("http://") && !serverLower.startsWith("https://")) {
-            return "OpenArk : l'URL du serveur doit commencer par http:// ou https://";
+            return I18n.tr("java.ui.openarkUrlServeurDoitCommencerPar");
         }
         String naan = StringUtils.trimToEmpty(editor.getNaanOpenArk());
         if (StringUtils.isBlank(naan)) {
@@ -222,7 +223,7 @@ public class ThesaurusPreferenceBean implements Serializable {
             return "OpenArk : NAAN invalide (nombre attendu, ex. 66666)";
         }
         if (StringUtils.isBlank(editor.getPrefixOpenArk())) {
-            return "OpenArk : préfixe Ark obligatoire";
+            return I18n.tr("java.ui.openarkPrefixeArkObligatoire");
         }
         ThesaurusPreferences current = thesaurusPreferenceService.loadPreferencesOrNull(
                 settingsAccess.getThesaurusId(),
@@ -230,7 +231,7 @@ public class ThesaurusPreferenceBean implements Serializable {
         );
         boolean hasExistingKey = current != null && StringUtils.isNotBlank(current.apiKeyOpenArk());
         if (!hasExistingKey && StringUtils.isBlank(editor.getNewApiKeyOpenArk())) {
-            return "OpenArk : clé API obligatoire";
+            return I18n.tr("java.ui.openarkCleApiObligatoire");
         }
         return null;
     }

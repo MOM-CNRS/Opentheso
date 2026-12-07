@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.sync.model.SyncConceptResult;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,7 +23,7 @@ public class ThesaurusSyncProgressTracker {
         state.setRunning(true);
         state.setProgressVisible(true);
         state.setProgressValue(1);
-        state.setStatusMessage("Préparation de la synchronisation…");
+        state.setStatusMessage(I18n.tr("java.svc.preparationSynchronisation"));
         states.put(key, state);
         return state;
     }

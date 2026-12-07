@@ -3,21 +3,21 @@ var collectionMemState = { items: [], hits: [], seq: 0, timer: null, active: -1 
 
 function collectionMemberEditorHtml() {
   return '<div class="re" id="collMemEditor"'
-    + ' data-none="Aucun concept pour cette recherche."'
-    + ' data-remove="Retirer ce membre"'
-    + ' data-exists="Ce concept est déjà membre de la collection.">'
+    + ' data-none="' + otT("js.aucunConceptPourCetteRecherche") + '"'
+    + ' data-remove="' + otT("js.retirerCeMembre") + '"'
+    + ' data-exists="' + otT("js.ceConceptEstDejaMembreCollection") + '">'
     + '<div class="re-rows" id="collMemRows"></div>'
     + '<div class="coll-pick" id="collMemPick">'
     + '<div class="search-field coll-pick-field" id="collMemCombo">'
     + '<span class="search-ico" aria-hidden="true">⌕</span>'
     + '<input type="text" class="search-input" id="collMemQ" autocomplete="off" spellcheck="false"'
-    + ' placeholder="Rechercher un concept…" aria-autocomplete="list" aria-expanded="false"'
-    + ' aria-controls="collMemMenu" aria-label="Rechercher un concept…"/>'
+    + ' placeholder="' + otT("js.rechercherConcept") + '" aria-autocomplete="list" aria-expanded="false"'
+    + ' aria-controls="collMemMenu" aria-label="' + otT("js.rechercherConcept") + '"/>'
     + '<button type="button" class="search-clear" id="collMemClear" hidden="hidden"'
     + ' data-act="coll-mem-clear" title="Effacer">×</button>'
     + "</div>"
     + '<div class="ac" id="collMemMenu" hidden="hidden" role="listbox">'
-    + '<div class="ac-empty">Aucun concept pour « <span id="collMemEmptyQuery"></span> »</div>'
+    + '<div class="ac-empty">' + otT("js.aucunConceptPour") + ' <span id="collMemEmptyQuery"></span> »</div>'
     + '<div class="coll-ac-list" id="collMemList"></div>'
     + "</div></div>"
     + '<div class="re-msg re-error" id="collMemMsg" hidden="hidden"></div>'
@@ -351,7 +351,7 @@ function addCollectionFicheTranslation() {
   if (work) taken.add(work);
   const free = collectionFicheLanguages().filter((lang) => !taken.has(lang.code.toLowerCase()));
   if (!free.length) {
-    if (typeof toast === "function") toast("Toutes les langues du thésaurus sont déjà utilisées.");
+    if (typeof toast === "function") toast(otT("js.toutesLanguesThesaurusSontDejaUtilisees"));
     return;
   }
   const options = free.map((lang) => '<option value="' + escapeHtml(lang.code) + '">'
@@ -360,7 +360,7 @@ function addCollectionFicheTranslation() {
   row.className = "coll-fiche-row";
   row.innerHTML = '<select class="st-input">' + options + "</select>"
     + '<input class="st-input" value="" autocomplete="off">'
-    + '<button type="button" class="align-del" data-act="coll-fiche-tr-drop" aria-label="Supprimer">×</button>';
+    + '<button type="button" class="align-del" data-act="coll-fiche-tr-drop" aria-label="' + otT("js.supprimer") + '">×</button>';
   box.appendChild(row);
   const input = row.querySelector("input");
   if (input) input.focus();
@@ -383,7 +383,7 @@ function saveCollectionFiche(block) {
     const input = document.getElementById("collFicheLabelInput");
     payload = input ? input.value.trim() : "";
     if (!payload) {
-      showErr("Le libellé est obligatoire.");
+      showErr(otT("js.libelleEstObligatoire"));
       if (input) input.focus();
       return;
     }
@@ -447,12 +447,12 @@ window.onCollFicheAjax = function (data) {
     if (save) save.classList.remove("is-busy");
     const err = document.querySelector("#collectionDetail .coll-fiche-err");
     if (err) {
-      err.textContent = msg || "Modification impossible.";
+      err.textContent = msg || otT("js.modificationImpossible");
       err.hidden = false;
     }
     return;
   }
-  if (typeof toast === "function") toast(msg || "Collection modifiée");
+  if (typeof toast === "function") toast(msg || otT("js.collectionModifiee"));
   const mode = (document.getElementById("previewCollFicheMode") || {}).value || "";
   const groupId = (document.getElementById("previewCollFicheId") || {}).value || "";
   if (mode === "label" || mode === "notation") {
@@ -491,7 +491,7 @@ function loadCollectionDetail(groupId) {
     if (state.colId !== groupId) return;
     if (loading) loading.hidden = true;
     if (empty) empty.hidden = false;
-    toast("Impossible de charger la collection.");
+    toast(otT("js.impossibleChargerCollection"));
   });
 }
 

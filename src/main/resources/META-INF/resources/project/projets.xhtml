@@ -6,7 +6,7 @@
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 template="/includes/layout.xhtml">
   <ui:param name="page" value="projets"/>
-  <ui:define name="title">OpenTheso — Mes projets</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('misc.ui.openthesoMesProjets')}</ui:define>
   <ui:define name="viewActions">
     <f:viewAction action="#{myProjectsBean.ensureLoaded}" onPostback="false"/>
   </ui:define>

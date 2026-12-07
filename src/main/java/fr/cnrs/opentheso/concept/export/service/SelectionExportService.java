@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.export.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.itextpdf.text.DocumentException;
 import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
 import fr.cnrs.opentheso.models.thesaurus.NodeLangTheso;
@@ -63,16 +64,16 @@ public class SelectionExportService {
             throwIfCancelled(job);
             String thesaurusId = request == null ? null : request.thesaurusId();
             if (StringUtils.isBlank(thesaurusId)) {
-                throw new IllegalStateException("Thésaurus manquant");
+                throw new IllegalStateException(I18n.tr("java.svc.thesaurusManquant"));
             }
             String format = normalizeFormat(request.format());
-            job.start(1, "Préparation de l'export…");
+            job.start(1, I18n.tr("java.svc.preparationExport"));
             throwIfCancelled(job);
             validateOptions(request);
 
             if (request.exportByGroup() && isSkosOrCsvFull(format)) {
                 if (!request.wholeThesaurus()) {
-                    throw new IllegalStateException("L’archive par collection s’applique au thésaurus entier");
+                    throw new IllegalStateException(I18n.tr("java.svc.larchiveParCollectionSappliqueAuThesaurus"));
                 }
                 exportZipByCollection(request, format, job);
                 return;
@@ -100,20 +101,20 @@ public class SelectionExportService {
     private void exportSelection(SelectionExportRequest request, String thesaurusId, String format, SelectionExportJob job)
             throws DocumentException, IOException {
         int selectedCount = countIds(request.conceptIds());
-        job.enterPhase(0, "resolve", "Préparer", request.includeDescendants()
-                ? "Recherche des termes spécifiques de " + conceptsLabel(selectedCount) + "…"
-                : "Préparation de " + conceptsLabel(selectedCount) + "…");
+        job.enterPhase(0, "resolve", I18n.tr("picker.export.progress.step.prepare"), request.includeDescendants()
+                ? I18n.tr("java.svc.rechercheTermesSpecifiques", conceptsLabel(selectedCount))
+                : I18n.tr("java.svc.preparation", conceptsLabel(selectedCount)));
         List<String> ids = resolveConceptIds(thesaurusId, request.conceptIds(), request.includeDescendants());
         ids = applyGroupFilter(thesaurusId, ids, request);
         if (ids.isEmpty()) {
-            throw new IllegalStateException("Aucun concept à exporter");
+            throw new IllegalStateException(I18n.tr("java.svc.aucunConceptExporter"));
         }
         int extra = Math.max(0, ids.size() - selectedCount);
-        String selectedLabel = selectedCount + " sélectionné" + (selectedCount > 1 ? "s" : "");
-        String extraLabel = extra + " descendant" + (extra > 1 ? "s" : "");
+        String selectedLabel = I18n.tr(selectedCount > 1 ? "java.svc.selected.many" : "java.svc.selected.one", selectedCount);
+        String extraLabel = I18n.tr(extra > 1 ? "java.svc.descendant.many" : "java.svc.descendant.one", extra);
         String progressLabel = extra > 0
                 ? selectedLabel + " + " + extraLabel + " → " + conceptsLabel(ids.size())
-                : conceptsLabel(ids.size()) + " à exporter";
+                : I18n.tr("java.svc.exporter", conceptsLabel(ids.size()));
         job.progress(1, 1, progressLabel);
         throwIfCancelled(job);
 
@@ -131,9 +132,9 @@ public class SelectionExportService {
 
     private void exportWholeThesaurus(SelectionExportRequest request, String thesaurusId, String format, SelectionExportJob job)
             throws Exception {
-        job.enterPhase(0, "resolve", "Préparer", "Préparation de l'export du thésaurus…");
-        job.progress(1, 1, "Thésaurus entier · " + formatLabel(format));
-        job.enterPhase(1, "read", "Lire", "Lecture du thésaurus entier en base…");
+        job.enterPhase(0, "resolve", I18n.tr("picker.export.progress.step.prepare"), I18n.tr("java.svc.preparationExportThesaurus"));
+        job.progress(1, 1, I18n.tr("java.svc.thesaurusEntier", formatLabel(format)));
+        job.enterPhase(1, "read", "Lire", I18n.tr("java.svc.lectureThesaurusEntierBase"));
         throwIfCancelled(job);
         var options = new ThesaurusEditionExportOptions(
                 request.filterByGroup(),
@@ -157,7 +158,7 @@ public class SelectionExportService {
         if (job.getPhaseIndex() < 2) {
             job.enterPhase(2, PHASE_BUILD, PHASE_BUILD_LABEL, "Assemblage SKOS de " + conceptsLabel(conceptCount) + "…");
         }
-        job.progress(conceptCount, Math.max(conceptCount, 1), "Assemblage SKOS terminé · " + conceptsLabel(conceptCount));
+        job.progress(conceptCount, Math.max(conceptCount, 1), I18n.tr("java.svc.assemblageSkosTermine", conceptsLabel(conceptCount)));
         throwIfCancelled(job);
         writeDocument(request, thesaurusId, format, document, conceptCount, true, job);
     }
@@ -176,10 +177,10 @@ public class SelectionExportService {
         String lang = firstLanguage(request, thesaurusId);
         char delimiter = CsvDelimiterSupport.resolveDelimiter(request.csvDelimiter());
         boolean whole = request.wholeThesaurus() || selectionIds.isEmpty();
-        job.enterPhase(1, "read", "Lire", "Lecture des données CSV…");
-        job.progress(0, 1, "Lecture des données CSV…");
+        job.enterPhase(1, "read", "Lire", I18n.tr("java.svc.lectureDonneesCsv"));
+        job.progress(0, 1, I18n.tr("java.svc.lectureDonneesCsv"));
         throwIfCancelled(job);
-        job.enterPhase(2, PHASE_BUILD, PHASE_BUILD_LABEL, "Construction du tableau…");
+        job.enterPhase(2, PHASE_BUILD, PHASE_BUILD_LABEL, I18n.tr("java.svc.constructionTableau"));
         byte[] csv;
         String ext = ".csv";
         if (FORMAT_CSV_ID.equals(format)) {
@@ -194,20 +195,20 @@ public class SelectionExportService {
         if (csv == null || csv.length == 0) {
             throw new IllegalStateException("Export CSV vide");
         }
-        job.enterPhase(3, PHASE_WRITE, PHASE_FILE, "Écriture CSV…");
+        job.enterPhase(3, PHASE_WRITE, PHASE_FILE, I18n.tr("java.svc.ecritureCsv"));
         job.complete(
                 csv,
                 filename(request, thesaurusId, whole, ext),
                 "text/csv",
-                "Fichier CSV prêt"
+                I18n.tr("java.svc.fichierCsvPret")
         );
     }
 
     private void exportZipByCollection(SelectionExportRequest request, String format, SelectionExportJob job)
             throws IOException {
         String thesaurusId = request.thesaurusId();
-        job.enterPhase(1, "read", "Lire", "Export d'une archive par collection…");
-        job.progress(0, 1, "Lecture des collections…");
+        job.enterPhase(1, "read", "Lire", I18n.tr("java.svc.exportArchiveParCollection"));
+        job.progress(0, 1, I18n.tr("java.svc.lectureCollections"));
         StreamedContent streamed;
         List<String> groupIds = request.filterByGroup() ? request.groupIds() : List.of();
         if ("csv".equals(format)) {
@@ -229,13 +230,13 @@ public class SelectionExportService {
             );
         }
         throwIfCancelled(job);
-        job.enterPhase(3, PHASE_WRITE, PHASE_FILE, "Écriture de l'archive ZIP…");
+        job.enterPhase(3, PHASE_WRITE, PHASE_FILE, I18n.tr("java.svc.ecritureArchiveZip"));
         byte[] zip = readStreamed(streamed);
         job.complete(
                 zip,
                 filename(request, thesaurusId, true, ".zip"),
                 "application/zip",
-                "Archive ZIP prête"
+                I18n.tr("java.svc.archiveZipPrete")
         );
     }
 
@@ -248,12 +249,12 @@ public class SelectionExportService {
             boolean whole,
             SelectionExportJob job
     ) throws DocumentException, IOException {
-        job.enterPhase(3, PHASE_WRITE, PHASE_FILE, "Écriture " + formatLabel(format) + " · " + conceptsLabel(conceptCount) + "…");
+        job.enterPhase(3, PHASE_WRITE, PHASE_FILE, I18n.tr("java.svc.ecriture", formatLabel(format), conceptsLabel(conceptCount)));
         throwIfCancelled(job);
         if (conceptCount > 0) {
-            job.progress(conceptCount, conceptCount, "Écriture " + formatLabel(format) + " · " + conceptsLabel(conceptCount) + "…");
+            job.progress(conceptCount, conceptCount, I18n.tr("java.svc.ecriture", formatLabel(format), conceptsLabel(conceptCount)));
         } else {
-            job.progress(0, 0, "Écriture " + formatLabel(format) + "…");
+            job.progress(0, 0, I18n.tr("java.svc.ecriture2", formatLabel(format)));
         }
         if ("csv".equals(format)) {
             completeCsv(request, thesaurusId, document, job, conceptCount, whole);
@@ -305,7 +306,7 @@ public class SelectionExportService {
     ) {
         List<NodeLangTheso> languages = resolveCsvLanguages(thesaurusId, request.languageCodes());
         if (languages.isEmpty()) {
-            throw new IllegalStateException("Aucune langue disponible pour l'export CSV");
+            throw new IllegalStateException(I18n.tr("java.svc.aucuneLangueDisponiblePourExportCsv"));
         }
         char delimiter = CsvDelimiterSupport.resolveDelimiter(request.csvDelimiter());
         byte[] csv = thesaurusCsvWriter.writeCsv(document, languages, delimiter);
@@ -316,7 +317,7 @@ public class SelectionExportService {
                 csv,
                 filename(request, thesaurusId, whole, ".csv"),
                 "text/csv",
-                "Fichier CSV prêt · " + conceptsLabel(conceptCount)
+                I18n.tr("java.svc.fichierCsvPret2", conceptsLabel(conceptCount))
         );
     }
 
@@ -351,7 +352,7 @@ public class SelectionExportService {
                 pdf,
                 filename(request, thesaurusId, whole, ".pdf"),
                 "application/pdf",
-                "Fichier PDF prêt · " + conceptsLabel(conceptCount)
+                I18n.tr("java.svc.fichierPdfPret", conceptsLabel(conceptCount))
         );
     }
 
@@ -368,7 +369,7 @@ public class SelectionExportService {
 
     private static void validateOptions(SelectionExportRequest request) {
         if (request.filterByGroup() && request.groupIds().isEmpty()) {
-            throw new IllegalStateException("Choisissez au moins une collection");
+            throw new IllegalStateException(I18n.tr("java.svc.choisissezAuMoinsCollection"));
         }
     }
 
@@ -469,9 +470,9 @@ public class SelectionExportService {
             case "json" -> "JSON";
             case FORMAT_TURTLE -> "Turtle";
             case "csv" -> "CSV";
-            case FORMAT_CSV_ID -> "CSV réduit";
-            case FORMAT_CSV_STRUCTURED -> "CSV structuré";
-            case FORMAT_CSV_DEPRECATED -> "CSV dépréciés";
+            case FORMAT_CSV_ID -> I18n.tr("java.svc.csvReduit");
+            case FORMAT_CSV_STRUCTURED -> I18n.tr("picker.import.csvStructured");
+            case FORMAT_CSV_DEPRECATED -> I18n.tr("java.svc.csvDeprecies");
             case "pdf" -> "PDF";
             default -> "RDF/XML";
         };
@@ -480,7 +481,7 @@ public class SelectionExportService {
     static String publicError(Throwable ex) {
         String message = ex == null ? null : ex.getMessage();
         if (StringUtils.isBlank(message)) {
-            return "Export impossible";
+            return I18n.tr("java.svc.exportImpossible");
         }
         String lower = message.toLowerCase(Locale.ROOT);
         if (lower.contains("thésaurus")
@@ -495,7 +496,7 @@ public class SelectionExportService {
                 || lower.contains("zip")) {
             return message;
         }
-        return "Export impossible";
+        return I18n.tr("java.svc.exportImpossible");
     }
 
     private static boolean isSkosOrCsvFull(String format) {

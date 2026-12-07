@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
 import fr.cnrs.opentheso.shared.ui.UserSession;
@@ -85,7 +86,7 @@ public class ActionsLotAltLabelBean implements Serializable {
                         requireThesaurusId(),
                         true),
                 importPanel::applyValidation,
-                "synonyme(s) prêt(s) à importer");
+                I18n.tr("java.ui.synonymeSPretSImporter"));
     }
 
     public void applyImport() {
@@ -110,14 +111,14 @@ public class ActionsLotAltLabelBean implements Serializable {
         try {
             byte[] bytes = readPart(deleteUpload);
             if (bytes.length == 0) {
-                deletePanel.setGlobalError("Impossible de lire le fichier.");
+                deletePanel.setGlobalError(I18n.tr("picker.import.loadError"));
                 return;
             }
             deletePanel.acceptFile(fileNameOf(deleteUpload), bytes);
-            toast("Fichier chargé — validez-le avant de supprimer");
+            toast(I18n.tr("java.ui.fichierChargeValidezAvantSupprimer"));
         } catch (Exception ex) {
             deletePanel.setGlobalError(ex.getMessage());
-            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), "Upload impossible"));
+            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.uploadImpossible")));
         } finally {
             deleteUpload = null;
             updateDeletePanel();
@@ -128,7 +129,7 @@ public class ActionsLotAltLabelBean implements Serializable {
         deletePanel.resetFile();
         deleteUpload = null;
         updateDeletePanel();
-        toast("Suppression annulée");
+        toast(I18n.tr("java.ui.suppressionAnnulee"));
     }
 
     public void validateDelete() {
@@ -136,7 +137,7 @@ public class ActionsLotAltLabelBean implements Serializable {
             return;
         }
         if (!deletePanel.isHasFile() || deletePanel.getFileBytes() == null) {
-            deletePanel.setGlobalError("Déposez un fichier CSV avant de valider.");
+            deletePanel.setGlobalError(I18n.tr("java.ui.deposezFichierCsvAvantValider"));
             updateDeletePanel();
             return;
         }
@@ -154,11 +155,11 @@ public class ActionsLotAltLabelBean implements Serializable {
                 MessageUtils.showErrorMessage(result.errorMessage());
                 toast(result.errorMessage(), true);
             } else if (result.hasErrors()) {
-                toast(result.errorCount() + " ligne(s) en erreur — " + result.validCount() + " valides", true);
+                toast(I18n.tr("java.ui.ligneSErreurValides", result.errorCount(), result.validCount()), true);
             } else {
-                String msg = result.validCount() + " synonyme(s) prêt(s) à supprimer";
+                String msg = I18n.tr("java.ui.synonymeSPretSSupprimer", result.validCount());
                 if (result.ignoredCount() > 0) {
-                    msg += " (" + result.ignoredCount() + " ignorée(s))";
+                    msg += I18n.tr("java.ui.ignoreeS", result.ignoredCount());
                 }
                 toast(msg);
             }
@@ -173,7 +174,7 @@ public class ActionsLotAltLabelBean implements Serializable {
             return;
         }
         if (deletePanel.getValidCandidates().isEmpty()) {
-            MessageUtils.showErrorMessage("Aucune ligne valide à supprimer.");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.aucuneLigneValideSupprimer"));
             return;
         }
         Integer userId = userSession.getCurrentUserId();

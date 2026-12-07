@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.alignment.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.models.alignment.AlignementSource;
 import fr.cnrs.opentheso.concept.alignment.model.AlignmentProposition;
@@ -133,7 +134,7 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
         thesaurusViewBean.setFicheEditCard(FICHE_CARD);
         conceptSelectionContext.update(thesaurusViewBean.getId(), detail);
         if (sources.isEmpty()) {
-            errorMessage = "Aucune source d'alignement n'est activée pour ce thésaurus.";
+            errorMessage = I18n.tr("java.ui.aucuneSourceAlignementNEstActivee");
             return;
         }
         if (sources.size() == 1) {
@@ -151,7 +152,7 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
             return;
         }
         if (selectedSourceId <= 0) {
-            errorMessage = "Veuillez sélectionner une source !";
+            errorMessage = I18n.tr("java.ui.veuillezSelectionnerSource");
             statusMessage = "";
             return;
         }
@@ -197,7 +198,7 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
         AlignementSource source = conceptAlignmentAdminService.findActiveSource(
                 thesaurusViewBean.getId(), sourceId);
         if (source == null) {
-            errorMessage = "Veuillez sélectionner une source !";
+            errorMessage = I18n.tr("java.ui.veuillezSelectionnerSource");
             return;
         }
         selectedSourceId = source.getId();
@@ -206,13 +207,13 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
         statusMessage = "";
         ConceptDetail detail = thesaurusViewBean.getSelectedConcept();
         if (detail == null || detail.getSummary() == null) {
-            errorMessage = "Le concept n'a pas de libellé à interroger.";
+            errorMessage = I18n.tr("java.ui.conceptNPasLibelleInterroger");
             propositions = new ArrayList<>();
             return;
         }
         String label = StringUtils.defaultString(detail.getSummary().getPreferredLabel());
         if (StringUtils.isBlank(label)) {
-            errorMessage = "Le concept n'a pas de libellé à interroger.";
+            errorMessage = I18n.tr("java.ui.conceptNPasLibelleInterroger");
             propositions = new ArrayList<>();
             return;
         }
@@ -220,7 +221,7 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
             List<ConceptAlignment> existing = conceptAlignmentAdminService.alignmentsTowardSource(
                     currentAlignments(), source);
             if (existing.isEmpty()) {
-                errorMessage = "Aucun alignement existant vers cette source.";
+                errorMessage = I18n.tr("java.ui.aucunAlignementExistantVersCetteSource");
                 propositions = new ArrayList<>();
                 return;
             }
@@ -254,12 +255,12 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
         String head;
         if (isComparing()) {
             head = count == 0
-                    ? "Comparaison terminée · aucun résultat"
-                    : "Comparaison terminée · " + count + " résultat(s)";
+                    ? I18n.tr("java.ui.comparaisonTermineeAucunResultat")
+                    : I18n.tr("java.ui.comparaisonTermineeResultatS", count);
         } else {
             head = count == 0
-                    ? "Recherche terminée · aucun résultat"
-                    : "Recherche terminée · " + count + " résultat(s)";
+                    ? I18n.tr("java.ui.rechercheTermineeAucunResultat")
+                    : I18n.tr("java.ui.rechercheTermineeResultatS", count);
         }
         statusMessage = StringUtils.isBlank(source) ? head : head + " · " + source;
         if (announce) {
@@ -267,7 +268,7 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
             flashToken = String.valueOf(System.currentTimeMillis());
         }
         if (count == 0 && StringUtils.isBlank(errorMessage)) {
-            errorMessage = "Aucun alignement trouvé !";
+            errorMessage = I18n.tr("java.ui.aucunAlignementTrouve");
         }
     }
 
@@ -291,11 +292,11 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
                 StringUtils.defaultString(userSession.getCurrentUsername())
         );
         if (!ok) {
-            errorMessage = "L'ajout de l'alignement a échoué !";
+            errorMessage = I18n.tr("java.ui.ajoutAlignementEchoue");
             return;
         }
         errorMessage = "";
-        flashMessage = "Alignement ajouté";
+        flashMessage = I18n.tr("java.ui.alignementAjoute");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());
@@ -327,16 +328,16 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
                 StringUtils.defaultString(userSession.getCurrentUsername())
         );
         if (!ok) {
-            errorMessage = "Le remplacement de l'alignement a échoué !";
+            errorMessage = I18n.tr("java.ui.remplacementAlignementEchoue");
             return;
         }
         errorMessage = "";
-        flashMessage = "Alignement remplacé";
+        flashMessage = I18n.tr("java.ui.alignementRemplace");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());
         selectSource(selectedSourceId, false);
-        flashMessage = "Alignement remplacé";
+        flashMessage = I18n.tr("java.ui.alignementRemplace");
         flashToken = String.valueOf(System.currentTimeMillis());
     }
 
@@ -367,11 +368,11 @@ public class ConceptAlignmentAutoSearchBean implements Serializable {
                 )
         );
         if (result == null || !result.success()) {
-            flashMessage = result != null ? result.message() : "La suppression de l'alignement a échoué !";
+            flashMessage = result != null ? result.message() : I18n.tr("java.ui.suppressionAlignementEchoue");
             flashToken = String.valueOf(System.currentTimeMillis());
             return;
         }
-        flashMessage = "Alignement supprimé";
+        flashMessage = I18n.tr("java.ui.alignementSupprime");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());

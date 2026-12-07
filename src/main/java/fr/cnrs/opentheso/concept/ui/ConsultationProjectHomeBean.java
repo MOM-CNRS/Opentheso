@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.ProjectDescription;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.model.ConsultationProjectLangOption;
@@ -91,12 +92,12 @@ public class ConsultationProjectHomeBean implements Serializable {
             return;
         }
         if (StringUtils.isBlank(editHtml)) {
-            MessageUtils.showWarnMessage("Veuillez saisir une description !");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.veuillezSaisirDescription"));
             return;
         }
         if (descriptionEntityId != null
                 && editHtml.equalsIgnoreCase(StringUtils.defaultString(descriptionHtml))) {
-            MessageUtils.showWarnMessage("Veuillez proposer une présentation différente de l'ancienne !");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.veuillezProposerPresentationDifferenteAncienne"));
             return;
         }
         ProjectDescription saved = consultationProjectHomeService.saveDescription(projectId, editLang, editHtml);
@@ -105,7 +106,7 @@ public class ConsultationProjectHomeBean implements Serializable {
         descriptionHtml = saved.getDescription();
         descriptionLangs = consultationProjectHomeService.listDescriptionLanguages(projectId);
         editing = false;
-        MessageUtils.showInformationMessage("Description ajoutée avec succès");
+        MessageUtils.showInformationMessage(I18n.tr("java.ui.descriptionAjouteeAvecSucces"));
     }
 
     public void deleteDescription() {
@@ -122,7 +123,7 @@ public class ConsultationProjectHomeBean implements Serializable {
         } else {
             applyDescription(descriptionLangs.get(0).iso6391());
         }
-        MessageUtils.showWarnMessage("Description supprimée avec succès !");
+        MessageUtils.showWarnMessage(I18n.tr("java.ui.descriptionSupprimeeAvecSucces"));
     }
 
     private String flagUrl(String iso6391) {

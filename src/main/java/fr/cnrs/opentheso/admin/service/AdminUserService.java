@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.admin.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.admin.model.CreatedAdminUser;
 import fr.cnrs.opentheso.admin.policy.SuperAdminAccessPolicy;
 import fr.cnrs.opentheso.project.exception.InvalidProjectDataException;
@@ -260,16 +261,16 @@ public class AdminUserService {
         var current = userProfileService.getProfile(request.userId());
 
         if (request.callerId() == request.userId() && current.superAdmin() && !request.makeSuperAdmin()) {
-            throw new InvalidProfileDataException("Vous ne pouvez pas retirer votre propre statut super-administrateur.");
+            throw new InvalidProfileDataException(I18n.tr("java.svc.vousNePouvezPasRetirerVotre"));
         }
 
         if (!current.username().equalsIgnoreCase(validUsername)
                 && userCommandRepository.existsByUsernameIgnoreCase(validUsername)) {
-            throw new InvalidProfileDataException("Ce pseudo est déjà utilisé.");
+            throw new InvalidProfileDataException(I18n.tr("java.ui.cePseudoEstDejaUtilise"));
         }
         if (!current.email().equalsIgnoreCase(validEmail)
                 && userCommandRepository.existsByMailIgnoreCase(validEmail)) {
-            throw new InvalidProfileDataException("Cet email est déjà utilisé.");
+            throw new InvalidProfileDataException(I18n.tr("java.ui.cetEmailEstDejaUtilise"));
         }
 
         String institution = request.institution() != null
@@ -440,7 +441,7 @@ public class AdminUserService {
     public void deleteUser(boolean superAdmin, int userId, int callerId) {
         SuperAdminAccessPolicy.requireResolvedSuperAdmin(superAdmin);
         if (callerId == userId) {
-            throw new InvalidProfileDataException("Vous ne pouvez pas supprimer votre propre compte.");
+            throw new InvalidProfileDataException(I18n.tr("admin.users.delete.self"));
         }
         userLookupService.requireEntity(userId);
         userCommandRepository.deleteUserCascade(userId);
@@ -472,15 +473,15 @@ public class AdminUserService {
             return;
         }
         if (projectId == null) {
-            throw new InvalidProjectDataException("Un projet est requis pour attribuer un rôle.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.projetEstRequisPourAttribuerRole"));
         }
         if (limitedOnThesaurus) {
             if (thesaurusIds == null || thesaurusIds.isEmpty()) {
-                throw new InvalidProjectDataException("Au moins un thésaurus est requis pour un rôle limité.");
+                throw new InvalidProjectDataException(I18n.tr("java.svc.auMoinsThesaurusEstRequisPour"));
             }
             var missing = projectAdminQueryRepository.findThesauriNotInProject(thesaurusIds, projectId);
             if (!missing.isEmpty()) {
-                throw new InvalidProjectDataException("Les thésaurus suivants n'appartiennent pas au projet : " + missing);
+                throw new InvalidProjectDataException(I18n.tr("java.svc.thesaurusSuivantsNAppartiennentPasAu", missing));
             }
             projectMembershipRepository.replaceLimitedRoles(userId, roleId, projectId, thesaurusIds);
             rightsService.invalidate(userId);
@@ -500,7 +501,7 @@ public class AdminUserService {
             }
             validateProjectRole(assignment.roleId());
             if (assignment.projectId() <= 0) {
-                throw new InvalidProjectDataException("Un projet est requis pour attribuer un rôle.");
+                throw new InvalidProjectDataException(I18n.tr("java.svc.projetEstRequisPourAttribuerRole"));
             }
             projectMembershipRepository.assignProjectRole(userId, assignment.roleId(), assignment.projectId());
             projectMembershipRepository.deleteAllLimitedRoles(userId, assignment.projectId());
@@ -519,10 +520,10 @@ public class AdminUserService {
                 }
                 validateProjectRole(assignment.roleId());
                 if (assignment.projectId() <= 0) {
-                    throw new InvalidProjectDataException("Un projet est requis pour attribuer un rôle.");
+                    throw new InvalidProjectDataException(I18n.tr("java.svc.projetEstRequisPourAttribuerRole"));
                 }
                 if (!desiredProjectIds.add(assignment.projectId())) {
-                    throw new InvalidProjectDataException("Un même projet ne peut être affecté qu'une seule fois.");
+                    throw new InvalidProjectDataException(I18n.tr("admin.users.create.projectDuplicate"));
                 }
                 projectMembershipRepository.assignProjectRole(userId, assignment.roleId(), assignment.projectId());
                 projectMembershipRepository.deleteAllLimitedRoles(userId, assignment.projectId());
@@ -541,7 +542,7 @@ public class AdminUserService {
         if (roleId != ProjectAccessPolicy.ROLE_ADMIN
                 && roleId != ProjectAccessPolicy.ROLE_MANAGER
                 && roleId != ProjectAccessPolicy.ROLE_CONTRIBUTOR) {
-            throw new InvalidProjectDataException("Rôle projet invalide : " + roleId);
+            throw new InvalidProjectDataException(I18n.tr("java.svc.roleProjetInvalide", roleId));
         }
     }
 
@@ -551,13 +552,13 @@ public class AdminUserService {
 
     private void ensureUsernameAvailable(String username) {
         if (userCommandRepository.existsByUsernameIgnoreCase(username)) {
-            throw new InvalidProfileDataException("Ce pseudo est déjà utilisé.");
+            throw new InvalidProfileDataException(I18n.tr("java.ui.cePseudoEstDejaUtilise"));
         }
     }
 
     private void ensureEmailAvailable(String email) {
         if (userCommandRepository.existsByMailIgnoreCase(email)) {
-            throw new InvalidProfileDataException("Cet email est déjà utilisé.");
+            throw new InvalidProfileDataException(I18n.tr("java.ui.cetEmailEstDejaUtilise"));
         }
     }
 }

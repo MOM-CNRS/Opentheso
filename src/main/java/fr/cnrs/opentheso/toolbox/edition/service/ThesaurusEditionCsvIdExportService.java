@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.toolbox.edition.io.csv.ThesaurusCsvWriter;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class ThesaurusEditionCsvIdExportService {
             List<String> selectedGroupIds
     ) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new IllegalStateException("Thésaurus manquant");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusManquant"));
         }
         if (StringUtils.isBlank(languageCode)) {
             throw new IllegalStateException("Langue manquante");

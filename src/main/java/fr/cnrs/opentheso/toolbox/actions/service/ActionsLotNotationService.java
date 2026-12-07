@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotApplyResult;
@@ -55,18 +56,18 @@ public class ActionsLotNotationService {
             try (Reader bodyReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.readFileNotation(bodyReader)) {
                     return ActionsLotImportValidationResult.failure(
-                            "Lecture CSV impossible. Vérifiez le séparateur et les en-têtes (localId, skos:notation)."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateurTetes6")
                     );
                 }
             }
             rows = reader.getNodeIdValues();
         } catch (Exception ex) {
-            return ActionsLotImportValidationResult.failure("Erreur de lecture : " + ex.getMessage());
+            return ActionsLotImportValidationResult.failure(I18n.tr("java.svc.erreurLecture", ex.getMessage()));
         }
 
         if (rows == null || rows.isEmpty()) {
             return ActionsLotImportValidationResult.failure(
-                    "Aucune ligne lue. Vérifiez le séparateur et les en-têtes (localId, skos:notation)."
+                    I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes8")
             );
         }
 
@@ -110,7 +111,7 @@ public class ActionsLotNotationService {
         String conceptId = resolved.get(localId);
         if (StringUtils.isBlank(conceptId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, "localId", "Identifiant introuvable dans le thésaurus"
+                    line, localId, "localId", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
@@ -152,7 +153,7 @@ public class ActionsLotNotationService {
 
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " notation(s) appliquée(s).",
+                I18n.tr("java.svc.importTermineNotationSAppliqueeS", applied),
                 candidates.size(),
                 applied,
                 rejected

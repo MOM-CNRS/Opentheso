@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
 import fr.cnrs.opentheso.shared.ui.UserSession;
@@ -84,7 +85,7 @@ public class ActionsLotConceptBean implements Serializable {
     }
 
     public void onCompareFileSelected() {
-        acceptFile(compareUpload, comparePanel, ActionsLotMessages.ACTION_COMPARE, "Fichier chargé — validez-le avant de comparer");
+        acceptFile(compareUpload, comparePanel, ActionsLotMessages.ACTION_COMPARE, I18n.tr("java.ui.fichierChargeValidezAvantComparer"));
         compareUpload = null;
     }
 
@@ -113,7 +114,7 @@ public class ActionsLotConceptBean implements Serializable {
         comparePanel.resetFile();
         compareUpload = null;
         syncPanel(ActionsLotMessages.ACTION_COMPARE, comparePanel);
-        toast("Comparaison annulée");
+        toast(I18n.tr("java.ui.comparaisonAnnulee"));
     }
 
     public void validateAdd() {
@@ -128,7 +129,7 @@ public class ActionsLotConceptBean implements Serializable {
                     addPanel.getIdentifierType(),
                     requireThesaurusId()
             );
-            finishValidation(addPanel, result, "concept(s) prêt(s) à importer");
+            finishValidation(addPanel, result, I18n.tr("java.ui.conceptSPretSImporter"));
         } finally {
             addPanel.setBusy(false);
             syncPanel(ActionsLotMessages.ACTION_IMPORT, addPanel);
@@ -170,7 +171,7 @@ public class ActionsLotConceptBean implements Serializable {
                     mergePanel.getChoiceDelimiter(),
                     requireThesaurusId()
             );
-            finishValidation(mergePanel, result, "concept(s) prêt(s) à remplacer");
+            finishValidation(mergePanel, result, I18n.tr("java.ui.conceptSPretSRemplacer"));
         } finally {
             mergePanel.setBusy(false);
             syncPanel(ActionsLotMessages.ACTION_REPLACE, mergePanel);
@@ -212,7 +213,7 @@ public class ActionsLotConceptBean implements Serializable {
                     deprecatePanel.getIdentifierType(),
                     requireThesaurusId()
             );
-            finishValidation(deprecatePanel, result, "concept(s) prêt(s) à rendre obsolète(s)");
+            finishValidation(deprecatePanel, result, I18n.tr("java.ui.conceptSPretSRendreObsolete"));
         } finally {
             deprecatePanel.setBusy(false);
             syncPanel(ActionsLotMessages.ACTION_DEPRECATE, deprecatePanel);
@@ -250,7 +251,7 @@ public class ActionsLotConceptBean implements Serializable {
                     comparePanel.getFileBytes(),
                     comparePanel.getChoiceDelimiter()
             );
-            finishValidation(comparePanel, result, "libellé(s) prêt(s) à comparer");
+            finishValidation(comparePanel, result, I18n.tr("java.ui.libelleSPretSComparer"));
         } finally {
             comparePanel.setBusy(false);
             syncPanel(ActionsLotMessages.ACTION_COMPARE, comparePanel);
@@ -259,7 +260,7 @@ public class ActionsLotConceptBean implements Serializable {
 
     public void downloadCompareResult() {
         if (!guardAccess() || comparePanel.getValidCandidates().isEmpty()) {
-            MessageUtils.showErrorMessage("Validez d'abord un fichier.");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.validezAbordFichier"));
             return;
         }
         byte[] csv = conceptService.compareToCsv(
@@ -269,7 +270,7 @@ public class ActionsLotConceptBean implements Serializable {
                 comparePanel.getSearchType()
         );
         if (csv == null || csv.length == 0) {
-            MessageUtils.showErrorMessage("Comparaison impossible.");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.comparaisonImpossible"));
             return;
         }
         writeDownload("comparaison-theso.csv", csv);
@@ -284,14 +285,14 @@ public class ActionsLotConceptBean implements Serializable {
         try {
             byte[] bytes = readPart(part);
             if (bytes.length == 0) {
-                panel.setGlobalError("Impossible de lire le fichier.");
+                panel.setGlobalError(I18n.tr("picker.import.loadError"));
                 return;
             }
             panel.acceptFile(fileNameOf(part), bytes);
             toast(okMessage);
         } catch (Exception ex) {
             panel.setGlobalError(ex.getMessage());
-            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), "Upload impossible"));
+            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.uploadImpossible")));
         } finally {
             syncPanel(op, panel);
         }
@@ -302,7 +303,7 @@ public class ActionsLotConceptBean implements Serializable {
             return false;
         }
         if (!panel.isHasFile() || panel.getFileBytes() == null) {
-            panel.setGlobalError("Déposez un fichier CSV avant de valider.");
+            panel.setGlobalError(I18n.tr("java.ui.deposezFichierCsvAvantValider"));
             syncPanel(op, panel);
             return false;
         }
@@ -319,7 +320,7 @@ public class ActionsLotConceptBean implements Serializable {
             MessageUtils.showErrorMessage(result.errorMessage());
             toast(result.errorMessage(), true);
         } else if (result.hasErrors()) {
-            toast(result.errorCount() + " ligne(s) en erreur — " + result.validCount() + " valides", true);
+            toast(I18n.tr("java.ui.ligneSErreurValides", result.errorCount(), result.validCount()), true);
         } else {
             toast(result.validCount() + " " + okLabel);
         }

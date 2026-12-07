@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeTree;
 import fr.cnrs.opentheso.concept.service.ImportCancelledException;
 import fr.cnrs.opentheso.concept.service.ThesaurusPickerImportProgressContext;
@@ -58,7 +59,7 @@ public class ThesaurusEditionCsvStructuredImportPersistence {
         }
 
         if (lines.isEmpty()) {
-            return ThesaurusEditionStructuredParseResult.error("Aucune donnée CSV détectée");
+            return ThesaurusEditionStructuredParseResult.error(I18n.tr("java.svc.aucuneDonneeCsvDetectee"));
         }
 
         int maxColumns = lines.stream().mapToInt(row -> row.length).max().orElse(0);
@@ -67,7 +68,7 @@ public class ThesaurusEditionCsvStructuredImportPersistence {
         var root = buildRoot(matrix);
 
         if (CollectionUtils.isEmpty(root.getChildrens())) {
-            return ThesaurusEditionStructuredParseResult.error("Aucun concept détecté dans le fichier");
+            return ThesaurusEditionStructuredParseResult.error(I18n.tr("java.svc.aucunConceptDetecteDansFichier"));
         }
 
         return new ThesaurusEditionStructuredParseResult(root, total, null);
@@ -107,7 +108,7 @@ public class ThesaurusEditionCsvStructuredImportPersistence {
             NodeTree root
     ) {
         if (root == null || CollectionUtils.isEmpty(root.getChildrens())) {
-            return ThesaurusEditionStructuredImportResult.error("Aucun concept à importer");
+            return ThesaurusEditionStructuredImportResult.error(I18n.tr("concept.skosNone"));
         }
 
         int projectId = projectGroupId == null ? -1 : projectGroupId;
@@ -134,7 +135,7 @@ public class ThesaurusEditionCsvStructuredImportPersistence {
         });
 
         if (StringUtils.isBlank(thesaurusId)) {
-            return ThesaurusEditionStructuredImportResult.error("Erreur lors de la création du thésaurus");
+            return ThesaurusEditionStructuredImportResult.error(I18n.tr("java.svc.erreurLorsCreationThesaurus"));
         }
 
         int conceptCount = countConcepts(root);

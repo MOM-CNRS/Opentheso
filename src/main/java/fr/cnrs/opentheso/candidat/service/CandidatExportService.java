@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.candidat.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.candidats.CandidatDto;
 import fr.cnrs.opentheso.models.skosapi.SKOSResource;
 import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
@@ -36,14 +37,14 @@ public class CandidatExportService {
             IntConsumer progressConsumer
     ) throws IOException {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new IllegalStateException("Thésaurus non sélectionné");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusNonSelectionne"));
         }
         if (CollectionUtils.isEmpty(candidates)) {
-            throw new IllegalStateException("Aucun candidat à exporter");
+            throw new IllegalStateException(I18n.tr("java.svc.aucunCandidatExporter"));
         }
 
         var preferences = skosConceptExportOperations.findThesaurusPreferences(thesaurusId)
-                .orElseThrow(() -> new IllegalStateException("Préférences du thésaurus introuvables"));
+                .orElseThrow(() -> new IllegalStateException(I18n.tr("java.svc.preferencesThesaurusIntrouvables")));
 
         skosConceptExportOperations.prepareExport(preferences);
 
@@ -70,7 +71,7 @@ public class CandidatExportService {
 
         if (CollectionUtils.isEmpty(skosDocument.getConceptList())
                 || skosDocument.getConceptList().stream().noneMatch(Objects::nonNull)) {
-            throw new IllegalStateException("Aucun candidat exportable");
+            throw new IllegalStateException(I18n.tr("java.svc.aucunCandidatExportable"));
         }
 
         var format = resolveFormat(formatCode);

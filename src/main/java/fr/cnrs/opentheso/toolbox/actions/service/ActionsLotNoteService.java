@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotApplyResult;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotLineError;
@@ -60,7 +61,7 @@ public class ActionsLotNoteService {
                 if (!reader.setLangs(headerReader)) {
                     return ActionsLotNoteValidationResult.failure(StringUtils.defaultIfBlank(
                             reader.getMessage(),
-                            "Aucune colonne de langue détectée. Attendu : skos:definition@fr, skos:note@en…"
+                            I18n.tr("java.svc.aucuneColonneLangueDetecteeAttenduSkos2")
                     ));
                 }
             }
@@ -69,18 +70,18 @@ public class ActionsLotNoteService {
                 if (!reader.readFileNote(bodyReader)) {
                     return ActionsLotNoteValidationResult.failure(StringUtils.defaultIfBlank(
                             reader.getMessage(),
-                            "Lecture CSV impossible. Vérifiez le séparateur."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateur")
                     ));
                 }
             }
             rows = reader.getConceptObjects();
         } catch (Exception ex) {
-            return ActionsLotNoteValidationResult.failure("Erreur de lecture : " + ex.getMessage());
+            return ActionsLotNoteValidationResult.failure(I18n.tr("java.svc.erreurLecture", ex.getMessage()));
         }
 
         if (rows == null || rows.isEmpty()) {
             return ActionsLotNoteValidationResult.failure(
-                    "Aucune ligne lue. Vérifiez le séparateur et les en-têtes (localId, skos:definition@xx)."
+                    I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes9")
             );
         }
 
@@ -124,7 +125,7 @@ public class ActionsLotNoteService {
         String conceptId = resolved.get(localId);
         if (StringUtils.isBlank(conceptId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, "localId", "Identifiant introuvable dans le thésaurus"
+                    line, localId, "localId", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
@@ -137,7 +138,7 @@ public class ActionsLotNoteService {
         collect(row.getNote(), "note", line, localId, conceptId, valid);
         collect(row.getScopeNotes(), "scopeNote", line, localId, conceptId, valid);
         if (valid.size() == before) {
-            errors.add(new ActionsLotLineError(line, localId, "skos:note", "Aucune note sur cette ligne"));
+            errors.add(new ActionsLotLineError(line, localId, "skos:note", I18n.tr("java.svc.aucuneNoteSurCetteLigne")));
         }
     }
 
@@ -169,7 +170,7 @@ public class ActionsLotNoteService {
 
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " note(s) ajoutée(s).",
+                I18n.tr("java.svc.importTermineNoteSAjouteeS", applied),
                 candidates.size(),
                 applied,
                 rejected

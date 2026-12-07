@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.project.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.project.exception.InvalidProjectDataException;
 import fr.cnrs.opentheso.project.exception.ProjectAccessDeniedException;
 import fr.cnrs.opentheso.project.mapper.ProjectMapper;
@@ -32,7 +33,7 @@ public class ProjectManagementService {
         }
         String validLabel = requireLabel(label);
         if (projectRepository.existsByLabelIgnoreCase(validLabel)) {
-            throw new InvalidProjectDataException("Ce nom de projet existe déjà.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.ceNomProjetExisteDeja"));
         }
 
         ProjectEntity entity = new ProjectEntity();
@@ -57,7 +58,7 @@ public class ProjectManagementService {
         requireProjectAdmin(callerId, superAdmin, projectId);
         String validLabel = requireLabel(label);
         if (projectRepository.existsByLabelIgnoreCaseExcludingId(validLabel, projectId)) {
-            throw new InvalidProjectDataException("Ce nom de projet existe déjà.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.ceNomProjetExisteDeja"));
         }
 
         ProjectEntity entity = projectLookupService.requireEntity(projectId);
@@ -75,7 +76,7 @@ public class ProjectManagementService {
         projectLookupService.requireEntity(projectId);
         if (projectAdminQueryRepository.countThesauriOfProject(projectId) > 0) {
             throw new InvalidProjectDataException(
-                    "Retirez ou déplacez les thésaurus du projet avant de le supprimer.");
+                    I18n.tr("java.svc.retirezOuDeplacezThesaurusProjetAvant"));
         }
         projectMembershipRepository.deleteProjectMemberships(projectId);
         projectRepository.deleteById(projectId);
@@ -85,7 +86,7 @@ public class ProjectManagementService {
     private static String requireLabel(String label) {
         String value = StringUtils.trimToNull(label);
         if (value == null) {
-            throw new InvalidProjectDataException("Le nom du projet est obligatoire.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.nomProjetEstObligatoire"));
         }
         return value;
     }

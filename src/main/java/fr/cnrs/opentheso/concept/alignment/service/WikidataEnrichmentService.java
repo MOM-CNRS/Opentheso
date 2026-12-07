@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.alignment.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.fasterxml.jackson.databind.JsonNode;
 import fr.cnrs.opentheso.candidat.alignment.persistence.CandidatAutoAlignmentPersistence;
 import fr.cnrs.opentheso.concept.alignment.model.WikidataEnrichItem;
@@ -67,7 +68,7 @@ public class WikidataEnrichmentService {
     public WikidataEnrichment prepare(String thesaurusId, String conceptId, String workLang, String alignmentUri)
             throws IOException {
         String entityId = WikidataClient.entityId(alignmentUri)
-                .orElseThrow(() -> new IOException("URI Wikidata non reconnue : " + alignmentUri));
+                .orElseThrow(() -> new IOException(I18n.tr("java.svc.uriWikidataNonReconnue", alignmentUri)));
         JsonNode entity = wikidataClient.fetchEntity(entityId);
 
         WikidataEnrichment result = new WikidataEnrichment();
@@ -307,7 +308,7 @@ public class WikidataEnrichmentService {
             return;
         }
         String where = StringUtils.isNotBlank(item.getLang()) ? item.getKind() + " " + item.getLang() : item.getKind();
-        warnings.add(where + " : " + StringUtils.defaultIfBlank(r.message(), "échec"));
+        warnings.add(where + " : " + StringUtils.defaultIfBlank(r.message(), I18n.tr("java.svc.echec")));
     }
 
     private static String formatPoint(double lat, double lng) {

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.identifier;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
@@ -84,7 +85,7 @@ public class ConceptHandleWriteService {
             if (handleId == null) {
                 String detail = StringUtils.defaultIfBlank(
                         conceptHandleConnectionService.getMessage(),
-                        "vérifiez l'URL API Handle, les certificats et la confiance SSL (PKIX)");
+                        I18n.tr("java.svc.verifiezUrlApiHandleCertificatsConfiance"));
                 conceptHandleConnectionService.setMessage(detail);
                 log.error("Erreur pendant l'ajout d'un id handle : {}", detail);
                 return false;
@@ -96,7 +97,7 @@ public class ConceptHandleWriteService {
         if (!conceptHandleConnectionService.connectHandle()) {
             String detail = StringUtils.defaultIfBlank(
                     conceptHandleConnectionService.getMessage(),
-                    "impossible de se connecter au serveur Handle");
+                    I18n.tr("java.svc.impossibleSeConnecterAuServeurHandle"));
             conceptHandleConnectionService.setMessage(detail);
             log.error("Erreur pendant la connexion avec le serveur Handle : {}", detail);
             return false;
@@ -106,21 +107,21 @@ public class ConceptHandleWriteService {
 
     private String validateCertificateHandleConfig(Preferences preferences) {
         if (StringUtils.isBlank(preferences.getUrlApiHandle())) {
-            return "URL API Handle non renseignée (Préférences → Identifiants)";
+            return I18n.tr("java.svc.urlApiHandleNonRenseigneePreferences");
         }
         if (StringUtils.isBlank(preferences.getPathKeyHandle())) {
-            return "chemin de la clé Handle (PKCS12) non renseigné (Préférences → Identifiants)";
+            return I18n.tr("java.svc.cheminCleHandlePkcs12NonRenseigne");
         }
         if (StringUtils.isBlank(preferences.getPathCertHandle())) {
-            return "chemin du certificat Handle (JKS) non renseigné (Préférences → Identifiants)";
+            return I18n.tr("java.svc.cheminCertificatHandleJksNonRenseigne");
         }
         java.io.File keyFile = new java.io.File(preferences.getPathKeyHandle());
         if (!keyFile.isFile()) {
-            return "fichier clé Handle introuvable : " + preferences.getPathKeyHandle();
+            return I18n.tr("java.svc.fichierCleHandleIntrouvable", preferences.getPathKeyHandle());
         }
         java.io.File certFile = new java.io.File(preferences.getPathCertHandle());
         if (!certFile.isFile()) {
-            return "fichier certificat Handle introuvable : " + preferences.getPathCertHandle();
+            return I18n.tr("java.svc.fichierCertificatHandleIntrouvable", preferences.getPathCertHandle());
         }
         return null;
     }

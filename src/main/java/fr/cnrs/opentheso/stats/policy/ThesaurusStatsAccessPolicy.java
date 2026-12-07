@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.stats.policy;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.rights.Permission;
 import fr.cnrs.opentheso.rights.RightsService;
 import fr.cnrs.opentheso.rights.ThesaurusReadAccess;
@@ -53,6 +54,6 @@ public class ThesaurusStatsAccessPolicy {
     }
 
     private static ResponseStatusException forbidden() {
-        return new ResponseStatusException(HttpStatus.FORBIDDEN, "Statistiques non accessibles pour ce thésaurus.");
+        return new ResponseStatusException(HttpStatus.FORBIDDEN, I18n.tr("java.svc.statistiquesNonAccessiblesPourCeThesaurus"));
     }
 }

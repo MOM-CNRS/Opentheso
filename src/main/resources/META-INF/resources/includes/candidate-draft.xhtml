@@ -119,10 +119,10 @@
                       </button>
                     </div>
                     <div class="ac" id="draftCollMenu" hidden="hidden" role="listbox">
-                      <div class="ac-empty">Aucune collection pour « <span id="draftCollQuery"></span> »</div>
+                      <div class="ac-empty">#{localeBean.getMsg('inc.ui.aucuneCollectionPour')} <span id="draftCollQuery"></span> »</div>
                       <div class="coll-ac-list" id="draftCollList"></div>
                       <button type="button" class="ac-footer" id="draftCollMore" data-act="coll-pick-more">
-                        Voir les <strong id="draftCollCount">0</strong> collections<span class="ac-enter">↵</span>
+                        #{localeBean.getMsg('concept.destMorePrefix')} <strong id="draftCollCount">0</strong> #{localeBean.getMsg('inc.ui.collections')}<span class="ac-enter">↵</span>
                       </button>
                     </div>
                     <input type="hidden" id="draftCollIds" value=""/>

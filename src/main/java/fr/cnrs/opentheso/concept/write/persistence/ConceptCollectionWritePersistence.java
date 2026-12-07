@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.entites.ConceptGroupConcept;
 import fr.cnrs.opentheso.repositories.ConceptGroupConceptRepository;
@@ -24,13 +25,13 @@ public class ConceptCollectionWritePersistence {
 
     public MutationResult addToCollection(AddConceptToCollectionCommand command) {
         if (StringUtils.isBlank(command.collectionId())) {
-            return MutationResult.validationError("Aucune sélection !!");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneSelection"));
         }
         List<String> conceptIds = command.applyToBranch()
                 ? branchConceptSupport.collectBranchConceptIds(command.thesaurusId(), command.conceptId())
                 : List.of(command.conceptId());
         if (CollectionUtils.isEmpty(conceptIds)) {
-            return MutationResult.validationError("aucun concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptSelectionne2"));
         }
         changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.COLLECTION,
                 command.collectionId().toLowerCase(), conceptIds, "ADD", command.userId());
@@ -43,19 +44,19 @@ public class ConceptCollectionWritePersistence {
         }
         touchConcept(command);
         return MutationResult.ok(command.applyToBranch()
-                ? "La branche a bien été ajoutée à la collection"
-                : "Le concept a été ajouté à la collection");
+                ? I18n.tr("java.svc.brancheBienEteAjouteeCollection")
+                : I18n.tr("java.svc.conceptEteAjouteCollection"));
     }
 
     public MutationResult removeFromCollection(RemoveConceptFromCollectionCommand command) {
         if (StringUtils.isBlank(command.collectionId())) {
-            return MutationResult.validationError("Aucune sélection !!");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneSelection"));
         }
         List<String> conceptIds = command.applyToBranch()
                 ? branchConceptSupport.collectBranchConceptIds(command.thesaurusId(), command.conceptId())
                 : List.of(command.conceptId());
         if (CollectionUtils.isEmpty(conceptIds)) {
-            return MutationResult.validationError("aucun concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptSelectionne2"));
         }
         changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.COLLECTION,
                 command.collectionId().toLowerCase(), conceptIds, "DELETE", command.userId());
@@ -67,8 +68,8 @@ public class ConceptCollectionWritePersistence {
             );
         }
         return MutationResult.ok(command.applyToBranch()
-                ? "La branche a bien été enlevée de la collection"
-                : "Le concept a bien été enlevé de la collection");
+                ? I18n.tr("java.svc.brancheBienEteEnleveeCollection")
+                : I18n.tr("java.svc.conceptBienEteEnleveCollection"));
     }
 
     private void touchConcept(AddConceptToCollectionCommand command) {

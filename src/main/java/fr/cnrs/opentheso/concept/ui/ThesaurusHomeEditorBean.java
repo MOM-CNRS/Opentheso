@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.utils.ToolsHelper;
@@ -84,10 +85,10 @@ public class ThesaurusHomeEditorBean implements Serializable {
                 text
         );
         if (!ok) {
-            MessageUtils.showErrorMessage("L'ajout a échoué !");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.ajoutEchoue"));
             return;
         }
-        MessageUtils.showInformationMessage("Texte ajouté avec succès");
+        MessageUtils.showInformationMessage(I18n.tr("java.ui.texteAjouteAvecSucces"));
         reset();
         ThesaurusBrowseBean browseBean = thesaurusBrowseBean.getIfAvailable();
         if (browseBean != null) {

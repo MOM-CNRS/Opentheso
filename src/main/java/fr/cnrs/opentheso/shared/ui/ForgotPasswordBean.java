@@ -27,14 +27,14 @@ public class ForgotPasswordBean implements Serializable {
         error = null;
         message = null;
         if (StringUtils.isBlank(sendTo)) {
-            error = "Veuillez saisir une adresse mail";
+            error = I18n.tr("java.ui.veuillezSaisirAdresseMail");
             return;
         }
         boolean sent = accountPasswordResetService.requestPasswordReset(sendTo.trim(), false);
         if (!sent) {
-            error = "L'envoi du mail a échoué. Réessayez plus tard.";
+            error = I18n.tr("java.ui.envoiMailEchoueReessayezPlusTard");
             return;
         }
-        message = "Si un compte existe pour cette adresse, un email de réinitialisation a été envoyé.";
+        message = I18n.tr("java.ui.siCompteExistePourCetteAdresse");
     }
 }

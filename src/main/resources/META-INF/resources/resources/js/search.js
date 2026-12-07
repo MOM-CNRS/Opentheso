@@ -758,7 +758,7 @@ function statusForestNodeHtml(node, path) {
   const depLabel = (document.body.getAttribute("data-msg-deprecated") || "obsolète");
   const tags = (status === "candidat" || status === "rejete"
     ? '<span class="tn-dot" title="candidat"></span>' : "")
-    + (status === "rejete" ? '<span class="tn-tag">rejeté</span>' : "")
+    + (status === "rejete" ? '<span class="tn-tag">' + otT("js.rejete") + '</span>' : "")
     + (status === "deprecie" ? '<span class="tn-tag is-dep">' + escapeHtml(depLabel) + "</span>" : "");
   return '<div class="tn' + (inactive ? " is-status-inactive" : "") + '"'
     + ' data-id="' + escapeHtml(node.id) + '"'
@@ -773,7 +773,7 @@ function statusForestNodeHtml(node, path) {
     + '<div class="' + rowCls + '">'
     + '<div class="tn-rowmain" style="padding-left:' + pad + 'px">'
     + '<button type="button" class="tn-caret' + (node.hasChildren ? "" : " is-empty") + '"'
-    + ' data-act="sf-toggle" aria-label="Déplier">'
+    + ' data-act="sf-toggle" aria-label="' + otT("js.deplier") + '">'
     + '<span class="caret-open">▾</span><span class="caret-shut">▸</span></button>'
     // Case après la flèche, comme dans l'arbre de la page : elle suit le niveau du concept
     + (typeof canTreeSelect === "function" && canTreeSelect()
@@ -820,7 +820,7 @@ function renderStatusForest(nodes) {
   });
   const filtered = (nodes || []).filter((_, i) => keep.has(i));
   if (!filtered.length) {
-    box.innerHTML = '<div class="tree-empty">Aucun concept pour les statuts sélectionnés.</div>';
+    box.innerHTML = '<div class="tree-empty">' + otT("js.aucunConceptPourStatutsSelectionnes") + '</div>';
     box.hidden = false;
     return;
   }
@@ -849,7 +849,7 @@ function loadStatusForest() {
     .filter((s) => s !== "candidat" || document.body.getAttribute("data-logged-in") === "1")
     .join(",");
   if (!statuses) {
-    box.innerHTML = '<div class="tree-empty">Aucun concept pour les statuts sélectionnés.</div>';
+    box.innerHTML = '<div class="tree-empty">' + otT("js.aucunConceptPourStatutsSelectionnes") + '</div>';
     box.hidden = false;
     return;
   }
@@ -857,7 +857,7 @@ function loadStatusForest() {
     + "|" + (state.candBy || "") + "|" + (state.candFrom || "") + "|" + (state.candTo || "");
   if (loadStatusForest._key === key && box.childElementCount && !box.hidden) return;
   box.hidden = false;
-  box.innerHTML = '<div class="tree-empty">Chargement…</div>';
+  box.innerHTML = '<div class="tree-empty">' + otT("js.chargement") + '</div>';
   const ctx = document.body.getAttribute("data-ctx") || "";
   const url = ctx + "/api/tree-status-forest?thesaurusId=" + encodeURIComponent(thesaurusId())
     + "&lang=" + encodeURIComponent(thesaurusLang() || "fr")
@@ -869,7 +869,7 @@ function loadStatusForest() {
       renderStatusForest(Array.isArray(nodes) ? nodes : []);
     })
     .catch(() => {
-      box.innerHTML = '<div class="tree-empty">Impossible de charger l’arbre filtré.</div>';
+      box.innerHTML = '<div class="tree-empty">' + otT("js.impossibleChargerLarbreFiltre") + '</div>';
     });
 }
 
@@ -917,7 +917,7 @@ function applyStatusFilter() {
         if (!empty) {
           empty = document.createElement("div");
           empty.className = "tree-empty tree-status-empty";
-          empty.textContent = "Aucun concept pour les statuts sélectionnés.";
+          empty.textContent = otT("js.aucunConceptPourStatutsSelectionnes");
           host.appendChild(empty);
         }
         empty.hidden = false;

@@ -5,16 +5,16 @@
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 template="/includes/layout.xhtml">
   <ui:param name="page" value="maintenance"/>
-  <ui:define name="title">OpenTheso — Maintenance</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('toolbox.ui.openthesoMaintenance')}</ui:define>
   <ui:define name="detail"/>
   <ui:define name="main">
 
           <div class="view-panel is-on">
             <div class="bo">
-              <a class="bo-back" href="index.xhtml" title="Retour à l'accueil thésaurus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
-              <div class="bo-head"><div><h1 class="bo-title">Boîte à outils / Service</h1><p class="bo-sub">Vérifications de conformité et corrections de données.</p></div></div>
+              <a class="bo-back" href="index.xhtml" title="#{localeBean.getMsg('projects.backHome')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+              <div class="bo-head"><div><h1 class="bo-title">#{localeBean.getMsg('toolbox.ui.boiteOutilsService')}</h1><p class="bo-sub">#{localeBean.getMsg('home.maint.desc')}</p></div></div>
               <div class="bo-full st-scope">
-                <div class="mc-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Ces opérations modifient le thésaurus en masse. L'arborescence est actualisée à la fin du traitement.</span></div>
+                <div class="mc-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>#{localeBean.getMsg('home.maint.note')}</span></div>
                 <div class="mc-list">
                   <ui:include src="/toolbox/includes/maintenance-tools.xhtml"/>
                 </div>

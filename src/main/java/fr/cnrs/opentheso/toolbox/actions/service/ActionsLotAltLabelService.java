@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.models.terms.Term;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotAltLabelCandidate;
@@ -95,7 +96,7 @@ public class ActionsLotAltLabelService {
 
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " synonyme(s) ajouté(s).",
+                I18n.tr("java.svc.importTermineSynonymeSAjouteS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -112,7 +113,7 @@ public class ActionsLotAltLabelService {
             return ActionsLotApplyResult.failure(ActionsLotMessages.NO_THESAURUS);
         }
         if (candidates == null || candidates.isEmpty()) {
-            return ActionsLotApplyResult.failure("Aucune ligne valide à supprimer.");
+            return ActionsLotApplyResult.failure(I18n.tr("java.ui.aucuneLigneValideSupprimer"));
         }
 
         int applied = 0;
@@ -131,7 +132,7 @@ public class ActionsLotAltLabelService {
 
         return new ActionsLotApplyResult(
                 true,
-                "Suppression terminée : " + applied + " synonyme(s) traité(s).",
+                I18n.tr("java.svc.suppressionTermineeSynonymeSTraiteS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -150,7 +151,7 @@ public class ActionsLotAltLabelService {
                 if (!reader.setLangs(headerReader)) {
                     return AltLabelParse.fail(StringUtils.defaultIfBlank(
                             reader.getMessage(),
-                            "Aucune colonne de langue détectée. Attendu : skos:altLabel@fr, skos:altLabel@en…"
+                            I18n.tr("java.svc.aucuneColonneLangueDetecteeAttenduSkos")
                     ));
                 }
             }
@@ -159,19 +160,19 @@ public class ActionsLotAltLabelService {
                 if (!reader.readFileAltlabel(bodyReader)) {
                     return AltLabelParse.fail(StringUtils.defaultIfBlank(
                             reader.getMessage(),
-                            "Lecture CSV impossible. Vérifiez le séparateur."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateur")
                     ));
                 }
             }
             List<ThesaurusCsvConceptObject> rows = reader.getConceptObjects();
             if (rows == null || rows.isEmpty()) {
                 return AltLabelParse.fail(
-                        "Aucune ligne lue. Vérifiez le séparateur et les en-têtes (localId, skos:altLabel@xx)."
+                        I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes2")
                 );
             }
             return AltLabelParse.ok(rows);
         } catch (Exception ex) {
-            return AltLabelParse.fail("Erreur de lecture : " + ex.getMessage());
+            return AltLabelParse.fail(I18n.tr("java.svc.erreurLecture", ex.getMessage()));
         }
     }
 
@@ -224,7 +225,7 @@ public class ActionsLotAltLabelService {
         if (StringUtils.isBlank(conceptId)) {
             if (rejectMissingConcept) {
                 errors.add(new ActionsLotLineError(
-                        line, localId, LOCAL_ID, "Identifiant introuvable dans le thésaurus"
+                        line, localId, LOCAL_ID, I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
                 ));
                 return 0;
             }
@@ -232,18 +233,18 @@ public class ActionsLotAltLabelService {
         }
         if (!preferredTerms.containsKey(conceptId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, LOCAL_ID, "Terme préférentiel introuvable pour ce concept"
+                    line, localId, LOCAL_ID, I18n.tr("java.svc.termePreferentielIntrouvablePourCeConcept")
             ));
             return 0;
         }
         List<ThesaurusCsvConceptLabel> altLabels = row.getAltLabels();
         if (altLabels == null || altLabels.isEmpty()) {
-            errors.add(new ActionsLotLineError(line, localId, "skos:altLabel", "Aucun synonyme sur cette ligne"));
+            errors.add(new ActionsLotLineError(line, localId, "skos:altLabel", I18n.tr("java.svc.aucunSynonymeSurCetteLigne")));
             return 0;
         }
         boolean any = appendAltLabels(altLabels, line, localId, conceptId, valid);
         if (!any) {
-            errors.add(new ActionsLotLineError(line, localId, "skos:altLabel", "Aucun synonyme sur cette ligne"));
+            errors.add(new ActionsLotLineError(line, localId, "skos:altLabel", I18n.tr("java.svc.aucunSynonymeSurCetteLigne")));
         }
         return 0;
     }

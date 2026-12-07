@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.repository.EditionQueryRepository;
 import fr.cnrs.opentheso.toolbox.exception.InvalidToolboxDataException;
 import fr.cnrs.opentheso.toolbox.mapper.ToolboxMapper;
@@ -44,7 +45,7 @@ public class EditionThesaurusService {
     @Transactional
     public void deleteThesaurus(String thesaurusId, boolean deletePerennialIdentifiers) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new InvalidToolboxDataException("Aucun thésaurus sélectionné");
+            throw new InvalidToolboxDataException(I18n.tr("proposition.board.noThesaurus"));
         }
         if (deletePerennialIdentifiers) {
             thesaurusLifecyclePersistence.deleteAllHandleIds(
@@ -52,7 +53,7 @@ public class EditionThesaurusService {
         }
         thesaurusLifecyclePersistence.deleteRights(thesaurusId);
         if (!thesaurusLifecyclePersistence.deleteThesaurus(thesaurusId)) {
-            throw new InvalidToolboxDataException("Erreur pendant la suppression");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.erreurPendantSuppression"));
         }
         log.info("Thésaurus {} supprimé", thesaurusId);
     }

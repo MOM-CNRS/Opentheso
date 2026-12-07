@@ -69,7 +69,7 @@ function syncCollectionPickerHidden() {
   chips.hidden = collectionPicker.selected.length === 0;
   chips.innerHTML = collectionPicker.selected.map((item) => {
     return '<button type="button" class="coll-chip" data-act="coll-chip-remove" data-id="'
-      + escapeHtml(item.id) + '" title="Retirer">'
+      + escapeHtml(item.id) + '" title="' + otT("js.retirer") + '">'
       + escapeHtml(item.label)
       + '<span aria-hidden="true">×</span></button>';
   }).join("");

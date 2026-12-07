@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.StringUtils;
 import fr.cnrs.opentheso.concept.write.model.MutationResult;
 import fr.cnrs.opentheso.concept.write.model.command.DeleteNoteCommand;
@@ -19,7 +20,7 @@ public class ConceptNoteNativeWriteService {
     @Transactional
     public MutationResult upsertNote(UpsertNoteCommand command) {
         if (org.apache.commons.lang3.StringUtils.isBlank(command.value())) {
-            return MutationResult.validationError("La note ne doit pas être vide !");
+            return MutationResult.validationError(I18n.tr("java.svc.noteNeDoitPasEtreVide"));
         }
         String lang = normalizeLang(command.lang());
         String cleanedValue = StringUtils.clearNoteFromP(StringUtils.clearValue(command.value()));
@@ -34,7 +35,7 @@ public class ConceptNoteNativeWriteService {
                     command.conceptId(), command.thesaurusId(), lang, command.typeCode()).orElse(null);
             if (!conceptNoteWriteRepository.updateNote(
                     existingId.get(), command.thesaurusId(), cleanedValue, cleanedSource)) {
-                return MutationResult.failure("Erreur de modification !");
+                return MutationResult.failure(I18n.tr("java.svc.erreurModification"));
             }
             if (!org.apache.commons.lang3.Strings.CS.equals(previous, cleanedValue)) {
                 conceptNoteWriteRepository.insertNoteHistory(
@@ -44,7 +45,7 @@ public class ConceptNoteNativeWriteService {
         } else {
             if (conceptNoteWriteRepository.existsWithValue(
                     command.conceptId(), command.thesaurusId(), lang, command.typeCode(), storedValue)) {
-                return MutationResult.validationError("Cette note existe déjà !");
+                return MutationResult.validationError(I18n.tr("java.svc.cetteNoteExisteDeja"));
             }
             conceptNoteWriteRepository.insertNote(
                     command.conceptId(), command.thesaurusId(), lang, command.typeCode(),
@@ -54,13 +55,13 @@ public class ConceptNoteNativeWriteService {
                     null, cleanedValue, "ADD", command.userId());
         }
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Note enregistrée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.noteEnregistreeAvecSucces"));
     }
 
     @Transactional
     public MutationResult deleteNote(DeleteNoteCommand command) {
         if (command.noteId() <= 0) {
-            return MutationResult.validationError("Aucune note sélectionnée !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneNoteSelectionnee"));
         }
         String lang = normalizeLang(command.lang());
         String oldValue = conceptNoteWriteRepository.findNoteLexicalValue(
@@ -71,7 +72,7 @@ public class ConceptNoteNativeWriteService {
                 command.conceptId(), command.thesaurusId(), lang, command.typeCode(),
                 oldValue, null, "delete", command.userId());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Note supprimée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.noteSupprimeeAvecSucces"));
     }
 
     private void finalizeMutation(String thesaurusId, String conceptId, int userId, String contributorName) {

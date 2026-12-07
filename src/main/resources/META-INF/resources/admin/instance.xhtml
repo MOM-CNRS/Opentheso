@@ -9,7 +9,7 @@
   <ui:define name="viewActions">
     <f:viewAction action="#{instanceAdminBean.init}" onPostback="false"/>
   </ui:define>
-  <ui:define name="title">OpenTheso — Administration de l'instance</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('set.ui.openthesoAdministrationInstance')}</ui:define>
   <ui:define name="detail"/>
   <ui:define name="main">
     <h:form id="instanceAdminForm" prependId="false" styleClass="ia-form-root">
@@ -31,13 +31,13 @@
                 data-ia-flash="#{instanceAdminBean.flashMessage}"
                 data-ia-flash-token="#{instanceAdminBean.flashToken}"
                 data-ia-flash-error="#{instanceAdminBean.flashError}"></span>
-          <nav class="bc" aria-label="Fil d'Ariane">
+          <nav class="bc" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
             <h:commandLink styleClass="bc-lk" action="#{navigationBean.redirectToThesaurusPicker}">
-              Thésaurus
+              #{localeBean.getMsg('picker.import.report.thesaurus')}
             </h:commandLink>
             <span class="bc-sep" aria-hidden="true">›</span>
             <ui:fragment rendered="#{instanceAdminBean.home}">
-              <span class="bc-cur" aria-current="page">Administration de l'instance</span>
+              <span class="bc-cur" aria-current="page">#{localeBean.getMsg('admin.instance.title')}</span>
             </ui:fragment>
             <ui:fragment rendered="#{not instanceAdminBean.home and not instanceAdminBean.superAdmin}">
               <a class="bc-lk" href="#{request.contextPath}/project/projets">#{localeBean.getMsg('nav.projects')}</a>
@@ -45,7 +45,7 @@
               <span class="bc-cur" aria-current="page">#{instanceAdminBean.pageTitle}</span>
             </ui:fragment>
             <ui:fragment rendered="#{not instanceAdminBean.home and instanceAdminBean.superAdmin}">
-              <a class="bc-lk" href="#{instanceAdminBean.homeUrl}">Administration de l'instance</a>
+              <a class="bc-lk" href="#{instanceAdminBean.homeUrl}">#{localeBean.getMsg('admin.instance.title')}</a>
               <span class="bc-sep" aria-hidden="true">›</span>
               <ui:fragment rendered="#{not instanceAdminBean.thesaurusMembers and not instanceAdminBean.projectThesauri}">
                 <span class="bc-cur" aria-current="page">#{instanceAdminBean.sectionLabel}</span>
@@ -104,19 +104,19 @@
               <ui:fragment rendered="#{instanceAdminBean.home}">
                 <p class="bo-sub">#{instanceAdminBean.homeSubtitle}</p>
                 <div class="ia-head-meta">
-                  <span class="ia-chip"><b>#{instanceAdminBean.accountCount}</b> comptes</span>
-                  <span class="ia-chip"><b>#{instanceAdminBean.projectCount}</b> projets</span>
-                  <span class="ia-chip"><b>#{instanceAdminBean.thesaurusCount}</b> thésaurus</span>
+                  <span class="ia-chip"><b>#{instanceAdminBean.accountCount}</b> #{localeBean.getMsg('set.ui.comptes')}</span>
+                  <span class="ia-chip"><b>#{instanceAdminBean.projectCount}</b> #{localeBean.getMsg('admin.projects.chip')}</span>
+                  <span class="ia-chip"><b>#{instanceAdminBean.thesaurusCount}</b> #{localeBean.getMsg('admin.stats.thesaurus.n')}</span>
                 </div>
               </ui:fragment>
               <ui:fragment rendered="#{instanceAdminBean.usersSection}">
-                <p class="bo-sub">#{instanceAdminBean.filteredAccountCount} compte(s) affiché(s)</p>
+                <p class="bo-sub">#{localeBean.getMsg('set.ui.0CompteSAfficheS', instanceAdminBean.filteredAccountCount)}</p>
               </ui:fragment>
               <ui:fragment rendered="#{instanceAdminBean.projectThesauri}">
-                <p class="bo-sub">#{instanceAdminBean.openProjectThesauri.size()} thésaurus dans ce projet</p>
+                <p class="bo-sub">#{localeBean.getMsg('set.ui.0ThesaurusDansCeProjet', instanceAdminBean.openProjectThesauri.size())}</p>
               </ui:fragment>
               <ui:fragment rendered="#{instanceAdminBean.thesauriSection}">
-                <p class="bo-sub">#{instanceAdminBean.thesaurusCount} thésaurus sur l'instance</p>
+                <p class="bo-sub">#{localeBean.getMsg('set.ui.0ThesaurusSurInstance', instanceAdminBean.thesaurusCount)}</p>
               </ui:fragment>
               <ui:fragment rendered="#{instanceAdminBean.statsSection}">
                 <p class="bo-sub">#{localeBean.getMsg('admin.stats.sub')}</p>
@@ -135,8 +135,8 @@
                     <svg viewBox="0 0 24 24"><path d="M16 21v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V21"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-1.5a4 4 0 0 0-3-3.85"/><path d="M16 3.3a4 4 0 0 1 0 7.4"/></svg>
                   </span>
                   <span class="spl-tx">
-                    <span class="spl-t">Utilisateurs</span>
-                    <span class="spl-d">Comptes de l'instance et rôle au niveau de l'application.</span>
+                    <span class="spl-t">#{localeBean.getMsg('set.ui.utilisateurs')}</span>
+                    <span class="spl-d">#{localeBean.getMsg('set.ui.comptesInstanceRoleNiveauApplication')}</span>
                   </span>
                   <span class="spl-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
                 </a>
@@ -155,8 +155,8 @@
                     <svg viewBox="0 0 24 24"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
                   </span>
                   <span class="spl-tx">
-                    <span class="spl-t">Thésaurus &amp; membres</span>
-                    <span class="spl-d">Thésaurus de l'instance, leurs membres et leurs rôles.</span>
+                    <span class="spl-t">#{localeBean.getMsg('admin.section.thesauri')}</span>
+                    <span class="spl-d">#{localeBean.getMsg('set.ui.thesaurusInstanceLeursMembresLeurs')}</span>
                   </span>
                   <span class="spl-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
                 </a>
@@ -177,8 +177,8 @@
                     <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg>
                   </span>
                   <span class="spl-tx">
-                    <span class="spl-t">Statistiques de l'instance</span>
-                    <span class="spl-d">Activité tous thésaurus confondus, comptes actifs.</span>
+                    <span class="spl-t">#{localeBean.getMsg('admin.section.stats')}</span>
+                    <span class="spl-d">#{localeBean.getMsg('set.ui.activiteTousThesaurusConfondusComptes')}</span>
                   </span>
                   <span class="spl-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
                 </a>
@@ -980,7 +980,7 @@
               <div class="ia-pane ia-thes-pane">
                 <div class="bo-card ia-thes-card">
                   <div class="bo-card-h ia-card-h-users">
-                    <span class="bo-card-t">Thésaurus de l'instance</span>
+                    <span class="bo-card-t">#{localeBean.getMsg('set.ui.thesaurusInstance')}</span>
                     <div class="ia-toolbar">
                       <h:inputText id="iaThesauriQuery"
                                    value="#{instanceAdminBean.thesauriQuery}"
@@ -999,24 +999,24 @@
                           <table class="st-table ia-tab ia-tab-t">
                             <thead>
                               <tr>
-                                <th class="ia-th-name">Thésaurus</th>
-                                <th class="ia-th-project">Projet</th>
-                                <th class="ia-th-vis">Visibilité</th>
+                                <th class="ia-th-name">#{localeBean.getMsg('picker.import.report.thesaurus')}</th>
+                                <th class="ia-th-project">#{localeBean.getMsg('picker.import.project')}</th>
+                                <th class="ia-th-vis">#{localeBean.getMsg('picker.edit.visibility')}</th>
                                 <th class="ia-th-act"></th>
                               </tr>
                             </thead>
                             <tbody>
                               <ui:repeat value="#{instanceAdminBean.visibleThesauri}" var="t">
                                 <tr>
-                                  <td class="ia-th-name" data-label="Thésaurus" title="#{t.title}"><b>#{t.title}</b></td>
-                                  <td class="ia-th-project" data-label="Projet" title="#{t.projectName}">#{empty t.projectName ? '—' : t.projectName}</td>
-                                  <td class="ia-th-vis" data-label="Visibilité">
-                                    <span class="ia-vis#{t.privateThesaurus ? ' is-private' : ''}">#{t.privateThesaurus ? 'Privé' : 'Public'}</span>
+                                  <td class="ia-th-name" data-label="#{localeBean.getMsg('picker.import.report.thesaurus')}" title="#{t.title}"><b>#{t.title}</b></td>
+                                  <td class="ia-th-project" data-label="#{localeBean.getMsg('picker.import.project')}" title="#{t.projectName}">#{empty t.projectName ? '—' : t.projectName}</td>
+                                  <td class="ia-th-vis" data-label="#{localeBean.getMsg('picker.edit.visibility')}">
+                                    <span class="ia-vis#{t.privateThesaurus ? ' is-private' : ''}">#{localeBean.getMsg(t.privateThesaurus ? 'admin.stats.thesaurus.private' : 'admin.projects.thesauri.public')}</span>
                                   </td>
                                   <td class="st-td-act ia-th-act" data-label="">
                                     <a class="bo-btn ghost sm"
                                        href="#{instanceAdminBean.thesaurusMembersUrl(t.id, t.projectId)}">
-                                      Gérer les membres
+                                      #{localeBean.getMsg('admin.projects.thesauri.members')}
                                     </a>
                                   </td>
                                 </tr>
@@ -1026,8 +1026,8 @@
                         </ui:fragment>
                         <ui:fragment rendered="#{empty instanceAdminBean.thesauri}">
                           <div class="ia-empty">
-                            <div class="ia-empty-t">Aucun thésaurus</div>
-                            <div class="ia-empty-d">Créez un thésaurus depuis l’écran de sélection pour le voir ici.</div>
+                            <div class="ia-empty-t">#{localeBean.getMsg('admin.projects.thesauri.empty.title')}</div>
+                            <div class="ia-empty-d">#{localeBean.getMsg('set.ui.creezThesaurusDepuisLecranSelection')}</div>
                           </div>
                         </ui:fragment>
                         <ui:fragment rendered="#{not empty instanceAdminBean.thesauri and empty instanceAdminBean.filteredThesauri}">

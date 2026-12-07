@@ -82,7 +82,7 @@ function syncThesoParentChip(root) {
   const label = ((els.labelInput && els.labelInput.value) || id).trim();
   els.chips.hidden = !id;
   els.chips.innerHTML = id
-    ? '<button type="button" class="coll-chip" data-act="theso-parent-chip" title="Retirer">'
+    ? '<button type="button" class="coll-chip" data-act="theso-parent-chip" title="' + otT("js.retirer") + '">'
       + escapeHtml(label) + '<span aria-hidden="true">×</span></button>'
     : "";
 }

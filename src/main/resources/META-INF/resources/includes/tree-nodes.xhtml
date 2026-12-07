@@ -18,20 +18,20 @@
         <div class="tn-rowmain" style="padding-left:#{node.pad}">
           <h:commandLink styleClass="tn-caret#{node.hasChildren ? '' : ' is-empty'}"
                          action="#{thesaurusViewBean.toggleTreeNode(node.path)}"
-                         title="#{node.expanded ? 'Replier' : 'Déplier'}"
-                         aria-label="#{node.expanded ? 'Replier' : 'Déplier'}">
+                         title="#{localeBean.getMsg(node.expanded ? 'block.collapse' : 'block.expand')}"
+                         aria-label="#{localeBean.getMsg(node.expanded ? 'block.collapse' : 'block.expand')}">
             <f:ajax execute="@this" render=":previewTree"/>
             <span class="caret-open">▾</span><span class="caret-shut">▸</span>
           </h:commandLink>
           <!-- Case dans le bloc décalé : elle suit le niveau du concept, juste avant son libellé -->
           <ui:fragment rendered="#{consultationShellBean.adminOnCurrentThesaurus}">
             <span class="tn-check" data-act="sel-node" data-id="#{node.id}" data-key="#{node.path}"
-                  title="Sélectionner (avec ses enfants)"></span>
+                  title="#{localeBean.getMsg('inc.ui.selectionnerAvecSesEnfants')}"></span>
           </ui:fragment>
           <span class="tn-label" data-act="open" data-id="#{node.id}" data-type="#{node.nodeType}"
                 role="button" tabindex="0">
             <ui:fragment rendered="#{node.facet}">
-              <span class="tn-facet-ico" title="Facette" aria-hidden="true">
+              <span class="tn-facet-ico" title="#{localeBean.getMsg('leftbody.facet')}" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
               </span>
             </ui:fragment>

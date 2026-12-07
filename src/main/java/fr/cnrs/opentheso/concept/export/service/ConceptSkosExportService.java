@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.export.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.models.skosapi.SKOSResource;
 import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
@@ -95,11 +96,11 @@ public class ConceptSkosExportService {
             boolean clearHtml
     ) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new IllegalStateException("Concept ou thésaurus manquant");
+            throw new IllegalStateException(I18n.tr("java.svc.conceptOuThesaurusManquant"));
         }
         List<String> ids = normalizedIds(conceptIds);
         if (ids.isEmpty()) {
-            throw new IllegalStateException("Concept ou thésaurus manquant");
+            throw new IllegalStateException(I18n.tr("java.svc.conceptOuThesaurusManquant"));
         }
 
         Preferences preferences = conceptSkosRdfExportEngine.findThesaurusPreferences(thesaurusId)
@@ -137,13 +138,13 @@ public class ConceptSkosExportService {
 
     private void validatePreferences(Preferences preferences) {
         if (preferences == null) {
-            throw new IllegalStateException("Absence des préférences !");
+            throw new IllegalStateException(I18n.tr("java.svc.absencePreferences"));
         }
         if (StringUtils.isEmpty(preferences.getCheminSite())) {
-            throw new IllegalStateException("Manque l'URL du site, veuillez paramétrer les préférences du thésaurus!");
+            throw new IllegalStateException(I18n.tr("java.svc.manqueUrlSiteVeuillezParametrerPreferences"));
         }
         if (StringUtils.isEmpty(preferences.getOriginalUri())) {
-            throw new IllegalStateException("Manque l'URL du site, veuillez paramétrer les préférences du thésaurus!");
+            throw new IllegalStateException(I18n.tr("java.svc.manqueUrlSiteVeuillezParametrerPreferences"));
         }
     }
 }

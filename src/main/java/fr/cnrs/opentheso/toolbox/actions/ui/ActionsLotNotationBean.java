@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
 import fr.cnrs.opentheso.shared.ui.UserSession;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotImportPanelState;
@@ -76,7 +77,7 @@ public class ActionsLotNotationBean implements Serializable {
                         importPanel.getIdentifierType(),
                         requireThesaurusId()),
                 importPanel::applyValidation,
-                "notation(s) prête(s) à importer");
+                I18n.tr("java.ui.notationSPreteSImporter"));
     }
 
     public void applyImport() {

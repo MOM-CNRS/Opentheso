@@ -695,7 +695,7 @@ function paintConceptRes() {
       const show = looksLikeUrl(src);
       const cap = escapeHtml(draftImgCaption(item));
       return '<div class="media-edit-card media-edit-img is-preview" id="cvResImgCard-' + index + '">'
-        + '<div class="media-edit-img-head"><span class="media-edit-img-n">Image ' + (index + 1) + " / " + cvResState.images.length + "</span>"
+        + '<div class="media-edit-img-head"><span class="media-edit-img-n">' + otT("js.imageN", index + 1, cvResState.images.length) + "</span>"
         + '<span class="media-edit-img-state" id="cvResImgState-' + index + '" role="status"></span></div>'
         + '<button type="button" class="draft-img-preview" id="cvResImgPreview-' + index + '" data-act="cv-res-img-open" data-index="' + index
         + '" title="' + imgOpen + '" aria-label="' + imgOpen + '"' + (show ? "" : " hidden=\"hidden\"") + ">"
@@ -731,11 +731,11 @@ function paintConceptRes() {
         const n = closed ? rows.length - 1 : rows.length;
         html += '<li class="gps-part-head is-edit' + (part === active ? " is-on" : "") + '">'
           + '<button type="button" class="gps-part-pick" data-act="cv-res-gps-part" data-part="' + part + '"'
-          + ' aria-pressed="' + (part === active ? "true" : "false") + '" title="Ajouter les points à cette partie">'
+          + ' aria-pressed="' + (part === active ? "true" : "false") + '" title="' + otT("js.ajouterPointsCettePartie") + '">'
           + escapeHtml(GPS_SHAPE_LABEL[shape] + " " + (part + 1)) + '<span class="gps-part-n">'
           + n + (shape === "polygon" ? " sommet" : " point") + (n > 1 ? "s" : "") + "</span></button>"
           + '<button type="button" class="note-edit-remove" data-act="cv-res-gps-part-del" data-part="' + part
-          + '" title="Supprimer cette partie et ses points" aria-label="Supprimer la partie ' + (part + 1) + '">×</button></li>';
+          + '" title="' + otT("js.supprimerCettePartieSesPoints") + '" aria-label="Supprimer la partie ' + (part + 1) + '">×</button></li>';
       }
       rows.forEach((index, k) => {
         const item = cvResState.gps[index];
@@ -743,12 +743,12 @@ function paintConceptRes() {
         html += '<li class="gps-edit-row' + (closing ? " is-closing" : "") + '">'
           + '<button type="button" class="gps-pt" id="cvResGpsGoto-' + index + '" data-act="cv-res-gps-goto" data-index="' + index
           + '" data-lat="' + escapeHtml(item.lat || "") + '" data-lng="' + escapeHtml(item.lng || "") + '"'
-          + (closing ? ' title="Point de fermeture : il reprend le sommet 1"' : "") + '>'
+          + (closing ? ' title="' + otT("js.pointFermetureIlReprendSommet1") + '"' : "") + '>'
           + '<span class="gps-pt-n" aria-hidden="true">' + (closing ? "↺" : (k + 1)) + "</span></button>"
           + '<input type="text" inputmode="decimal" class="st-input is-mono gps-edit-coord' + gpsCoordClass("lat", item.lat) + '" id="cvResGpsLat-' + index + '" data-cv-res="gps" data-field="lat" data-index="' + index
-          + '" value="' + escapeHtml(item.lat || "") + '" placeholder="' + gpsLat + '" title="Latitude φ en degrés décimaux, de −90 (S) à 90 (N)" aria-label="Latitude du point ' + (k + 1) + '" autocomplete="off"/>'
+          + '" value="' + escapeHtml(item.lat || "") + '" placeholder="' + gpsLat + '" title="' + otT("js.latitudeDegresDecimaux90S90") + '" aria-label="Latitude du point ' + (k + 1) + '" autocomplete="off"/>'
           + '<input type="text" inputmode="decimal" class="st-input is-mono gps-edit-coord' + gpsCoordClass("lng", item.lng) + '" id="cvResGpsLng-' + index + '" data-cv-res="gps" data-field="lng" data-index="' + index
-          + '" value="' + escapeHtml(item.lng || "") + '" placeholder="' + gpsLng + '" title="Longitude λ en degrés décimaux, de −180 (O) à 180 (E)" aria-label="Longitude du point ' + (k + 1) + '" autocomplete="off"/>'
+          + '" value="' + escapeHtml(item.lng || "") + '" placeholder="' + gpsLng + '" title="' + otT("js.longitudeDegresDecimaux180O180") + '" aria-label="Longitude du point ' + (k + 1) + '" autocomplete="off"/>'
           + '<button type="button" class="note-edit-remove" data-act="cv-res-gps-remove" data-index="' + index
           + '" title="' + gpsRemove + '" aria-label="' + gpsRemove + '">×</button>'
           + "</li>";
@@ -1169,10 +1169,10 @@ function copyConceptResGps() {
   const fmt = ($("#cvResGpsFormat") || {}).value || "wkt";
   const text = formatConceptResGps(fmt);
   if (!text) {
-    setConceptResGpsMsg("Aucun point valide à copier.", false);
+    setConceptResGpsMsg(otT("js.aucunPointValideCopier"), false);
     return;
   }
-  const done = () => setConceptResGpsMsg("Copié : " + text, true);
+  const done = () => setConceptResGpsMsg(otT("js.copie2") + text, true);
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done, () => setConceptResGpsMsg(text, true));
   } else {
@@ -1220,8 +1220,8 @@ function importConceptResGps() {
   if (box) box.hidden = true;
   paintConceptRes();
   syncConceptResHidden();
-  setConceptResGpsMsg(points.length + " point" + (points.length > 1 ? "s importés" : " importé")
-    + (parts.length > 1 ? " en " + parts.length + " parties" : "") + " · pensez à enregistrer", true);
+  setConceptResGpsMsg(otT(points.length > 1 ? "js.gps.imported.many" : "js.gps.imported.one", points.length)
+    + (parts.length > 1 ? otT("js.gps.inParts", parts.length) : "") + otT("js.pensezEnregistrer"), true);
 }
 
 /** Boutons Points / Ligne / Polygone, fermeture et texte d'aide selon la partie active. */
@@ -1242,12 +1242,12 @@ function syncConceptResGpsTools(points) {
   const hint = $("#cvResGpsShapeHint");
   if (hint) {
     hint.textContent = shape === "line"
-      ? (count < 2 ? "Cliquez sur la carte pour tracer la ligne" : "Ligne · cliquez pour la prolonger")
+      ? (count < 2 ? otT("js.cliquezSurCartePourTracerLigne") : otT("js.ligneCliquezPourProlonger"))
       : shape === "polygon"
-        ? (closed ? "Polygone fermé · cliquez sur la carte pour ajouter un sommet"
-          : (count < 3 ? "Cliquez sur la carte pour poser les sommets (3 au moins)"
-            : "Cliquez sur le sommet 1 ou sur « Fermer le polygone » pour terminer"))
-        : "Points séparés · cliquez sur la carte pour en ajouter";
+        ? (closed ? otT("js.polygoneFermeCliquezSurCartePour")
+          : (count < 3 ? otT("js.cliquezSurCartePourPoserSommets")
+            : otT("js.cliquezSurSommet1OuSur")))
+        : otT("js.pointsSeparesCliquezSurCartePour");
   }
   const badge = cvResNode("cvResGpsBadge") || $("#cvResGpsBadge");
   if (badge) {
@@ -1392,7 +1392,7 @@ window.cvResImgLoaded = function (index, loaded) {
   card.classList.toggle("is-broken", loaded === false);
   card.classList.toggle("is-ok", loaded === true);
   if (state) {
-    state.textContent = loaded === false ? "Image inaccessible — vérifiez l'adresse" : "";
+    state.textContent = loaded === false ? otT("js.imageInaccessibleVerifiezAdresse") : "";
   }
 };
 

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.admin.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.admin.model.AdminProject;
 import fr.cnrs.opentheso.admin.model.AdminThesaurus;
 import fr.cnrs.opentheso.admin.model.InstanceAdminAccount;
@@ -3180,10 +3181,10 @@ public class InstanceAdminBean implements Serializable {
     private String friendlyCreateError(RuntimeException exception) {
         String text = exceptionText(exception);
         if (text.contains("username")) {
-            return "Ce pseudo est déjà utilisé.";
+            return I18n.tr("java.ui.cePseudoEstDejaUtilise");
         }
         if (text.contains("mail")) {
-            return "Cet email est déjà utilisé.";
+            return I18n.tr("java.ui.cetEmailEstDejaUtilise");
         }
         if (text.contains("jdbc exception") || text.contains("duplicate key") || text.contains("error:")) {
             return localeBean.getMsg("admin.members.create.failed");

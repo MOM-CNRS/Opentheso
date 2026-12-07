@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotApplyResult;
@@ -86,7 +87,7 @@ public class ActionsLotCollectionService {
 
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " rattachement(s) appliqué(s).",
+                I18n.tr("java.svc.importTermineRattachementSAppliqueS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -104,19 +105,19 @@ public class ActionsLotCollectionService {
             try (Reader bodyReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.readFileCollection(bodyReader)) {
                     return CollectionParse.fail(
-                            "Lecture CSV impossible. Vérifiez le séparateur et les en-têtes (localId, skos:member)."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateurTetes2")
                     );
                 }
             }
             List<NodeIdValue> rows = reader.getNodeIdValues();
             if (rows == null || rows.isEmpty()) {
                 return CollectionParse.fail(
-                        "Aucune ligne lue. Vérifiez le séparateur et les en-têtes (localId, skos:member)."
+                        I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes4")
                 );
             }
             return CollectionParse.ok(rows);
         } catch (Exception ex) {
-            return CollectionParse.fail("Erreur de lecture : " + ex.getMessage());
+            return CollectionParse.fail(I18n.tr("java.svc.erreurLecture", ex.getMessage()));
         }
     }
 
@@ -171,7 +172,7 @@ public class ActionsLotCollectionService {
         String conceptId = resolved.get(localId);
         if (StringUtils.isBlank(conceptId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, "localId", "Identifiant introuvable dans le thésaurus"
+                    line, localId, "localId", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
@@ -182,7 +183,7 @@ public class ActionsLotCollectionService {
         }
         if (!existingGroups.contains(groupId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, "skos:member", "Collection introuvable dans le thésaurus"
+                    line, localId, "skos:member", I18n.tr("java.svc.collectionIntrouvableDansThesaurus")
             ));
             return;
         }

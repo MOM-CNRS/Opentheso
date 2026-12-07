@@ -25,8 +25,8 @@
             rendered="#{pickerHeaderEditorBean.accessAllowed}">
       <div class="ia-shell">
         <div class="bo bo-solo">
-          <nav class="bc" aria-label="Fil d'Ariane">
-            <a class="bc-lk" href="#{request.contextPath}/thesauri">Thésaurus</a>
+          <nav class="bc" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
+            <a class="bc-lk" href="#{request.contextPath}/thesauri">#{localeBean.getMsg('picker.import.report.thesaurus')}</a>
             <span class="bc-sep" aria-hidden="true">›</span>
             <a class="bc-lk" href="#{request.contextPath}/admin/instance">#{localeBean.getMsg('admin.instance.title')}</a>
             <span class="bc-sep" aria-hidden="true">›</span>

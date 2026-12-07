@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotApplyResult;
@@ -56,7 +57,7 @@ public class ActionsLotArkService {
             try (Reader bodyReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.readFileArk(bodyReader)) {
                     return ActionsLotImportValidationResult.failure(
-                            "Lecture CSV impossible. Vérifiez le séparateur et les en-têtes (localId, arkId)."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateurTetes")
                     );
                 }
             }
@@ -67,7 +68,7 @@ public class ActionsLotArkService {
 
         if (rows == null || rows.isEmpty()) {
             return ActionsLotImportValidationResult.failure(
-                    "Aucune ligne lue. Vérifiez le séparateur et les en-têtes (localId, arkId)."
+                    I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes3")
             );
         }
 
@@ -110,7 +111,7 @@ public class ActionsLotArkService {
         }
         if (!existing.contains(localId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, "localId", "Identifiant introuvable dans le thésaurus"
+                    line, localId, "localId", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
@@ -152,7 +153,7 @@ public class ActionsLotArkService {
 
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + ActionsLotMessages.ARK_APPLIED_SUFFIX,
+                I18n.tr("java.svc.importTermine", applied, ActionsLotMessages.ARK_APPLIED_SUFFIX),
                 candidates.size(),
                 applied,
                 rejected
@@ -199,12 +200,12 @@ public class ActionsLotArkService {
             return ActionsLotApplyResult.failure(ActionsLotMessages.NO_THESAURUS);
         }
         if (StringUtils.isBlank(naan)) {
-            return ActionsLotApplyResult.failure("Le NAAN est obligatoire.");
+            return ActionsLotApplyResult.failure(I18n.tr("java.svc.naanEstObligatoire"));
         }
         int count = thesaurusMaintenanceService.generateArkFromConceptId(thesaurusId, prefix, naan, overwrite);
         return new ActionsLotApplyResult(
                 true,
-                "Génération terminée : " + count + ActionsLotMessages.ARK_APPLIED_SUFFIX,
+                I18n.tr("java.svc.generationTerminee", count, ActionsLotMessages.ARK_APPLIED_SUFFIX),
                 0,
                 count,
                 0
@@ -218,7 +219,7 @@ public class ActionsLotArkService {
         int count = thesaurusMaintenanceService.generateLocalArk(thesaurusId, overwrite);
         return new ActionsLotApplyResult(
                 true,
-                "Génération terminée : " + count + ActionsLotMessages.ARK_APPLIED_SUFFIX,
+                I18n.tr("java.svc.generationTerminee", count, ActionsLotMessages.ARK_APPLIED_SUFFIX),
                 0,
                 count,
                 0

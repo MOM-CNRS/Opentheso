@@ -238,13 +238,13 @@ window.onCreateCollAjax = function (data) {
   if (!ok) {
     const err = document.getElementById("createCollErr");
     if (err) {
-      err.textContent = msg || "Création impossible.";
+      err.textContent = msg || otT("js.creationImpossible");
       err.hidden = false;
     }
     return;
   }
   hideCreateCollection();
-  if (typeof toast === "function") toast(msg || "Collection créée");
+  if (typeof toast === "function") toast(msg || otT("js.collectionCreee"));
   const parentId = (document.getElementById("previewCreateCollParent") || {}).value || "";
   if (typeof revealCreatedCollection === "function") {
     revealCreatedCollection(id, parentId.trim());

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.identifier.ConceptIdentifierAssignmentService;
 import fr.cnrs.opentheso.concept.write.model.MutationResult;
 import fr.cnrs.opentheso.concept.write.model.command.AddChildConceptCommand;
@@ -75,7 +76,7 @@ public class ConceptStructureNativeWriteService {
                 for (String conceptId : branchConceptIds) {
                     if (conceptRelationWriteRepository.countBroaderRelations(conceptId, command.thesaurusId()) > 1) {
                         return MutationResult.failure(
-                                "La suppression a échoué, vérifier la poly-hiérarchie pour le concept");
+                                I18n.tr("java.svc.suppressionEchoueVerifierPolyHierarchiePour"));
                     }
                 }
             }
@@ -83,9 +84,9 @@ public class ConceptStructureNativeWriteService {
                 conceptDeletionWriteRepository.deleteConcept(command.thesaurusId(), conceptId);
             }
         } else if (!deleteSingleConcept(command.thesaurusId(), command.conceptId())) {
-            return MutationResult.failure("La suppression a échoué !!");
+            return MutationResult.failure(I18n.tr("java.svc.suppressionEchoue"));
         }
-        return MutationResult.ok("Le concept a bien été supprimé");
+        return MutationResult.ok(I18n.tr("java.svc.conceptBienEteSupprime"));
     }
 
     private MutationResult createConcept(CreateConceptFields fields, CreateConceptOptions options) {
@@ -105,8 +106,8 @@ public class ConceptStructureNativeWriteService {
         if (StringUtils.isBlank(conceptId)
                 || conceptCreationWriteRepository.existsConcept(fields.thesaurusId(), conceptId)) {
             return MutationResult.failure(options.topConcept()
-                    ? "Erreur pendant la création du concept"
-                    : "Erreur pendant l'enregistrement du nouveau concept !");
+                    ? I18n.tr("java.svc.erreurPendantCreationConcept")
+                    : I18n.tr("java.svc.erreurPendantEnregistrementNouveauConcept"));
         }
 
         String normalizedNotation = StringUtils.defaultString(fields.notation()).trim();
@@ -146,8 +147,8 @@ public class ConceptStructureNativeWriteService {
             String detail = StringUtils.defaultIfBlank(
                     exception.getMessage(),
                     options.topConcept()
-                            ? "Erreur pendant la création du concept"
-                            : "Erreur pendant l'enregistrement du nouveau concept !");
+                            ? I18n.tr("java.svc.erreurPendantCreationConcept")
+                            : I18n.tr("java.svc.erreurPendantEnregistrementNouveauConcept"));
             return MutationResult.failure(detail);
         }
 
@@ -155,7 +156,7 @@ public class ConceptStructureNativeWriteService {
                 fields.thesaurusId(), conceptId, StringUtils.defaultString(fields.contributorName()));
 
         return MutationResult.ok(
-                options.topConcept() ? "Le top concept a bien été ajouté" : "Le concept a bien été ajouté",
+                options.topConcept() ? I18n.tr("java.svc.topConceptBienEteAjoute") : I18n.tr("java.svc.conceptBienEteAjoute"),
                 conceptId);
     }
 
@@ -215,24 +216,24 @@ public class ConceptStructureNativeWriteService {
             boolean forcedDuplicate
     ) {
         if (StringUtils.isBlank(preferredLabel)) {
-            return MutationResult.validationError("le label est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.ui.labelEstObligatoire"));
         }
         String label = preferredLabel.trim();
         if (!forcedDuplicate) {
             if (conceptLexicalWriteRepository.existsPrefLabel(label, lang, thesaurusId)) {
-                return MutationResult.duplicate("un prefLabel existe déjà avec ce nom !");
+                return MutationResult.duplicate(I18n.tr("java.svc.preflabelExisteDejaAvecCeNom"));
             }
             if (conceptLexicalWriteRepository.existsAltLabel(label, lang, thesaurusId)) {
-                return MutationResult.duplicate("un synonyme existe déjà avec ce nom !");
+                return MutationResult.duplicate(I18n.tr("java.svc.synonymeExisteDejaAvecCeNom"));
             }
         }
         if (StringUtils.isNotBlank(notation)
                 && conceptCreationWriteRepository.existsNotation(thesaurusId, notation.trim())) {
-            return MutationResult.validationError("Notation existe déjà, veuillez choisir une autre !");
+            return MutationResult.validationError(I18n.tr("java.svc.notationExisteDejaVeuillezChoisirAutre"));
         }
         if (StringUtils.isNotBlank(customConceptId)
                 && conceptCreationWriteRepository.existsConcept(thesaurusId, customConceptId.trim())) {
-            return MutationResult.validationError("Identifiant déjà attribué !");
+            return MutationResult.validationError(I18n.tr("java.svc.identifiantDejaAttribue"));
         }
         return null;
     }

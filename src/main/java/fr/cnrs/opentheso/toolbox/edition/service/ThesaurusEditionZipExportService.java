@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.group.NodeGroup;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.models.thesaurus.NodeLangTheso;
@@ -137,7 +138,7 @@ public class ThesaurusEditionZipExportService {
                     .toList();
         }
         if (CollectionUtils.isEmpty(groups)) {
-            throw new IllegalStateException("Aucune collection disponible");
+            throw new IllegalStateException(I18n.tr("java.svc.aucuneCollectionDisponible"));
         }
 
         var fileNames = new ArrayList<String>();

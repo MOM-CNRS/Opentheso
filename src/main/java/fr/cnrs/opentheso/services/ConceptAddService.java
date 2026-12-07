@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.*;
 import fr.cnrs.opentheso.models.concept.Concept;
 import fr.cnrs.opentheso.models.concept.DCMIResource;
@@ -103,7 +104,7 @@ public class ConceptAddService {
             // création de l'identifiant Handle
             if (preferences.isUseHandle()) {
                 if (!handleConceptService.addIdHandle(idConcept, concept.getIdThesaurus())) {
-                    MessageUtils.showErrorMessage("La création de Handle a échoué");
+                    MessageUtils.showErrorMessage(I18n.tr("java.svc.creationHandleEchoue2"));
                 }
             }
             if (preferences.isUseOpenArk()) {
@@ -113,7 +114,7 @@ public class ConceptAddService {
                 String contributor = userRepository.findById(idUser).map(User::getUsername).orElse("");
                 if(generateOpenArkId(concept.getIdThesaurus(), idConcepts,
                         term.getLang(), preferences, apiKeyOpenArk, contributor) == null){
-                    MessageUtils.showErrorMessage("La création du Ark a échoué");
+                    MessageUtils.showErrorMessage(I18n.tr("java.svc.creationArkEchoue"));
                 }
             }
 
@@ -122,7 +123,7 @@ public class ConceptAddService {
             if (preferences.isUseArk()) {
                 var result = generateArkId(concept.getIdThesaurus(), List.of(idConcept), term.getLang(), preferences);
                 if (CollectionUtils.isEmpty(result)) {
-                    MessageUtils.showErrorMessage("La création du Ark local a échoué");
+                    MessageUtils.showErrorMessage(I18n.tr("java.svc.creationArkLocalEchoue"));
                     log.error("La création du Ark local a échoué");
                 }
             }
@@ -130,7 +131,7 @@ public class ConceptAddService {
                 ArrayList<String> idConcepts = new ArrayList<>();
                 idConcepts.add(idConcept);
                 if (!arkService.generateArkIdLocal(concept.getIdThesaurus(), idConcepts)) {
-                    MessageUtils.showErrorMessage("La création du Ark a échouée");
+                    MessageUtils.showErrorMessage(I18n.tr("java.svc.creationArkEchouee"));
                     log.error("La création du Ark local a échouée");
                 }
             }
@@ -243,13 +244,13 @@ public class ConceptAddService {
         }
 
         if (preferences == null) {
-            MessageUtils.showErrorMessage("Erreur: Veuillez paramétrer les préférences pour ce thésaurus !!");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurVeuillezParametrerPreferencesPourCe"));
             log.error("Veuillez paramétrer les préférences pour ce thésaurus !!");
             return nodeIdValues;
         }
 
         if (!preferences.isUseArk() && !preferences.isUseArkLocal()) {
-            MessageUtils.showErrorMessage("Veuillez activer Ark dans les préférences !!");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.veuillezActiverArkDansPreferences"));
             log.error("Il faut activer Ark pour le thésaurus id {}", idThesaurus);
             return nodeIdValues;
         }
@@ -273,7 +274,7 @@ public class ConceptAddService {
 
                 NodeIdValue nodeIdValue = new NodeIdValue();
                 nodeIdValue.setId(idConcept);
-                nodeIdValue.setValue("Erreur: ce concept n'existe pas");
+                nodeIdValue.setValue(I18n.tr("java.svc.erreurCeConceptNExistePas"));
                 nodeIdValues.add(nodeIdValue);
                 continue;
             }
@@ -301,14 +302,14 @@ public class ConceptAddService {
                     log.error("La création Ark a échoué ici : " + idConcept);
                     NodeIdValue nodeIdValue = new NodeIdValue();
                     nodeIdValue.setId(idConcept);
-                    nodeIdValue.setValue("Erreur: La création Ark a échoué: " + arkHelper2.getMessage());
+                    nodeIdValue.setValue(I18n.tr("java.svc.erreurCreationArkEchoue", arkHelper2.getMessage()));
                     nodeIdValues.add(nodeIdValue);
                     continue;
                 }
                 if (!arkService.updateArkIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdArk())) {
                     NodeIdValue nodeIdValue = new NodeIdValue();
                     nodeIdValue.setId(idConcept);
-                    nodeIdValue.setValue("Erreur: La mise à jour du concept dans Opentheso a échoué");
+                    nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourConceptDansOpentheso"));
                     nodeIdValues.add(nodeIdValue);
                     continue;
                 }
@@ -316,7 +317,7 @@ public class ConceptAddService {
                     if (!handleConceptService.updateHandleIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdHandle())) {
                         NodeIdValue nodeIdValue = new NodeIdValue();
                         nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue("Erreur: La mise à jour Handle du concept dans Opentheso a échoué");
+                        nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourHandleConceptDans"));
                         nodeIdValues.add(nodeIdValue);
                     }
                 }
@@ -330,7 +331,7 @@ public class ConceptAddService {
                         log.error("Erreur de mise à jour de l'Ark avec l'erreur : " + arkHelper2.getMessage() + "  idConcept = " + idConcept);
                         NodeIdValue nodeIdValue = new NodeIdValue();
                         nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue("Erreur: Ark existe sur le serveur OpenArk, mais la mise à jour a échoué : " + arkHelper2.getMessage());
+                        nodeIdValue.setValue(I18n.tr("java.svc.erreurArkExisteSurServeurOpenark", arkHelper2.getMessage()));
                         nodeIdValues.add(nodeIdValue);
                         continue;
                     }
@@ -338,7 +339,7 @@ public class ConceptAddService {
                         if (!handleConceptService.updateHandleIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdHandle())) {
                             NodeIdValue nodeIdValue = new NodeIdValue();
                             nodeIdValue.setId(idConcept);
-                            nodeIdValue.setValue("Erreur: La mise à jour Handle du concept dans Opentheso a échoué");
+                            nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourHandleConceptDans"));
                             nodeIdValues.add(nodeIdValue);
                         }
                     }
@@ -349,14 +350,14 @@ public class ConceptAddService {
                         log.error("Erreur de création d'un nouveau Ark avec l'erreur : " + arkHelper2.getMessage() + "  idConcept = " + idConcept);
                         NodeIdValue nodeIdValue = new NodeIdValue();
                         nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue("Erreur: Ark n'existe pas sur le serveur OpenArk, mais la mise à jour a échoué : " + arkHelper2.getMessage());
+                        nodeIdValue.setValue(I18n.tr("java.svc.erreurArkNExistePasSur2", arkHelper2.getMessage()));
                         nodeIdValues.add(nodeIdValue);
                         continue;
                     }
                     if (arkService.updateArkIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdArk())) {
                         NodeIdValue nodeIdValue = new NodeIdValue();
                         nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue("Erreur: La mise à jour du concept dans Opentheso a échoué");
+                        nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourConceptDansOpentheso"));
                         nodeIdValues.add(nodeIdValue);
                         continue;
                     }
@@ -364,7 +365,7 @@ public class ConceptAddService {
                         if (!handleConceptService.updateHandleIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdHandle())) {
                             NodeIdValue nodeIdValue = new NodeIdValue();
                             nodeIdValue.setId(idConcept);
-                            nodeIdValue.setValue("Erreur: La mise à jour Handle du concept dans Opentheso a échoué");
+                            nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourHandleConceptDans"));
                             nodeIdValues.add(nodeIdValue);
                         }
                     }

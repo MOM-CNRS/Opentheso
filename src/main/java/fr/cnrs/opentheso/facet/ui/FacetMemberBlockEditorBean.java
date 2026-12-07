@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.facet.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.FacetDetailOverview;
 import fr.cnrs.opentheso.concept.model.FacetMemberItem;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
@@ -152,14 +153,14 @@ public class FacetMemberBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
         if (result.outcome() == MutationOutcome.OK) {
             return true;
         }
-        errorMessage = StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -170,7 +171,7 @@ public class FacetMemberBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Membres enregistrés";
+        flashMessage = I18n.tr("java.ui.membresEnregistres");
         flashToken = String.valueOf(System.currentTimeMillis());
         treeReload = dirty;
         thesaurusViewBean.reloadSelectedConcept();

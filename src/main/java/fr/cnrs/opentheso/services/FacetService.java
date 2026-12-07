@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.time.Dates;
 import fr.cnrs.opentheso.entites.Concept;
 import fr.cnrs.opentheso.entites.ConceptFacet;
@@ -167,7 +168,7 @@ public class FacetService {
         Long nextId = thesaurusArrayRepository.getNextFacetSequenceId();
         if (nextId == null) {
             log.error("La séquence 'thesaurus_array_facet_id_seq' n'a pas retourné de valeur.");
-            throw new IllegalStateException("Impossible de générer un nouvel ID de facette.");
+            throw new IllegalStateException(I18n.tr("java.svc.impossibleGenererNouvelIdFacette"));
         }
         return "F" + nextId;
     }

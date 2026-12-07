@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.export.model;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -136,7 +137,7 @@ public class SelectionExportJob {
 
     public synchronized void cancel() {
         this.status = "cancelled";
-        this.message = "Export annulé";
+        this.message = I18n.tr("java.svc.exportAnnule");
         deleteFileQuietly();
         this.content = null;
         this.bytes = 0;

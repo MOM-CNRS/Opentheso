@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.entites.ExternalResource;
 import fr.cnrs.opentheso.entites.Gps;
@@ -45,7 +46,7 @@ public class ConceptMediaWritePersistence {
             }
             gpsRepository.deleteByIdConceptAndIdTheso(command.conceptId(), command.thesaurusId());
             touchConcept(command);
-            return MutationResult.ok("Coordonnée GPS modifiés !");
+            return MutationResult.ok(I18n.tr("java.svc.coordonneeGpsModifies"));
         }
 
         List<Gps> parsed = ConceptGpsCoordinateParser.parse(
@@ -54,7 +55,7 @@ public class ConceptMediaWritePersistence {
                 command.conceptId()
         );
         if (CollectionUtils.isEmpty(parsed)) {
-            return MutationResult.validationError("Aucune coordonnée GPS trouvée !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneCoordonneeGpsTrouvee"));
         }
 
         gpsRepository.deleteByIdConceptAndIdTheso(command.conceptId(), command.thesaurusId());
@@ -66,12 +67,12 @@ public class ConceptMediaWritePersistence {
             logGps(command, before.isEmpty() ? "ADD" : "UPDATE", before.isEmpty() ? null : before, after);
         }
         touchConcept(command);
-        return MutationResult.ok("Coordonnée GPS modifiés !");
+        return MutationResult.ok(I18n.tr("java.svc.coordonneeGpsModifies"));
     }
 
     public MutationResult addImage(AddConceptImageCommand command) {
         if (org.apache.commons.lang3.StringUtils.isBlank(command.uri())) {
-            return MutationResult.validationError("Aucune URI insérée !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneUriInseree"));
         }
         imagesRepository.save(ImageExterne.builder()
                 .imageCreator(command.creator())
@@ -85,7 +86,7 @@ public class ConceptMediaWritePersistence {
         logMedia(command.thesaurusId(), command.conceptId(), ConceptChangeLog.IMAGE, command.uri().trim(),
                 "ADD", null, command.uri().trim(), command.userId());
         touchConcept(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Image ajoutée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.imageAjouteeAvecSucces"));
     }
 
     public MutationResult updateImage(UpdateConceptImageCommand command) {
@@ -111,27 +112,27 @@ public class ConceptMediaWritePersistence {
         existing.setImageCopyright(command.copyright());
         imagesRepository.save(existing);
         touchConcept(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("L'URI du l'image est modifiée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.uriImageEstModifieeAvecSucces"));
     }
 
     public MutationResult deleteImage(DeleteConceptImageCommand command) {
         if (org.apache.commons.lang3.StringUtils.isBlank(command.uri())) {
-            return MutationResult.validationError("Aucune sélection !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneSelection2"));
         }
         logMedia(command.thesaurusId(), command.conceptId(), ConceptChangeLog.IMAGE, command.uri(),
                 "DELETE", command.uri(), null, command.userId());
         imagesRepository.deleteByIdThesaurusAndIdConceptAndExternalUri(
                 command.thesaurusId(), command.conceptId(), command.uri());
         touchConcept(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Image supprimée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.imageSupprimeeAvecSucces"));
     }
 
     public MutationResult addExternalResource(AddExternalResourceCommand command) {
         if (org.apache.commons.lang3.StringUtils.isBlank(command.uri())) {
-            return MutationResult.validationError("Pas de sélection !");
+            return MutationResult.validationError(I18n.tr("java.svc.pasSelection"));
         }
         if (!StringUtils.urlValidator(command.uri())) {
-            return MutationResult.validationError("L'URL n'est pas valide !");
+            return MutationResult.validationError(I18n.tr("java.ui.urlNEstPasValide"));
         }
         externalResourcesRepository.save(ExternalResource.builder()
                 .idConcept(command.conceptId())
@@ -142,15 +143,15 @@ public class ConceptMediaWritePersistence {
         logMedia(command.thesaurusId(), command.conceptId(), ConceptChangeLog.RESOURCE, command.uri(),
                 "ADD", null, command.uri(), command.userId());
         touchConcept(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Ressource ajoutée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.ressourceAjouteeAvecSucces"));
     }
 
     public MutationResult updateExternalResource(UpdateExternalResourceCommand command) {
         if (org.apache.commons.lang3.StringUtils.isBlank(command.uri())) {
-            return MutationResult.validationError("Pas de sélection !");
+            return MutationResult.validationError(I18n.tr("java.svc.pasSelection"));
         }
         if (!StringUtils.urlValidator(command.uri())) {
-            return MutationResult.validationError("L'URL n'est pas valide !");
+            return MutationResult.validationError(I18n.tr("java.ui.urlNEstPasValide"));
         }
         if (!org.apache.commons.lang3.Strings.CS.equals(command.oldUri(), command.uri())) {
             logMedia(command.thesaurusId(), command.conceptId(), ConceptChangeLog.RESOURCE, command.oldUri(),
@@ -165,12 +166,12 @@ public class ConceptMediaWritePersistence {
                 command.oldUri()
         );
         touchConcept(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Ressource modifiée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.ressourceModifieeAvecSucces"));
     }
 
     public MutationResult deleteExternalResource(DeleteExternalResourceCommand command) {
         if (ObjectUtils.isEmpty(command.uri())) {
-            return MutationResult.validationError("Aucune resource n'est sélectionnée !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneResourceNEstSelectionnee"));
         }
         logMedia(command.thesaurusId(), command.conceptId(), ConceptChangeLog.RESOURCE, command.uri(),
                 "DELETE", command.uri(), null, command.userId());
@@ -180,7 +181,7 @@ public class ConceptMediaWritePersistence {
                 command.uri()
         );
         touchConcept(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Ressource supprimée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.ressourceSupprimeeAvecSucces"));
     }
 
     private void logGps(ReplaceGpsCoordinatesCommand command, String action, String oldValue, String newValue) {

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.edition.model.ThesaurusCsvConceptObject;
 import fr.cnrs.opentheso.toolbox.edition.persistence.ThesaurusEditionCsvImportPersistence;
 import fr.cnrs.opentheso.toolbox.model.NewThesaurusFormOptions;
@@ -61,7 +62,7 @@ public class ThesaurusEditionCsvImportService {
         );
 
         if (!result.isSuccess()) {
-            throw new IllegalStateException(StringUtils.defaultIfBlank(result.message(), "Import CSV impossible"));
+            throw new IllegalStateException(StringUtils.defaultIfBlank(result.message(), I18n.tr("java.svc.importCsvImpossible")));
         }
         return new CsvImportOutcome(result.thesaurusId(), result.importedConcepts(), result.message());
     }

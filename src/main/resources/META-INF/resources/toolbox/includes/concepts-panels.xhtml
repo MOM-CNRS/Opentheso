@@ -13,14 +13,14 @@
           <div class="bo-acc-h">
             <button type="button" class="bo-acc-h-btn" data-act="bo-acc">
               <span class="bo-step-n">1</span>
-              <span class="bo-acc-t">Télécharger le modèle<small>colonnes attendues &amp; exemple</small></span>
+              <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.telechargerModele')}<small>#{localeBean.getMsg('toolbox.ui.colonnesAttenduesExemple')}</small></span>
             </button>
             <span class="bo-acc-sp"></span>
             <a class="bo-btn ghost sm" href="#{request.contextPath}/api/toolbox/concepts/template?kind=add" download="modele-concepts-ajout.csv">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Modèle
+              #{localeBean.getMsg('toolbox.ui.modele')}
             </a>
-            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="Déplier">
+            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="#{localeBean.getMsg('block.expand')}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
@@ -29,23 +29,23 @@
               <thead><tr><th>Id</th><th>skos:prefLabel@fr</th><th>skos:prefLabel@en</th><th>skos:definition@fr</th><th>skos:broader</th></tr></thead>
               <tbody><tr><td>20</td><td>France</td><td>France_en</td><td>Pays de la liberté##fait partie de l'Europe</td><td>19</td></tr></tbody>
             </table>
-            <div class="bo-fmt-note">Une ligne par concept. Id obligatoire. Champs pris en compte : labels, notes, notation, relations, alignements, GPS, collections, images.</div>
+            <div class="bo-fmt-note">#{localeBean.getMsg('toolbox.ui.ligneParConceptIdObligatoire')}</div>
           </div>
         </div>
         <div class="bo-acc-step">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">2</span>
-            <span class="bo-acc-t">Remplir le fichier<small>une ligne = un concept · règles d'application</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.remplirFichier')}<small>#{localeBean.getMsg('toolbox.ui.ligneConceptReglesApplication')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Séparateur accepté : <code>,</code> <code>;</code> ou tabulation.</li>
-              <li>L'identifiant (Id) est obligatoire ; une ligne sans identifiant est ignorée.</li>
-              <li class="warn">Si l'identifiant existe déjà, la ligne est <b>rejetée</b>.</li>
-              <li>Les concepts sont liés via <code>skos:broader</code> aux concepts existants.</li>
-              <li><code>rdf:type=skos:Collection</code> crée une collection plutôt qu'un concept.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.separateurAccepte')} <code>,</code> <code>;</code> #{localeBean.getMsg('toolbox.ui.tabulation')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.identifiantIdEstObligatoireLigne')}</li>
+              <li class="warn">#{localeBean.getMsg('toolbox.ui.siIdentifiantExisteDejaLigne')} <b>#{localeBean.getMsg('toolbox.ui.rejetee')}</b>.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.conceptsSontLiesVia')} <code>skos:broader</code> #{localeBean.getMsg('toolbox.ui.conceptsExistants')}</li>
+              <li><code>rdf:type=skos:Collection</code> #{localeBean.getMsg('toolbox.ui.creeCollectionPlutotQuConcept')}</li>
             </ul>
           </div>
         </div>
@@ -55,8 +55,8 @@
         <div class="bo-import-h">
           <span class="bo-step-n acc">3</span>
           <div>
-            <div class="bo-import-t">Ajouter les concepts</div>
-            <div class="bo-import-s">déposez votre CSV rempli et lancez · #{actionsLotConceptBean.thesaurusTitle}</div>
+            <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.ajouterConcepts')}</div>
+            <div class="bo-import-s">#{localeBean.getMsg('toolbox.ui.deposezVotreCsvRempliLancez', actionsLotConceptBean.thesaurusTitle)}</div>
           </div>
         </div>
 
@@ -74,27 +74,27 @@
 
           <div class="bo-cfg">
             <div class="bo-field">
-              <div class="bo-field-l">L'identifiant est de type</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.identifiantEstType')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotConceptBean.addPanel.identifierType}">
-                <f:selectItem itemLabel="identifier (id interne)" itemValue="identifier"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.identifierIdInterne')}" itemValue="identifier"/>
                 <f:selectItem itemLabel="ark" itemValue="ark"/>
                 <f:selectItem itemLabel="handle" itemValue="handle"/>
               </h:selectOneMenu>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Délimiteur CSV</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.delimiteurCsv')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotConceptBean.addPanel.choiceDelimiter}">
-                <f:selectItem itemLabel=", (virgule)" itemValue="0"/>
-                <f:selectItem itemLabel="; (point-virgule)" itemValue="1"/>
-                <f:selectItem itemLabel="tabulation" itemValue="2"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.virgule')}" itemValue="0"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.pointVirgule')}" itemValue="1"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('concept.csvTab')}" itemValue="2"/>
               </h:selectOneMenu>
             </div>
           </div>
 
           <label class="bo-drop bo-drop-empty" for="cptAddFile">
             <span class="bo-drop-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>
-            <span class="bo-drop-t">Glissez le fichier rempli ou <span class="lk">parcourir</span></span>
-            <span class="bo-drop-s">.csv, .tsv ou .txt</span>
+            <span class="bo-drop-t">#{localeBean.getMsg('toolbox.ui.glissezFichierRempli')} <span class="lk">#{localeBean.getMsg('picker.import.browse')}</span></span>
+            <span class="bo-drop-s">#{localeBean.getMsg('picker.import.acceptCsv')}</span>
           </label>
           <h:inputFile id="cptAddFile" styleClass="bo-file-input" value="#{actionsLotConceptBean.addUpload}">
             <f:ajax event="valueChange" listener="#{actionsLotConceptBean.onAddFileSelected}"
@@ -107,10 +107,10 @@
               <div class="bo-file-n">#{actionsLotConceptBean.addPanel.fileName}</div>
               <div class="bo-file-m">#{actionsLotConceptBean.addPanel.fileMeta}</div>
             </div>
-            <span class="bo-file-x bo-btn-hit" title="Retirer le fichier">
+            <span class="bo-file-x bo-btn-hit" title="#{localeBean.getMsg('picker.import.clearFile')}">
               <h:commandButton id="cptAddClearFile" styleClass="bo-btn-hit-in"
-                               action="#{actionsLotConceptBean.clearAdd}" value="Retirer le fichier"
-                               title="Retirer le fichier" aria-label="Retirer le fichier">
+                               action="#{actionsLotConceptBean.clearAdd}" value="#{localeBean.getMsg('picker.import.clearFile')}"
+                               title="#{localeBean.getMsg('picker.import.clearFile')}" aria-label="#{localeBean.getMsg('picker.import.clearFile')}">
                 <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
@@ -123,42 +123,41 @@
             <span class="bo-btn primary bo-btn-hit" data-act="bo-check">
               <h:commandButton id="cptAddValidate" styleClass="bo-btn-hit-in"
                                action="#{actionsLotConceptBean.validateAdd}"
-                               value="Valider le fichier"
+                               value="#{localeBean.getMsg('toolbox.ui.validerFichier')}"
                                disabled="#{!actionsLotConceptBean.addPanel.hasFile or actionsLotConceptBean.addPanel.checked}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Valider le fichier<span class="bo-need-file"> — déposez un fichier</span>
+                #{localeBean.getMsg('toolbox.ui.validerFichier')}<span class="bo-need-file"> #{localeBean.getMsg('toolbox.ui.deposezFichier')}</span>
               </span>
             </span>
-            <span class="bo-hint bo-hint-idle">Aperçu et validation avant exécution.</span>
-            <span class="bo-hint bo-hint-file">Le fichier est analysé et prévisualisé avant d'être appliqué.</span>
+            <span class="bo-hint bo-hint-idle">#{localeBean.getMsg('toolbox.ui.apercuValidationAvantExecution')}</span>
+            <span class="bo-hint bo-hint-file">#{localeBean.getMsg('toolbox.ui.fichierEstAnalysePrevisualiseAvant')}</span>
           </div>
 
           <div class="bo-valid">
             <div class="bo-valid-h">
               <span class="bo-step-n acc sm">✓</span>
               <div>
-                <div class="bo-import-t">Validation du fichier</div>
-                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.addPanel.fileName}</span> · aperçu avant application</div>
+                <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.validationFichier')}</div>
+                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.addPanel.fileName}</span> #{localeBean.getMsg('toolbox.ui.apercuAvantApplication')}</div>
               </div>
             </div>
             <div class="bo-valid-sum">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.addPanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.addPanel.validCount}</b><span>valides</span></div>
-              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.addPanel.errorCount}</b><span>en erreur</span></div>
-              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>en erreur</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.addPanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.addPanel.validCount}</b><span>#{localeBean.getMsg('toolbox.ui.valides')}</span></div>
+              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.addPanel.errorCount}</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
+              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
             </div>
 
             <div class="bo-valid-errors">
               <div class="bo-valid-msg err">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                <span>#{actionsLotConceptBean.addPanel.errorCount} ligne(s) en erreur.
-                  Vous pouvez n'appliquer que les #{actionsLotConceptBean.addPanel.validCount} concepts valides.</span>
+                <span>#{localeBean.getMsg('toolbox.ui.0LigneSErreurVous3', actionsLotConceptBean.addPanel.errorCount, actionsLotConceptBean.addPanel.validCount)}</span>
               </div>
               <table class="bo-errtbl">
-                <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Problème</th></tr></thead>
+                <thead><tr><th>#{localeBean.getMsg('toolbox.ui.ligne')}</th><th>#{localeBean.getMsg('menu.username')}</th><th>#{localeBean.getMsg('toolbox.ui.colonne')}</th><th>#{localeBean.getMsg('toolbox.ui.probleme')}</th></tr></thead>
                 <tbody>
                   <ui:repeat value="#{actionsLotConceptBean.addPanel.errors}" var="err">
                     <tr>
@@ -173,26 +172,26 @@
               <div class="bo-run">
                 <label class="bo-btn primary" for="cptAddFile">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                  Réimporter le fichier corrigé
+                  #{localeBean.getMsg('toolbox.ui.reimporterFichierCorrige')}
                 </label>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptAddPartial" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.applyAdd}"
-                                   value="Importer les #{actionsLotConceptBean.addPanel.validCount} concepts valides"
+                                   value="#{localeBean.getMsg('toolbox.ui.importer0ConceptsValides', actionsLotConceptBean.addPanel.validCount)}"
                                    disabled="#{actionsLotConceptBean.addPanel.validCount eq 0}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Importer les #{actionsLotConceptBean.addPanel.validCount} concepts valides
+                    #{localeBean.getMsg('toolbox.ui.importer0ConceptsValides', actionsLotConceptBean.addPanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptAddCancelErr" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearAdd}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearAdd}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
@@ -200,37 +199,37 @@
             <div class="bo-valid-ok">
               <div class="bo-valid-msg ok">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Aucune erreur détectée — #{actionsLotConceptBean.addPanel.validCount} concepts prêt(s).</span>
+                <span>#{localeBean.getMsg('toolbox.ui.aucuneErreurDetectee0Concepts', actionsLotConceptBean.addPanel.validCount)}</span>
               </div>
               <div class="bo-run">
                 <span class="bo-btn primary bo-btn-hit">
                   <h:commandButton id="cptAddApply" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.applyAdd}"
-                                   value="Confirmer — Importer les #{actionsLotConceptBean.addPanel.validCount} concepts">
+                                   value="#{localeBean.getMsg('toolbox.ui.confirmerImporter0Concepts', actionsLotConceptBean.addPanel.validCount)}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Confirmer — Importer les #{actionsLotConceptBean.addPanel.validCount} concepts
+                    #{localeBean.getMsg('toolbox.ui.confirmerImporter0Concepts', actionsLotConceptBean.addPanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptAddCancelOk" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearAdd}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearAdd}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
           </div>
 
           <div class="bo-result">
-            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Import terminé</div>
+            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> #{localeBean.getMsg('picker.import.progress.done')}</div>
             <div class="bo-result-stats">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.addPanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.addPanel.appliedCount}</b><span>appliquées</span></div>
-              <div class="bo-stat rej"><b>#{actionsLotConceptBean.addPanel.rejectedCount}</b><span>rejetées</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.addPanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.addPanel.appliedCount}</b><span>#{localeBean.getMsg('toolbox.ui.appliquees')}</span></div>
+              <div class="bo-stat rej"><b>#{actionsLotConceptBean.addPanel.rejectedCount}</b><span>#{localeBean.getMsg('toolbox.ui.rejetees')}</span></div>
             </div>
           </div>
         </h:form>
@@ -247,39 +246,39 @@
           <div class="bo-acc-h">
             <button type="button" class="bo-acc-h-btn" data-act="bo-acc">
               <span class="bo-step-n">1</span>
-              <span class="bo-acc-t">Télécharger le modèle<small>colonnes attendues &amp; exemple</small></span>
+              <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.telechargerModele')}<small>#{localeBean.getMsg('toolbox.ui.colonnesAttenduesExemple')}</small></span>
             </button>
             <span class="bo-acc-sp"></span>
             <a class="bo-btn ghost sm" href="#{request.contextPath}/api/toolbox/concepts/template?kind=merge" download="modele-concepts-remplacer.csv">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Modèle
+              #{localeBean.getMsg('toolbox.ui.modele')}
             </a>
-            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="Déplier">
+            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="#{localeBean.getMsg('block.expand')}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
           <div class="bo-acc-body">
             <table class="bo-fmt">
               <thead><tr><th>identifier</th><th>skos:prefLabel@fr</th><th>skos:prefLabel@it</th><th>skos:altLabel@en</th><th>skos:altLabel@fr</th></tr></thead>
-              <tbody><tr><td>4587</td><td>astre</td><td>astro</td><td>heavenly body##astronomical body</td><td>(vide = supprimer)</td></tr></tbody>
+              <tbody><tr><td>4587</td><td>astre</td><td>astro</td><td>heavenly body##astronomical body</td><td>#{localeBean.getMsg('toolbox.ui.videSupprimer')}</td></tr></tbody>
             </table>
-            <div class="bo-fmt-note">Même format qu'un export CSV. Seuls les concepts listés sont mis à jour. Une cellule vide supprime la valeur existante pour ce champ.</div>
+            <div class="bo-fmt-note">#{localeBean.getMsg('toolbox.ui.memeFormatQuExportCsv')}</div>
           </div>
         </div>
         <div class="bo-acc-step">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">2</span>
-            <span class="bo-acc-t">Remplir le fichier<small>une ligne = un concept · règles d'application</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.remplirFichier')}<small>#{localeBean.getMsg('toolbox.ui.ligneConceptReglesApplication')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Séparateur accepté : <code>,</code> <code>;</code> ou tabulation.</li>
-              <li class="warn">Si l'identifiant n'existe pas, la ligne est <b>rejetée</b>.</li>
-              <li>Les champs fournis remplacent l'existant (prefLabel, altLabel, notes, alignements, GPS, images, ressources).</li>
-              <li>Une colonne vide (ex. <code>altLabel@en</code>) supprime les valeurs de cette langue.</li>
-              <li>Les champs absents du fichier ne sont pas modifiés. Les concepts hors fichier non plus.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.separateurAccepte')} <code>,</code> <code>;</code> #{localeBean.getMsg('toolbox.ui.tabulation')}</li>
+              <li class="warn">#{localeBean.getMsg('toolbox.ui.siIdentifiantNExistePas3')} <b>#{localeBean.getMsg('toolbox.ui.rejetee')}</b>.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.champsFournisRemplacentExistantPreflabel')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.colonneVideEx')} <code>altLabel@en</code>#{localeBean.getMsg('toolbox.ui.supprimeValeursCetteLangue')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.champsAbsentsFichierNeSont')}</li>
             </ul>
           </div>
         </div>
@@ -289,8 +288,8 @@
         <div class="bo-import-h">
           <span class="bo-step-n acc">3</span>
           <div>
-            <div class="bo-import-t">Remplacer l'existant</div>
-            <div class="bo-import-s">déposez votre CSV rempli et lancez · #{actionsLotConceptBean.thesaurusTitle}</div>
+            <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.remplacerExistant')}</div>
+            <div class="bo-import-s">#{localeBean.getMsg('toolbox.ui.deposezVotreCsvRempliLancez', actionsLotConceptBean.thesaurusTitle)}</div>
           </div>
         </div>
 
@@ -309,19 +308,19 @@
           <div class="bo-cfg">
 
             <div class="bo-field">
-              <div class="bo-field-l">Délimiteur CSV</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.delimiteurCsv')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotConceptBean.mergePanel.choiceDelimiter}">
-                <f:selectItem itemLabel=", (virgule)" itemValue="0"/>
-                <f:selectItem itemLabel="; (point-virgule)" itemValue="1"/>
-                <f:selectItem itemLabel="tabulation" itemValue="2"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.virgule')}" itemValue="0"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.pointVirgule')}" itemValue="1"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('concept.csvTab')}" itemValue="2"/>
               </h:selectOneMenu>
             </div>
           </div>
 
           <label class="bo-drop bo-drop-empty" for="cptMergeFile">
             <span class="bo-drop-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>
-            <span class="bo-drop-t">Glissez le fichier rempli ou <span class="lk">parcourir</span></span>
-            <span class="bo-drop-s">.csv, .tsv ou .txt</span>
+            <span class="bo-drop-t">#{localeBean.getMsg('toolbox.ui.glissezFichierRempli')} <span class="lk">#{localeBean.getMsg('picker.import.browse')}</span></span>
+            <span class="bo-drop-s">#{localeBean.getMsg('picker.import.acceptCsv')}</span>
           </label>
           <h:inputFile id="cptMergeFile" styleClass="bo-file-input" value="#{actionsLotConceptBean.mergeUpload}">
             <f:ajax event="valueChange" listener="#{actionsLotConceptBean.onMergeFileSelected}"
@@ -334,10 +333,10 @@
               <div class="bo-file-n">#{actionsLotConceptBean.mergePanel.fileName}</div>
               <div class="bo-file-m">#{actionsLotConceptBean.mergePanel.fileMeta}</div>
             </div>
-            <span class="bo-file-x bo-btn-hit" title="Retirer le fichier">
+            <span class="bo-file-x bo-btn-hit" title="#{localeBean.getMsg('picker.import.clearFile')}">
               <h:commandButton id="cptMergeClearFile" styleClass="bo-btn-hit-in"
-                               action="#{actionsLotConceptBean.clearMerge}" value="Retirer le fichier"
-                               title="Retirer le fichier" aria-label="Retirer le fichier">
+                               action="#{actionsLotConceptBean.clearMerge}" value="#{localeBean.getMsg('picker.import.clearFile')}"
+                               title="#{localeBean.getMsg('picker.import.clearFile')}" aria-label="#{localeBean.getMsg('picker.import.clearFile')}">
                 <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
@@ -350,42 +349,41 @@
             <span class="bo-btn primary bo-btn-hit" data-act="bo-check">
               <h:commandButton id="cptMergeValidate" styleClass="bo-btn-hit-in"
                                action="#{actionsLotConceptBean.validateMerge}"
-                               value="Valider le fichier"
+                               value="#{localeBean.getMsg('toolbox.ui.validerFichier')}"
                                disabled="#{!actionsLotConceptBean.mergePanel.hasFile or actionsLotConceptBean.mergePanel.checked}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Valider le fichier<span class="bo-need-file"> — déposez un fichier</span>
+                #{localeBean.getMsg('toolbox.ui.validerFichier')}<span class="bo-need-file"> #{localeBean.getMsg('toolbox.ui.deposezFichier')}</span>
               </span>
             </span>
-            <span class="bo-hint bo-hint-idle">Aperçu et validation avant exécution.</span>
-            <span class="bo-hint bo-hint-file">Le fichier est analysé et prévisualisé avant d'être appliqué.</span>
+            <span class="bo-hint bo-hint-idle">#{localeBean.getMsg('toolbox.ui.apercuValidationAvantExecution')}</span>
+            <span class="bo-hint bo-hint-file">#{localeBean.getMsg('toolbox.ui.fichierEstAnalysePrevisualiseAvant')}</span>
           </div>
 
           <div class="bo-valid">
             <div class="bo-valid-h">
               <span class="bo-step-n acc sm">✓</span>
               <div>
-                <div class="bo-import-t">Validation du fichier</div>
-                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.mergePanel.fileName}</span> · aperçu avant application</div>
+                <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.validationFichier')}</div>
+                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.mergePanel.fileName}</span> #{localeBean.getMsg('toolbox.ui.apercuAvantApplication')}</div>
               </div>
             </div>
             <div class="bo-valid-sum">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.mergePanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.mergePanel.validCount}</b><span>valides</span></div>
-              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.mergePanel.errorCount}</b><span>en erreur</span></div>
-              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>en erreur</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.mergePanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.mergePanel.validCount}</b><span>#{localeBean.getMsg('toolbox.ui.valides')}</span></div>
+              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.mergePanel.errorCount}</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
+              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
             </div>
 
             <div class="bo-valid-errors">
               <div class="bo-valid-msg err">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                <span>#{actionsLotConceptBean.mergePanel.errorCount} ligne(s) en erreur.
-                  Vous pouvez n'appliquer que les #{actionsLotConceptBean.mergePanel.validCount} concepts valides.</span>
+                <span>#{localeBean.getMsg('toolbox.ui.0LigneSErreurVous3', actionsLotConceptBean.mergePanel.errorCount, actionsLotConceptBean.mergePanel.validCount)}</span>
               </div>
               <table class="bo-errtbl">
-                <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Problème</th></tr></thead>
+                <thead><tr><th>#{localeBean.getMsg('toolbox.ui.ligne')}</th><th>#{localeBean.getMsg('menu.username')}</th><th>#{localeBean.getMsg('toolbox.ui.colonne')}</th><th>#{localeBean.getMsg('toolbox.ui.probleme')}</th></tr></thead>
                 <tbody>
                   <ui:repeat value="#{actionsLotConceptBean.mergePanel.errors}" var="err">
                     <tr>
@@ -400,26 +398,26 @@
               <div class="bo-run">
                 <label class="bo-btn primary" for="cptMergeFile">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                  Réimporter le fichier corrigé
+                  #{localeBean.getMsg('toolbox.ui.reimporterFichierCorrige')}
                 </label>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptMergePartial" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.applyMerge}"
-                                   value="Remplacer les #{actionsLotConceptBean.mergePanel.validCount} concepts valides"
+                                   value="#{localeBean.getMsg('toolbox.ui.remplacer0ConceptsValides', actionsLotConceptBean.mergePanel.validCount)}"
                                    disabled="#{actionsLotConceptBean.mergePanel.validCount eq 0}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Remplacer les #{actionsLotConceptBean.mergePanel.validCount} concepts valides
+                    #{localeBean.getMsg('toolbox.ui.remplacer0ConceptsValides', actionsLotConceptBean.mergePanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptMergeCancelErr" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearMerge}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearMerge}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
@@ -427,37 +425,37 @@
             <div class="bo-valid-ok">
               <div class="bo-valid-msg ok">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Aucune erreur détectée — #{actionsLotConceptBean.mergePanel.validCount} concepts prêt(s).</span>
+                <span>#{localeBean.getMsg('toolbox.ui.aucuneErreurDetectee0Concepts', actionsLotConceptBean.mergePanel.validCount)}</span>
               </div>
               <div class="bo-run">
                 <span class="bo-btn primary bo-btn-hit">
                   <h:commandButton id="cptMergeApply" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.applyMerge}"
-                                   value="Confirmer — Remplacer les #{actionsLotConceptBean.mergePanel.validCount} concepts">
+                                   value="#{localeBean.getMsg('toolbox.ui.confirmerRemplacer0Concepts', actionsLotConceptBean.mergePanel.validCount)}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Confirmer — Remplacer les #{actionsLotConceptBean.mergePanel.validCount} concepts
+                    #{localeBean.getMsg('toolbox.ui.confirmerRemplacer0Concepts', actionsLotConceptBean.mergePanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptMergeCancelOk" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearMerge}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearMerge}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
           </div>
 
           <div class="bo-result">
-            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Remplacement terminé</div>
+            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> #{localeBean.getMsg('toolbox.ui.remplacementTermine')}</div>
             <div class="bo-result-stats">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.mergePanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.mergePanel.appliedCount}</b><span>appliquées</span></div>
-              <div class="bo-stat rej"><b>#{actionsLotConceptBean.mergePanel.rejectedCount}</b><span>rejetées</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.mergePanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.mergePanel.appliedCount}</b><span>#{localeBean.getMsg('toolbox.ui.appliquees')}</span></div>
+              <div class="bo-stat rej"><b>#{actionsLotConceptBean.mergePanel.rejectedCount}</b><span>#{localeBean.getMsg('toolbox.ui.rejetees')}</span></div>
             </div>
           </div>
         </h:form>
@@ -474,14 +472,14 @@
           <div class="bo-acc-h">
             <button type="button" class="bo-acc-h-btn" data-act="bo-acc">
               <span class="bo-step-n">1</span>
-              <span class="bo-acc-t">Télécharger le modèle<small>colonnes attendues &amp; exemple</small></span>
+              <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.telechargerModele')}<small>#{localeBean.getMsg('toolbox.ui.colonnesAttenduesExemple')}</small></span>
             </button>
             <span class="bo-acc-sp"></span>
             <a class="bo-btn ghost sm" href="#{request.contextPath}/api/toolbox/concepts/template?kind=deprecate" download="modele-concepts-obsolete.csv">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Modèle
+              #{localeBean.getMsg('toolbox.ui.modele')}
             </a>
-            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="Déplier">
+            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="#{localeBean.getMsg('block.expand')}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
@@ -490,22 +488,22 @@
               <thead><tr><th>Id</th><th>isReplacedBy</th><th>skos:note@fr</th></tr></thead>
               <tbody><tr><td>26678</td><td>300</td><td>La bonne localité est « Las Médulas » (31076)</td></tr></tbody>
             </table>
-            <div class="bo-fmt-note">Une ligne par concept à rendre obsolète. <code>isReplacedBy</code> et la note sont facultatifs.</div>
+            <div class="bo-fmt-note">#{localeBean.getMsg('toolbox.ui.ligneParConceptRendreObsolete')} <code>isReplacedBy</code> #{localeBean.getMsg('toolbox.ui.noteSontFacultatifs')}</div>
           </div>
         </div>
         <div class="bo-acc-step">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">2</span>
-            <span class="bo-acc-t">Remplir le fichier<small>une ligne = un concept · règles d'application</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.remplirFichier')}<small>#{localeBean.getMsg('toolbox.ui.ligneConceptReglesApplication')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Séparateur accepté : <code>,</code> <code>;</code> ou tabulation.</li>
-              <li class="warn">Si l'identifiant n'existe pas, la ligne est <b>rejetée</b>.</li>
-              <li>Si <code>isReplacedBy</code> est renseigné mais introuvable, la ligne est <b>rejetée</b>.</li>
-              <li>Le concept est déprécié ; le lien de remplacement et la note sont ajoutés s'ils sont fournis.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.separateurAccepte')} <code>,</code> <code>;</code> #{localeBean.getMsg('toolbox.ui.tabulation')}</li>
+              <li class="warn">#{localeBean.getMsg('toolbox.ui.siIdentifiantNExistePas3')} <b>#{localeBean.getMsg('toolbox.ui.rejetee')}</b>.</li>
+              <li>Si <code>isReplacedBy</code> #{localeBean.getMsg('toolbox.ui.estRenseigneMaisIntrouvableLigne')} <b>#{localeBean.getMsg('toolbox.ui.rejetee')}</b>.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.conceptEstDeprecieLienRemplacement')}</li>
             </ul>
           </div>
         </div>
@@ -515,8 +513,8 @@
         <div class="bo-import-h">
           <span class="bo-step-n acc">3</span>
           <div>
-            <div class="bo-import-t">Rendre obsolète</div>
-            <div class="bo-import-s">déposez votre CSV rempli et lancez · #{actionsLotConceptBean.thesaurusTitle}</div>
+            <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.rendreObsolete')}</div>
+            <div class="bo-import-s">#{localeBean.getMsg('toolbox.ui.deposezVotreCsvRempliLancez', actionsLotConceptBean.thesaurusTitle)}</div>
           </div>
         </div>
 
@@ -534,27 +532,27 @@
 
           <div class="bo-cfg">
             <div class="bo-field">
-              <div class="bo-field-l">L'identifiant est de type</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.identifiantEstType')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotConceptBean.deprecatePanel.identifierType}">
-                <f:selectItem itemLabel="identifier (id interne)" itemValue="identifier"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.identifierIdInterne')}" itemValue="identifier"/>
                 <f:selectItem itemLabel="ark" itemValue="ark"/>
                 <f:selectItem itemLabel="handle" itemValue="handle"/>
               </h:selectOneMenu>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Délimiteur CSV</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.delimiteurCsv')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotConceptBean.deprecatePanel.choiceDelimiter}">
-                <f:selectItem itemLabel=", (virgule)" itemValue="0"/>
-                <f:selectItem itemLabel="; (point-virgule)" itemValue="1"/>
-                <f:selectItem itemLabel="tabulation" itemValue="2"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.virgule')}" itemValue="0"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.pointVirgule')}" itemValue="1"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('concept.csvTab')}" itemValue="2"/>
               </h:selectOneMenu>
             </div>
           </div>
 
           <label class="bo-drop bo-drop-empty" for="cptDepFile">
             <span class="bo-drop-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>
-            <span class="bo-drop-t">Glissez le fichier rempli ou <span class="lk">parcourir</span></span>
-            <span class="bo-drop-s">.csv, .tsv ou .txt</span>
+            <span class="bo-drop-t">#{localeBean.getMsg('toolbox.ui.glissezFichierRempli')} <span class="lk">#{localeBean.getMsg('picker.import.browse')}</span></span>
+            <span class="bo-drop-s">#{localeBean.getMsg('picker.import.acceptCsv')}</span>
           </label>
           <h:inputFile id="cptDepFile" styleClass="bo-file-input" value="#{actionsLotConceptBean.deprecateUpload}">
             <f:ajax event="valueChange" listener="#{actionsLotConceptBean.onDeprecateFileSelected}"
@@ -567,10 +565,10 @@
               <div class="bo-file-n">#{actionsLotConceptBean.deprecatePanel.fileName}</div>
               <div class="bo-file-m">#{actionsLotConceptBean.deprecatePanel.fileMeta}</div>
             </div>
-            <span class="bo-file-x bo-btn-hit" title="Retirer le fichier">
+            <span class="bo-file-x bo-btn-hit" title="#{localeBean.getMsg('picker.import.clearFile')}">
               <h:commandButton id="cptDepClearFile" styleClass="bo-btn-hit-in"
-                               action="#{actionsLotConceptBean.clearDeprecate}" value="Retirer le fichier"
-                               title="Retirer le fichier" aria-label="Retirer le fichier">
+                               action="#{actionsLotConceptBean.clearDeprecate}" value="#{localeBean.getMsg('picker.import.clearFile')}"
+                               title="#{localeBean.getMsg('picker.import.clearFile')}" aria-label="#{localeBean.getMsg('picker.import.clearFile')}">
                 <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
@@ -583,42 +581,41 @@
             <span class="bo-btn primary bo-btn-hit" data-act="bo-check">
               <h:commandButton id="cptDepValidate" styleClass="bo-btn-hit-in"
                                action="#{actionsLotConceptBean.validateDeprecate}"
-                               value="Valider le fichier"
+                               value="#{localeBean.getMsg('toolbox.ui.validerFichier')}"
                                disabled="#{!actionsLotConceptBean.deprecatePanel.hasFile or actionsLotConceptBean.deprecatePanel.checked}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Valider le fichier<span class="bo-need-file"> — déposez un fichier</span>
+                #{localeBean.getMsg('toolbox.ui.validerFichier')}<span class="bo-need-file"> #{localeBean.getMsg('toolbox.ui.deposezFichier')}</span>
               </span>
             </span>
-            <span class="bo-hint bo-hint-idle">Aperçu et validation avant exécution.</span>
-            <span class="bo-hint bo-hint-file">Le fichier est analysé et prévisualisé avant d'être appliqué.</span>
+            <span class="bo-hint bo-hint-idle">#{localeBean.getMsg('toolbox.ui.apercuValidationAvantExecution')}</span>
+            <span class="bo-hint bo-hint-file">#{localeBean.getMsg('toolbox.ui.fichierEstAnalysePrevisualiseAvant')}</span>
           </div>
 
           <div class="bo-valid">
             <div class="bo-valid-h">
               <span class="bo-step-n acc sm">✓</span>
               <div>
-                <div class="bo-import-t">Validation du fichier</div>
-                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.deprecatePanel.fileName}</span> · aperçu avant application</div>
+                <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.validationFichier')}</div>
+                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.deprecatePanel.fileName}</span> #{localeBean.getMsg('toolbox.ui.apercuAvantApplication')}</div>
               </div>
             </div>
             <div class="bo-valid-sum">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.deprecatePanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.deprecatePanel.validCount}</b><span>valides</span></div>
-              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.deprecatePanel.errorCount}</b><span>en erreur</span></div>
-              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>en erreur</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.deprecatePanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.deprecatePanel.validCount}</b><span>#{localeBean.getMsg('toolbox.ui.valides')}</span></div>
+              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.deprecatePanel.errorCount}</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
+              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
             </div>
 
             <div class="bo-valid-errors">
               <div class="bo-valid-msg err">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                <span>#{actionsLotConceptBean.deprecatePanel.errorCount} ligne(s) en erreur.
-                  Vous pouvez n'appliquer que les #{actionsLotConceptBean.deprecatePanel.validCount} concepts valides.</span>
+                <span>#{localeBean.getMsg('toolbox.ui.0LigneSErreurVous3', actionsLotConceptBean.deprecatePanel.errorCount, actionsLotConceptBean.deprecatePanel.validCount)}</span>
               </div>
               <table class="bo-errtbl">
-                <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Problème</th></tr></thead>
+                <thead><tr><th>#{localeBean.getMsg('toolbox.ui.ligne')}</th><th>#{localeBean.getMsg('menu.username')}</th><th>#{localeBean.getMsg('toolbox.ui.colonne')}</th><th>#{localeBean.getMsg('toolbox.ui.probleme')}</th></tr></thead>
                 <tbody>
                   <ui:repeat value="#{actionsLotConceptBean.deprecatePanel.errors}" var="err">
                     <tr>
@@ -633,26 +630,26 @@
               <div class="bo-run">
                 <label class="bo-btn primary" for="cptDepFile">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                  Réimporter le fichier corrigé
+                  #{localeBean.getMsg('toolbox.ui.reimporterFichierCorrige')}
                 </label>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptDepPartial" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.applyDeprecate}"
-                                   value="Rendre obsolète les #{actionsLotConceptBean.deprecatePanel.validCount} concepts valides"
+                                   value="#{localeBean.getMsg('toolbox.ui.rendreObsolete0ConceptsValides', actionsLotConceptBean.deprecatePanel.validCount)}"
                                    disabled="#{actionsLotConceptBean.deprecatePanel.validCount eq 0}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Rendre obsolète les #{actionsLotConceptBean.deprecatePanel.validCount} concepts valides
+                    #{localeBean.getMsg('toolbox.ui.rendreObsolete0ConceptsValides', actionsLotConceptBean.deprecatePanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptDepCancelErr" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearDeprecate}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearDeprecate}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
@@ -660,37 +657,37 @@
             <div class="bo-valid-ok">
               <div class="bo-valid-msg ok">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Aucune erreur détectée — #{actionsLotConceptBean.deprecatePanel.validCount} concepts prêt(s).</span>
+                <span>#{localeBean.getMsg('toolbox.ui.aucuneErreurDetectee0Concepts', actionsLotConceptBean.deprecatePanel.validCount)}</span>
               </div>
               <div class="bo-run">
                 <span class="bo-btn primary bo-btn-hit">
                   <h:commandButton id="cptDepApply" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.applyDeprecate}"
-                                   value="Confirmer — Rendre obsolète les #{actionsLotConceptBean.deprecatePanel.validCount} concepts">
+                                   value="#{localeBean.getMsg('toolbox.ui.confirmerRendreObsolete0Concepts', actionsLotConceptBean.deprecatePanel.validCount)}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Confirmer — Rendre obsolète les #{actionsLotConceptBean.deprecatePanel.validCount} concepts
+                    #{localeBean.getMsg('toolbox.ui.confirmerRendreObsolete0Concepts', actionsLotConceptBean.deprecatePanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptDepCancelOk" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearDeprecate}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearDeprecate}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
           </div>
 
           <div class="bo-result">
-            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Obsolescence terminée</div>
+            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> #{localeBean.getMsg('toolbox.ui.obsolescenceTerminee')}</div>
             <div class="bo-result-stats">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.deprecatePanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.deprecatePanel.appliedCount}</b><span>appliquées</span></div>
-              <div class="bo-stat rej"><b>#{actionsLotConceptBean.deprecatePanel.rejectedCount}</b><span>rejetées</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.deprecatePanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.deprecatePanel.appliedCount}</b><span>#{localeBean.getMsg('toolbox.ui.appliquees')}</span></div>
+              <div class="bo-stat rej"><b>#{actionsLotConceptBean.deprecatePanel.rejectedCount}</b><span>#{localeBean.getMsg('toolbox.ui.rejetees')}</span></div>
             </div>
           </div>
         </h:form>
@@ -707,14 +704,14 @@
           <div class="bo-acc-h">
             <button type="button" class="bo-acc-h-btn" data-act="bo-acc">
               <span class="bo-step-n">1</span>
-              <span class="bo-acc-t">Télécharger le modèle<small>colonnes attendues &amp; exemple</small></span>
+              <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.telechargerModele')}<small>#{localeBean.getMsg('toolbox.ui.colonnesAttenduesExemple')}</small></span>
             </button>
             <span class="bo-acc-sp"></span>
             <a class="bo-btn ghost sm" href="#{request.contextPath}/api/toolbox/concepts/template?kind=compare" download="modele-concepts-comparer.csv">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Modèle
+              #{localeBean.getMsg('toolbox.ui.modele')}
             </a>
-            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="Déplier">
+            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="#{localeBean.getMsg('block.expand')}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
@@ -723,23 +720,23 @@
               <thead><tr><th>skos:prefLabel@fr</th><th>conceptId (+)</th><th>prefLabel (+)</th><th>variantes (+)</th></tr></thead>
               <tbody><tr><td>Espagne</td><td></td><td></td><td></td></tr></tbody>
             </table>
-            <div class="bo-fmt-note">Une seule colonne en entrée : <code>skos:prefLabel@langue</code>. La comparaison ajoute conceptId, arkId, prefLabel et variantes.</div>
+            <div class="bo-fmt-note">#{localeBean.getMsg('toolbox.ui.seuleColonneEntree')} <code>skos:prefLabel@langue</code>#{localeBean.getMsg('toolbox.ui.comparaisonAjouteConceptidArkidPreflabel')}</div>
           </div>
         </div>
         <div class="bo-acc-step">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">2</span>
-            <span class="bo-acc-t">Remplir le fichier<small>une ligne = un concept · règles d'application</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.remplirFichier')}<small>#{localeBean.getMsg('toolbox.ui.ligneConceptReglesApplication')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Une seule colonne est autorisée, avec la langue (ex. <code>skos:prefLabel@fr</code>).</li>
-              <li>Recherche sur le label préféré et les variantes.</li>
-              <li>Si plusieurs correspondances, elles sont ajoutées en lignes supplémentaires.</li>
-              <li>L'identifiant est vide s'il n'y a aucun résultat.</li>
-              <li>Le résultat se télécharge en CSV — le thésaurus n'est pas modifié.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.seuleColonneEstAutoriseeAvec')} <code>skos:prefLabel@fr</code>).</li>
+              <li>#{localeBean.getMsg('toolbox.ui.rechercheSurLabelPrefereVariantes')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.siPlusieursCorrespondancesEllesSont')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.identifiantEstVideSIl')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.resultatSeTelechargeCsvThesaurus')}</li>
             </ul>
           </div>
         </div>
@@ -749,8 +746,8 @@
         <div class="bo-import-h">
           <span class="bo-step-n acc">3</span>
           <div>
-            <div class="bo-import-t">Comparer au thésaurus</div>
-            <div class="bo-import-s">déposez votre CSV rempli et lancez · #{actionsLotConceptBean.thesaurusTitle}</div>
+            <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.comparerThesaurus')}</div>
+            <div class="bo-import-s">#{localeBean.getMsg('toolbox.ui.deposezVotreCsvRempliLancez', actionsLotConceptBean.thesaurusTitle)}</div>
           </div>
         </div>
 
@@ -768,29 +765,29 @@
 
           <div class="bo-cfg">
             <div class="bo-field">
-              <div class="bo-field-l">Type de comparaison</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.typeComparaison')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotConceptBean.comparePanel.searchType}">
-                <f:selectItem itemLabel="Phrase exacte" itemValue="exactWord"/>
-                <f:selectItem itemLabel="Mot exact" itemValue="containsExactWord"/>
-                <f:selectItem itemLabel="Commence par" itemValue="startWith"/>
-                <f:selectItem itemLabel="Flexible" itemValue="elastic"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.phraseExacte')}" itemValue="exactWord"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('search.exact')}" itemValue="containsExactWord"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('search.startWith')}" itemValue="startWith"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('search.elastic')}" itemValue="elastic"/>
               </h:selectOneMenu>
-              <div class="bo-field-hint">Les accents et la casse sont ignorés.</div>
+              <div class="bo-field-hint">#{localeBean.getMsg('toolbox.ui.accentsCasseSontIgnores')}</div>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Délimiteur CSV</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.delimiteurCsv')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotConceptBean.comparePanel.choiceDelimiter}">
-                <f:selectItem itemLabel=", (virgule)" itemValue="0"/>
-                <f:selectItem itemLabel="; (point-virgule)" itemValue="1"/>
-                <f:selectItem itemLabel="tabulation" itemValue="2"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.virgule')}" itemValue="0"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.pointVirgule')}" itemValue="1"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('concept.csvTab')}" itemValue="2"/>
               </h:selectOneMenu>
             </div>
           </div>
 
           <label class="bo-drop bo-drop-empty" for="cptCmpFile">
             <span class="bo-drop-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>
-            <span class="bo-drop-t">Glissez le fichier rempli ou <span class="lk">parcourir</span></span>
-            <span class="bo-drop-s">.csv, .tsv ou .txt</span>
+            <span class="bo-drop-t">#{localeBean.getMsg('toolbox.ui.glissezFichierRempli')} <span class="lk">#{localeBean.getMsg('picker.import.browse')}</span></span>
+            <span class="bo-drop-s">#{localeBean.getMsg('picker.import.acceptCsv')}</span>
           </label>
           <h:inputFile id="cptCmpFile" styleClass="bo-file-input" value="#{actionsLotConceptBean.compareUpload}">
             <f:ajax event="valueChange" listener="#{actionsLotConceptBean.onCompareFileSelected}"
@@ -803,10 +800,10 @@
               <div class="bo-file-n">#{actionsLotConceptBean.comparePanel.fileName}</div>
               <div class="bo-file-m">#{actionsLotConceptBean.comparePanel.fileMeta}</div>
             </div>
-            <span class="bo-file-x bo-btn-hit" title="Retirer le fichier">
+            <span class="bo-file-x bo-btn-hit" title="#{localeBean.getMsg('picker.import.clearFile')}">
               <h:commandButton id="cptCmpClearFile" styleClass="bo-btn-hit-in"
-                               action="#{actionsLotConceptBean.clearCompare}" value="Retirer le fichier"
-                               title="Retirer le fichier" aria-label="Retirer le fichier">
+                               action="#{actionsLotConceptBean.clearCompare}" value="#{localeBean.getMsg('picker.import.clearFile')}"
+                               title="#{localeBean.getMsg('picker.import.clearFile')}" aria-label="#{localeBean.getMsg('picker.import.clearFile')}">
                 <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
@@ -819,42 +816,41 @@
             <span class="bo-btn primary bo-btn-hit" data-act="bo-check">
               <h:commandButton id="cptCmpValidate" styleClass="bo-btn-hit-in"
                                action="#{actionsLotConceptBean.validateCompare}"
-                               value="Valider le fichier"
+                               value="#{localeBean.getMsg('toolbox.ui.validerFichier')}"
                                disabled="#{!actionsLotConceptBean.comparePanel.hasFile or actionsLotConceptBean.comparePanel.checked}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Valider le fichier<span class="bo-need-file"> — déposez un fichier</span>
+                #{localeBean.getMsg('toolbox.ui.validerFichier')}<span class="bo-need-file"> #{localeBean.getMsg('toolbox.ui.deposezFichier')}</span>
               </span>
             </span>
-            <span class="bo-hint bo-hint-idle">Aperçu et validation avant exécution.</span>
-            <span class="bo-hint bo-hint-file">Le fichier est analysé et prévisualisé avant d'être appliqué.</span>
+            <span class="bo-hint bo-hint-idle">#{localeBean.getMsg('toolbox.ui.apercuValidationAvantExecution')}</span>
+            <span class="bo-hint bo-hint-file">#{localeBean.getMsg('toolbox.ui.fichierEstAnalysePrevisualiseAvant')}</span>
           </div>
 
           <div class="bo-valid">
             <div class="bo-valid-h">
               <span class="bo-step-n acc sm">✓</span>
               <div>
-                <div class="bo-import-t">Validation du fichier</div>
-                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.comparePanel.fileName}</span> · aperçu avant application</div>
+                <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.validationFichier')}</div>
+                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotConceptBean.comparePanel.fileName}</span> #{localeBean.getMsg('toolbox.ui.apercuAvantApplication')}</div>
               </div>
             </div>
             <div class="bo-valid-sum">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.comparePanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.comparePanel.validCount}</b><span>valides</span></div>
-              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.comparePanel.errorCount}</b><span>en erreur</span></div>
-              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>en erreur</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.comparePanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotConceptBean.comparePanel.validCount}</b><span>#{localeBean.getMsg('toolbox.ui.valides')}</span></div>
+              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotConceptBean.comparePanel.errorCount}</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
+              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
             </div>
 
             <div class="bo-valid-errors">
               <div class="bo-valid-msg err">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                <span>#{actionsLotConceptBean.comparePanel.errorCount} ligne(s) en erreur.
-                  Vous pouvez n'exporter que les #{actionsLotConceptBean.comparePanel.validCount} libellés valides.</span>
+                <span>#{localeBean.getMsg('toolbox.ui.0LigneSErreurVous4', actionsLotConceptBean.comparePanel.errorCount, actionsLotConceptBean.comparePanel.validCount)}</span>
               </div>
               <table class="bo-errtbl">
-                <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Problème</th></tr></thead>
+                <thead><tr><th>#{localeBean.getMsg('toolbox.ui.ligne')}</th><th>#{localeBean.getMsg('menu.username')}</th><th>#{localeBean.getMsg('toolbox.ui.colonne')}</th><th>#{localeBean.getMsg('toolbox.ui.probleme')}</th></tr></thead>
                 <tbody>
                   <ui:repeat value="#{actionsLotConceptBean.comparePanel.errors}" var="err">
                     <tr>
@@ -869,25 +865,25 @@
               <div class="bo-run">
                 <label class="bo-btn primary" for="cptCmpFile">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                  Réimporter le fichier corrigé
+                  #{localeBean.getMsg('toolbox.ui.reimporterFichierCorrige')}
                 </label>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptCmpPartial" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.downloadCompareResult}"
-                                   value="Télécharger les #{actionsLotConceptBean.comparePanel.validCount} libellés valides"
+                                   value="#{localeBean.getMsg('toolbox.ui.telecharger0LibellesValides', actionsLotConceptBean.comparePanel.validCount)}"
                                    disabled="#{actionsLotConceptBean.comparePanel.validCount eq 0}">
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Télécharger les #{actionsLotConceptBean.comparePanel.validCount} libellés valides
+                    #{localeBean.getMsg('toolbox.ui.telecharger0LibellesValides', actionsLotConceptBean.comparePanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptCmpCancelErr" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearCompare}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearCompare}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
@@ -895,36 +891,36 @@
             <div class="bo-valid-ok">
               <div class="bo-valid-msg ok">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Aucune erreur détectée — #{actionsLotConceptBean.comparePanel.validCount} libellés prêt(s).</span>
+                <span>#{localeBean.getMsg('toolbox.ui.aucuneErreurDetectee0Libelles', actionsLotConceptBean.comparePanel.validCount)}</span>
               </div>
               <div class="bo-run">
                 <span class="bo-btn primary bo-btn-hit">
                   <h:commandButton id="cptCmpApply" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotConceptBean.downloadCompareResult}"
-                                   value="Confirmer — Télécharger les #{actionsLotConceptBean.comparePanel.validCount} libellés">
+                                   value="#{localeBean.getMsg('toolbox.ui.confirmerTelecharger0Libelles', actionsLotConceptBean.comparePanel.validCount)}">
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Confirmer — Télécharger les #{actionsLotConceptBean.comparePanel.validCount} libellés
+                    #{localeBean.getMsg('toolbox.ui.confirmerTelecharger0Libelles', actionsLotConceptBean.comparePanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="cptCmpCancelOk" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotConceptBean.clearCompare}" value="Annuler">
+                                   action="#{actionsLotConceptBean.clearCompare}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
           </div>
 
           <div class="bo-result">
-            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Comparaison prête</div>
+            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> #{localeBean.getMsg('toolbox.ui.comparaisonPrete')}</div>
             <div class="bo-result-stats">
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.comparePanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b>#{actionsLotConceptBean.comparePanel.appliedCount}</b><span>appliquées</span></div>
-              <div class="bo-stat rej"><b>#{actionsLotConceptBean.comparePanel.rejectedCount}</b><span>rejetées</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.comparePanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotConceptBean.comparePanel.appliedCount}</b><span>#{localeBean.getMsg('toolbox.ui.appliquees')}</span></div>
+              <div class="bo-stat rej"><b>#{actionsLotConceptBean.comparePanel.rejectedCount}</b><span>#{localeBean.getMsg('toolbox.ui.rejetees')}</span></div>
             </div>
           </div>
         </h:form>

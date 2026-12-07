@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.entites.User;
 import fr.cnrs.opentheso.shared.time.Dates;
@@ -67,12 +68,12 @@ public class ThesaurusSyncPullService {
         String workLang = StringUtils.defaultIfBlank(prefs.getSourceLang(), "fr");
         List<String> ids = distinctIds(conceptIds);
         if (ids.isEmpty()) {
-            throw new InvalidToolboxDataException("Aucun concept sélectionné pour la réception");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.aucunConceptSelectionnePourReception"));
         }
 
         report(progressConsumer, new ThesaurusSyncSendService.SyncProgress(
                 ids.size(), 0, 0, 0, 0, 0,
-                "Réception de " + ids.size() + " concept(s)…"));
+                I18n.tr("java.svc.receptionConceptS", ids.size())));
 
         String endpoint = ThesaurusSyncSendService.buildEndpoint(
                 link.masterServerUrl(), link.masterThesaurusId(), "/sync/export");
@@ -90,7 +91,7 @@ public class ThesaurusSyncPullService {
                     count(allResults, SyncConceptOutcome.PROPOSITION_CREATED),
                     count(allResults, SyncConceptOutcome.CANDIDATE_CREATED),
                     count(allResults, SyncConceptOutcome.ERROR),
-                    "Demande du lot " + batchNumber + " au maître…"
+                    I18n.tr("java.svc.demandeLotAuMaitre", batchNumber)
             ));
 
             SyncExportResponse exported = remoteClient.postExport(
@@ -110,7 +111,7 @@ public class ThesaurusSyncPullService {
             for (String requestedId : batchIds) {
                 if (!received.contains(requestedId)) {
                     allResults.add(SyncConceptResult.error(
-                            requestedId, "Concept introuvable ou illisible sur le maître"));
+                            requestedId, I18n.tr("java.svc.conceptIntrouvableOuIllisibleSurMaitre")));
                 }
             }
             if (!payloads.isEmpty()) {
@@ -135,7 +136,7 @@ public class ThesaurusSyncPullService {
                     count(allResults, SyncConceptOutcome.PROPOSITION_CREATED),
                     count(allResults, SyncConceptOutcome.CANDIDATE_CREATED),
                     count(allResults, SyncConceptOutcome.ERROR),
-                    "Lot " + batchNumber + " importé"
+                    I18n.tr("java.svc.lotImporte", batchNumber)
             ));
         }
 
@@ -151,8 +152,8 @@ public class ThesaurusSyncPullService {
                 response.candidatesCreated(),
                 response.errors(),
                 response.errors() == 0
-                        ? "Réception terminée"
-                        : "Réception terminée avec " + response.errors() + " erreur(s)"
+                        ? I18n.tr("java.ui.receptionTerminee")
+                        : I18n.tr("java.svc.receptionTermineeAvecErreurS", response.errors())
         ));
         return response;
     }
@@ -165,13 +166,13 @@ public class ThesaurusSyncPullService {
         String masterApiKey = firstNonBlank(
                 masterLink != null ? masterLink.masterApiKey() : null, prefs.getMasterApiKey());
         if (StringUtils.isBlank(masterServerUrl)) {
-            throw new InvalidToolboxDataException("L'URL du serveur maître est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.urlServeurMaitreEstObligatoire"));
         }
         if (StringUtils.isBlank(masterThesaurusId)) {
-            throw new InvalidToolboxDataException("L'identifiant du thésaurus maître est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.identifiantThesaurusMaitreEstObligatoire"));
         }
         if (StringUtils.isBlank(masterApiKey)) {
-            throw new InvalidToolboxDataException("La clé API du serveur maître est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.cleApiServeurMaitreEstObligatoire"));
         }
         return new MasterLink(masterServerUrl, masterThesaurusId, masterApiKey);
     }
@@ -179,10 +180,10 @@ public class ThesaurusSyncPullService {
     private Preferences requireSlavePreferences(String thesaurusId) {
         Preferences prefs = toolboxPreferencePersistence.findPreferences(thesaurusId);
         if (prefs == null) {
-            throw new InvalidToolboxDataException("Préférences introuvables pour le thésaurus");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.preferencesIntrouvablesPourThesaurus"));
         }
         if (prefs.isMaster()) {
-            throw new InvalidToolboxDataException("La synchronisation n'est disponible que pour un thésaurus copie");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.synchronisationNEstDisponibleQuePour"));
         }
         return prefs;
     }

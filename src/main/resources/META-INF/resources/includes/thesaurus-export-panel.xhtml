@@ -4,43 +4,43 @@
 <div class="bulksel-form bap-form bap-form--export" id="bulkExport" hidden="hidden">
   <input type="hidden" id="previewExportCsrf" name="csrfToken" value="#{sessionScope.CSRF_TOKEN}"/>
   <div class="bap-form-head bulksel-fh">
-    <button type="button" class="bap-back bulksel-back" data-act="bulk-export-back" title="Retour" aria-label="Retour">
+    <button type="button" class="bap-back bulksel-back" data-act="bulk-export-back" title="#{localeBean.getMsg('profile.identity.back')}" aria-label="#{localeBean.getMsg('profile.identity.back')}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
     </button>
     <span class="bap-form-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>
     <div class="bap-form-titles">
-      <h2 class="bap-form-title bulksel-ft">Exporter la sélection</h2>
-      <p class="bap-form-sub xexp-sum" id="bulkExportSum">Aucun concept.</p>
+      <h2 class="bap-form-title bulksel-ft">#{localeBean.getMsg('inc.ui.exporterSelection')}</h2>
+      <p class="bap-form-sub xexp-sum" id="bulkExportSum">#{localeBean.getMsg('inc.ui.aucunConcept')}</p>
     </div>
   </div>
   <div class="bap-card" id="bulkExportMembersCard">
     <div class="bap-members">
       <div class="bap-members-h">
-        <span class="bap-field-l">À exporter</span>
+        <span class="bap-field-l">#{localeBean.getMsg('inc.ui.exporter')}</span>
         <span class="bap-members-n" id="bulkExportMemberN">0 concept</span>
       </div>
       <div class="bap-members-list" id="bulkExportMembers"></div>
     </div>
     <p class="bap-hint" id="bulkExportHint">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01"/><path d="M11 12h1v4h1"/></svg>
-      <span id="bulkExportHelp">Choisissez un format, les options, puis générez le fichier.</span>
+      <span id="bulkExportHelp">#{localeBean.getMsg('inc.ui.choisissezFormatOptionsPuisGenerez')}</span>
     </p>
   </div>
   <div class="xexp-pane is-on bap-card" id="bulkExportOpts">
     <div class="xexp-pane-in">
       <section class="xexp-sec xexp-sec--format" aria-labelledby="bulkExportFormatLbl">
         <div class="xexp-sec-head">
-          <h3 class="xexp-sec-h" id="bulkExportFormatLbl">Format</h3>
+          <h3 class="xexp-sec-h" id="bulkExportFormatLbl">#{localeBean.getMsg('picker.import.report.format')}</h3>
           <p class="xexp-est" id="bulkExportEst"></p>
         </div>
-        <div class="xkind" id="bulkExportKinds" role="tablist" aria-label="Famille de format">
+        <div class="xkind" id="bulkExportKinds" role="tablist" aria-label="#{localeBean.getMsg('inc.ui.familleFormat')}">
           <button type="button" class="xkind-b is-on" data-act="export-kind" data-kind="skos">SKOS</button>
           <button type="button" class="xkind-b" data-act="export-kind" data-kind="csv">CSV</button>
           <button type="button" class="xkind-b" data-act="export-kind" data-kind="pdf">PDF</button>
         </div>
         <div class="xexp-fold" id="bulkExportSkosFmts">
           <div class="xexp-fold-in">
-            <div class="xfmt-row" role="radiogroup" aria-label="Format SKOS">
+            <div class="xfmt-row" role="radiogroup" aria-label="#{localeBean.getMsg('inc.ui.formatSkos')}">
               <button type="button" class="xchip is-on" data-act="export-fmt" data-fmt="rdf">RDF/XML</button>
               <button type="button" class="xchip" data-act="export-fmt" data-fmt="jsonld">JSON-LD</button>
               <button type="button" class="xchip" data-act="export-fmt" data-fmt="turtle">Turtle</button>
@@ -50,31 +50,31 @@
         </div>
         <div class="xexp-fold is-off" id="bulkExportCsvFmts" aria-hidden="true">
           <div class="xexp-fold-in">
-            <div class="xfmt-row" role="radiogroup" aria-label="Format CSV">
-              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv">Complet</button>
-              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv-id">Réduit</button>
-              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv-structured">Structuré</button>
-              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv-deprecated">Dépréciés</button>
+            <div class="xfmt-row" role="radiogroup" aria-label="#{localeBean.getMsg('inc.ui.formatCsv')}">
+              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv">#{localeBean.getMsg('inc.ui.complet')}</button>
+              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv-id">#{localeBean.getMsg('inc.ui.reduit')}</button>
+              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv-structured">#{localeBean.getMsg('inc.ui.structure')}</button>
+              <button type="button" class="xchip" data-act="export-fmt" data-fmt="csv-deprecated">#{localeBean.getMsg('inc.ui.deprecies')}</button>
             </div>
           </div>
         </div>
         <div class="xexp-fold is-off" id="bulkExportPdfFmts" aria-hidden="true">
           <div class="xexp-fold-in">
-            <div class="xfmt-row" role="radiogroup" aria-label="Type PDF">
-              <button type="button" class="xchip is-on" data-act="export-pdf-type" data-pdf="hierarchical">Hiérarchique</button>
-              <button type="button" class="xchip" data-act="export-pdf-type" data-pdf="alphabetical">Alphabétique</button>
+            <div class="xfmt-row" role="radiogroup" aria-label="#{localeBean.getMsg('inc.ui.typePdf')}">
+              <button type="button" class="xchip is-on" data-act="export-pdf-type" data-pdf="hierarchical">#{localeBean.getMsg('inc.ui.hierarchique')}</button>
+              <button type="button" class="xchip" data-act="export-pdf-type" data-pdf="alphabetical">#{localeBean.getMsg('inc.ui.alphabetique')}</button>
             </div>
           </div>
         </div>
       </section>
       <section class="xexp-sec xexp-sec--opts xexp-core" aria-labelledby="bulkExportOptsLbl">
-        <h3 class="xexp-sec-h" id="bulkExportOptsLbl">Options</h3>
+        <h3 class="xexp-sec-h" id="bulkExportOptsLbl">#{localeBean.getMsg('inc.ui.options')}</h3>
         <div class="xexp-fold" id="bulkExportDescRow">
           <div class="xexp-fold-in">
             <div class="xopt" data-act="export-desc">
               <span class="xopt-txt">
-                <span class="xopt-t">Inclure les termes spécifiques</span>
-                <span class="xopt-d">Descendants des concepts cochés</span>
+                <span class="xopt-t">#{localeBean.getMsg('inc.ui.inclureTermesSpecifiques')}</span>
+                <span class="xopt-d">#{localeBean.getMsg('inc.ui.descendantsConceptsCoches')}</span>
               </span>
               <button type="button" class="vo-sw on" id="bulkExportDesc" role="switch" aria-checked="true"></button>
             </div>
@@ -83,11 +83,11 @@
         <div class="xexp-fold is-off" id="bulkExportDelimRow" aria-hidden="true">
           <div class="xexp-fold-in">
             <div class="xrow xrow--delim">
-              <span class="xrow-l">Séparateur</span>
-              <div class="xfmt-row xfmt-row--inline" role="radiogroup" aria-label="Séparateur CSV">
+              <span class="xrow-l">#{localeBean.getMsg('import.separatedValue')}</span>
+              <div class="xfmt-row xfmt-row--inline" role="radiogroup" aria-label="#{localeBean.getMsg('inc.ui.separateurCsv')}">
                 <button type="button" class="xchip is-on" data-act="export-delim" data-delim=",">,</button>
                 <button type="button" class="xchip" data-act="export-delim" data-delim=";">;</button>
-                <button type="button" class="xchip" data-act="export-delim" data-delim="tab">Tab</button>
+                <button type="button" class="xchip" data-act="export-delim" data-delim="tab">#{localeBean.getMsg('inc.ui.tab')}</button>
               </div>
             </div>
           </div>
@@ -96,11 +96,11 @@
           <div class="xexp-fold-in">
             <div class="xrow xrow--langs">
               <div class="xlang-head">
-                <span class="xrow-l">Langues</span>
+                <span class="xrow-l">#{localeBean.getMsg('picker.col.lang')}</span>
                 <span class="xlang-meta" id="bulkExportLangMeta" aria-live="polite"></span>
                 <div class="xlang-tools">
-                  <button type="button" class="xlang-tool" data-act="export-lang-all">Toutes</button>
-                  <button type="button" class="xlang-tool" data-act="export-lang-none">Aucune</button>
+                  <button type="button" class="xlang-tool" data-act="export-lang-all">#{localeBean.getMsg('picker.filter.lang.all')}</button>
+                  <button type="button" class="xlang-tool" data-act="export-lang-none">#{localeBean.getMsg('concept.addCollectionNone')}</button>
                 </div>
               </div>
               <div class="tree-lang xcsv-lang-pick" id="bulkExportLangPick">
@@ -112,14 +112,14 @@
                         aria-expanded="false"
                         aria-controls="bulkExportLangs">
                   <span class="xcsv-lang-flags" id="bulkExportLangFlags" aria-hidden="true"></span>
-                  <span class="tree-lang-name" id="bulkExportLangSummary">Toutes les langues</span>
+                  <span class="tree-lang-name" id="bulkExportLangSummary">#{localeBean.getMsg('isearch.lang.all')}</span>
                   <span class="tree-lang-caret" aria-hidden="true">▾</span>
                 </button>
                 <div class="tree-lang-menu xcsv-lang-menu"
                      id="bulkExportLangs"
                      role="listbox"
                      aria-multiselectable="true"
-                     aria-label="Langues à exporter"></div>
+                     aria-label="#{localeBean.getMsg('inc.ui.languesExporter')}"></div>
               </div>
             </div>
           </div>
@@ -128,7 +128,7 @@
           <div class="xexp-fold-in">
             <div class="xrow xrow--pdf-langs">
               <div class="xpdf-lang">
-                <span class="xrow-l" id="bulkExportLang1Lbl">Langue 1</span>
+                <span class="xrow-l" id="bulkExportLang1Lbl">#{localeBean.getMsg('inc.ui.langue1')}</span>
                 <div class="tree-lang xpdf-lang-pick" id="bulkExportLang1Pick">
                   <input type="hidden" id="bulkExportLang1" value=""/>
                   <button type="button"
@@ -148,7 +148,7 @@
                 </div>
               </div>
               <div class="xpdf-lang">
-                <span class="xrow-l" id="bulkExportLang2Lbl">Langue 2</span>
+                <span class="xrow-l" id="bulkExportLang2Lbl">#{localeBean.getMsg('inc.ui.langue2')}</span>
                 <div class="tree-lang xpdf-lang-pick" id="bulkExportLang2Pick">
                   <input type="hidden" id="bulkExportLang2" value=""/>
                   <button type="button"
@@ -173,7 +173,7 @@
       </section>
       <details class="xexp-more tp-import-more" id="bulkExportMore">
         <summary class="tp-import-more-sum">
-          <span class="xexp-more-l">Options avancées</span>
+          <span class="xexp-more-l">#{localeBean.getMsg('inc.ui.optionsAvancees')}</span>
           <span class="tp-import-more-caret" aria-hidden="true">▾</span>
         </summary>
         <div class="tp-import-more-body xexp-more-body">
@@ -181,8 +181,8 @@
             <div class="xexp-fold-in">
               <div class="xopt" data-act="export-html">
                 <span class="xopt-txt">
-                  <span class="xopt-t">Enlever les balises HTML</span>
-                  <span class="xopt-d">Nettoie les notes</span>
+                  <span class="xopt-t">#{localeBean.getMsg('inc.ui.enleverBalisesHtml')}</span>
+                  <span class="xopt-d">#{localeBean.getMsg('inc.ui.nettoieNotes')}</span>
                 </span>
                 <button type="button" class="vo-sw" id="bulkExportHtml" role="switch" aria-checked="false"></button>
               </div>
@@ -192,8 +192,8 @@
             <div class="xexp-fold-in">
               <div class="xopt" data-act="export-group">
                 <span class="xopt-txt">
-                  <span class="xopt-t">Filtrer par collection</span>
-                  <span class="xopt-d">Limiter aux collections choisies</span>
+                  <span class="xopt-t">#{localeBean.getMsg('inc.ui.filtrerParCollection')}</span>
+                  <span class="xopt-d">#{localeBean.getMsg('inc.ui.limiterCollectionsChoisies')}</span>
                 </span>
                 <button type="button" class="vo-sw" id="bulkExportGroup" role="switch" aria-checked="false"></button>
               </div>
@@ -208,8 +208,8 @@
             <div class="xexp-fold-in">
               <div class="xopt" data-act="export-zip">
                 <span class="xopt-txt">
-                  <span class="xopt-t">Un fichier par collection</span>
-                  <span class="xopt-d">Archive ZIP, thésaurus entier</span>
+                  <span class="xopt-t">#{localeBean.getMsg('inc.ui.fichierParCollection')}</span>
+                  <span class="xopt-d">#{localeBean.getMsg('inc.ui.archiveZipThesaurusEntier')}</span>
                 </span>
                 <button type="button" class="vo-sw" id="bulkExportZip" role="switch" aria-checked="false"></button>
               </div>
@@ -219,8 +219,8 @@
             <div class="xexp-fold-in">
               <div class="xopt" data-act="export-img">
                 <span class="xopt-txt">
-                  <span class="xopt-t">Inclure les images</span>
-                  <span class="xopt-d">Peut allonger l’export PDF</span>
+                  <span class="xopt-t">#{localeBean.getMsg('inc.ui.inclureImages')}</span>
+                  <span class="xopt-d">#{localeBean.getMsg('inc.ui.peutAllongerLexportPdf')}</span>
                 </span>
                 <button type="button" class="vo-sw" id="bulkExportImg" role="switch" aria-checked="false"></button>
               </div>
@@ -233,15 +233,15 @@
   <div class="xprog" id="bulkExportProg" aria-hidden="true">
     <div class="xprog-steps-wrap">
       <span class="xprog-rail" aria-hidden="true"><span class="xprog-rail-fill" id="bulkExportRail"></span></span>
-      <ol class="xprog-steps" id="bulkExportSteps" aria-label="Étapes de l'export">
-        <li data-step="0"><span class="xprog-dot"></span><span>Préparer</span></li>
-        <li data-step="1"><span class="xprog-dot"></span><span>Lire</span></li>
-        <li data-step="2"><span class="xprog-dot"></span><span>Construire</span></li>
-        <li data-step="3"><span class="xprog-dot"></span><span>Fichier</span></li>
+      <ol class="xprog-steps" id="bulkExportSteps" aria-label="#{localeBean.getMsg('inc.ui.etapesExport')}">
+        <li data-step="0"><span class="xprog-dot"></span><span>#{localeBean.getMsg('picker.export.progress.step.prepare')}</span></li>
+        <li data-step="1"><span class="xprog-dot"></span><span>#{localeBean.getMsg('picker.export.progress.step.read')}</span></li>
+        <li data-step="2"><span class="xprog-dot"></span><span>#{localeBean.getMsg('picker.export.progress.step.build')}</span></li>
+        <li data-step="3"><span class="xprog-dot"></span><span>#{localeBean.getMsg('picker.import.file')}</span></li>
       </ol>
     </div>
     <div class="xprog-head">
-      <div class="xprog-t" id="bulkExportProgT">Étape 1 / 4 — Préparer</div>
+      <div class="xprog-t" id="bulkExportProgT">#{localeBean.getMsg('inc.ui.etape14Preparer')}</div>
       <div class="xprog-count" id="bulkExportCount" hidden="hidden"></div>
     </div>
     <div class="mg-bar-row">
@@ -252,9 +252,9 @@
   </div>
   <p class="bap-field-err xerr" id="bulkExportErr" hidden="hidden" role="alert"></p>
   <div class="bap-form-run bulksel-run">
-    <button type="button" class="bo-btn ghost bulksel-btn" id="bulkExportCancel" data-act="export-cancel">Annuler</button>
-    <button type="button" class="bo-btn primary bulksel-btn is-off" id="bulkExportRun" data-act="export-run">Générer</button>
-    <button type="button" class="bo-btn primary bulksel-btn" id="bulkExportDl" data-act="export-dl" hidden="hidden">Télécharger</button>
+    <button type="button" class="bo-btn ghost bulksel-btn" id="bulkExportCancel" data-act="export-cancel">#{localeBean.getMsg('picker.create.cancel')}</button>
+    <button type="button" class="bo-btn primary bulksel-btn is-off" id="bulkExportRun" data-act="export-run">#{localeBean.getMsg('picker.edit.ark.generate')}</button>
+    <button type="button" class="bo-btn primary bulksel-btn" id="bulkExportDl" data-act="export-dl" hidden="hidden">#{localeBean.getMsg('download')}</button>
   </div>
 </div>
 

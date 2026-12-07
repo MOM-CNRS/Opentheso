@@ -18,6 +18,7 @@
   <ui:insert name="viewActions"/>
 </f:metadata>
 <h:head>
+    <ui:include src="/includes/js-messages.xhtml"/>
   <meta charset="UTF-8"/>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -105,7 +106,7 @@
         <ui:include src="/includes/sidebar.xhtml"/>
       </ui:insert>
       <div class="resizer" id="resizer" role="separator" aria-orientation="vertical"
-           title="Glisser pour redimensionner · double-clic pour réinitialiser">
+           title="#{localeBean.getMsg('inc.ui.glisserPourRedimensionnerDoubleClic')}">
         <span class="resizer-grip"></span>
       </div>
       <main class="content">
@@ -121,7 +122,7 @@
           <span class="view-rail-thumb" id="previewRailThumb"></span>
         </div>
         <button type="button" class="go-top is-off" id="previewGoTop" data-act="go-top"
-                title="Haut de page" aria-label="Haut de page" aria-hidden="true" tabindex="-1">
+                title="#{localeBean.getMsg('inc.ui.hautPage')}" aria-label="#{localeBean.getMsg('inc.ui.hautPage')}" aria-hidden="true" tabindex="-1">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
         </button>
       </main>

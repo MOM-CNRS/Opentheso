@@ -42,19 +42,19 @@ function initGraph(){
         loader.style.display = "flex";
     }
     if (input.value == "" || input.value == undefined) {
-        alert("Erreur, il faut renseigner une URL avant d'afficher le graphe");
+        alert(otT("js.erreurIlFautRenseignerUrlAvant"));
         return;
     }
     fetch(input.value)
         .then((res) => {
             if (!res.ok) {
-                throw new Error(`Erreur HTTP ${res.status} lors du chargement des données du graphe`);
+                throw new Error(otT("js.erreurHttpLorsChargementDonneesGraphe", res.status));
             }
             return res.json();
         })
         .then((data) => {
             if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.relationships)) {
-                throw new Error("Réponse graphe invalide (nodes/relationships manquants)");
+                throw new Error(otT("js.reponseGrapheInvalideNodesRelationshipsManquants"));
             }
             const graph = document.querySelector("#graph");
             if (graph.hasChildNodes()) {
@@ -62,7 +62,7 @@ function initGraph(){
             }
             const lang = document.querySelector("#language-input").value;
             if (lang == undefined || lang == "") {
-                alert("Erreur, la langue n'est pas définie");
+                alert(otT("js.erreurLangueNEstPasDefinie"));
                 return;
             }
             generatedGraph = new Graph(data, lang, "opentheso");

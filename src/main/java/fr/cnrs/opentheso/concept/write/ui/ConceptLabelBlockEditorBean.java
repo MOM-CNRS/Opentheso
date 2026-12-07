@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
@@ -225,22 +226,22 @@ public class ConceptLabelBlockEditorBean implements Serializable {
         }
         if (StringUtils.trimToEmpty(preferredLabel).isEmpty()) {
             errorMessage = FIELD_ALTS.equals(editingField) || FIELD_HIDDEN.equals(editingField)
-                    ? "Ajoutez d'abord un libellé préférentiel dans cette langue."
-                    : "Le libellé est obligatoire.";
+                    ? I18n.tr("java.ui.ajoutezAbordLibellePreferentielDansCette")
+                    : I18n.tr("java.ui.libelleEstObligatoire");
             return false;
         }
         List<String> alts = orEmpty(altLabels);
         List<String> hidden = orEmpty(hiddenLabels);
         if (hasFoldedDuplicate(alts) || hasFoldedDuplicate(hidden)) {
-            errorMessage = "Cette forme est déjà utilisée sur ce concept.";
+            errorMessage = I18n.tr("java.ui.cetteFormeEstDejaUtiliseeSur");
             return false;
         }
         if (duplicatesPreferred(preferredLabel, alts) || duplicatesPreferred(preferredLabel, hidden)) {
-            errorMessage = "Cette forme est déjà utilisée comme libellé.";
+            errorMessage = I18n.tr("java.ui.cetteFormeEstDejaUtiliseeComme");
             return false;
         }
         if (hasOverlap(alts, hidden)) {
-            errorMessage = "Une forme ne peut pas être à la fois alternative et cachée.";
+            errorMessage = I18n.tr("java.ui.formeNePeutPasEtreFois");
             return false;
         }
         return true;
@@ -499,7 +500,7 @@ public class ConceptLabelBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
@@ -509,11 +510,11 @@ public class ConceptLabelBlockEditorBean implements Serializable {
         if (result.outcome() == MutationOutcome.DUPLICATE_LABEL) {
             duplicateWarning = true;
             errorMessage = StringUtils.defaultIfBlank(
-                    result.message(), "Ce libellé existe déjà. Enregistrer quand même ?");
+                    result.message(), I18n.tr("java.ui.ceLibelleExisteDejaEnregistrerQuand"));
             reloadIfDirty(dirty);
             return false;
         }
-        errorMessage = StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -525,7 +526,7 @@ public class ConceptLabelBlockEditorBean implements Serializable {
         clearOwnedEditCard();
         duplicateWarning = false;
         errorMessage = "";
-        flashMessage = branchOnly ? "Branche enregistrée" : "Libellé enregistré";
+        flashMessage = branchOnly ? I18n.tr("java.ui.brancheEnregistree") : I18n.tr("java.ui.libelleEnregistre");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());

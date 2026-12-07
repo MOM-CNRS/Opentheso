@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.toolbox.edition.io.csv.ThesaurusCsvWriter;
 import fr.cnrs.opentheso.toolbox.edition.persistence.ThesaurusEditionCsvStructuredExportPersistence;
@@ -20,7 +21,7 @@ public class ThesaurusEditionCsvStructuredExportService {
 
     public StreamedContent exportThesaurus(String thesaurusId, String thesaurusTitle, String languageCode) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new IllegalStateException("Thésaurus manquant");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusManquant"));
         }
         if (StringUtils.isBlank(languageCode)) {
             throw new IllegalStateException("Langue manquante");
@@ -29,7 +30,7 @@ public class ThesaurusEditionCsvStructuredExportService {
         String[][] matrix = thesaurusEditionCsvStructuredExportPersistence.buildStructuredMatrix(thesaurusId, languageCode);
         byte[] csvBytes = thesaurusCsvWriter.importTreeCsv(matrix, ';');
         if (csvBytes == null || csvBytes.length == 0) {
-            throw new IllegalStateException("Export CSV structuré vide");
+            throw new IllegalStateException(I18n.tr("java.svc.exportCsvStructureVide"));
         }
 
         var node = NodeIdValue.builder()

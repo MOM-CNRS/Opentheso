@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.alignment.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.models.alignment.AlignementSource;
 import fr.cnrs.opentheso.utils.MessageUtils;
@@ -39,7 +40,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ConceptAlignmentAdminBean implements Serializable {
 
-    private static final String SELECT_SOURCE = "Veuillez sélectionner une source !";
     private static final String MESSAGE_INDEX = ":containerIndex:formRightTab :messageIndex";
 
     private final transient ConceptAlignmentAdminService conceptAlignmentAdminService;
@@ -168,9 +168,9 @@ public class ConceptAlignmentAdminBean implements Serializable {
                 thesaurusContext.resolveThesaurusId(), conceptId, summaryRows);
         reloadSummary();
         if (invalid > 0) {
-            MessageUtils.showWarnMessage("Il existe au moins un alignement qui n'est plus disponible !");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.ilExisteAuMoinsAlignementQui"));
         } else {
-            MessageUtils.showInformationMessage("Tous les alignements sont opérationnels !");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.tousAlignementsSontOperationnels"));
         }
     }
 
@@ -213,20 +213,20 @@ public class ConceptAlignmentAdminBean implements Serializable {
             MessageUtils.showWarnMessage(error);
             return;
         }
-        MessageUtils.showInformationMessage("Source ajoutée avec succès !");
+        MessageUtils.showInformationMessage(I18n.tr("java.ui.sourceAjouteeAvecSucces"));
         openManageSources();
         PrimeFaces.current().executeScript("PF('addAlignmentSource').hide();");
     }
 
     private void startSearchFlow(String searchMode) {
         if (!isReady()) {
-            MessageUtils.showWarnMessage("Sélectionnez d'abord un concept dans l'arbre.");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.selectionnezAbordConceptDansArbre"));
             return;
         }
         List<AlignementSource> active = conceptAlignmentAdminService.listActiveSources(
                 thesaurusContext.resolveThesaurusId());
         if (active.isEmpty()) {
-            MessageUtils.showWarnMessage(SELECT_SOURCE);
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.veuillezSelectionnerSource"));
             return;
         }
         selectableSources = active.stream()
@@ -253,7 +253,7 @@ public class ConceptAlignmentAdminBean implements Serializable {
         AlignementSource source = conceptAlignmentAdminService.findActiveSource(
                 thesaurusContext.resolveThesaurusId(), sourceId);
         if (source == null) {
-            MessageUtils.showWarnMessage(SELECT_SOURCE);
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.veuillezSelectionnerSource"));
             return;
         }
         if (summaryRows == null || summaryRows.isEmpty()) {
@@ -277,7 +277,7 @@ public class ConceptAlignmentAdminBean implements Serializable {
             mode = AlignmentWorkbenchMode.PROPOSITIONS;
         }
         if (propositions.isEmpty()) {
-            MessageUtils.showErrorMessage("Aucun alignement trouvé !");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.aucunAlignementTrouve"));
             mode = AlignmentWorkbenchMode.SUMMARY;
         }
         PrimeFaces.current().ajax().update(MESSAGE_INDEX);

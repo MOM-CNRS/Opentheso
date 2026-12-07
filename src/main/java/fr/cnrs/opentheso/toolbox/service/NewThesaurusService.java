@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.ThesaurusDcTerm;
 import fr.cnrs.opentheso.entites.UserGroupThesaurus;
 import fr.cnrs.opentheso.models.concept.DCMIResource;
@@ -66,7 +67,7 @@ public class NewThesaurusService {
 
         String thesaurusId = toolboxThesaurusPersistence.createThesaurusId();
         if (thesaurusId == null) {
-            throw new InvalidToolboxDataException("Erreur pendant la création");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.erreurPendantCreation"));
         }
 
         var thesaurus = new fr.cnrs.opentheso.models.thesaurus.Thesaurus();
@@ -191,10 +192,10 @@ public class NewThesaurusService {
 
     private void validate(NewThesaurusRequest request) {
         if (StringUtils.isBlank(request.title())) {
-            throw new InvalidToolboxDataException("Le label est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.labelEstObligatoire2"));
         }
         if (StringUtils.isBlank(request.language())) {
-            throw new InvalidToolboxDataException("La langue est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.langueEstObligatoire"));
         }
     }
 

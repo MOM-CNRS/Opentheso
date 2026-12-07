@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.io.rdf;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.models.skosapi.SKOSResource;
 import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
@@ -54,7 +55,7 @@ public class ConceptSkosRdfExportEngine {
         try {
             return conceptSkosExportPersistence.exportConcepts(thesaurusId, conceptIds, progress, clearHtml);
         } catch (Exception ex) {
-            throw new IllegalStateException("Export SKOS concept impossible", ex);
+            throw new IllegalStateException(I18n.tr("java.svc.exportSkosConceptImpossible"), ex);
         }
     }
 

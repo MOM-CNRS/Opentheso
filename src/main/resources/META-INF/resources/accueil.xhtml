@@ -17,6 +17,7 @@
   <f:viewAction action="#{publicHomeBean.checkEnabled}" onPostback="false"/>
 </f:metadata>
 <h:head>
+    <ui:include src="/includes/js-messages.xhtml"/>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>#{localeBean.getMsg('home.public.title')} — Opentheso</title>
@@ -26,7 +27,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/public-home.css?v=20261203-login"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/theme.css?v=20261123-baralign"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/public-home.css?v=20261205-theme"/>
 </h:head>
 <h:body styleClass="ph-body">
   <a class="ph-skip" href="accueil#phMain">#{localeBean.getMsg('home.public.skip')}</a>

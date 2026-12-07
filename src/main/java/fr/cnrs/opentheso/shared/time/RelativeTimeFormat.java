@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.shared.time;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -8,9 +9,6 @@ import java.util.Locale;
 
 public final class RelativeTimeFormat {
 
-    private static final String AGO_PREFIX = "il y a ";
-
-    private static final DateTimeFormatter EXACT = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE);
 
     private RelativeTimeFormat() {
     }
@@ -19,7 +17,8 @@ public final class RelativeTimeFormat {
         if (instant == null) {
             return "";
         }
-        return EXACT.format(instant.atZone(ZoneId.systemDefault()));
+        return DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag(I18n.currentLanguage()))
+                .format(instant.atZone(ZoneId.systemDefault()));
     }
 
     public static String relative(Instant instant) {
@@ -37,18 +36,18 @@ public final class RelativeTimeFormat {
         }
         long minutes = duration.toMinutes();
         if (minutes < 1) {
-            return "à l'instant";
+            return I18n.tr("java.time.justNow");
         }
         if (minutes < 60) {
-            return AGO_PREFIX + minutes + " min";
+            return I18n.tr("java.time.agoMinutes", minutes);
         }
         long hours = duration.toHours();
         if (hours < 24) {
-            return AGO_PREFIX + hours + " h";
+            return I18n.tr("java.time.agoHours", hours);
         }
         long days = duration.toDays();
         if (days < 7) {
-            return AGO_PREFIX + days + " j";
+            return I18n.tr("java.time.agoDays", days);
         }
         return exact(instant);
     }
@@ -58,6 +57,6 @@ public final class RelativeTimeFormat {
     }
 
     public static String lastRun(Instant instant, Instant now) {
-        return instant == null ? "jamais" : relative(instant, now);
+        return instant == null ? I18n.tr("java.time.never") : relative(instant, now);
     }
 }

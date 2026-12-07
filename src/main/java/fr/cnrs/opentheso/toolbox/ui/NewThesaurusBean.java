@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.ui.ConsultationShellBean;
 import fr.cnrs.opentheso.shared.ui.UserSession;
@@ -56,7 +57,7 @@ public class NewThesaurusBean implements Serializable {
                     userSession.getCurrentUsername(),
                     userSession.getCurrentUserId()
             );
-            MessageUtils.showInformationMessage("Thesaurus ajouté avec succès");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.thesaurusAjouteAvecSucces"));
             refreshMenuThesaurusList();
             editionBean().showList();
         } catch (InvalidToolboxDataException e) {

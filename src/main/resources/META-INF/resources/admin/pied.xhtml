@@ -25,8 +25,8 @@
             rendered="#{pickerFooterEditorBean.accessAllowed}">
       <div class="ia-shell">
         <div class="bo bo-solo">
-          <nav class="bc" aria-label="Fil d'Ariane">
-            <a class="bc-lk" href="#{request.contextPath}/thesauri">Thésaurus</a>
+          <nav class="bc" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
+            <a class="bc-lk" href="#{request.contextPath}/thesauri">#{localeBean.getMsg('picker.import.report.thesaurus')}</a>
             <span class="bc-sep" aria-hidden="true">›</span>
             <a class="bc-lk" href="#{request.contextPath}/admin/instance">#{localeBean.getMsg('admin.instance.title')}</a>
             <span class="bc-sep" aria-hidden="true">›</span>
@@ -65,9 +65,9 @@
                       <a href="info/page.xhtml?code=mentions">#{legalPageBean.mentionsTitle}</a>
                       <a href="info/page.xhtml?code=donnees">#{legalPageBean.privacyTitle}</a>
                       <a href="info/page.xhtml?code=accessibilite">#{legalPageBean.accessibilityTitle}</a>
-                      <span class="gv-lic">Code sous licence CeCILL</span>
+                      <a href="info/page.xhtml?code=credits">#{legalPageBean.creditsTitle}</a>
                     </nav>
-                    <nav class="gv-links" id="footerPreviewLinks" aria-label="Sites publics">
+                    <nav class="gv-links" id="footerPreviewLinks" aria-label="#{localeBean.getMsg('inc.ui.sitesPublics')}">
                       <ui:repeat value="#{pickerFooterEditorBean.links}" var="link">
                         <a href="#{link.url}" target="_blank" rel="noreferrer">#{link.label}<span class="gv-ext" aria-hidden="true">↗</span></a>
                       </ui:repeat>

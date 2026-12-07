@@ -127,7 +127,7 @@ function expandConceptBlock(gear) {
     ov.className = "block-overlay";
     ov.innerHTML = '<div class="block-modal" role="dialog" aria-modal="true">'
       + '<div class="block-modal-head"><span class="cblock-overlay-title"></span>'
-      + '<button type="button" data-act="cblock-collapse" title="Fermer" aria-label="Fermer">×</button></div>'
+      + '<button type="button" data-act="cblock-collapse" title="' + otT("js.fermer") + '" aria-label="' + otT("js.fermer") + '">×</button></div>'
       + '<div class="block-modal-body"></div></div>';
     ov.addEventListener("click", function (e) {
       if (e.target === ov) closeConceptBlockOverlay();

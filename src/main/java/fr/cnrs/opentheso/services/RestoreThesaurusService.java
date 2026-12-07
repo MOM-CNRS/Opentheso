@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.HierarchicalRelationship;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
 import fr.cnrs.opentheso.repositories.ThesaurusRepository;
@@ -110,9 +111,9 @@ public class RestoreThesaurusService {
             writeFile.write(getDatas(conceptIds, idThesaurus));
             writeFile.write("</urlset>");
             writeFile.close();
-            MessageUtils.showInformationMessage("L'export du siteMap a réussi, nom du fichier " + fileName);
+            MessageUtils.showInformationMessage(I18n.tr("java.svc.exportSitemapReussiNomFichier", fileName));
         } catch (Exception e) {
-            MessageUtils.showErrorMessage("L'export du siteMap a échoué");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.exportSitemapEchoue"));
         }
     }
 
@@ -121,7 +122,7 @@ public class RestoreThesaurusService {
         int count = 0;
         var preference = preferenceService.getThesaurusPreferences(idThesaurus);
         if(preference == null || StringUtils.isEmpty(preference.getNaanArkLocal())) {
-            MessageUtils.showErrorMessage("Pas de paramètres !! ");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.pasParametres"));
             return count;
         }
 
@@ -179,13 +180,13 @@ public class RestoreThesaurusService {
         // supprimer le concept qui ont une relation vers un groupe vide
         // liste des concepts de la table concept-group-concept qui ont une relation vers un groupe qui n'existe plus
         if(!groupService.deleteConceptsWithEmptyRelation(idThesaurus)) {
-            MessageUtils.showErrorMessage("Erreur pendant la suppression des relations vides");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurPendantSuppressionRelationsVides"));
         }
         if(!groupService.deleteConceptsHavingRelationShipWithDeletedGroup(idThesaurus)) {
-            MessageUtils.showErrorMessage("Erreur pendant la suppression des relations interdites");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurPendantSuppressionRelationsInterdites"));
         }
         if(!groupService.deleteConceptsHavingRelationShipWithDeletedConcept(idThesaurus)) {
-            MessageUtils.showErrorMessage("Erreur pendant la suppression des relations interdites");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurPendantSuppressionRelationsInterdites"));
         }
     }
 

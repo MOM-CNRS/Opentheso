@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.history;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
@@ -67,7 +68,7 @@ public class ConceptChangeLog {
             thesaurusCol = "id_thesaurus";
             conceptCol = "id_concept";
         } else {
-            throw new IllegalArgumentException("Élément d'appartenance inconnu : " + element);
+            throw new IllegalArgumentException(I18n.tr("java.svc.elementAppartenanceInconnu", element));
         }
         String normalized = normalizeAction(action);
         boolean delete = "DELETE".equals(normalized);

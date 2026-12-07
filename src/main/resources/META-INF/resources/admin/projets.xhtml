@@ -7,7 +7,7 @@
                 template="/includes/layout.xhtml">
   <!-- Même data-page que l’admin instance pour réutiliser CSS/JS (sans Ajax sur ce formulaire). -->
   <ui:param name="page" value="admin-instance"/>
-  <ui:define name="title">OpenTheso — Gestion des projets</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('set.ui.openthesoGestionProjets')}</ui:define>
   <ui:define name="viewActions">
     <f:viewAction action="#{instanceAdminBean.initProjectsPage}" onPostback="false"/>
   </ui:define>
@@ -31,12 +31,12 @@
                   data-ia-flash="#{instanceAdminBean.flashMessage}"
                   data-ia-flash-token="#{instanceAdminBean.flashToken}"
                   data-ia-flash-error="#{instanceAdminBean.flashError}"></span>
-            <nav class="bc" aria-label="Fil d'Ariane">
+            <nav class="bc" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
               <h:commandLink styleClass="bc-lk" action="#{navigationBean.redirectToThesaurusPicker}">
-                Thésaurus
+                #{localeBean.getMsg('picker.import.report.thesaurus')}
               </h:commandLink>
               <span class="bc-sep" aria-hidden="true">›</span>
-              <a class="bc-lk" href="#{instanceAdminBean.homeUrl}">Administration de l'instance</a>
+              <a class="bc-lk" href="#{instanceAdminBean.homeUrl}">#{localeBean.getMsg('admin.instance.title')}</a>
               <span class="bc-sep" aria-hidden="true">›</span>
               <span class="bc-cur" aria-current="page">#{localeBean.getMsg('admin.section.projects')}</span>
             </nav>

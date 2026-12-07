@@ -96,4 +96,18 @@ public record ThesaurusPreferences(
     public String publicViewModeOrDefault() {
         return VIEW_PUBLIC.equalsIgnoreCase(publicViewMode == null ? "" : publicViewMode.trim()) ? VIEW_PUBLIC : VIEW_PRO;
     }
+
+    /**
+     * Une note de ce type peut-elle être montrée à un visiteur non connecté ?
+     * Les notes historique et éditoriale suivent les préférences « Afficher la note historique »
+     * et « Afficher la note éditoriale » ; sans préférences, elles restent masquées.
+     * Les membres connectés voient toutes les notes : c'est à l'appelant de ne pas filtrer pour eux.
+     */
+    public static boolean noteVisibleToVisitor(ThesaurusPreferences preferences, String typeCode) {
+        return switch (typeCode == null ? "" : typeCode.trim()) {
+            case "historyNote" -> preferences != null && preferences.showHistoryNote();
+            case "editorialNote" -> preferences != null && preferences.showEditorialNote();
+            default -> true;
+        };
+    }
 }

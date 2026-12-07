@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.io.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.io.model.SkosLotAttachMode;
 import fr.cnrs.opentheso.concept.io.model.SkosLotImportResult;
 import fr.cnrs.opentheso.concept.io.model.SkosLotPreview;
@@ -88,7 +89,7 @@ public class ConceptSkosImportService {
                                                       String lang, SkosLotAttachMode mode, String parentId)
             throws IOException {
         var preferences = preferencesRepository.findByIdThesaurus(thesaurusId)
-                .orElseThrow(() -> new IOException("Préférences du thésaurus introuvables"));
+                .orElseThrow(() -> new IOException(I18n.tr("java.svc.preferencesThesaurusIntrouvables")));
         conceptSkosRdfImportEngine.configureImport("yyyy-MM-dd", userId, -1,
                 StringUtils.defaultIfBlank(lang, preferences.getSourceLang()), preferences);
         conceptSkosRdfImportEngine.useLocalIdentifiers();

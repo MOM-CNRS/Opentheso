@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.User;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.setting.model.ThesaurusPreferences;
@@ -165,7 +166,7 @@ public class ThesaurusSyncBean implements Serializable {
         }
         if (persistMasterLink()) {
             syncSucceeded = false;
-            MessageUtils.showInformationMessage("Lien vers le thésaurus maître enregistré");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.lienVersThesaurusMaitreEnregistre"));
             refreshConceptCountQuietly();
         }
     }
@@ -179,7 +180,7 @@ public class ThesaurusSyncBean implements Serializable {
             applyPreparation(preparation);
             syncSucceeded = false;
             MessageUtils.showInformationMessage(
-                    conceptCount + " concept(s) à synchroniser (modifiés depuis la dernière sync)");
+                    I18n.tr("java.ui.conceptSSynchroniserModifiesDepuisDerniere", conceptCount));
         } catch (InvalidToolboxDataException ex) {
             conceptCount = 0;
             pendingConcepts = List.of();
@@ -273,7 +274,7 @@ public class ThesaurusSyncBean implements Serializable {
                 MessageUtils.showInformationMessage(localeOrKey("sync.incoming.empty"));
             } else {
                 MessageUtils.showInformationMessage(
-                        incomingTotal + " concept(s) modifié(s) sur le maître");
+                        I18n.tr("java.ui.conceptSModifieSSurMaitre", incomingTotal));
             }
         } catch (InvalidToolboxDataException ex) {
             incomingRows = List.of();
@@ -395,7 +396,7 @@ public class ThesaurusSyncBean implements Serializable {
         state.setCompletionNotified(true);
         if (state.isLastSyncFailed()) {
             syncSucceeded = false;
-            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(state.getLastSyncError(), "Erreur de synchronisation"));
+            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(state.getLastSyncError(), I18n.tr("java.ui.erreurSynchronisation")));
         } else {
             syncSucceeded = true;
             refreshConceptCountQuietly();
@@ -499,7 +500,7 @@ public class ThesaurusSyncBean implements Serializable {
         int done = getProcessed();
         int all = getTotal();
         if (all <= 0) {
-            return done > 0 ? done + " concept(s) traité(s)" : "";
+            return done > 0 ? I18n.tr("java.ui.conceptSTraiteS", done) : "";
         }
         return done + " / " + all;
     }
@@ -833,7 +834,7 @@ public class ThesaurusSyncBean implements Serializable {
             resultPage = 0;
             state.setResults(response == null || response.results() == null ? List.of() : response.results());
             state.setProgressValue(100);
-            state.setStatusMessage("Synchronisation terminée");
+            state.setStatusMessage(I18n.tr("sync.done.title"));
             state.setLastSyncFailed(false);
         } catch (InvalidToolboxDataException ex) {
             state.setLastSyncFailed(true);
@@ -841,7 +842,7 @@ public class ThesaurusSyncBean implements Serializable {
             state.setStatusMessage(ex.getMessage());
         } catch (Exception ex) {
             state.setLastSyncFailed(true);
-            state.setLastSyncError(StringUtils.defaultIfBlank(ex.getMessage(), "Erreur de synchronisation"));
+            state.setLastSyncError(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.erreurSynchronisation")));
             state.setStatusMessage(state.getLastSyncError());
         } finally {
             progressTracker.finish(key);
@@ -879,14 +880,14 @@ public class ThesaurusSyncBean implements Serializable {
                         state.setErrors(progress.errors());
                         state.setProgressValue(Math.max(1, Math.min(99, progress.percent())));
                         state.setStatusMessage(StringUtils.defaultIfBlank(
-                                progress.message(), "Réception en cours…"));
+                                progress.message(), I18n.tr("java.ui.receptionCours")));
                     }
             );
             lastResponse = response;
             resultPage = 0;
             state.setResults(response == null || response.results() == null ? List.of() : response.results());
             state.setProgressValue(100);
-            state.setStatusMessage("Réception terminée");
+            state.setStatusMessage(I18n.tr("java.ui.receptionTerminee"));
             state.setLastSyncFailed(false);
         } catch (InvalidToolboxDataException ex) {
             state.setLastSyncFailed(true);
@@ -894,7 +895,7 @@ public class ThesaurusSyncBean implements Serializable {
             state.setStatusMessage(ex.getMessage());
         } catch (Exception ex) {
             state.setLastSyncFailed(true);
-            state.setLastSyncError(StringUtils.defaultIfBlank(ex.getMessage(), "Erreur de synchronisation"));
+            state.setLastSyncError(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.erreurSynchronisation")));
             state.setStatusMessage(state.getLastSyncError());
         } finally {
             progressTracker.finish(key);

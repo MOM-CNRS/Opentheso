@@ -3,13 +3,13 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/includes/layout.xhtml">
   <ui:param name="page" value="admin-thesauri"/>
-  <ui:define name="title">OpenTheso — Thésaurus</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('set.ui.openthesoThesaurus')}</ui:define>
   <ui:define name="main">
 
           <div class="view-panel is-on">
             <div class="bo">
-              <a class="bo-back" href="index.xhtml" title="Retour à l'accueil thésaurus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
-              <div class="bo-head"><div><h1 class="bo-title">Administration / Thésaurus</h1><p class="bo-sub">Tous les thésaurus (démo).</p></div></div>
+              <a class="bo-back" href="index.xhtml" title="#{localeBean.getMsg('projects.backHome')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+              <div class="bo-head"><div><h1 class="bo-title">#{localeBean.getMsg('set.ui.administrationThesaurus')}</h1><p class="bo-sub">Tous les thésaurus (démo).</p></div></div>
               <div class="bo-full st-scope"><div class="cand-pane is-on">
                   <a class="cand-row" href="index.xhtml">
                     <span class="cand-row-t">PACTOLS</span>

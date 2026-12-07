@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.setting.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.config.CacheConfig;
 import fr.cnrs.opentheso.utils.SimpleCrypto;
 import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
@@ -194,7 +195,7 @@ public class ThesaurusPreferenceService {
     private PreferencesEntity requirePreferences(String thesaurusId) {
         return preferencesJpaRepository.findByIdThesaurus(thesaurusId)
                 .orElseThrow(() -> new InvalidSettingDataException(
-                        "Aucun paramètre n'est trouvé pour le thésaurus " + thesaurusId + "."
+                        I18n.tr("java.svc.aucunParametreNEstTrouvePour", thesaurusId)
                 ));
     }
 

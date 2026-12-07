@@ -63,7 +63,7 @@ function paintBranchTotal(count) {
 function paintBranchTotalFailed() {
   document.querySelectorAll("#previewDetailState [data-cv-extra='branch']").forEach((box) => {
     box.innerHTML = branchCalcButtonHtml()
-      + '<span class="cv-corpus-error">Le calcul n\'a pas abouti. Réessayez.</span>';
+      + '<span class="cv-corpus-error">' + otT("js.calculNPasAboutiReessayez") + '</span>';
   });
 }
 
@@ -88,7 +88,7 @@ function corpusHost(href) {
 
 function corpusLinksHtml(links) {
   const rows = Array.isArray(links) ? links : [];
-  if (!rows.length) return '<span class="muted">Aucun</span>';
+  if (!rows.length) return '<span class="muted">' + otT("js.none") + '</span>';
   return rows.map((link) => {
     const name = escapeConceptExtra(link && link.name) || "Source";
     const href = safeConceptExtraHref(link && link.uri);
@@ -96,7 +96,7 @@ function corpusLinksHtml(links) {
     const count = Number(link && link.count);
     let metric = "";
     if (link && link.onlyUri) {
-      metric = '<span class="cv-corpus-open">Ouvrir</span>';
+      metric = '<span class="cv-corpus-open">' + otT("js.ouvrir") + '</span>';
     } else if (Number.isFinite(count) && count > 0) {
       metric = '<span class="cv-corpus-count">' + escapeConceptExtra(String(count)) + "</span>";
     }
@@ -120,7 +120,7 @@ function paintCorpusLinks(links) {
 function paintCorpusLinksFailed() {
   document.querySelectorAll("#previewDetailState [data-cv-extra='corpus']").forEach((box) => {
     revealCorpusBlock(box);
-    box.innerHTML = '<span class="cv-corpus-error">Le calcul n\'a pas abouti. Réessayez.</span>';
+    box.innerHTML = '<span class="cv-corpus-error">' + otT("js.calculNPasAboutiReessayez") + '</span>';
   });
 }
 

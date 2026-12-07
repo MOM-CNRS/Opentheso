@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.project.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.ui.LocaleBean;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.project.exception.InvalidProjectDataException;
@@ -504,7 +505,7 @@ public class MyProjectsBean implements Serializable {
             return;
         }
         if (memberRoleId == null) {
-            panelError = "Choisissez un rôle.";
+            panelError = I18n.tr("java.ui.choisissezRole");
             MessageUtils.showErrorMessage(panelError);
             return;
         }
@@ -558,7 +559,7 @@ public class MyProjectsBean implements Serializable {
             MessageUtils.showErrorMessage(e.getMessage());
         } catch (RuntimeException e) {
             panelError = e.getMessage() == null || e.getMessage().isBlank()
-                    ? "La création du compte a échoué."
+                    ? I18n.tr("admin.members.create.failed")
                     : e.getMessage();
             MessageUtils.showErrorMessage(panelError);
         }
@@ -570,13 +571,13 @@ public class MyProjectsBean implements Serializable {
             return;
         }
         if (existingMemberRoleId == null) {
-            panelError = "Choisissez un rôle.";
+            panelError = I18n.tr("java.ui.choisissezRole");
             MessageUtils.showErrorMessage(panelError);
             return;
         }
         if (selectedExistingUser == null) {
-            panelError = "Aucun utilisateur à ajouter";
-            MessageUtils.showErrorMessage("Aucun utilisateur à ajouter");
+            panelError = I18n.tr("java.ui.aucunUtilisateurAjouter");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.aucunUtilisateurAjouter"));
             return;
         }
         try {
@@ -590,8 +591,8 @@ public class MyProjectsBean implements Serializable {
                     limited,
                     limited ? existingMemberThesaurusIds : List.of()
             );
-            flashInfo("L'utilisateur a été ajouté avec succès");
-            MessageUtils.showInformationMessage("L'utilisateur a été ajouté avec succès");
+            flashInfo(I18n.tr("java.ui.utilisateurEteAjouteAvecSucces"));
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.utilisateurEteAjouteAvecSucces"));
             prepareAddExistingMemberDialog();
             reloadDashboard(userId);
             closeActivePanel();
@@ -601,7 +602,7 @@ public class MyProjectsBean implements Serializable {
             MessageUtils.showErrorMessage(e.getMessage());
         } catch (RuntimeException e) {
             panelError = e.getMessage() == null || e.getMessage().isBlank()
-                    ? "L'ajout du membre a échoué."
+                    ? I18n.tr("java.ui.ajoutMembreEchoue")
                     : e.getMessage();
             MessageUtils.showErrorMessage(panelError);
         }

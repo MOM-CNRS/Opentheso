@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
 import fr.cnrs.opentheso.shared.ui.UserSession;
@@ -82,7 +83,7 @@ public class ActionsLotArkBean implements Serializable {
             return;
         }
         if (!importPanel.isHasFile() || importPanel.getFileBytes() == null) {
-            importPanel.setGlobalError("Déposez un fichier CSV avant de valider.");
+            importPanel.setGlobalError(I18n.tr("java.ui.deposezFichierCsvAvantValider"));
             updateImportPanel();
             return;
         }
@@ -98,9 +99,9 @@ public class ActionsLotArkBean implements Serializable {
                 MessageUtils.showErrorMessage(result.errorMessage());
                 toast(result.errorMessage(), true);
             } else if (result.hasErrors()) {
-                toast(result.errorCount() + " ligne(s) en erreur — " + result.validCount() + " valides", true);
+                toast(I18n.tr("java.ui.ligneSErreurValides", result.errorCount(), result.validCount()), true);
             } else {
-                toast(result.validCount() + " identifiant(s) ARK prêt(s) à importer");
+                toast(I18n.tr("java.ui.identifiantSArkPretSImporter", result.validCount()));
             }
         } finally {
             importPanel.setBusy(false);

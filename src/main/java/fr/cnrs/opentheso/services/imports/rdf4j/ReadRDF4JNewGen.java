@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services.imports.rdf4j;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
 
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +31,7 @@ public class ReadRDF4JNewGen {
         try {
             parser.parse(inputStream, "");
         } catch(Exception ex) {
-            error.append("Erreur dans le contenu du fichier source");
+            error.append(I18n.tr("java.svc.erreurDansContenuFichierSource"));
             log.error(ex.getMessage());
             throw new RuntimeException(ex);
         }

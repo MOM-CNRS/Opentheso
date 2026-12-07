@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.concept.NodePath;
 import fr.cnrs.opentheso.models.concept.Path;
 import fr.cnrs.opentheso.models.notes.NodeNote;
@@ -270,7 +271,7 @@ public class PathService {
         if (idBTs.size() > 1) {
           //  Collections.reverse(path);
             if(path.equals(firstPath)){
-                message = "!! Attention, erreur de boucle détectée :" + firstPath.toString();
+                message = I18n.tr("java.svc.attentionErreurBoucleDetectee", firstPath.toString());
                 return allPaths;
             }
             for (String idBT1 : path) {
@@ -301,8 +302,8 @@ public class PathService {
                 path.add(idBT);
                 getPathOfConcept(idBT, idThesaurus, firstPath, path, allPaths);
             } else {
-                message = "!! Attention, erreur de boucle détectée, vérifier le concept  :" + idBT;
-                message = message + "  ___ et le chemin " + path;
+                message = I18n.tr("java.svc.attentionErreurBoucleDetecteeVerifierConcept", idBT);
+                message = I18n.tr("java.svc.chemin", message, path);
             }
         }
         

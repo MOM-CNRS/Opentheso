@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.models.nodes.NodeImage;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotApplyResult;
@@ -89,7 +90,7 @@ public class ActionsLotImageService {
 
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " image(s) ajoutée(s).",
+                I18n.tr("java.svc.importTermineImageSAjouteeS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -142,19 +143,19 @@ public class ActionsLotImageService {
             try (Reader bodyReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.readFileImage(bodyReader)) {
                     return ImageParse.fail(
-                            "Lecture CSV impossible. Vérifiez le séparateur et les en-têtes (localId, foaf:image)."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateurTetes5")
                     );
                 }
             }
             List<ThesaurusCsvConceptObject> rows = reader.getConceptObjects();
             if (rows == null || rows.isEmpty()) {
                 return ImageParse.fail(
-                        "Aucune ligne lue. Vérifiez le séparateur et les en-têtes (localId, foaf:image)."
+                        I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes7")
                 );
             }
             return ImageParse.ok(rows);
         } catch (Exception ex) {
-            return ImageParse.fail("Erreur de lecture : " + ex.getMessage());
+            return ImageParse.fail(I18n.tr("java.svc.erreurLecture", ex.getMessage()));
         }
     }
 
@@ -209,7 +210,7 @@ public class ActionsLotImageService {
         String conceptId = resolved.get(localId);
         if (StringUtils.isBlank(conceptId)) {
             errors.add(new ActionsLotLineError(
-                    line, localId, "localId", "Identifiant introuvable dans le thésaurus"
+                    line, localId, "localId", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
@@ -217,7 +218,7 @@ public class ActionsLotImageService {
         int errorsBefore = errors.size();
         appendValidImages(row.getImages(), line, localId, conceptId, errors, valid);
         if (valid.size() == validBefore && errors.size() == errorsBefore) {
-            errors.add(new ActionsLotLineError(line, localId, "foaf:image", "Aucune image valide sur cette ligne"));
+            errors.add(new ActionsLotLineError(line, localId, "foaf:image", I18n.tr("java.svc.aucuneImageValideSurCetteLigne")));
         }
     }
 
@@ -249,7 +250,7 @@ public class ActionsLotImageService {
             return;
         }
         if (!fr.cnrs.opentheso.utils.StringUtils.urlValidator(image.getUri())) {
-            errors.add(new ActionsLotLineError(line, localId, "foaf:image", "URL non valide : " + image.getUri()));
+            errors.add(new ActionsLotLineError(line, localId, "foaf:image", I18n.tr("java.svc.urlNonValide", image.getUri())));
             return;
         }
         valid.add(new ActionsLotImageCandidate(

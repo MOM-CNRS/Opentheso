@@ -64,7 +64,7 @@
                 </div>
               </div>
               <div class="tp-form-row">
-                <label class="tp-form-l" for="tpEditTitle">Nom <span class="tp-req">*</span></label>
+                <label class="tp-form-l" for="tpEditTitle">#{localeBean.getMsg('rightbody.conceptdialog.name')} <span class="tp-req">*</span></label>
                 <div class="tp-name-lang">
                   <h:inputText id="tpEditTitle"
                                styleClass="tp-form-i"
@@ -76,7 +76,7 @@
                     <button type="button"
                             class="tree-lang-btn tp-lang-btn"
                             data-act="tp-lang-toggle"
-                            title="Langue de ce nom"
+                            title="#{localeBean.getMsg('misc.ui.langueCeNom')}"
                             aria-haspopup="listbox"
                             aria-expanded="false">
                       <span class="tree-lang-flag" aria-hidden="true">#{thesaurusPickerBean.editSelectedLanguageFlag}</span>
@@ -84,12 +84,12 @@
                       <span class="tree-lang-code">#{thesaurusPickerBean.editLanguage}</span>
                       <span class="tree-lang-caret" aria-hidden="true">▾</span>
                     </button>
-                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="Langue">
+                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="#{localeBean.getMsg('proposition.submit.lang')}">
                       <input type="search"
                              class="tp-project-q"
-                             placeholder="Rechercher une langue…"
+                             placeholder="#{localeBean.getMsg('misc.ui.rechercherLangue')}"
                              autocomplete="off"
-                             aria-label="Rechercher une langue"
+                             aria-label="#{localeBean.getMsg('misc.ui.rechercherLangue2')}"
                              oninput="window.tpFilterPickMenu &amp;&amp; window.tpFilterPickMenu(this);"
                              onkeydown="if (event.key === 'Enter') event.preventDefault();"/>
                       <div class="tp-project-scroll">
@@ -106,14 +106,14 @@
                             <span class="tree-lang-opt-check" aria-hidden="true">✓</span>
                           </button>
                         </ui:repeat>
-                        <p class="tp-project-empty" hidden="hidden">Aucune langue trouvée</p>
+                        <p class="tp-project-empty" hidden="hidden">#{localeBean.getMsg('misc.ui.aucuneLangueTrouvee')}</p>
                       </div>
                     </div>
                   </h:panelGroup>
                 </div>
               </div>
               <div class="tp-form-row">
-                <label class="tp-form-l" for="tpEditDomain">Domaine</label>
+                <label class="tp-form-l" for="tpEditDomain">#{localeBean.getMsg('picker.col.domain')}</label>
                 <div class="tp-domain-field">
                   <h:inputText id="tpEditDomain"
                                styleClass="tp-form-i"
@@ -122,7 +122,7 @@
                 </div>
               </div>
               <div class="tp-form-row">
-                <span class="tp-form-l">Langues possibles</span>
+                <span class="tp-form-l">#{localeBean.getMsg('misc.ui.languesPossibles')}</span>
                 <div class="tp-lang-multi" id="tpEditLangsUi">
                   <h:inputHidden id="tpEditLangs" styleClass="tp-lang-multi-value" value="#{thesaurusPickerBean.editPossibleLanguagesCsv}"/>
                   <h:inputHidden id="tpEditTitles" value="#{thesaurusPickerBean.editTitlesEncoded}"/>
@@ -133,7 +133,7 @@
                         <button type="button"
                                 class="tp-lang-title-x"
                                 data-code="#{row.code}"
-                                aria-label="Retirer #{thesaurusPickerBean.languageLabel(row.code)}">×</button>
+                                aria-label="#{localeBean.getMsg('misc.ui.retirer0', thesaurusPickerBean.languageLabel(row.code))}">×</button>
                         <span class="tp-lang-title-meta">
                           <span aria-hidden="true">#{thesaurusPickerBean.languageFlag(row.code)}</span>
                           <span class="tp-lang-multi-name">#{thesaurusPickerBean.languageLabel(row.code)}</span>
@@ -143,8 +143,8 @@
                                data-code="#{row.code}"
                                value="#{row.title}"
                                autocomplete="off"
-                               aria-label="Nom en #{thesaurusPickerBean.languageLabel(row.code)}"
-                               placeholder="Nom en #{thesaurusPickerBean.languageLabel(row.code)}"/>
+                               aria-label="#{localeBean.getMsg('misc.ui.nom0', thesaurusPickerBean.languageLabel(row.code))}"
+                               placeholder="#{localeBean.getMsg('misc.ui.nom0', thesaurusPickerBean.languageLabel(row.code))}"/>
                       </div>
                     </ui:repeat>
                   </div>
@@ -153,18 +153,18 @@
                             id="tpEditLangsBtn"
                             class="tree-lang-btn tp-lang-btn"
                             data-act="tp-lang-toggle"
-                            title="Ajouter une langue"
+                            title="#{localeBean.getMsg('misc.ui.ajouterLangue')}"
                             aria-haspopup="listbox"
                             aria-expanded="false">
-                      <span class="tree-lang-name">Ajouter une langue</span>
+                      <span class="tree-lang-name">#{localeBean.getMsg('misc.ui.ajouterLangue')}</span>
                       <span class="tree-lang-caret" aria-hidden="true">▾</span>
                     </button>
-                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="Langues possibles" aria-multiselectable="true">
+                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="#{localeBean.getMsg('misc.ui.languesPossibles')}" aria-multiselectable="true">
                       <input type="search"
                              class="tp-project-q"
-                             placeholder="Rechercher une langue…"
+                             placeholder="#{localeBean.getMsg('misc.ui.rechercherLangue')}"
                              autocomplete="off"
-                             aria-label="Rechercher une langue"
+                             aria-label="#{localeBean.getMsg('misc.ui.rechercherLangue2')}"
                              oninput="window.tpFilterPickMenu &amp;&amp; window.tpFilterPickMenu(this);"
                              onkeydown="if (event.key === 'Enter') event.preventDefault();"/>
                       <div class="tp-lang-multi-list tp-project-scroll">
@@ -183,11 +183,11 @@
                             <span class="tp-lang-multi-code">#{lg.code}</span>
                           </button>
                         </ui:repeat>
-                        <p class="tp-project-empty" hidden="hidden">Aucune langue trouvée</p>
+                        <p class="tp-project-empty" hidden="hidden">#{localeBean.getMsg('misc.ui.aucuneLangueTrouvee')}</p>
                       </div>
                     </div>
                   </div>
-                  <p class="tp-lang-hint">Ajoutez une langue, puis saisissez le nom du thésaurus dans cette langue. Une langue déjà utilisée par des termes ne peut pas être retirée.</p>
+                  <p class="tp-lang-hint">#{localeBean.getMsg('misc.ui.ajoutezLanguePuisSaisissezNom2')}</p>
                 </div>
               </div>
               <div class="tp-form-row">

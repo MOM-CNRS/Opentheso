@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.setting.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.concept.alignment.model.AlignmentSourceItem;
 import fr.cnrs.opentheso.concept.alignment.service.ConceptAlignmentAdminService;
@@ -42,7 +43,7 @@ public class ThesaurusSettingsPersistService {
             AlignmentPersistDraft alignmentDraft
     ) {
         if (editor == null) {
-            throw new InvalidSettingDataException("Aucune préférence à enregistrer.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.aucunePreferenceEnregistrer"));
         }
         IdentifierServerSelection.syncType(editor);
         ThesaurusPreferences saved = thesaurusPreferenceService.savePreferences(

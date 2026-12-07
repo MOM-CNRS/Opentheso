@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services.imports.csv;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.alignment.NodeAlignmentImport;
 import fr.cnrs.opentheso.models.alignment.NodeAlignmentSmall;
 import fr.cnrs.opentheso.models.concept.NodeCompareTheso;
@@ -269,7 +270,7 @@ public class CsvReadHelper {
 
         } catch (IOException ex) {
             log.error(CsvReadHelper.class.getName() +  ex.getMessage());
-            message = "Erreur lors de la lecture du fichier CSV : " + ex.getMessage();
+            message = I18n.tr("java.svc.erreurLorsLectureFichierCsv", ex.getMessage());
             return false;
         }
     }
@@ -510,7 +511,7 @@ public class CsvReadHelper {
                 uri1 = record.get(alignSource);
                 if(toolsHelper.isValidURI(uri1) == false) {
                     log.error("Erreur lors de la lecture du fichier CSV : l'URI " + uri1 + " n'est pas valide.");
-                    message = "Erreur lors de la lecture du fichier CSV : l'URI " + uri1 + " n'est pas valide.";
+                    message = I18n.tr("java.svc.erreurLorsLectureFichierCsvUri", uri1);
                     return null;
                 }
                 nodeAlignmentImport = getAlignmentSource(nodeAlignmentImport, alignSource, uri1);

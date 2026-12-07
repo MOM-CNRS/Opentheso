@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.candidat.model.CandidatStatusCode;
 import fr.cnrs.opentheso.candidat.persistence.CandidatLifecyclePersistence;
@@ -38,7 +39,7 @@ public class ConceptLifecycleNativeWriteService {
     @Transactional
     public MutationResult renamePreferredLabel(RenamePreferredLabelCommand command) {
         if (StringUtils.isBlank(command.label())) {
-            return MutationResult.validationError("Le label est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.svc.labelEstObligatoire"));
         }
         String trimmedLabel = command.label().trim();
         String normalizedLabel = fr.cnrs.opentheso.utils.StringUtils.convertString(trimmedLabel);
@@ -48,8 +49,7 @@ public class ConceptLifecycleNativeWriteService {
                     normalizedLabel, command.lang(), command.thesaurusId());
             if (existing.isPresent() && !isSameConceptTerm(existing.get(), command)) {
                 return MutationResult.duplicate(
-                        "Le label '" + existing.get().lexicalValue()
-                                + "' existe déjà ! voulez-vous continuer ?");
+                        I18n.tr("java.svc.labelExisteDejaVoulezVousContinuer", existing.get().lexicalValue()));
             }
         }
 
@@ -73,29 +73,29 @@ public class ConceptLifecycleNativeWriteService {
         }
 
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Le concept a bien été modifié");
+        return MutationResult.ok(I18n.tr("java.svc.conceptBienEteModifie"));
     }
 
     @Transactional
     public MutationResult deprecateConcept(DeprecateConceptCommand command) {
         if (!applyStatusChange(command.thesaurusId(), command.conceptId(), STATUS_DEPRECATED, command.userId())) {
-            return MutationResult.failure("Le concept n'a pas été déprécié !");
+            return MutationResult.failure(I18n.tr("java.svc.conceptNPasEteDeprecie"));
         }
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Le concept est maintenant obsolète");
+        return MutationResult.ok(I18n.tr("java.svc.conceptEstMaintenantObsolete"));
     }
 
     @Transactional
     public MutationResult changeConceptsStatus(ChangeConceptsStatusCommand command) {
         if (command == null || StringUtils.isBlank(command.thesaurusId())) {
-            return MutationResult.validationError("Thésaurus manquant");
+            return MutationResult.validationError(I18n.tr("java.svc.thesaurusManquant"));
         }
         if (!command.approve() && !command.reject() && !command.deprecate()) {
-            return MutationResult.validationError("Choisissez un statut.");
+            return MutationResult.validationError(I18n.tr("java.ui.choisissezStatut"));
         }
         List<String> conceptIds = uniqueIds(command.conceptIds());
         if (conceptIds.isEmpty()) {
-            return MutationResult.validationError("Aucun concept dans la sélection.");
+            return MutationResult.validationError(I18n.tr("java.ui.aucunConceptDansSelection"));
         }
         int applied = 0;
         for (String conceptId : conceptIds) {
@@ -105,23 +105,20 @@ public class ConceptLifecycleNativeWriteService {
         }
         if (applied == 0) {
             if (command.approve()) {
-                return MutationResult.validationError("Aucun candidat à valider dans la sélection.");
+                return MutationResult.validationError(I18n.tr("java.svc.aucunCandidatValiderDansSelection"));
             }
             if (command.reject()) {
-                return MutationResult.validationError("Aucun candidat à refuser dans la sélection.");
+                return MutationResult.validationError(I18n.tr("java.svc.aucunCandidatRefuserDansSelection"));
             }
-            return MutationResult.validationError("Aucun concept actif à rendre obsolète.");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptActifRendreObsolete"));
         }
         if (command.approve()) {
-            return MutationResult.ok(applied + " candidat" + (applied > 1 ? "s" : "")
-                    + " validé" + (applied > 1 ? "s" : ""));
+            return MutationResult.ok(I18n.tr(applied > 1 ? "java.svc.candidatesValidated.many" : "java.svc.candidatesValidated.one", applied));
         }
         if (command.reject()) {
-            return MutationResult.ok(applied + " candidat" + (applied > 1 ? "s" : "")
-                    + " refusé" + (applied > 1 ? "s" : ""));
+            return MutationResult.ok(I18n.tr(applied > 1 ? "java.svc.candidatesRejected.many" : "java.svc.candidatesRejected.one", applied));
         }
-        return MutationResult.ok(applied + " concept" + (applied > 1 ? "s" : "")
-                + " rendu" + (applied > 1 ? "s" : "") + " obsolète" + (applied > 1 ? "s" : ""));
+        return MutationResult.ok(I18n.tr(applied > 1 ? "java.svc.conceptsDeprecated.many" : "java.svc.conceptsDeprecated.one", applied));
     }
 
     @Transactional
@@ -130,7 +127,7 @@ public class ConceptLifecycleNativeWriteService {
                 command.conceptId(), command.thesaurusId());
 
         if (!applyStatusChange(command.thesaurusId(), command.conceptId(), STATUS_ACTIVE, command.userId())) {
-            return MutationResult.failure("Le concept n'a pas été approuvé !");
+            return MutationResult.failure(I18n.tr("java.svc.conceptNPasEteApprouve"));
         }
         for (String replacementConceptId : replacementConceptIds) {
             logReplacedBy(command.thesaurusId(), command.conceptId(), replacementConceptId, "DELETE", command.userId());
@@ -146,13 +143,13 @@ public class ConceptLifecycleNativeWriteService {
         }
 
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Le concept n'est plus obsolète maintenant");
+        return MutationResult.ok(I18n.tr("java.svc.conceptNEstPlusObsoleteMaintenant"));
     }
 
     @Transactional
     public MutationResult addReplacedBy(AddReplacedByCommand command) {
         if (StringUtils.isBlank(command.targetConceptId())) {
-            return MutationResult.validationError("Pas de concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("write.noSelection"));
         }
         conceptLifecycleWriteRepository.insertReplacedBy(
                 command.conceptId(),
@@ -161,19 +158,19 @@ public class ConceptLifecycleNativeWriteService {
                 command.userId());
         logReplacedBy(command.thesaurusId(), command.conceptId(), command.targetConceptId(), "ADD", command.userId());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Relation ajoutée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.relationAjouteeAvecSucces"));
     }
 
     @Transactional
     public MutationResult deleteReplacedBy(DeleteReplacedByCommand command) {
         if (StringUtils.isBlank(command.targetConceptId())) {
-            return MutationResult.validationError("Pas de concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("write.noSelection"));
         }
         conceptLifecycleWriteRepository.deleteReplacedBy(
                 command.conceptId(), command.targetConceptId(), command.thesaurusId());
         logReplacedBy(command.thesaurusId(), command.conceptId(), command.targetConceptId(), "DELETE", command.userId());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Relation supprimée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.relationSupprimeeAvecSucces"));
     }
 
     private boolean applyBulkStatus(ChangeConceptsStatusCommand command, String conceptId) {

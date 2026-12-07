@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.candidat.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.entites.CandidatMessages;
 import fr.cnrs.opentheso.entites.CandidatStatus;
@@ -179,11 +180,11 @@ public class CandidatMutationPersistence {
             String definition
     ) {
         if (termRepository.existsPrefLabel(candidat.getNomPref().trim(), lang, thesaurusId)) {
-            MessageUtils.showWarnMessage("Ce libellé préféré existe déjà");
+            MessageUtils.showWarnMessage(I18n.tr("java.svc.ceLibellePrefereExisteDeja"));
             return false;
         }
         if (nonPreferredTermRepository.isAltLabelExist(candidat.getNomPref().trim(), thesaurusId, lang)) {
-            MessageUtils.showWarnMessage("Ce libellé existe déjà comme synonyme");
+            MessageUtils.showWarnMessage(I18n.tr("java.svc.ceLibelleExisteDejaCommeSynonyme"));
             return false;
         }
 
@@ -198,7 +199,7 @@ public class CandidatMutationPersistence {
                 .creator(userId)
                 .build());
         if (idNewConcept == null) {
-            MessageUtils.showErrorMessage("Erreur pendant la création du candidat");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurPendantCreationCandidat"));
             return false;
         }
         candidat.setIdConcepte(idNewConcept);
@@ -265,7 +266,7 @@ public class CandidatMutationPersistence {
         StringBuilder messages = new StringBuilder();
         var nodeCandidateOlds = loadOldModuleCandidates(thesaurusId);
         if (nodeCandidateOlds.isEmpty()) {
-            return "Pas d'anciens candidats à récupérer";
+            return I18n.tr("java.svc.pasAnciensCandidatsRecuperer");
         }
         for (NodeCandidateOld nodeCandidateOld : nodeCandidateOlds) {
             nodeCandidateOld.setNodeTraductions(loadOldModuleTranslations(nodeCandidateOld.getIdCandidate(), thesaurusId));
@@ -284,7 +285,7 @@ public class CandidatMutationPersistence {
         for (NodeCandidateOld nodeCandidateOld : nodeCandidateOlds) {
             migrateOldCandidate(nodeCandidateOld, thesaurusId, userId, messages);
         }
-        return "Import réussi\n" + messages;
+        return I18n.tr("java.svc.importReussi", messages);
     }
 
     private void migrateOldCandidate(

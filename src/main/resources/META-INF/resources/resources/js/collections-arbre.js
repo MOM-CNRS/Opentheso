@@ -16,13 +16,13 @@ var COLL_TREE_PAGE = 40;
 var collectionTreePages = new WeakMap();
 
 var COLL_NOTE_TYPES = [
-  ["definition", "Définition"],
-  ["scopeNote", "Note d'application"],
-  ["example", "Exemple"],
-  ["historyNote", "Note historique"],
-  ["editorialNote", "Note éditoriale"],
-  ["changeNote", "Note de changement"],
-  ["note", "Note"]
+  ["definition", otT("js.definition")],
+  ["scopeNote", otT("js.note.scope")],
+  ["example", otT("js.note.example")],
+  ["historyNote", otT("js.note.history")],
+  ["editorialNote", otT("js.noteEditoriale")],
+  ["changeNote", otT("js.note.change")],
+  ["note", otT("js.el.note")]
 ];
 
 function collectionSortByNotation() {
@@ -96,7 +96,7 @@ function loadCollectionRoots() {
   const key = collectionCacheKey();
   if (!theso) {
     collectionTreeState = { key: key, loading: false };
-    setCollectionTreeMessage("Aucun thésaurus sélectionné.");
+    setCollectionTreeMessage(otT("js.aucunThesaurusSelectionne"));
     return;
   }
   collectionTreeState = { key: key, loading: true };
@@ -109,7 +109,7 @@ function loadCollectionRoots() {
   }).catch(() => {
     if (collectionCacheKey() !== key) return;
     collectionTreeState = { key: "", loading: false };
-    setCollectionTreeMessage("Impossible de charger les collections.");
+    setCollectionTreeMessage(otT("js.impossibleChargerCollections"));
   });
 }
 
@@ -118,7 +118,7 @@ function renderCollectionRoots(nodes) {
   if (!box) return;
   setCollectionLoading(false);
   if (!nodes.length) {
-    box.innerHTML = '<div class="tree-empty">Aucune collection dans ce thésaurus.</div>';
+    box.innerHTML = '<div class="tree-empty">' + otT("js.aucuneCollectionDansCeThesaurus") + '</div>';
     return;
   }
   box.innerHTML = nodes.map(node => collectionNodeHtml(node, 0, "")).join("");
@@ -147,7 +147,7 @@ function collectionNodeHtml(node, depth, parentKey) {
   const nota = collectionSortByNotation() && notation
     ? '<span class="tn-nota">' + escapeHtml(notation) + "</span>"
     : "";
-  const icon = isGroup ? '<span class="tn-coll" title="Collection">⧉</span>' : "";
+  const icon = isGroup ? '<span class="tn-coll" title="' + otT("js.el.collection") + '">⧉</span>' : "";
   const openAct = isMore ? "" : ' data-act="open"';
   return '<div class="tn"'
     + ' data-id="' + escapeHtml(id) + '"'
@@ -161,7 +161,7 @@ function collectionNodeHtml(node, depth, parentKey) {
     + '<div class="' + rowClass + '">'
     + '<div class="tn-rowmain" style="padding-left:' + pad + 'px">'
     + '<button type="button" class="' + caretClass + '"' + caretAct
-    + ' title="' + (hasChildren ? "Déplier" : "") + '">'
+    + ' title="' + (hasChildren ? otT("js.deplier") : "") + '">'
     + '<span class="caret-open">▾</span><span class="caret-shut">▸</span>'
     + "</button>"
     + '<button type="button" class="tn-label"' + openAct
@@ -173,7 +173,7 @@ function collectionNodeHtml(node, depth, parentKey) {
 
 function collectionTreeMoreHtml(depth, count) {
   const pad = 6 + depth * 18;
-  const label = "Afficher " + count + " de plus";
+  const label = otT("js.showMore", count);
   return '<div class="tn" data-id="" data-type="page" data-depth="' + depth + '" data-has-children="false">'
     + '<div class="tn-row is-more"><div class="tn-rowmain" style="padding-left:' + pad + 'px">'
     + '<span class="tn-caret is-empty" aria-hidden="true"></span>'
@@ -264,7 +264,7 @@ function toggleCollectionNode(tn) {
     if (state.colId && typeof highlightConcept === "function") highlightConcept(state.colId);
   }).catch(() => {
     tn.classList.remove("is-fetching", "is-open");
-    toast("Impossible de charger les éléments de la collection.");
+    toast(otT("js.impossibleChargerElementsCollection"));
   });
 }
 
@@ -397,7 +397,7 @@ function collectionTranslationsHtml(translations) {
 function collectionMembersHtml(members) {
   const all = members || [];
   if (!all.length) {
-    return '<div class="muted">Aucun concept rattaché à cette collection.</div>';
+    return '<div class="muted">' + otT("js.aucunConceptRattacheCetteCollection") + '</div>';
   }
   const shown = all.slice(0, collectionMembersVisible);
   let html = '<div class="rel-items">';
@@ -412,7 +412,7 @@ function collectionMembersHtml(members) {
   });
   if (all.length > shown.length) {
     html += '<button type="button" class="rel-more" data-act="coll-mem-more"'
-      + ' aria-label="Afficher ' + COLL_MEMBER_PAGE + ' de plus" title="Afficher ' + COLL_MEMBER_PAGE + ' de plus">'
+      + ' aria-label="' + otT("js.showMore", COLL_MEMBER_PAGE) + '" title="' + otT("js.showMore", COLL_MEMBER_PAGE) + '">'
       + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>'
       + "</button>";
   }
@@ -560,15 +560,15 @@ function renderCollectionDetail(data) {
   const memberTotal = Number.isInteger(data.memberCount) ? data.memberCount : members.length;
   let html = '<div class="cv is-on is-collection" data-id="' + escapeHtml(data.groupId) + '">';
   html += '<div class="cv-head"><h1 class="cv-pref">'
-    + '<span class="cv-kind-ico is-coll" title="Collection" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v10H4z"/></svg></span><span>'
+    + '<span class="cv-kind-ico is-coll" title="' + otT("js.el.collection") + '" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v10H4z"/></svg></span><span>'
     + escapeHtml(dashText(data.label)) + '</span>'
     + '<span class="cv-lang">' + escapeHtml(dashText(data.lang)) + "</span>"
     + '<span class="cv-status is-collection">collection</span>'
     + (typeof collectionProSwitchHtml === "function" ? collectionProSwitchHtml() : "")
     + '</h1></div>';
   html += '<div class="cv-blocks">';
-  html += '<section class="cblock" data-coll-block="label">' + collectionBlockHead("Libellé", "label") + '<div class="cblock-body">';
-  html += collectionCrow("Libellé",
+  html += '<section class="cblock" data-coll-block="label">' + collectionBlockHead(otT("js.libelle"), "label") + '<div class="cblock-body">';
+  html += collectionCrow(otT("js.libelle"),
     '<span class="val-strong">' + escapeHtml(dashText(data.label)) + "</span>"
     + ' <span class="val-lang">(' + escapeHtml(dashText(data.lang)) + ")</span>");
   html += "</div></section>";
@@ -589,8 +589,8 @@ function renderCollectionDetail(data) {
   html += collectionCrow("Handle", '<span class="is-mono">' + escapeHtml(dashText(data.handleId)) + "</span>");
   html += "</div></section>";
   html += '<section class="cblock">' + collectionBlockHead("Information temporelle") + '<div class="cblock-body">';
-  html += collectionCrow("Créé le", '<span class="is-mono">' + escapeHtml(dashText(data.created)) + "</span>");
-  html += collectionCrow("Dernière modification", '<span class="is-mono">' + escapeHtml(dashText(data.modified)) + "</span>");
+  html += collectionCrow(otT("js.cree"), '<span class="is-mono">' + escapeHtml(dashText(data.created)) + "</span>");
+  html += collectionCrow(otT("js.derniereModification"), '<span class="is-mono">' + escapeHtml(dashText(data.modified)) + "</span>");
   html += "</div></section></div></div>";
   box.innerHTML = html;
   box.hidden = false;
@@ -600,7 +600,7 @@ function renderCollectionDetail(data) {
 function collectionFicheEditorHtml(block) {
   const data = collectionFiche || {};
   if (block === "label") {
-    return '<div class="crow"><div class="crow-lbl">Libellé</div><div class="crow-val">'
+    return '<div class="crow"><div class="crow-lbl">' + otT("js.libelle") + '</div><div class="crow-val">'
       + '<input class="st-input" id="collFicheLabelInput" value="' + escapeHtml(data.label || "") + '" autocomplete="off">'
       + ' <span class="val-lang">(' + escapeHtml(data.lang || "") + ")</span></div></div>"
       + collectionFicheFoot(block);

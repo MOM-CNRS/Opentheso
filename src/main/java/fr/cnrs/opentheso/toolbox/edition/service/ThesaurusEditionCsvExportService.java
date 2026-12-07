@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.models.thesaurus.NodeLangTheso;
 import fr.cnrs.opentheso.toolbox.edition.io.csv.ThesaurusCsvWriter;
@@ -34,7 +35,7 @@ public class ThesaurusEditionCsvExportService {
             ThesaurusEditionExportOptions exportOptions
     ) throws Exception {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new IllegalStateException("Thésaurus manquant");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusManquant"));
         }
 
         var document = thesaurusSkosDocumentBuilder.buildDocument(
@@ -54,7 +55,7 @@ public class ThesaurusEditionCsvExportService {
             exportLanguages = usedLanguages;
         }
         if (exportLanguages.isEmpty()) {
-            throw new IllegalStateException("Aucune langue disponible pour l'export CSV");
+            throw new IllegalStateException(I18n.tr("java.svc.aucuneLangueDisponiblePourExportCsv"));
         }
 
         byte[] csvBytes = thesaurusCsvWriter.writeCsv(document, exportLanguages, delimiter);

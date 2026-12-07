@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.api;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.rights.ThesaurusReadAccess;
 import fr.cnrs.opentheso.models.group.NodeGroup;
 import fr.cnrs.opentheso.concept.export.model.SelectionExportJob;
@@ -98,21 +99,21 @@ public class SelectionExportController {
             }
             if (request == null || StringUtils.isBlank(request.thesaurusId())) {
                 job.reset();
-                job.fail("Thésaurus manquant");
+                job.fail(I18n.tr("java.svc.thesaurusManquant"));
                 return job.toStatus();
             }
             if (!thesaurusReadAccess.canRead(request.thesaurusId())) {
                 job.reset();
-                job.fail("Vous n'avez pas accès à ce thésaurus.");
+                job.fail(I18n.tr("java.svc.vousNAvezPasAccesCe"));
                 return job.toStatus();
             }
             if (!request.wholeThesaurus() && (request.conceptIds() == null || request.conceptIds().isEmpty())) {
                 job.reset();
-                job.fail("Aucun concept à exporter");
+                job.fail(I18n.tr("java.svc.aucunConceptExporter"));
                 return job.toStatus();
             }
             job.reset();
-            job.start(1, "Démarrage de l'export…");
+            job.start(1, I18n.tr("java.svc.demarrageExport"));
             try {
                 Future<?> worker = selectionExportExecutor.submit(() -> {
                     try {
@@ -127,7 +128,7 @@ public class SelectionExportController {
                     job.cancel();
                 }
             } catch (TaskRejectedException ex) {
-                job.fail("Serveur occupé. Réessayez dans un instant.");
+                job.fail(I18n.tr("java.svc.serveurOccupeReessayezDansInstant"));
             }
             return job.toStatus();
         }

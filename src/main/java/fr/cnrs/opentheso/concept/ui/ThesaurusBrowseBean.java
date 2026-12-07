@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.alignment.ui.ConceptAlignmentAdminBean;
 import fr.cnrs.opentheso.proposition.model.PropositionSummary;
 import fr.cnrs.opentheso.proposition.ui.PropositionBean;
@@ -699,7 +700,7 @@ public class ThesaurusBrowseBean implements Serializable, ConceptNavigationSuppo
                         thesaurusContext.resolveWorkLanguage()
                 );
             } catch (RuntimeException ex) {
-                MessageUtils.showWarnMessage("Tri appliqué pour la session, mais non enregistré en préférences");
+                MessageUtils.showWarnMessage(I18n.tr("java.ui.triAppliquePourSessionMaisNon"));
             }
         }
         reloadAllLeftTrees();

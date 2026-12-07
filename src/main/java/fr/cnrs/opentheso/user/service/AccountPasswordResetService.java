@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.user.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.PasswordResetToken;
 import fr.cnrs.opentheso.repositories.PasswordResetTokenRepository;
 import fr.cnrs.opentheso.shared.mail.SystemMailSender;
@@ -39,7 +40,7 @@ public class AccountPasswordResetService {
     @Transactional
     public void resetPassword(String token, String password, String confirmation) {
         PasswordResetToken row = findUsableToken(token)
-                .orElseThrow(() -> new PasswordResetException("Lien invalide ou expiré."));
+                .orElseThrow(() -> new PasswordResetException(I18n.tr("misc.ui.invalidOrExpiredLink")));
         int userId = row.getUser().getId();
         userPasswordService.changePassword(userId, password, confirmation);
         userCommandRepository.activatePendingPassword(userId);

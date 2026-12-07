@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.models.concept.NodeMetaData;
 import fr.cnrs.opentheso.toolbox.exception.InvalidToolboxDataException;
@@ -41,7 +42,7 @@ public class ToolboxThesaurusArkPersistence {
         ArkHelper2 arkHelper2 = new ArkHelper2(preferences);
         if (!arkHelper2.login()) {
             throw new InvalidToolboxDataException(StringUtils.defaultIfBlank(
-                    arkHelper2.getMessage(), "Erreur de connexion au serveur ARK."));
+                    arkHelper2.getMessage(), I18n.tr("java.ui.erreurConnexionAuServeurArk")));
         }
         if (StringUtils.isNotEmpty(currentArk)) {
             return currentArk;
@@ -63,7 +64,7 @@ public class ToolboxThesaurusArkPersistence {
 
     private String generateLocalArk(Preferences preferences, String thesaurusId, String currentArk) {
         if (StringUtils.isNotEmpty(currentArk)) {
-            MessageUtils.showInformationMessage("Ark existe déjà, pas de changement !!");
+            MessageUtils.showInformationMessage(I18n.tr("java.svc.arkExisteDejaPasChangement"));
             return currentArk;
         }
         String idArk = ToolsHelper.getNewId(preferences.getSizeIdArkLocal(), preferences.isUppercaseForArk(), true);
@@ -71,7 +72,7 @@ public class ToolboxThesaurusArkPersistence {
         if (toolboxThesaurusPersistence.updateArkId(thesaurusId, idArk)) {
             return null;
         }
-        MessageUtils.showInformationMessage("L'identifiant Ark a bien été généré !!");
+        MessageUtils.showInformationMessage(I18n.tr("java.svc.identifiantArkBienEteGenere"));
         return StringUtils.isEmpty(idArk) ? "" : idArk;
     }
 }

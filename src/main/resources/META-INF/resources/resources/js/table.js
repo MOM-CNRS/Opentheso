@@ -607,7 +607,7 @@ function paintTablePager(filteredTotal) {
   }
   const page = state.tblPage;
   let html = '<button type="button" class="st-pager-btn' + (page <= 1 ? " is-off" : "")
-    + '" data-act="tbl-page-prev" title="Page précédente">‹</button>';
+    + '" data-act="tbl-page-prev" title="' + otT("js.pagePrecedente") + '">‹</button>';
   tablePagerTokens(page, pages).forEach(tok => {
     if (tok === "…") {
       html += '<span class="st-pager-gap">…</span>';
@@ -617,7 +617,7 @@ function paintTablePager(filteredTotal) {
       + '" data-act="tbl-page" data-page="' + tok + '">' + tok + "</button>";
   });
   html += '<button type="button" class="st-pager-btn' + (page >= pages ? " is-off" : "")
-    + '" data-act="tbl-page-next" title="Page suivante">›</button>';
+    + '" data-act="tbl-page-next" title="' + otT("js.nextPage") + '">›</button>';
   pager.innerHTML = html;
   pager.hidden = false;
 }
@@ -642,7 +642,7 @@ function updateTableCount(filteredTotal, allTotal) {
   if (filteredTotal !== allTotal) {
     text += " / " + allTotal.toLocaleString("fr-FR");
   }
-  if (tableTruncated) text += " (aperçu)";
+  if (tableTruncated) text += otT("js.apercu2");
   el.textContent = text;
 }
 
@@ -731,7 +731,7 @@ function renderTablePage() {
   if (!filtered.length) {
     const cols = String(tableColCount());
     body.innerHTML = '<tr class="flat-empty-row" data-empty="1"><td colspan="' + cols + '">'
-      + "Aucun concept ne correspond aux filtres.</td></tr>";
+      + otT("js.noConceptMatchesFilters") + "</td></tr>";
   } else {
     body.innerHTML = pageRows.map(tableRowHtml).join("");
     state.selected.forEach(selId => paintSelectedId(selId, true));
@@ -805,7 +805,7 @@ function renderTableRows(rows) {
   fillTableFilterSelects();
   syncTableFilterInputs();
   if (!tableRowsCache.length) {
-    setTableMessage("Aucun concept à afficher dans cette langue.");
+    setTableMessage(otT("js.aucunConceptAfficherDansCetteLangue"));
     return;
   }
   renderTablePage();
@@ -837,7 +837,7 @@ function loadTableRows() {
   const key = theso + "|" + lang;
   if (!theso) {
     tableRowsState = { key: key, loading: false };
-    setTableMessage("Aucun thésaurus sélectionné.");
+    setTableMessage(otT("js.aucunThesaurusSelectionne"));
     return;
   }
   tableRowsState = { key: key, loading: true };
@@ -860,6 +860,6 @@ function loadTableRows() {
     if (tableCacheKey() !== key) return;
     tableRowsState = { key: "", loading: false };
     tableTruncated = false;
-    setTableMessage("Impossible de charger le tableau.");
+    setTableMessage(otT("js.impossibleChargerTableau"));
   });
 }

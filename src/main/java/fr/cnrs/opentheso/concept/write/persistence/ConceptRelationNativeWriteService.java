@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.model.MutationResult;
 import fr.cnrs.opentheso.concept.write.model.command.AddBroaderRelationCommand;
 import fr.cnrs.opentheso.concept.write.model.command.AddCustomRelationCommand;
@@ -32,9 +33,9 @@ public class ConceptRelationNativeWriteService {
     private static final String RELATION_DELETED = "Relation supprimée avec succès";
     private static final String NO_RELATION_SELECTED = "Aucune relation n'est sélectionnée !";
     private static final String TOP_CONCEPT_REMOVE_ERROR =
-            "Erreur en enlevant le concept du TopConcept, veuillez utiliser les outils de correction de cohérence !";
+            I18n.tr("java.svc.erreurEnlevantConceptTopconceptVeuillezUtiliser");
     private static final String TOP_CONCEPT_ADD_ERROR =
-            "Erreur en passant le concept en TopConcept, veuillez utiliser les outils de correction de cohérence !";
+            I18n.tr("java.svc.erreurPassantConceptTopconceptVeuillezUtiliser");
 
     private final ConceptRelationWriteRepository conceptRelationWriteRepository;
     private final ConceptCustomRelationWriteRepository conceptCustomRelationWriteRepository;
@@ -48,7 +49,7 @@ public class ConceptRelationNativeWriteService {
     @Transactional
     public MutationResult reparentConcept(ReparentConceptCommand command) {
         if (StringUtils.isBlank(command.conceptId())) {
-            return MutationResult.validationError("Aucune sélection !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneSelection2"));
         }
         List<String> toDetach = normalizeDetachIds(command.broaderIdsToDetach());
         String newBroaderId = StringUtils.trimToNull(command.newBroaderId());
@@ -69,7 +70,7 @@ public class ConceptRelationNativeWriteService {
                 command.conceptId(),
                 command.userId(),
                 command.contributorName(),
-                "Concept déplacé avec succès"
+                I18n.tr("java.svc.conceptDeplaceAvecSucces")
         );
     }
 
@@ -77,7 +78,7 @@ public class ConceptRelationNativeWriteService {
     public MutationResult moveConceptsUnder(MoveConceptsUnderCommand command) {
         List<String> conceptIds = normalizeMoveIds(command == null ? null : command.conceptIds());
         if (conceptIds.isEmpty()) {
-            return MutationResult.validationError("Aucun concept à déplacer.");
+            return MutationResult.validationError(I18n.tr("java.ui.aucunConceptDeplacer"));
         }
         String newBroaderId = command == null ? null : StringUtils.trimToNull(command.newBroaderId());
         Set<String> moving = new LinkedHashSet<>();
@@ -119,12 +120,11 @@ public class ConceptRelationNativeWriteService {
         }
         if (moved == 0) {
             return MutationResult.validationError(
-                    StringUtils.defaultIfBlank(lastError, "Aucun concept déplacé."));
+                    StringUtils.defaultIfBlank(lastError, I18n.tr("java.svc.aucunConceptDeplace")));
         }
-        String s = moved > 1 ? "s" : "";
-        String message = moved + " concept" + s + " déplacé" + s;
+        String message = I18n.tr(moved > 1 ? "java.svc.conceptsMoved.many" : "java.svc.conceptsMoved.one", moved);
         if (preserved > 0) {
-            message += ", hiérarchie conservée";
+            message += I18n.tr("java.svc.hierarchieConservee");
         }
         return MutationResult.ok(message);
     }
@@ -318,7 +318,7 @@ public class ConceptRelationNativeWriteService {
                 inverseRelation,
                 command.userId());
         return finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName(),
-                "Relation modifiée avec succès");
+                I18n.tr("java.svc.relationModifieeAvecSucces"));
     }
 
     @Transactional
@@ -338,7 +338,7 @@ public class ConceptRelationNativeWriteService {
                 direct,
                 inverseHierarchicalRole(direct),
                 userId);
-        return finalizeMutation(thesaurusId, conceptId, userId, contributorName, "Relation modifiée avec succès");
+        return finalizeMutation(thesaurusId, conceptId, userId, contributorName, I18n.tr("java.svc.relationModifieeAvecSucces"));
     }
 
     @Transactional
@@ -354,7 +354,7 @@ public class ConceptRelationNativeWriteService {
                 inverseRelation,
                 command.userId());
         return finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName(),
-                "Relation modifiée avec succès");
+                I18n.tr("java.svc.relationModifieeAvecSucces"));
     }
 
     @Transactional
@@ -368,7 +368,7 @@ public class ConceptRelationNativeWriteService {
         }
         if (!conceptRelationWriteRepository.addRelatedRelation(
                 command.conceptId(), command.targetConceptId(), command.thesaurusId(), command.userId())) {
-            return MutationResult.failure("Erreur pendant l'ajout de la relation !");
+            return MutationResult.failure(I18n.tr("java.svc.erreurPendantAjoutRelation"));
         }
         if (command.tagPrefLabel()) {
             applyTagPrefLabel(command);
@@ -397,12 +397,12 @@ public class ConceptRelationNativeWriteService {
         var conceptTypeCode = conceptCustomRelationWriteRepository.findConceptTypeCode(
                 command.targetConceptId(), command.thesaurusId());
         if (conceptTypeCode.isEmpty() || StringUtils.isBlank(conceptTypeCode.get())) {
-            return MutationResult.validationError("Le type de concept n'est pas reconnu !");
+            return MutationResult.validationError(I18n.tr("java.svc.typeConceptNEstPasReconnu"));
         }
         var reciprocal = conceptCustomRelationWriteRepository.findConceptTypeReciprocal(
                 conceptTypeCode.get(), command.thesaurusId());
         if (reciprocal.isEmpty()) {
-            return MutationResult.validationError("Le type de concept n'est pas reconnu !");
+            return MutationResult.validationError(I18n.tr("java.svc.typeConceptNEstPasReconnu"));
         }
         conceptRelationWriteRepository.addCustomRelation(
                 command.conceptId(),
@@ -496,7 +496,7 @@ public class ConceptRelationNativeWriteService {
             String targetConceptId
     ) {
         if (StringUtils.isBlank(targetConceptId)) {
-            return MutationResult.validationError("Aucune sélection !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneSelection2"));
         }
         if (isHierarchicalRelationInvalid(thesaurusId, conceptId, targetConceptId)) {
             return MutationResult.validationError(RELATION_NOT_ALLOWED);

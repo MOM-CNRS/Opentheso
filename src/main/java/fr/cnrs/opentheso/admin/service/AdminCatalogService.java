@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.admin.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.admin.mapper.AdminMapper;
 import fr.cnrs.opentheso.admin.model.AdminThesaurus;
 import fr.cnrs.opentheso.admin.model.AdminThesaurusOption;
@@ -227,7 +228,7 @@ public class AdminCatalogService {
         SuperAdminAccessPolicy.requireResolvedSuperAdmin(superAdmin);
         projectLookupService.requireEntity(projectId);
         if (!projectMembershipRepository.isThesaurusInProject(thesaurusId, projectId)) {
-            throw new InvalidProjectDataException("Le thésaurus n'appartient pas à ce projet.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.thesaurusNAppartientPasCeProjet"));
         }
         projectMembershipRepository.removeThesaurusFromProject(thesaurusId, projectId);
     }

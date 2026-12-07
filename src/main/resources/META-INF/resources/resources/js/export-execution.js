@@ -54,7 +54,7 @@ function paintExportProgress(data) {
   const phaseCount = Math.max(1, Number(data && data.phaseCount) || 4);
   const idx = Number(data && data.phaseIndex);
   const phaseIndex = Number.isFinite(idx) ? Math.max(0, Math.min(phaseCount - 1, idx)) : 0;
-  const label = (data && data.phaseLabel) || "Préparer";
+  const label = (data && data.phaseLabel) || otT("js.preparer");
   const nextTitle = "Étape " + (phaseIndex + 1) + " / " + phaseCount + " — " + label;
   const nextDetail = (data && data.message) || "";
   const phaseChanged = phaseIndex !== lastExportPhase;
@@ -123,7 +123,7 @@ function pollSelectionExport() {
   if (exportPollStarted && Date.now() - exportPollStarted > EXPORT_POLL_MAX_MS) {
     stopExportPoll();
     setExportBusy(false);
-    showExportError("L’export prend trop de temps. Réessayez ou réduisez la sélection.");
+    showExportError(otT("js.lexportPrendTropTempsReessayezOu"));
     return;
   }
   fetch(selectionExportUrl("", { t: Date.now() }), {
@@ -175,7 +175,7 @@ function onSelectionExportStatus(data) {
 
 function readableExportError(msg) {
   const text = (msg || "").trim();
-  if (!text) return "Export impossible";
+  if (!text) return otT("js.exportImpossible");
   return text;
 }
 
@@ -211,26 +211,26 @@ function startSelectionExport() {
   if (exportBusy) return;
   const theso = thesaurusId();
   if (!theso) {
-    showExportError("Thésaurus manquant");
+    showExportError(otT("js.thesaurusManquant"));
     return;
   }
   const whole = !!state.selectedAllThesaurus;
   const ids = whole ? [] : exportSelectionIds();
   if (!whole && !ids.length) {
-    showExportError("Aucun concept à exporter");
+    showExportError(otT("js.aucunConceptExporter"));
     return;
   }
   const filterByGroup = exportSwitchOn("bulkExportGroup");
   const groupIds = selectedExportGroupIds();
   const groupChoices = $$("#bulkExportGroups .xpick-i");
   if (filterByGroup && groupChoices.length && !groupIds.length) {
-    showExportError("Choisissez au moins une collection");
+    showExportError(otT("js.choisissezAuMoinsCollection"));
     return;
   }
   if (exportKindOf(exportFormat()) === "csv") {
     const langChoices = csvLangOptions();
     if (langChoices.length && !selectedExportLangCodes().length) {
-      showExportError("Choisissez au moins une langue");
+      showExportError(otT("js.choisissezAuMoinsLangue"));
       return;
     }
   }
@@ -238,7 +238,7 @@ function startSelectionExport() {
     startSelectionExportRequest(theso, whole, ids, filterByGroup && groupIds.length > 0, groupIds);
   } catch (err) {
     setExportBusy(false);
-    showExportError((err && err.message) || "L’export n’a pas pu démarrer.");
+    showExportError((err && err.message) || otT("js.lexportNaPasPuDemarrer"));
   }
 }
 
@@ -252,8 +252,8 @@ function startSelectionExportRequest(theso, whole, ids, filterByGroup, groupIds)
   paintExportProgress({
     status: "running",
     progress: 1,
-    message: "Démarrage de l'export…",
-    phaseLabel: "Préparer",
+    message: otT("js.demarrageExport"),
+    phaseLabel: otT("js.preparer"),
     phaseIndex: 0,
     phaseCount: 4,
     done: 0,
@@ -286,17 +286,17 @@ function startSelectionExportRequest(theso, whole, ids, filterByGroup, groupIds)
   }).then(res => {
     if (res.ok) return res.json();
     if (res.status === 403) {
-      throw new Error("Session expirée. Rechargez la page.");
+      throw new Error(otT("js.sessionExpireeRechargezPage"));
     }
     return res.json().catch(() => ({})).then(data => {
-      throw new Error(readableExportError(data.error || data.message || data.detail || "L’export n’a pas pu démarrer."));
+      throw new Error(readableExportError(data.error || data.message || data.detail || otT("js.lexportNaPasPuDemarrer")));
     });
   }).then(data => {
     if (data && Number(data.startedAt)) exportRunStartedAt = Number(data.startedAt);
     onSelectionExportStatus(data);
   }).catch(err => {
     setExportBusy(false);
-    showExportError((err && err.message) || "L’export n’a pas pu démarrer.");
+    showExportError((err && err.message) || otT("js.lexportNaPasPuDemarrer"));
   });
 }
 
@@ -305,13 +305,13 @@ function downloadReadyExport() {
   const stamp = exportRunStartedAt;
   if (dl) dl.disabled = true;
   downloadSelectionExport().then(() => {
-    toast("Export téléchargé");
+    toast(otT("js.exportTelecharge"));
     if (exportBusy || exportRunStartedAt !== stamp) return;
     if (usesExportOverlay()) setExportActions("idle");
     else setExportActions("done");
   }).catch(() => {
     setExportActions("retry");
-    showExportError("Le fichier n’a pas pu être téléchargé.");
+    showExportError(otT("js.fichierNaPasPuEtreTelecharge"));
   }).finally(() => {
     if (dl) dl.disabled = false;
   });
@@ -355,7 +355,7 @@ function syncPickerExportChrome() {
     if (back) back.hidden = false;
     if (title) {
       title.hidden = false;
-      title.textContent = "Exporter la sélection";
+      title.textContent = otT("js.exporterSelection");
     }
   }
 }

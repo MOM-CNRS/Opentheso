@@ -175,7 +175,7 @@ function syncLabelFacetHidden() {
   chips.hidden = labelFacetPicker.selected.length === 0;
   chips.innerHTML = labelFacetPicker.selected.map((item) => {
     return '<button type="button" class="coll-chip" data-act="facet-chip-remove" data-id="'
-      + escapeHtml(item.id) + '" title="Retirer">'
+      + escapeHtml(item.id) + '" title="' + otT("js.retirer") + '">'
       + escapeHtml(item.label)
       + '<span aria-hidden="true">×</span></button>';
   }).join("");
@@ -263,7 +263,7 @@ function writeTermTags(root, values) {
     return '<span class="term-chip' + (hiddenKind ? " is-hidden" : "") + '">'
       + escapeHtml(value)
       + '<button type="button" data-act="term-tag-remove" data-index="' + index
-      + '" title="Retirer" aria-label="Retirer">×</button></span>';
+      + '" title="' + otT("js.retirer") + '" aria-label="' + otT("js.retirer") + '">×</button></span>';
   }).join("");
 }
 
@@ -331,7 +331,7 @@ function addTermTag(root, raw) {
   const value = String(raw || "").trim();
   if (!root || !value) return false;
   if (localTermDuplicate(root, value)) {
-    termTagMessage(root, "Cette forme est déjà utilisée sur ce concept.");
+    termTagMessage(root, otT("js.cetteFormeEstDejaUtiliseeSur"));
     return false;
   }
   const values = termTagValues(root);
@@ -347,7 +347,7 @@ function addTermTag(root, raw) {
     if (at < 0) return;
     values.splice(at, 1);
     writeTermTags(root, values);
-    termTagMessage(root, "Un label identique existe déjà.");
+    termTagMessage(root, otT("js.labelIdentiqueExisteDeja"));
   });
   return true;
 }

@@ -113,6 +113,11 @@ public class LocaleBean implements Serializable {
         return MessageFormat.format(pattern, args);
     }
 
+    /** Dictionnaire des messages JavaScript (clés js.*) de la langue courante, en JSON. */
+    public String getJsMessagesJson() {
+        return I18n.json(getIdLangue(), "js.");
+    }
+
     private void applyCode(String code) {
         String safe = code == null ? "fr" : code;
         currentBundle = "langue_" + safe;

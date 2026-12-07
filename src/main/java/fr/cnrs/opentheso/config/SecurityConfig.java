@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.config;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.repositories.UserRepository;
 import fr.cnrs.opentheso.shared.session.SessionAuthenticatedUserSource;
 import jakarta.servlet.http.HttpSession;
@@ -115,7 +116,7 @@ public class SecurityConfig {
                 if (user.isPresent()) {
                     Integer userId = user.get().getId();
                     log.debug("Utilisateur trouvé dans la base Opentheso, préparation de la session SSO …");
-                    session.setAttribute("LOGIN_INFO_MESSAGE", "Connexion réussie via KeyCloak");
+                    session.setAttribute("LOGIN_INFO_MESSAGE", I18n.tr("java.svc.connexionReussieViaKeycloak"));
                     // Consommé ensuite en contexte JSF (CurrentUser.onPageLoad / SsoSessionBridge)
                     session.setAttribute("ssoUserId", userId);
                     session.setAttribute("ssoProcessed", false);
@@ -123,8 +124,7 @@ public class SecurityConfig {
                     session.setAttribute(SessionAuthenticatedUserSource.SESSION_USER_ID_KEY, userId);
                 } else {
                     session.setAttribute("LOGIN_ERROR_MESSAGE",
-                            "Connexion réussie, mais vous n'avez pas de compte dans Opentheso !"
-                                    + " demandez à un Admin de vous donner des droits");
+                            I18n.tr("java.svc.connexionReussieMaisVousNAvez"));
                     log.error("Utilisateur avec email : {} non trouvé", email);
                 }
             }

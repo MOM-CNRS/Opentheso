@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.publicview.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
 import fr.cnrs.opentheso.concept.model.ConceptRelation;
 import fr.cnrs.opentheso.concept.model.FacetDetailOverview;
@@ -156,7 +157,7 @@ public class ConceptPublicViewBean implements Serializable {
                 prefs != null && prefs.showHistoryNote(),
                 thesaurusViewBean::languageLabel,
                 WriteUiMessages.msg(localeBean, "concept.public.citationPattern",
-                        "« {0} ». {1}, Opentheso. {2} (consulté le {3})."),
+                        I18n.tr("java.ui.openthesoConsulte")),
                 consultedOn()));
         ficheKey = key;
         return fiche;

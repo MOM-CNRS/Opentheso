@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.model.ConceptWriteThesaurusOption;
 import fr.cnrs.opentheso.concept.write.model.MutationResult;
 import fr.cnrs.opentheso.concept.write.model.command.MoveConceptToThesaurusCommand;
@@ -32,17 +33,17 @@ public class ConceptTransferMutationService {
     public MutationResult moveConceptsToThesaurus(MoveConceptsToThesaurusCommand command) {
         List<String> conceptIds = normalizeIds(command == null ? null : command.conceptIds());
         if (conceptIds.isEmpty()) {
-            return MutationResult.validationError("Aucun concept à déplacer.");
+            return MutationResult.validationError(I18n.tr("java.ui.aucunConceptDeplacer"));
         }
         if (command == null || StringUtils.isAnyBlank(command.sourceThesaurusId(), command.targetThesaurusId())) {
-            return MutationResult.validationError("Choisissez un thésaurus de destination");
+            return MutationResult.validationError(I18n.tr("java.ui.choisissezThesaurusDestination"));
         }
         if (Strings.CI.equals(command.sourceThesaurusId(), command.targetThesaurusId())) {
-            return MutationResult.validationError("Le thésaurus cible doit être différent du thésaurus source.");
+            return MutationResult.validationError(I18n.tr("java.svc.thesaurusCibleDoitEtreDifferentThesaurus"));
         }
         List<String> heads = selectTransferHeads(command.sourceThesaurusId(), conceptIds);
         if (heads.isEmpty()) {
-            return MutationResult.validationError("Aucun concept à déplacer.");
+            return MutationResult.validationError(I18n.tr("java.ui.aucunConceptDeplacer"));
         }
         String parentId = StringUtils.trimToNull(command.parentConceptId());
         int moved = 0;
@@ -64,7 +65,7 @@ public class ConceptTransferMutationService {
                             parentId
                     ));
             if (result == null || !result.success()) {
-                return result != null ? result : MutationResult.validationError("Le déplacement a échoué");
+                return result != null ? result : MutationResult.validationError(I18n.tr("java.ui.deplacementEchoue"));
             }
             moved += 1;
         }

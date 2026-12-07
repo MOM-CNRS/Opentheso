@@ -5,9 +5,9 @@
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
 
-  <nav class="thesaurus" id="navThesaurus" aria-label="Navigation OpenTheso">
+  <nav class="thesaurus" id="navThesaurus" aria-label="#{localeBean.getMsg('inc.ui.navigationOpentheso')}">
     <div class="thesaurus-top">
-    <a class="thesaurus-logo" href="#{request.contextPath}/thesauri" title="OpenTheso — sélection de thésaurus" aria-label="OpenTheso">
+    <a class="thesaurus-logo" href="#{request.contextPath}/thesauri" title="#{localeBean.getMsg('inc.ui.openthesoSelectionThesaurus')}" aria-label="OpenTheso">
       <img src="#{request.contextPath}/resources/img/O.png"
            alt="OpenTheso"
            width="40"

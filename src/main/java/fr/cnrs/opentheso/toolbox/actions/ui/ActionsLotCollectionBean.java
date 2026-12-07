@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
 import fr.cnrs.opentheso.shared.ui.UserSession;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotCollectionCandidate;
@@ -76,7 +77,7 @@ public class ActionsLotCollectionBean implements Serializable {
                         importPanel.getIdentifierType(),
                         requireThesaurusId()),
                 importPanel::applyValidation,
-                "rattachement(s) prêt(s) à importer");
+                I18n.tr("java.ui.rattachementSPretSImporter"));
     }
 
     public void applyImport() {

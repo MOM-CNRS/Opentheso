@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.user.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.auth.ApiKeyStore;
 import fr.cnrs.opentheso.shared.crypto.ApiKeyCipher;
 import fr.cnrs.opentheso.shared.crypto.ApiKeyFingerprint;
@@ -40,8 +41,8 @@ public class UserApiKeyService {
         if (!ApiKeyPolicy.canRegenerate(currentProfile)) {
             throw new ApiKeyRegenerationException(
                     ApiKeyPolicy.isExpired(currentProfile)
-                            ? "La clé API est expirée et ne peut pas être régénérée depuis cet écran."
-                            : "Aucune clé API existante à régénérer."
+                            ? I18n.tr("java.svc.cleApiEstExpireeNePeut")
+                            : I18n.tr("java.svc.aucuneCleApiExistanteRegenerer")
             );
         }
 

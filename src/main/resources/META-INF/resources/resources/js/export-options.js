@@ -87,8 +87,8 @@ function paintExportMembers() {
   const whole = !!(state && state.selectedAllThesaurus);
   if (whole) {
     const n = Math.max(selectedCount(), typeof thesaurusConceptCount === "function" ? thesaurusConceptCount() : 0);
-    host.innerHTML = '<p class="bap-members-empty">L’export portera sur l’ensemble du thésaurus.</p>';
-    if (count) count.textContent = n > 0 ? n.toLocaleString("fr-FR") + " concept" + (n > 1 ? "s" : "") : "thésaurus entier";
+    host.innerHTML = '<p class="bap-members-empty">' + otT("js.lexportPorteraSurLensembleThesaurus") + '</p>';
+    if (count) count.textContent = n > 0 ? n.toLocaleString("fr-FR") + " concept" + (n > 1 ? "s" : "") : otT("js.thesaurusEntier");
     return;
   }
   const members = selectedExportMembers();
@@ -99,7 +99,7 @@ function paintExportMembers() {
         id: id,
         label: typeof selectionPrefLabel === "function" ? selectionPrefLabel(id) : id
       })),
-      '<p class="bap-members-empty">Aucun concept dans la sélection. Les facettes ne sont pas exportées.</p>'
+      '<p class="bap-members-empty">' + otT("js.aucunConceptDansSelectionFacettesNe") + '</p>'
     );
   }
   if (typeof withSelectionPrefLabels === "function") withSelectionPrefLabels(members, paintExportMembers);
@@ -229,13 +229,13 @@ function paintCsvLangSummary() {
   }
   if (summaryEl) {
     if (!total) summaryEl.textContent = "Aucune langue";
-    else if (!n) summaryEl.textContent = "Aucune sélectionnée";
-    else if (n === total) summaryEl.textContent = "Toutes les langues";
+    else if (!n) summaryEl.textContent = otT("js.aucuneSelectionnee");
+    else if (n === total) summaryEl.textContent = otT("js.toutesLangues");
     else if (n === 1) {
       const only = selected[0];
       summaryEl.textContent = only.getAttribute("data-label") || only.getAttribute("data-code") || "1 langue";
     } else {
-      summaryEl.textContent = n + " langues sélectionnées";
+      summaryEl.textContent = n + otT("js.languesSelectionnees");
     }
   }
   if (btn) {
@@ -264,7 +264,7 @@ function initExportPanel() {
   const pct = $("#bulkExportPct");
   if (pct) pct.textContent = "0%";
   const title = $("#bulkExportProgT");
-  if (title) title.textContent = "Étape 1 / 4 — Préparer";
+  if (title) title.textContent = otT("js.etape14Preparer");
   const detail = $("#bulkExportProgD");
   if (detail) detail.textContent = "";
   const count = $("#bulkExportCount");
@@ -326,7 +326,7 @@ function renderExportOptions() {
   const langBox = $("#bulkExportLangs");
   if (langBox) {
     langBox.innerHTML =
-      "<div class=\"tree-lang-menu-h\">Langues à exporter</div>" +
+      "<div class=\"tree-lang-menu-h\">" + otT("js.languesExporter") + "</div>" +
       langs.map(lang => {
         const code = String(lang.code || "").trim();
         const label = String(lang.label || code || "").trim();
@@ -388,7 +388,7 @@ function paintPdfLangButton(slot, code, label) {
   }
   btn.classList.toggle("is-empty", empty);
   btn.setAttribute("aria-label", empty
-    ? (slot === 2 ? "Langue 2 — aucune" : "Langue 1")
+    ? (slot === 2 ? otT("js.langue2Aucune") : otT("js.langue1"))
     : ((label || code) + " (" + code + ")"));
 }
 
@@ -420,7 +420,7 @@ function fillPdfLangPickers(langs, workLanguage) {
     const withEmpty = slot === 2;
     const opts = (withEmpty ? [{ code: "", label: "Aucune" }] : []).concat(list);
     menu.innerHTML =
-      "<div class=\"tree-lang-menu-h\">Langue " + slot + "</div>" +
+      "<div class=\"tree-lang-menu-h\">" + otT("js.langue") + " " + slot + "</div>" +
       opts.map(lang => {
         const code = String(lang.code || "");
         const label = String(lang.label || (code ? code : "Aucune"));
@@ -481,10 +481,10 @@ function applyExportOptionVisibility() {
   if (more && groupFilter) more.open = true;
   const help = $("#bulkExportHelp");
   if (help) {
-    if (whole) help.textContent = "L’export porte sur l’ensemble du thésaurus.";
-    else if (fmt === "csv-structured") help.textContent = "CSV structuré : arborescence des labels, sans option de descendants.";
-    else if (exportIncludeDescendants()) help.textContent = "Les termes spécifiques des concepts cochés seront inclus.";
-    else help.textContent = "Choisissez un format, les options, puis générez le fichier.";
+    if (whole) help.textContent = otT("js.lexportPorteSurLensembleThesaurus");
+    else if (fmt === "csv-structured") help.textContent = otT("js.csvStructureArborescenceLabelsSansOption");
+    else if (exportIncludeDescendants()) help.textContent = otT("js.termesSpecifiquesConceptsCochesSerontInclus");
+    else help.textContent = otT("js.choisissezFormatOptionsPuisGenerezFichier");
   }
 }
 
@@ -511,15 +511,15 @@ function refreshExportSummary() {
   syncExportRun();
   if (sum) {
     if (whole) {
-      if (n > 0) sum.textContent = n.toLocaleString("fr-FR") + " concept" + (n > 1 ? "s" : "") + " · thésaurus entier";
-      else sum.textContent = "Export du thésaurus entier";
-    } else if (desc) sum.textContent = n + " concept" + (n > 1 ? "s" : "") + " à exporter";
-    else sum.textContent = exact + " concept" + (exact > 1 ? "s" : "") + " sélectionné" + (exact > 1 ? "s" : "");
+      if (n > 0) sum.textContent = n.toLocaleString("fr-FR") + " concept" + (n > 1 ? "s" : "") + otT("js.thesaurusEntier2");
+      else sum.textContent = otT("js.exportThesaurusEntier");
+    } else if (desc) sum.textContent = otT(n > 1 ? "js.export.toExport.many" : "js.export.toExport.one", n);
+    else sum.textContent = otT(exact > 1 ? "js.export.selected.many" : "js.export.selected.one", exact);
   }
   if (est) {
     const count = whole ? Math.max(n, thesaurusConceptCount()) : n;
     let hint = formatLabelUi(exportFormat());
-    if (count >= 500) hint += " · volume élevé";
+    if (count >= 500) hint += otT("js.volumeEleve");
     else if (count >= 80) hint += " · quelques secondes";
     else hint += " · rapide";
     est.textContent = hint;
@@ -529,8 +529,8 @@ function refreshExportSummary() {
 function formatLabelUi(fmt) {
   return ({
     rdf: "RDF/XML", jsonld: "JSON-LD", turtle: "Turtle", json: "JSON",
-    csv: "CSV", "csv-id": "CSV réduit", "csv-structured": "CSV structuré",
-    "csv-deprecated": "CSV dépréciés", pdf: "PDF"
+    csv: "CSV", "csv-id": otT("js.csvReduit"), "csv-structured": otT("js.csvStructure"),
+    "csv-deprecated": otT("js.csvDeprecies"), pdf: "PDF"
   })[fmt] || fmt;
 }
 
@@ -602,8 +602,8 @@ function ensureExportProgressOverlay() {
   box.setAttribute("hidden", "hidden");
   box.setAttribute("aria-live", "polite");
   box.setAttribute("aria-busy", "false");
-  box.setAttribute("data-export-running", "Export du thésaurus…");
-  box.setAttribute("data-export-done", "Export terminé");
+  box.setAttribute("data-export-running", otT("js.exportThesaurus"));
+  box.setAttribute("data-export-done", otT("js.exportTermine"));
   box.setAttribute("data-export-meta-tpl", "{0} / {1} concepts");
   box.setAttribute("data-meta-tpl", "{0} / {1} concepts");
   box.setAttribute("data-active-meta-tpl", "{0} / {1} concepts");
@@ -611,21 +611,21 @@ function ensureExportProgressOverlay() {
   box.setAttribute("data-eta-sec-tpl", "{0} s");
   box.setAttribute("data-eta-min-tpl", "{0} min");
   box.setAttribute("data-rate-tpl", "{0}/s");
-  box.setAttribute("data-export-step-0", "Préparer");
-  box.setAttribute("data-export-step-1", "Lire");
-  box.setAttribute("data-export-step-2", "Construire");
-  box.setAttribute("data-export-step-3", "Fichier");
+  box.setAttribute("data-export-step-0", otT("js.preparer"));
+  box.setAttribute("data-export-step-1", otT("js.lire"));
+  box.setAttribute("data-export-step-2", otT("js.construire"));
+  box.setAttribute("data-export-step-3", otT("js.fichier"));
   box.innerHTML = [
     '<div class="tp-loading-card tp-prog-card">',
     '<div class="tp-prog-import">',
-    '<div class="tp-prog-h"><span class="tp-prog-t" id="tpProgTitle">Export du thésaurus…</span><span class="tp-prog-pct" id="tpProgPct">0%</span></div>',
+    '<div class="tp-prog-h"><span class="tp-prog-t" id="tpProgTitle">' + otT("js.exportThesaurus") + '</span><span class="tp-prog-pct" id="tpProgPct">0%</span></div>',
     '<div class="tp-prog-track" id="tpProgTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="tp-prog-fill" id="tpProgFill"></span></div>',
     '<div class="tp-prog-meta" id="tpProgMeta" hidden="hidden"><span class="tp-prog-count" id="tpProgCount"></span><span class="tp-prog-sep" aria-hidden="true">·</span><span class="tp-prog-eta" id="tpProgEta"></span><span class="tp-prog-sep" aria-hidden="true">·</span><span class="tp-prog-rate" id="tpProgRate"></span></div>',
     '<div class="tp-prog-detail" id="tpProgDetail"></div>',
     '<ol class="tp-prog-steps" id="tpProgSteps">',
-    '<li data-step="0">Préparer</li><li data-step="1">Lire</li><li data-step="2">Construire</li><li data-step="3">Fichier</li>',
+    '<li data-step="0">' + otT("js.preparer") + '</li><li data-step="1">' + otT("js.lire") + '</li><li data-step="2">' + otT("js.construire") + '</li><li data-step="3">' + otT("js.fichier") + '</li>',
     '</ol>',
-    '<div class="tp-prog-actions"><button type="button" class="bo-btn ghost" id="tpProgCancel" hidden="hidden">Annuler</button></div>',
+    '<div class="tp-prog-actions"><button type="button" class="bo-btn ghost" id="tpProgCancel" hidden="hidden">' + otT("js.annuler") + '</button></div>',
     '</div></div>'
   ].join("");
   document.body.appendChild(box);
@@ -675,11 +675,11 @@ function showExportOverlay(msg) {
   const cancel = document.getElementById("tpProgCancel");
   if (cancel) {
     if (!cancel.getAttribute("data-import-label")) {
-      cancel.setAttribute("data-import-label", cancel.textContent || "Annuler");
+      cancel.setAttribute("data-import-label", cancel.textContent || otT("js.annuler"));
     }
     cancel.hidden = false;
     cancel.disabled = false;
-    cancel.textContent = "Annuler";
+    cancel.textContent = otT("js.annuler");
   }
   const report = document.getElementById("tpProgReport");
   if (report) report.hidden = true;
@@ -818,14 +818,14 @@ function setExportActions(mode) {
   if (cancel) {
     cancel.hidden = false;
     cancel.disabled = false;
-    cancel.textContent = (mode === "done" || mode === "retry") ? "Fermer" : "Annuler";
+    cancel.textContent = (mode === "done" || mode === "retry") ? otT("js.fermer") : otT("js.annuler");
     cancel.classList.add("ghost");
     cancel.classList.remove("primary");
   }
   if (run) {
     run.hidden = mode === "done" || mode === "retry";
     run.disabled = mode === "busy";
-    run.textContent = mode === "busy" ? "Génération…" : "Générer";
+    run.textContent = mode === "busy" ? otT("js.generation") : otT("js.generer");
     run.classList.add("primary");
     run.classList.remove("ghost");
   }

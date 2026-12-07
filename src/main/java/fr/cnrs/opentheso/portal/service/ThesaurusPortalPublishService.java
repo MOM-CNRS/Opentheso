@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.portal.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.toolbox.edition.persistence.ThesaurusSkosUriSupport;
 import fr.cnrs.opentheso.toolbox.exception.InvalidToolboxDataException;
@@ -86,8 +87,7 @@ public class ThesaurusPortalPublishService {
             );
         } catch (RuntimeException ex) {
             throw new InvalidToolboxDataException(
-                    "Enregistrement du lien portail impossible: "
-                            + StringUtils.defaultIfBlank(ex.getMessage(), "erreur inconnue"));
+                    I18n.tr("java.svc.enregistrementLienPortailImpossible", StringUtils.defaultIfBlank(ex.getMessage(), "erreur inconnue")));
         }
     }
 
@@ -131,8 +131,7 @@ public class ThesaurusPortalPublishService {
             toolboxPreferencePersistence.updatePortalLastSyncAt(thesaurusId, LocalDateTime.now());
         } catch (RuntimeException ex) {
             throw new InvalidToolboxDataException(
-                    "Publication réussie, mais la date n'a pas pu être enregistrée: "
-                            + StringUtils.defaultIfBlank(ex.getMessage(), "erreur inconnue"));
+                    I18n.tr("java.svc.publicationReussieMaisDateNPas", StringUtils.defaultIfBlank(ex.getMessage(), "erreur inconnue")));
         }
         report(progress, 100, created ? "portal.progress.doneCreated" : "portal.progress.done");
         return new PublishResult(
@@ -157,21 +156,20 @@ public class ThesaurusPortalPublishService {
             toolboxPreferencePersistence.updatePortalLastSyncAt(thesaurusId, null);
         } catch (RuntimeException ex) {
             throw new InvalidToolboxDataException(
-                    "Suppression réussie, mais la date n'a pas pu être effacée: "
-                            + StringUtils.defaultIfBlank(ex.getMessage(), "erreur inconnue"));
+                    I18n.tr("java.svc.suppressionReussieMaisDateNPas", StringUtils.defaultIfBlank(ex.getMessage(), "erreur inconnue")));
         }
         report(progress, 100, "portal.progress.removed");
     }
 
     static String resolvePullLocation(Preferences prefs, String thesaurusId) {
         if (prefs == null || StringUtils.isBlank(thesaurusId)) {
-            throw new InvalidToolboxDataException("Thésaurus manquant");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.thesaurusManquant"));
         }
         String base = StringUtils.removeEnd(StringUtils.trimToEmpty(
                 StringUtils.defaultIfBlank(prefs.getCheminSite(), prefs.getOriginalUri())), "/");
         if (StringUtils.isBlank(base) || !base.regionMatches(true, 0, "http", 0, 4)) {
             throw new InvalidToolboxDataException(
-                    "L'URL publique du site (chemin du site) est obligatoire pour que HSPortal puisse tirer le SKOS");
+                    I18n.tr("java.svc.urlPubliqueSiteCheminSiteEst"));
         }
         return base + "/openapi/v1/thesaurus/" + thesaurusId.trim();
     }
@@ -232,7 +230,7 @@ public class ThesaurusPortalPublishService {
 
     private PortalConfig validate(PortalConfig config, boolean requireApiKey, boolean requireContact) {
         if (config == null) {
-            throw new InvalidToolboxDataException("La configuration du portail est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.configurationPortailEstObligatoire"));
         }
         String url = StringUtils.removeEnd(StringUtils.trimToEmpty(config.portalUrl()), "/");
         if (StringUtils.isBlank(url)) {
@@ -240,19 +238,19 @@ public class ThesaurusPortalPublishService {
         }
         String acronym = StringUtils.trimToEmpty(config.acronym()).toUpperCase();
         if (StringUtils.isBlank(acronym)) {
-            throw new InvalidToolboxDataException("L'acronyme du portail est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.acronymePortailEstObligatoire"));
         }
         if (requireApiKey && StringUtils.isBlank(config.apiKey())) {
-            throw new InvalidToolboxDataException("La clé API du portail est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.cleApiPortailEstObligatoire"));
         }
         if (requireContact && StringUtils.isBlank(config.username())) {
-            throw new InvalidToolboxDataException("L'identifiant du compte portail est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.identifiantComptePortailEstObligatoire"));
         }
         if (requireContact && StringUtils.isBlank(config.contactName())) {
-            throw new InvalidToolboxDataException("Le nom du contact est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.nomContactEstObligatoire"));
         }
         if (requireContact && StringUtils.isBlank(config.contactEmail())) {
-            throw new InvalidToolboxDataException("L'email du contact est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.emailContactEstObligatoire"));
         }
         return new PortalConfig(
                 url,
@@ -266,11 +264,11 @@ public class ThesaurusPortalPublishService {
 
     private Preferences requirePreferences(String thesaurusId) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new InvalidToolboxDataException("Thésaurus manquant");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.thesaurusManquant"));
         }
         Preferences prefs = toolboxPreferencePersistence.findPreferences(thesaurusId);
         if (prefs == null) {
-            throw new InvalidToolboxDataException("Préférences introuvables pour le thésaurus");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.preferencesIntrouvablesPourThesaurus"));
         }
         return prefs;
     }

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Concept;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
@@ -89,7 +90,7 @@ public class ThesaurusSyncExportService {
     private void requireMaster(String thesaurusId) {
         Preferences prefs = toolboxPreferencePersistence.findPreferences(thesaurusId);
         if (prefs == null || !prefs.isMaster()) {
-            throw new IllegalStateException("Le thésaurus cible n'est pas configuré comme maître");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusCibleNEstPasConfigure"));
         }
     }
 

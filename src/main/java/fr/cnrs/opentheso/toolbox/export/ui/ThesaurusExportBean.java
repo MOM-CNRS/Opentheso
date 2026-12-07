@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.export.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.group.NodeGroup;
 import fr.cnrs.opentheso.models.thesaurus.NodeLangTheso;
 import fr.cnrs.opentheso.utils.MessageUtils;
@@ -156,7 +157,7 @@ public class ThesaurusExportBean implements Serializable {
                     buildExportOptions()
             );
         } catch (Exception ex) {
-            MessageUtils.showErrorMessage("Export SKOS impossible");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.exportSkosImpossible"));
             return null;
         }
     }
@@ -183,7 +184,7 @@ public class ThesaurusExportBean implements Serializable {
                     buildExportOptions()
             );
         } catch (Exception ex) {
-            MessageUtils.showErrorMessage("Export CSV impossible");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.exportCsvImpossible"));
             return null;
         }
     }
@@ -202,7 +203,7 @@ public class ThesaurusExportBean implements Serializable {
                     selectedGroupIds
             );
         } catch (Exception ex) {
-            MessageUtils.showErrorMessage("Export CSV par ID impossible");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.exportCsvParIdImpossible"));
             return null;
         }
     }
@@ -218,7 +219,7 @@ public class ThesaurusExportBean implements Serializable {
                     structuredCsvLanguage
             );
         } catch (Exception ex) {
-            MessageUtils.showErrorMessage("Export CSV structuré impossible");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.exportCsvStructureImpossible"));
             return null;
         }
     }
@@ -238,7 +239,7 @@ public class ThesaurusExportBean implements Serializable {
                     buildExportOptions()
             );
         } catch (Exception ex) {
-            MessageUtils.showErrorMessage("Export PDF impossible : " + StringUtils.defaultIfBlank(ex.getMessage(), ex.getClass().getSimpleName()));
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.exportPdfImpossible", StringUtils.defaultIfBlank(ex.getMessage(), ex.getClass().getSimpleName())));
             return null;
         }
     }
@@ -255,7 +256,7 @@ public class ThesaurusExportBean implements Serializable {
                     CsvDelimiterSupport.resolveDelimiter(csvDelimiter)
             );
         } catch (Exception ex) {
-            MessageUtils.showErrorMessage("Export concepts dépréciés impossible");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.exportConceptsDepreciesImpossible"));
             return null;
         }
     }

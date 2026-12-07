@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.io.pdf;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.itextpdf.text.Document;
 import com.itextpdf.text.DocumentException;
 import com.itextpdf.text.Element;
@@ -74,7 +75,7 @@ public class ThesaurusPdfWriter {
             if (ex instanceof RuntimeException runtime) {
                 throw runtime;
             }
-            throw new IllegalStateException("Échec de la génération PDF", ex);
+            throw new IllegalStateException(I18n.tr("java.svc.echecGenerationPdf"), ex);
         }
     }
 

@@ -73,7 +73,7 @@ function tpBindLangMulti(root) {
     if (!selected.length) {
       var emptyTitle = document.createElement('span');
       emptyTitle.className = 'tp-lang-multi-empty';
-      emptyTitle.textContent = 'Aucune langue ajoutée';
+      emptyTitle.textContent = otT("js.aucuneLangueAjoutee");
       titles.appendChild(emptyTitle);
       return;
     }
@@ -86,7 +86,7 @@ function tpBindLangMulti(root) {
       var remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'tp-lang-title-x';
-      remove.setAttribute('aria-label', 'Retirer ' + label);
+      remove.setAttribute('aria-label', otT("js.retirer2") + label);
       remove.textContent = '×';
       remove.addEventListener('click', function () {
         el.classList.remove('is-on');
@@ -146,7 +146,7 @@ function tpBindLangMulti(root) {
     if (!selected.length) {
       var empty = document.createElement('span');
       empty.className = 'tp-lang-multi-empty';
-      empty.textContent = 'Aucune langue ajoutée';
+      empty.textContent = otT("js.aucuneLangueAjoutee");
       chips.appendChild(empty);
       paintTitles(selected);
       writeTitles(selected);
@@ -164,7 +164,7 @@ function tpBindLangMulti(root) {
       var remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'tp-lang-multi-x';
-      remove.setAttribute('aria-label', 'Retirer ' + label);
+      remove.setAttribute('aria-label', otT("js.retirer2") + label);
       remove.textContent = '×';
       remove.addEventListener('click', function () {
         el.classList.remove('is-on');

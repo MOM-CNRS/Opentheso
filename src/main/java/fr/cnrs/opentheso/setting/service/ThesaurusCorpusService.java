@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.setting.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
 import fr.cnrs.opentheso.setting.mapper.SettingMapper;
 import fr.cnrs.opentheso.setting.model.CorpusSourceState;
@@ -54,7 +55,7 @@ public class ThesaurusCorpusService {
     public ThesaurusCorpus createCorpus(String thesaurusId, ThesaurusCorpus corpus) {
         validateCorpus(corpus);
         if (corpusLinkJpaRepository.findByIdThesaurusAndCorpusName(thesaurusId, corpus.corpusName()).isPresent()) {
-            throw new InvalidSettingDataException("Ce corpus existe déjà.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.ceCorpusExisteDeja"));
         }
         CorpusLinkEntity saved = corpusLinkJpaRepository.save(SettingMapper.toCorpusEntity(thesaurusId, corpus));
         log.info("Corpus {} créé pour le thésaurus {}", corpus.corpusName(), thesaurusId);
@@ -65,17 +66,17 @@ public class ThesaurusCorpusService {
     public ThesaurusCorpus updateCorpus(String thesaurusId, String currentName, ThesaurusCorpus corpus) {
         validateCorpus(corpus);
         CorpusLinkEntity existing = corpusLinkJpaRepository.findByIdThesaurusAndCorpusName(thesaurusId, currentName)
-                .orElseThrow(() -> new InvalidSettingDataException("Corpus introuvable : " + currentName));
+                .orElseThrow(() -> new InvalidSettingDataException(I18n.tr("java.svc.corpusIntrouvable", currentName)));
 
         if (!currentName.equalsIgnoreCase(corpus.corpusName())
                 && corpusLinkJpaRepository.findByIdThesaurusAndCorpusName(thesaurusId, corpus.corpusName()).isPresent()) {
-            throw new InvalidSettingDataException("Ce corpus existe déjà.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.ceCorpusExisteDeja"));
         }
 
         if (!currentName.equals(corpus.corpusName())) {
             corpusLinkJpaRepository.updateCorpusName(corpus.corpusName(), currentName, thesaurusId);
             existing = corpusLinkJpaRepository.findByIdThesaurusAndCorpusName(thesaurusId, corpus.corpusName())
-                    .orElseThrow(() -> new InvalidSettingDataException("Corpus introuvable après renommage."));
+                    .orElseThrow(() -> new InvalidSettingDataException(I18n.tr("java.svc.corpusIntrouvableApresRenommage")));
         }
 
         SettingMapper.applyCorpus(existing, corpus);
@@ -87,7 +88,7 @@ public class ThesaurusCorpusService {
     @Transactional
     public ThesaurusCorpus setCorpusActive(String thesaurusId, String corpusName, boolean active) {
         CorpusLinkEntity existing = corpusLinkJpaRepository.findByIdThesaurusAndCorpusName(thesaurusId, corpusName)
-                .orElseThrow(() -> new InvalidSettingDataException("Corpus introuvable : " + corpusName));
+                .orElseThrow(() -> new InvalidSettingDataException(I18n.tr("java.svc.corpusIntrouvable", corpusName)));
         existing.setActive(active);
         CorpusLinkEntity saved = corpusLinkJpaRepository.save(existing);
         log.info("Corpus {} {} pour le thésaurus {}", corpusName, active ? "activé" : "désactivé", thesaurusId);
@@ -97,7 +98,7 @@ public class ThesaurusCorpusService {
     @Transactional
     public void deleteCorpus(String thesaurusId, String corpusName) {
         if (corpusLinkJpaRepository.findByIdThesaurusAndCorpusName(thesaurusId, corpusName).isEmpty()) {
-            throw new InvalidSettingDataException("Corpus introuvable : " + corpusName);
+            throw new InvalidSettingDataException(I18n.tr("java.svc.corpusIntrouvable", corpusName));
         }
         corpusLinkJpaRepository.deleteByIdThesaurusAndCorpusName(thesaurusId, corpusName);
         log.info("Corpus {} supprimé pour le thésaurus {}", corpusName, thesaurusId);
@@ -105,13 +106,13 @@ public class ThesaurusCorpusService {
 
     public void validateCorpus(ThesaurusCorpus corpus) {
         if (corpus == null || StringUtils.isBlank(corpus.corpusName())) {
-            throw new InvalidSettingDataException("Le nom du corpus est obligatoire.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.nomCorpusEstObligatoire"));
         }
         if (StringUtils.isBlank(corpus.uriLink())) {
-            throw new InvalidSettingDataException("L'URI du lien est obligatoire.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.uriLienEstObligatoire"));
         }
         if (!corpus.onlyUriLink() && StringUtils.isBlank(corpus.uriCount())) {
-            throw new InvalidSettingDataException("L'URI pour le comptage est obligatoire.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.uriPourComptageEstObligatoire"));
         }
     }
 }

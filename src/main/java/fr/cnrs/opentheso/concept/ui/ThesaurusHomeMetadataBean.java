@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.concept.DCMIResource;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.rights.Permission;
@@ -168,7 +169,7 @@ public class ThesaurusHomeMetadataBean implements Serializable {
                 }
                 reloadRows(thesaurusId);
                 refreshHome();
-                inform("Rôle du thésaurus modifié");
+                inform(I18n.tr("java.ui.roleThesaurusModifie"));
                 return;
             }
             if (isBooleanRow(row)) {
@@ -190,7 +191,7 @@ public class ThesaurusHomeMetadataBean implements Serializable {
             return;
         }
         if (isMasterRow(row)) {
-            fail("La propriété maitre ne peut pas être supprimée");
+            fail(I18n.tr("java.ui.proprieteMaitreNePeutPasEtre"));
             return;
         }
         if (row.getId() == -1) {
@@ -206,7 +207,7 @@ public class ThesaurusHomeMetadataBean implements Serializable {
             refreshHome();
             inform(metadataConfirmation(row, "deleted"));
         } catch (RuntimeException e) {
-            fail("Erreur lors de la suppression de la métadonnée");
+            fail(I18n.tr("java.ui.erreurLorsSuppressionMetadonnee"));
         }
     }
 
@@ -305,41 +306,41 @@ public class ThesaurusHomeMetadataBean implements Serializable {
     private String metadataConfirmation(EditionMetadata row, String action) {
         String label = propertyLabel(row == null ? "" : row.getName());
         String verb = switch (action) {
-            case "created" -> "enregistrée";
-            case "deleted" -> "supprimée";
-            default -> "modifiée";
+            case "created" -> I18n.tr("java.ui.enregistree");
+            case "deleted" -> I18n.tr("java.ui.supprimee");
+            default -> I18n.tr("java.ui.modifiee");
         };
         String base = StringUtils.isBlank(label)
-                ? "Métadonnée " + verb
-                : "Métadonnée « " + label + " » " + verb;
+                ? I18n.tr("java.ui.metadonnee", verb)
+                : I18n.tr("java.ui.metadonnee2", label, verb);
         String value = StringUtils.trimToEmpty(row == null ? "" : row.getValue());
         return StringUtils.isBlank(value) ? base : base + " : " + value;
     }
 
     private String propertyLabel(String name) {
         return switch (StringUtils.defaultString(name)) {
-            case "creator" -> "Créateur";
-            case "contributor" -> "Contributeur";
-            case "subject" -> "Sujet";
-            case "description" -> "Description";
-            case "publisher" -> "Éditeur";
-            case "date" -> "Date";
-            case "type" -> "Type";
-            case "format" -> "Format";
-            case "identifier" -> "Identifiant";
-            case "source" -> "Source";
-            case "language" -> "Langue";
-            case "relation" -> "Relation";
-            case "coverage" -> "Couverture";
-            case "rights" -> "Droits";
-            case "rightsHolder" -> "Titulaire des droits";
-            case "conformsTo" -> "Conforme à";
-            case "created" -> "Créé";
-            case "modified" -> "Modifié";
-            case "license" -> "Licence";
-            case "replaces" -> "Remplace";
-            case "alternative" -> "Alternative";
-            case "title" -> "Titre";
+            case "creator" -> I18n.tr("java.ui.createur");
+            case "contributor" -> I18n.tr("java.dc.contributor");
+            case "subject" -> I18n.tr("java.dc.subject");
+            case "description" -> I18n.tr("java.dc.description");
+            case "publisher" -> I18n.tr("java.ui.editeur");
+            case "date" -> I18n.tr("java.dc.date");
+            case "type" -> I18n.tr("java.dc.type");
+            case "format" -> I18n.tr("java.dc.format");
+            case "identifier" -> I18n.tr("java.dc.identifier");
+            case "source" -> I18n.tr("java.dc.source");
+            case "language" -> I18n.tr("java.dc.language");
+            case "relation" -> I18n.tr("java.dc.relation");
+            case "coverage" -> I18n.tr("java.dc.coverage");
+            case "rights" -> I18n.tr("java.dc.rights");
+            case "rightsHolder" -> I18n.tr("java.ui.titulaireDroits");
+            case "conformsTo" -> I18n.tr("java.ui.conforme");
+            case "created" -> I18n.tr("java.dc.created");
+            case "modified" -> I18n.tr("view.table.col.modified");
+            case "license" -> I18n.tr("java.dc.license");
+            case "replaces" -> I18n.tr("java.dc.replaces");
+            case "alternative" -> I18n.tr("java.dc.alternative");
+            case "title" -> I18n.tr("java.dc.title");
             default -> StringUtils.defaultString(name);
         };
     }

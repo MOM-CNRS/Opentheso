@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.config;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -94,38 +95,38 @@ public class AppErrorController implements ErrorController {
                     ? new Wording("This page has no preferred label",
                     "We searched every branch, broader and narrower: this page is not in our thesaurus.",
                     "skos:notFound — a relation we would rather not use.")
-                    : new Wording("Cette page n'a pas de terme préféré",
-                    "Nous avons cherché dans toutes les branches, génériques comme spécifiques : elle n'est pas dans notre thésaurus.",
-                    "skos:introuvable — une relation qu'on préférerait ne pas utiliser.");
+                    : new Wording(I18n.tr("java.svc.cettePageNPasTermePrefere"),
+                    I18n.tr("java.svc.nousAvonsChercheDansToutesBranches"),
+                    I18n.tr("java.svc.skosIntrouvableRelationQuOnPrefererait"));
         }
         if (status == 401 || status == 403) {
             return english
                     ? new Wording("This branch is private",
                     "You need the right access to go further. Sign in, or ask an administrator.",
                     "Even librarians have a staff-only shelf.")
-                    : new Wording("Cette branche est réservée",
-                    "Il faut les bons droits pour aller plus loin. Connectez-vous, ou demandez à un administrateur.",
-                    "Même les bibliothécaires ont une étagère « réservée au personnel ».");
+                    : new Wording(I18n.tr("java.svc.cetteBrancheEstReservee"),
+                    I18n.tr("java.svc.ilFautBonsDroitsPourAller"),
+                    I18n.tr("java.svc.memeBibliothecairesOntEtagereReserveeAu"));
         }
         if (status >= 500) {
             return english
                     ? new Wording("Oops, a branch snapped",
                     "Something went wrong on our side. It happens to the best thesauri — try again in a moment.",
                     "Our team of very serious librarians has been notified (and is now looking for the right broader term).")
-                    : new Wording("Oups, une branche a cassé",
-                    "Quelque chose s'est mal passé de notre côté. Ça arrive aux meilleurs thésaurus : réessayez dans un instant.",
-                    "Notre équipe de bibliothécaires très sérieux est prévenue (et cherche déjà le bon terme générique).");
+                    : new Wording(I18n.tr("java.svc.oupsBrancheCasse"),
+                    I18n.tr("java.svc.quelqueChoseSEstMalPasse"),
+                    I18n.tr("java.svc.notreEquipeBibliothecairesTresSerieuxEst"));
         }
         return english
                 ? new Wording("That did not go as planned", "The request could not be processed.", "Let us start again from the top concept.")
-                : new Wording("Ça ne s'est pas passé comme prévu", "La demande n'a pas pu être traitée.", "Repartons du concept de tête.");
+                : new Wording(I18n.tr("java.svc.caNeSEstPasPasse"), I18n.tr("java.svc.demandeNPasPuEtreTraitee"), I18n.tr("java.svc.repartonsConceptTete"));
     }
 
     static String page(int status, String reference, String context, boolean english) {
         Wording w = wording(status, english);
         String home = context + "/";
-        String back = english ? "Back to home" : "Retour à l'accueil";
-        String ref = english ? "Reference" : "Référence";
+        String back = english ? "Back to home" : I18n.tr("misc.ui.retourAccueil");
+        String ref = english ? "Reference" : I18n.tr("java.svc.reference");
         String at = LocalDateTime.now().format(AT);
         return """
                 <!doctype html>
@@ -192,7 +193,7 @@ public class AppErrorController implements ErrorController {
                 </main>
                 </body>
                 </html>
-                """.formatted(english ? "en" : "fr", w.title(), english ? "ERROR" : "ERREUR", status, w.title(), w.text(), w.wink(),
+                """.formatted(english ? "en" : "fr", w.title(), english ? "ERROR" : I18n.tr("java.svc.erreur"), status, w.title(), w.text(), w.wink(),
                 escape(home), back, ref, reference, at);
     }
 

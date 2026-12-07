@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.io.pdf;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.itextpdf.text.BadElementException;
 import com.itextpdf.text.Chunk;
 import com.itextpdf.text.Image;
@@ -52,14 +53,14 @@ final class ThesaurusPdfImageEmbedder {
             Image image = loadImage(uri);
             float scaleFactor = writePdfSettings.resiseImage(image);
             if (scaleFactor <= 0) {
-                paragraphs.add(new Paragraph("Erreur de redimensionnement de l'image : " + uri));
+                paragraphs.add(new Paragraph(I18n.tr("java.svc.erreurRedimensionnementImage", uri)));
                 return;
             }
             image.scaleAbsolute(image.getWidth() / scaleFactor, image.getHeight() / scaleFactor);
             paragraphs.add(new Paragraph(new Chunk(image, horizontalOffset, 0, true)));
         } catch (Exception ex) {
             log.warn("Impossible d'intégrer l'image PDF depuis {}: {}", uri, ex.toString());
-            paragraphs.add(new Paragraph("Erreur de téléchargement de l'image (image vide) : " + uri));
+            paragraphs.add(new Paragraph(I18n.tr("java.svc.erreurTelechargementImageImageVide", uri)));
         }
     }
 

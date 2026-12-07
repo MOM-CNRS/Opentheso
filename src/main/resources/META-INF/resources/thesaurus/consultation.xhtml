@@ -7,7 +7,7 @@
   <ui:define name="viewActions">
     <f:viewAction action="#{thesaurusViewBean.restoreOpenedConcept}" onPostback="false"/>
   </ui:define>
-  <ui:define name="title">OpenTheso — Consultation</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('misc.ui.openthesoConsultation')}</ui:define>
   <ui:define name="main">
           <!-- ?vue=public|pro (et src=accueil) retenu dès l'ouverture, même sans fiche : les f:viewAction du gabarit ne s'exécutent pas -->
           <ui:fragment rendered="#{conceptPublicViewBean.requestedViewApplied}"/>
@@ -23,8 +23,8 @@
           <div class="view-panel" id="viewNoResults">
             <div class="empty">
               <div class="empty-ico">⌕</div>
-              <p class="empty-t">Aucun concept ne correspond à « <span id="nrQuery"></span> » dans ce thésaurus.</p>
-              <p class="empty-s">Vérifiez l'orthographe ou essayez un terme plus général.</p>
+              <p class="empty-t">#{localeBean.getMsg('misc.ui.aucunConceptNeCorrespond')} <span id="nrQuery"></span> #{localeBean.getMsg('misc.ui.dansCeThesaurus')}</p>
+              <p class="empty-s">#{localeBean.getMsg('misc.ui.verifiezOrthographeEssayezTermePlus')}</p>
             </div>
           </div>
 
@@ -32,10 +32,9 @@
           <div class="view-panel" id="viewEmpty">
             <div class="empty">
               <div class="empty-ico">◆</div>
-              <p class="empty-t">Sélectionnez un concept dans l'arborescence</p>
+              <p class="empty-t">#{localeBean.getMsg('misc.ui.selectionnezConceptDansArborescence')}</p>
               <p class="empty-s">
-                ouvrez l'<a class="empty-link" href="index.xhtml">accueil du thésaurus</a>,
-                ou <button type="button" class="empty-link" data-act="set-view" data-view="recherche">revenez à la recherche</button>.
+                #{localeBean.getMsg('misc.ui.ouvrez')}<a class="empty-link" href="index.xhtml">#{localeBean.getMsg('misc.ui.accueilThesaurus')}</a>#{localeBean.getMsg('misc.ui.commaOr')} <button type="button" class="empty-link" data-act="set-view" data-view="recherche">#{localeBean.getMsg('misc.ui.revenezRecherche')}</button>.
               </p>
             </div>
           </div>

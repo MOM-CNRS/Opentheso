@@ -1,8 +1,9 @@
 package fr.cnrs.opentheso.toolbox.exception;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 public class ToolboxAccessDeniedException extends RuntimeException {
 
     public ToolboxAccessDeniedException() {
-        super("Accès refusé à la boîte à outils.");
+        super(I18n.tr("java.svc.accesRefuseBoiteOutils"));
     }
 }

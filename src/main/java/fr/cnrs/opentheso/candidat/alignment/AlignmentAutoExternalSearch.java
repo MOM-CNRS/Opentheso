@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.candidat.alignment;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.client.alignement.AgrovocHelper;
 import fr.cnrs.opentheso.client.alignement.GemetHelper;
 import fr.cnrs.opentheso.client.alignement.GeoNamesHelper;
@@ -22,7 +23,7 @@ public class AlignmentAutoExternalSearch {
 
     public SearchOutcome search(AlignementSource source, SearchContext context) {
         if (source == null) {
-            return new SearchOutcome(null, "Pas de source sélectionnée");
+            return new SearchOutcome(null, I18n.tr("java.svc.pasSourceSelectionnee"));
         }
         String filter = source.getSource_filter();
         if (StringUtils.isBlank(filter)) {
@@ -44,7 +45,7 @@ public class AlignmentAutoExternalSearch {
             case "AGROVOC" -> searchAgrovoc(source, context);
             case "GEONAMES" -> searchGeoNames(source, context);
             case "ONTOME" -> searchOntome(source, context);
-            default -> new SearchOutcome(List.of(), "Filtre de source non supporté : " + filter);
+            default -> new SearchOutcome(List.of(), I18n.tr("java.svc.filtreSourceNonSupporte", filter));
         };
     }
 

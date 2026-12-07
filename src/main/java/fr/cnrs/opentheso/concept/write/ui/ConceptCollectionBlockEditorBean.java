@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
 import fr.cnrs.opentheso.concept.model.ConceptRelation;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
@@ -105,7 +106,7 @@ public class ConceptCollectionBlockEditorBean implements Serializable {
         errorMessage = "";
         if (facetsShareThisCard() && !conceptLabelBlockEditorBean.saveWithoutClosing()) {
             errorMessage = StringUtils.defaultIfBlank(
-                    conceptLabelBlockEditorBean.getErrorMessage(), "L'enregistrement a échoué.");
+                    conceptLabelBlockEditorBean.getErrorMessage(), I18n.tr("java.ui.enregistrementEchoue"));
             return;
         }
         if (!isEditable() || !isEditing()) {
@@ -221,14 +222,14 @@ public class ConceptCollectionBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
         if (result.outcome() == MutationOutcome.OK) {
             return true;
         }
-        errorMessage = StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -246,7 +247,7 @@ public class ConceptCollectionBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Collections enregistrées";
+        flashMessage = I18n.tr("java.ui.collectionsEnregistrees");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());

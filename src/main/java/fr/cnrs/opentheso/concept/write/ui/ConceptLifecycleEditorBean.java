@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.model.command.UpsertNoteCommand;
 
 import fr.cnrs.opentheso.concept.write.service.ConceptNoteMutationService;
@@ -133,12 +134,12 @@ public class ConceptLifecycleEditorBean implements Serializable {
         }
         List<String> conceptIds = parseBulkConceptIds(bulkConceptIds);
         if (conceptIds.isEmpty()) {
-            bulkStatusMessage = "Aucun concept dans la sélection.";
+            bulkStatusMessage = I18n.tr("java.ui.aucunConceptDansSelection");
             return;
         }
         String action = StringUtils.trimToEmpty(bulkStatusAction).toLowerCase();
         if (!"approve".equals(action) && !"reject".equals(action) && !"deprecate".equals(action)) {
-            bulkStatusMessage = "Choisissez un statut.";
+            bulkStatusMessage = I18n.tr("java.ui.choisissezStatut");
             return;
         }
         MutationResult result = conceptLifecycleMutationService.changeConceptsStatus(
@@ -151,7 +152,7 @@ public class ConceptLifecycleEditorBean implements Serializable {
                 )
         );
         if (result == null || !result.success()) {
-            bulkStatusMessage = result != null ? result.message() : "Le changement de statut a échoué";
+            bulkStatusMessage = result != null ? result.message() : I18n.tr("java.ui.changementStatutEchoue");
             return;
         }
         conceptNavigationSupport.invalidateConceptTree();
@@ -424,7 +425,7 @@ public class ConceptLifecycleEditorBean implements Serializable {
                 "definition", value, "", userId, StringUtils.defaultString(userSession.getCurrentUsername())));
         if (saved == null || !saved.success()) {
             createRun.setErrorMessage(msg("concept.addDefinitionFailed",
-                    "Concept créé, mais sa définition n'a pas pu être enregistrée"));
+                    I18n.tr("java.ui.conceptCreeMaisSaDefinitionN")));
             return;
         }
         definition = "";

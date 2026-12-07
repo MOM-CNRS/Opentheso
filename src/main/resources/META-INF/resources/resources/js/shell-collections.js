@@ -83,7 +83,7 @@ function syncCvCollHidden() {
   chips.hidden = cvCollPicker.selected.length === 0;
   chips.innerHTML = cvCollPicker.selected.map((item) => {
     return '<button type="button" class="coll-chip" data-act="cv-coll-chip-remove" data-id="'
-      + escapeHtml(item.id) + '" title="Retirer">'
+      + escapeHtml(item.id) + '" title="' + otT("js.retirer") + '">'
       + escapeHtml(item.label)
       + '<span aria-hidden="true">×</span></button>';
   }).join("");
@@ -331,7 +331,7 @@ function syncRelHidden(kind) {
   chips.hidden = relPickers[kind].selected.length === 0;
   chips.innerHTML = relPickers[kind].selected.map((item) => {
     return '<button type="button" class="coll-chip" data-act="rel-chip-remove" data-kind="'
-      + kind + '" data-id="' + escapeHtml(item.id) + '" title="Retirer">'
+      + kind + '" data-id="' + escapeHtml(item.id) + '" title="' + otT("js.retirer") + '">'
       + escapeHtml(item.label)
       + '<span aria-hidden="true">×</span></button>';
   }).join("");

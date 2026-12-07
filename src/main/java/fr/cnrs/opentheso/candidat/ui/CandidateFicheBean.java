@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.candidat.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.candidats.CandidatDto;
 import fr.cnrs.opentheso.models.candidats.MessageDto;
 import fr.cnrs.opentheso.models.candidats.enumeration.VoteType;
@@ -625,7 +626,7 @@ public class CandidateFicheBean implements Serializable {
     private int requireUserId() {
         Integer userId = userSession.getCurrentUserId();
         if (userId == null) {
-            throw new IllegalStateException("Utilisateur non connecté");
+            throw new IllegalStateException(I18n.tr("java.ui.utilisateurNonConnecte"));
         }
         return userId;
     }

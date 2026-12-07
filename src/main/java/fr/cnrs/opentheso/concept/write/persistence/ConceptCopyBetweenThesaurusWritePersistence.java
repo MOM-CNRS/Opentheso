@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.models.skosapi.SKOSResource;
 import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
@@ -47,7 +48,7 @@ public class ConceptCopyBetweenThesaurusWritePersistence {
         for (String conceptId : conceptIds) {
             if (conceptCreationWriteRepository.existsConcept(targetThesaurusId, conceptId)) {
                 return MutationResult.validationError(
-                        "L'identifiant " + conceptId + " existe déjà dans le thésaurus cible, c'est interdit !!! ");
+                        I18n.tr("java.svc.identifiantExisteDejaDansThesaurusCible", conceptId));
             }
         }
         return MutationResult.ok("OK");
@@ -60,7 +61,7 @@ public class ConceptCopyBetweenThesaurusWritePersistence {
             return MutationResult.validationError(NO_SELECTION);
         }
         if (command.sourceThesaurusId().equalsIgnoreCase(command.targetThesaurusId())) {
-            return MutationResult.validationError("Action non permise !!!");
+            return MutationResult.validationError(I18n.tr("java.ui.actionNotAllowed"));
         }
         if (!command.dropToRoot() && StringUtils.isBlank(command.targetParentConceptId())) {
             return MutationResult.validationError(NO_SELECTION);
@@ -85,7 +86,7 @@ public class ConceptCopyBetweenThesaurusWritePersistence {
         Preferences targetPrefs = preferencesRepository.findByIdThesaurus(command.targetThesaurusId())
                 .orElse(null);
         if (targetPrefs == null) {
-            return MutationResult.failure("Préférences du thésaurus cible introuvables");
+            return MutationResult.failure(I18n.tr("java.svc.preferencesThesaurusCibleIntrouvables"));
         }
 
         SKOSXmlDocument document;
@@ -93,10 +94,10 @@ public class ConceptCopyBetweenThesaurusWritePersistence {
             document = buildBranchDocument(command.sourceThesaurusId(), command.sourceConceptId(), branchIds);
         } catch (Exception ex) {
             log.error("Export SKOS branche {} / {}", command.sourceThesaurusId(), command.sourceConceptId(), ex);
-            return MutationResult.failure("Erreur lors de l'export de la branche");
+            return MutationResult.failure(I18n.tr("java.svc.erreurLorsExportBranche"));
         }
         if (document == null || document.getConceptList() == null || document.getConceptList().isEmpty()) {
-            return MutationResult.failure("Branche vide ou non exportable");
+            return MutationResult.failure(I18n.tr("java.svc.brancheVideOuNonExportable"));
         }
 
         String identifierType = StringUtils.defaultIfBlank(command.identifierType(), "sans");
@@ -104,7 +105,7 @@ public class ConceptCopyBetweenThesaurusWritePersistence {
             importBranch(document, command.targetThesaurusId(), command.userId(), targetPrefs, identifierType);
         } catch (Exception ex) {
             log.error("Import SKOS branche vers {}", command.targetThesaurusId(), ex);
-            return MutationResult.failure("Erreur lors de l'import de la branche");
+            return MutationResult.failure(I18n.tr("java.svc.erreurLorsImportBranche"));
         }
 
         if ("ark".equalsIgnoreCase(identifierType)) {
@@ -122,7 +123,7 @@ public class ConceptCopyBetweenThesaurusWritePersistence {
         if (command.dropToRoot()) {
             if (!conceptLifecycleWriteRepository.setTopConcept(command.targetThesaurusId(), headId, true)) {
                 return MutationResult.failure(
-                        "Erreur en passant le concept en TopConcept, veuillez utiliser les outils de correction de cohérence !");
+                        I18n.tr("java.svc.erreurPassantConceptTopconceptVeuillezUtiliser"));
             }
         } else {
             conceptRelationWriteRepository.addBroaderRelation(
@@ -132,7 +133,7 @@ public class ConceptCopyBetweenThesaurusWritePersistence {
             }
         }
 
-        return MutationResult.ok("Branche copiée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.brancheCopieeAvecSucces"));
     }
 
     private SKOSXmlDocument buildBranchDocument(

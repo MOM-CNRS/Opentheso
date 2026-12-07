@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.setting.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.concept.alignment.model.AlignmentSourceItem;
 import fr.cnrs.opentheso.concept.alignment.service.ConceptAlignmentAdminService;
@@ -280,8 +281,8 @@ public class ThesaurusAlignmentBean implements Serializable {
         } else if (StringUtils.isBlank(newAlignmentSourceName) || StringUtils.isBlank(newAlignmentSourceUri)) {
             alignmentError = true;
             alignmentMessage = StringUtils.isBlank(newAlignmentSourceName)
-                    ? "Le nom de la source est obligatoire !"
-                    : "L'URL est obligatoire !";
+                    ? I18n.tr("java.ui.nomSourceEstObligatoire")
+                    : I18n.tr("java.ui.urlEstObligatoire");
             return;
         } else {
             url = newAlignmentSourceUri.trim();
@@ -304,7 +305,7 @@ public class ThesaurusAlignmentBean implements Serializable {
         alignmentPager.go(alignmentPager.pageCount(alignmentSources.size()), alignmentSources.size());
         rebuildAlignmentPage();
         alignmentError = false;
-        alignmentMessage = "Source ajoutée — cliquez sur Enregistrer pour conserver";
+        alignmentMessage = I18n.tr("java.ui.sourceAjouteeCliquezSurEnregistrerPour");
     }
 
     public void updateAlignmentSource() {
@@ -318,8 +319,8 @@ public class ThesaurusAlignmentBean implements Serializable {
         if (StringUtils.isBlank(newAlignmentSourceName) || StringUtils.isBlank(newAlignmentSourceUri)) {
             alignmentError = true;
             alignmentMessage = StringUtils.isBlank(newAlignmentSourceName)
-                    ? "Le nom de la source est obligatoire !"
-                    : "L'URL est obligatoire !";
+                    ? I18n.tr("java.ui.nomSourceEstObligatoire")
+                    : I18n.tr("java.ui.urlEstObligatoire");
             return;
         }
         item.setLabel(newAlignmentSourceName.trim());
@@ -330,7 +331,7 @@ public class ThesaurusAlignmentBean implements Serializable {
         closeAlignmentSourceDialog();
         rebuildAlignmentPage();
         alignmentError = false;
-        alignmentMessage = "Source modifiée — cliquez sur Enregistrer pour conserver";
+        alignmentMessage = I18n.tr("java.ui.sourceModifieeCliquezSurEnregistrerPour");
     }
 
     public void deleteAlignmentSource() {
@@ -349,7 +350,7 @@ public class ThesaurusAlignmentBean implements Serializable {
         closeAlignmentSourceDialog();
         rebuildAlignmentPage();
         alignmentError = false;
-        alignmentMessage = "Source supprimée — cliquez sur Enregistrer pour conserver";
+        alignmentMessage = I18n.tr("java.ui.sourceSupprimeeCliquezSurEnregistrerPour");
     }
 
     private void ensureAlignmentSourcesLoaded() {

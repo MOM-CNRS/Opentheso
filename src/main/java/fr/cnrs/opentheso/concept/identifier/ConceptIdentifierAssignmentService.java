@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.identifier;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -21,8 +22,8 @@ public class ConceptIdentifierAssignmentService {
         if (preferences.isUseHandle() && !conceptHandleWriteService.assignHandleOnCreation(conceptId, thesaurusId)) {
             String detail = StringUtils.defaultIfBlank(
                     conceptHandleWriteService.lastErrorMessage(),
-                    "échec de communication avec le serveur Handle");
-            throw new IllegalStateException("La création du Handle a échoué : " + detail);
+                    I18n.tr("java.svc.echecCommunicationAvecServeurHandle"));
+            throw new IllegalStateException(I18n.tr("java.svc.creationHandleEchoue", detail));
         }
         try {
             conceptArkWriteService.assignIdentifiersOnCreation(thesaurusId, conceptId, lang);
@@ -30,7 +31,7 @@ public class ConceptIdentifierAssignmentService {
             throw exception;
         } catch (RuntimeException exception) {
             String detail = StringUtils.defaultIfBlank(exception.getMessage(), exception.getClass().getSimpleName());
-            throw new IllegalStateException("La création de l'identifiant ARK a échoué : " + detail, exception);
+            throw new IllegalStateException(I18n.tr("java.svc.creationIdentifiantArkEchoue", detail), exception);
         }
     }
 }

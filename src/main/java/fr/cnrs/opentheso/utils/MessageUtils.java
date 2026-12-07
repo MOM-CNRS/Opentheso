@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.utils;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import org.primefaces.PrimeFaces;
@@ -22,14 +23,14 @@ public class MessageUtils {
     }
 
     public static void showWarnMessage(String message) {
-        showMessage(FacesMessage.SEVERITY_WARN, "Attention", message);
+        showMessage(FacesMessage.SEVERITY_WARN, I18n.tr("java.msg.warning"), message);
     }
 
     public static void showInformationMessage(String message) {
-        showMessage(FacesMessage.SEVERITY_INFO, "Information", message);
+        showMessage(FacesMessage.SEVERITY_INFO, I18n.tr("java.msg.information"), message);
     }
 
     public static void showErrorMessage(String message) {
-        showMessage(FacesMessage.SEVERITY_ERROR, "Erreur", message);
+        showMessage(FacesMessage.SEVERITY_ERROR, I18n.tr("sync.outcome.error"), message);
     }
 }

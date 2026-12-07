@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.service.ImportCancelledException;
 import fr.cnrs.opentheso.concept.service.ThesaurusPickerImportProgressContext;
 import fr.cnrs.opentheso.toolbox.edition.io.csv.ThesaurusCsvImportEngine;
@@ -56,10 +57,10 @@ public class ThesaurusEditionCsvImportPersistence {
 
         var conceptObjects = csvReader.getConceptObjects();
         if (CollectionUtils.isEmpty(conceptObjects)) {
-            return ThesaurusEditionCsvParseResult.error("Aucune donnée CSV détectée");
+            return ThesaurusEditionCsvParseResult.error(I18n.tr("java.svc.aucuneDonneeCsvDetectee"));
         }
         if (conceptObjects.get(0).getPrefLabels() == null || conceptObjects.get(0).getPrefLabels().isEmpty()) {
-            return ThesaurusEditionCsvParseResult.error("La lecture a échoué, vérifiez le séparateur des colonnes");
+            return ThesaurusEditionCsvParseResult.error(I18n.tr("concept.csvSepFailed"));
         }
 
         return new ThesaurusEditionCsvParseResult(
@@ -81,7 +82,7 @@ public class ThesaurusEditionCsvImportPersistence {
             CsvImportPayload payload
     ) {
         if (CollectionUtils.isEmpty(payload.conceptObjects())) {
-            return ThesaurusEditionCsvImportResult.error("Aucun concept à importer");
+            return ThesaurusEditionCsvImportResult.error(I18n.tr("concept.skosNone"));
         }
 
         int projectId = projectGroupId == null ? -1 : projectGroupId;
@@ -94,7 +95,7 @@ public class ThesaurusEditionCsvImportPersistence {
                         normalizedFormatDate, userId, payload));
 
         if (StringUtils.isBlank(thesaurusId)) {
-            return ThesaurusEditionCsvImportResult.error("Erreur lors de la création du thésaurus");
+            return ThesaurusEditionCsvImportResult.error(I18n.tr("java.svc.erreurLorsCreationThesaurus"));
         }
 
         int total = payload.conceptObjects().size();

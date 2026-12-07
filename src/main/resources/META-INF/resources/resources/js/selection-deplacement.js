@@ -32,7 +32,7 @@ function paintMoveMembers() {
   renderSelectionChips(
     host,
     members.map(id => ({ id: id, label: selectionPrefLabel(id) })),
-    '<p class="bap-members-empty">Aucun concept dans la sélection. Les facettes ne sont pas déplacées.</p>'
+    '<p class="bap-members-empty">' + otT("js.aucunConceptDansSelectionFacettesNe4") + '</p>'
   );
   if (count) {
     const n = members.length;
@@ -79,9 +79,9 @@ function fillMovePick(qraw) {
   const esc = typeof escapeHtml === "function" ? escapeHtml : (v) => String(v);
   const rows = [];
   rows.push(
-    '<button type="button" class="bulksel-po is-shown is-root" data-act="bulk-move-pick" data-id="__root" data-pref="À la racine du thésaurus">'
-    + '<span class="bulksel-po-l">À la racine du thésaurus</span>'
-    + '<span class="bulksel-po-p">aucun terme générique</span></button>'
+    '<button type="button" class="bulksel-po is-shown is-root" data-act="bulk-move-pick" data-id="__root" data-pref="' + otT("js.racineThesaurus") + '">'
+    + '<span class="bulksel-po-l">' + otT("js.racineThesaurus") + '</span>'
+    + '<span class="bulksel-po-p">' + otT("js.aucunTermeGenerique") + '</span></button>'
   );
   let n = 0;
   if (typeof treeNodes === "function") {
@@ -102,7 +102,7 @@ function fillMovePick(qraw) {
       );
     });
   }
-  if (q && n === 0) rows.push('<div class="bulksel-empty">Aucun terme trouvé.</div>');
+  if (q && n === 0) rows.push('<div class="bulksel-empty">' + otT("js.aucunTermeTrouve") + '</div>');
   pick.innerHTML = rows.join("");
   pick.hidden = false;
 }
@@ -155,11 +155,11 @@ function runBulkMove() {
   const members = selectedMoveMembers();
   showMoveErr("");
   if (!members.length) {
-    showMoveErr("Aucun concept à déplacer.");
+    showMoveErr(otT("js.aucunConceptDeplacer"));
     return;
   }
   if (!state.moveTarget) {
-    showMoveErr("Choisissez une destination.");
+    showMoveErr(otT("js.choisissezDestination"));
     return;
   }
   // Pas de seconde confirmation : le bouton « Déplacer » du formulaire suffit
@@ -175,7 +175,7 @@ function confirmBulkMove() {
     return;
   }
   if (typeof clickPreviewJsf !== "function") {
-    showMoveErr("Déplacement indisponible.");
+    showMoveErr(otT("js.deplacementIndisponible"));
     return;
   }
   if (runBtn) runBtn.classList.add("is-off");
@@ -201,12 +201,12 @@ function onBulkMoveAjax(data) {
   const ok = !!(status && status.classList.contains("is-ok"));
   const msg = status ? (status.textContent || "").trim() : "";
   if (ok) {
-    toast(msg || "Concepts déplacés");
+    toast(msg || otT("js.conceptsDeplaces"));
     if (typeof syncStatusUi === "function") syncStatusUi();
     clearSelection();
     return;
   }
-  showMoveErr(msg || "Déplacement impossible.");
+  showMoveErr(msg || otT("js.deplacementImpossible"));
   syncMoveRun();
 }
 
@@ -258,7 +258,7 @@ function paintXferMembers() {
   renderSelectionChips(
     host,
     members.map(id => ({ id: id, label: selectionPrefLabel(id) })),
-    '<p class="bap-members-empty">Aucun concept dans la sélection. Les facettes ne sont pas transférées.</p>'
+    '<p class="bap-members-empty">' + otT("js.aucunConceptDansSelectionFacettesNe5") + '</p>'
   );
   if (count) {
     const n = members.length;
@@ -293,9 +293,9 @@ function writableThesauri() {
 }
 
 function xferRootButton(esc) {
-  return '<button type="button" class="bulksel-po is-shown is-root" data-act="bulk-xfer-parent-pick" data-id="__root" data-pref="À la racine du thésaurus">'
-    + '<span class="bulksel-po-l">À la racine du thésaurus</span>'
-    + '<span class="bulksel-po-p">aucun terme générique</span></button>';
+  return '<button type="button" class="bulksel-po is-shown is-root" data-act="bulk-xfer-parent-pick" data-id="__root" data-pref="' + otT("js.racineThesaurus") + '">'
+    + '<span class="bulksel-po-l">' + otT("js.racineThesaurus") + '</span>'
+    + '<span class="bulksel-po-p">' + otT("js.aucunTermeGenerique") + '</span></button>';
 }
 
 function fillXferPick(qraw) {
@@ -322,7 +322,7 @@ function fillXferPick(qraw) {
   }).slice(0, 20);
   if (!hits.length) {
     pick.innerHTML = '<div class="bulksel-empty">'
-      + (q ? "Aucun thésaurus trouvé." : "Aucun thésaurus accessible en écriture.")
+      + (q ? otT("js.aucunThesaurusTrouve") : otT("js.aucunThesaurusAccessibleEcriture"))
       + "</div>";
     pick.hidden = false;
     return;
@@ -344,7 +344,7 @@ function fillXferParentPick(qraw, pick, esc) {
     return;
   }
   const seq = (fillXferParentPick._seq = (fillXferParentPick._seq || 0) + 1);
-  pick.innerHTML = root + '<div class="bulksel-empty">Recherche…</div>';
+  pick.innerHTML = root + '<div class="bulksel-empty">' + otT("js.searching") + '</div>';
   pick.hidden = false;
   const ctx = document.body.getAttribute("data-ctx") || "";
   const params = new URLSearchParams({
@@ -360,7 +360,7 @@ function fillXferParentPick(qraw, pick, esc) {
     if (seq !== fillXferParentPick._seq || !state.xferTarget || state.xferParent) return;
     const hits = Array.isArray(items) ? items.filter((item) => item && item.id) : [];
     let html = root;
-    if (!hits.length) html += '<div class="bulksel-empty">Aucun concept trouvé.</div>';
+    if (!hits.length) html += '<div class="bulksel-empty">' + otT("js.aucunConceptTrouve") + '</div>';
     else {
       html += hits.slice(0, 12).map((item) => (
         '<button type="button" class="bulksel-po is-shown" data-act="bulk-xfer-parent-pick" data-id="'
@@ -371,7 +371,7 @@ function fillXferParentPick(qraw, pick, esc) {
     pick.innerHTML = html;
   }).catch(() => {
     if (seq !== fillXferParentPick._seq) return;
-    pick.innerHTML = root + '<div class="bulksel-empty">Recherche indisponible.</div>';
+    pick.innerHTML = root + '<div class="bulksel-empty">' + otT("js.searchUnavailable") + '</div>';
   });
 }
 
@@ -399,7 +399,7 @@ function pickXferThesaurus(id, name) {
   if (pqField) pqField.hidden = false;
   if (pq) {
     pq.hidden = false;
-    pq.placeholder = "Concept de « " + (name || id) + " » qui accueillera…";
+    pq.placeholder = otT("js.move.childOf", name || id);
     pq.value = "";
     window.setTimeout(() => pq.focus(), 0);
   }
@@ -453,15 +453,15 @@ function runBulkXfer() {
   const members = selectedMoveMembers();
   showXferErr("");
   if (!members.length) {
-    showXferErr("Aucun concept à déplacer.");
+    showXferErr(otT("js.aucunConceptDeplacer"));
     return;
   }
   if (!state.xferTarget) {
-    showXferErr("Choisissez un thésaurus de destination");
+    showXferErr(otT("js.choisissezThesaurusDestination"));
     return;
   }
   if (!state.xferParent) {
-    showXferErr("Choisissez un emplacement");
+    showXferErr(otT("js.choisissezEmplacement"));
     return;
   }
   // Pas de seconde confirmation : le bouton « Déplacer » du formulaire suffit
@@ -477,7 +477,7 @@ function confirmBulkXfer() {
     return;
   }
   if (typeof clickPreviewJsf !== "function") {
-    showXferErr("Déplacement indisponible.");
+    showXferErr(otT("js.deplacementIndisponible"));
     return;
   }
   if (runBtn) runBtn.classList.add("is-off");
@@ -504,12 +504,12 @@ function onBulkXferAjax(data) {
   const ok = !!(status && status.classList.contains("is-ok"));
   const msg = status ? (status.textContent || "").trim() : "";
   if (ok) {
-    toast(msg || "Concepts déplacés");
+    toast(msg || otT("js.conceptsDeplaces"));
     if (typeof syncStatusUi === "function") syncStatusUi();
     clearSelection();
     return;
   }
-  showXferErr(msg || "Déplacement impossible.");
+  showXferErr(msg || otT("js.deplacementImpossible"));
   syncXferRun();
 }
 

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.portal.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.portal.service.OntoPortalClient;
 import fr.cnrs.opentheso.portal.service.ThesaurusPortalProgressTracker;
@@ -108,7 +109,7 @@ public class ThesaurusPortalBean implements Serializable {
                 ontologyUrl = OntoPortalClient.publicOntologyUrl(config.portalUrl(), config.acronym());
             }
         } catch (RuntimeException ex) {
-            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), "Préférences portail illisibles"));
+            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.preferencesPortailIllisibles")));
             applyConfig(new PortalConfig(ThesaurusPortalPublishService.DEFAULT_PORTAL_URL, null, null, null, null, null));
             lastSyncAt = null;
         }
@@ -118,7 +119,7 @@ public class ThesaurusPortalBean implements Serializable {
         refreshThesaurusId();
         if (!canManage() || isRunning()) {
             if (!isRunning()) {
-                MessageUtils.showErrorMessage("Connexion et rôle de gestion requis");
+                MessageUtils.showErrorMessage(I18n.tr("java.ui.connexionRoleGestionRequis"));
             }
             return;
         }
@@ -126,9 +127,9 @@ public class ThesaurusPortalBean implements Serializable {
             thesaurusPortalPublishService.saveLink(thesaurusId, currentConfig());
             PortalConfig saved = thesaurusPortalPublishService.loadConfig(thesaurusId);
             applyConfig(saved);
-            MessageUtils.showInformationMessage("Lien vers le portail enregistré");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.lienVersPortailEnregistre"));
         } catch (RuntimeException ex) {
-            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), "Enregistrement impossible"));
+            MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.enregistrementImpossible")));
         }
     }
 
@@ -136,7 +137,7 @@ public class ThesaurusPortalBean implements Serializable {
         refreshThesaurusId();
         if (!canManage() || isRunning()) {
             if (!canManage()) {
-                MessageUtils.showErrorMessage("Connexion et rôle de gestion requis");
+                MessageUtils.showErrorMessage(I18n.tr("java.ui.connexionRoleGestionRequis"));
             }
             return;
         }
@@ -162,7 +163,7 @@ public class ThesaurusPortalBean implements Serializable {
         refreshThesaurusId();
         if (!canManage() || isRunning()) {
             if (!canManage()) {
-                MessageUtils.showErrorMessage("Connexion et rôle de gestion requis");
+                MessageUtils.showErrorMessage(I18n.tr("java.ui.connexionRoleGestionRequis"));
             }
             return;
         }
@@ -324,7 +325,7 @@ public class ThesaurusPortalBean implements Serializable {
             removedFromPortal = false;
         } catch (RuntimeException ex) {
             state.setFailed(true);
-            state.setError(StringUtils.defaultIfBlank(ex.getMessage(), "Publication impossible"));
+            state.setError(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.publicationImpossible")));
             state.update(state.getProgressValue(), state.getError());
         } finally {
             state.setRunning(false);
@@ -348,7 +349,7 @@ public class ThesaurusPortalBean implements Serializable {
         } catch (RuntimeException ex) {
             state.setRemoved(true);
             state.setFailed(true);
-            state.setError(StringUtils.defaultIfBlank(ex.getMessage(), "Suppression impossible"));
+            state.setError(StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.suppressionImpossible")));
             state.update(state.getProgressValue(), state.getError());
         } finally {
             state.setRunning(false);

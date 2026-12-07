@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.portal.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.cnrs.opentheso.toolbox.exception.InvalidToolboxDataException;
@@ -81,7 +82,7 @@ public class OntoPortalClient {
         if (status >= 500) {
             return OntologyProbe.UNREADABLE;
         }
-        throw httpError("la lecture de l'ontologie", status, response.body());
+        throw httpError(I18n.tr("java.svc.lectureOntologie"), status, response.body());
     }
 
     /**
@@ -112,11 +113,11 @@ public class OntoPortalClient {
             if (alreadyExists(status, response.body())) {
                 return false;
             }
-            throw httpError("la création de l'ontologie", status, response.body());
+            throw httpError(I18n.tr("java.svc.creationOntologie"), status, response.body());
         } catch (InvalidToolboxDataException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw wrap("Impossible de créer l'ontologie sur le portail", ex);
+            throw wrap(I18n.tr("java.svc.impossibleCreerOntologieSurPortail"), ex);
         }
     }
 
@@ -141,7 +142,7 @@ public class OntoPortalClient {
         if (status == 404) {
             return false;
         }
-        throw httpError("la suppression de l'ontologie", status, response.body());
+        throw httpError(I18n.tr("java.svc.suppressionOntologie"), status, response.body());
     }
 
     public void submitSkos(
@@ -157,12 +158,12 @@ public class OntoPortalClient {
     ) {
         if (StringUtils.isBlank(pullLocation) || !pullLocation.regionMatches(true, 0, "http", 0, 4)) {
             throw new InvalidToolboxDataException(
-                    "L'URL SKOS publique (pullLocation) est obligatoire pour HSPortal");
+                    I18n.tr("java.svc.urlSkosPubliquePulllocationEstObligatoire"));
         }
         String uri = StringUtils.defaultIfBlank(ontologyUri, pullLocation);
         if (!uri.regionMatches(true, 0, "http", 0, 4)) {
             throw new InvalidToolboxDataException(
-                    "L'URI de l'ontologie (ConceptScheme) est obligatoire pour HSPortal");
+                    I18n.tr("java.svc.uriOntologieConceptschemeEstObligatoirePour"));
         }
         try {
             Map<String, Object> payload = new LinkedHashMap<>();
@@ -191,12 +192,12 @@ public class OntoPortalClient {
                     .build());
             log.info("HSPortal réponse POST {} {}", response.statusCode(), maskApiKey(url));
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
-                throw httpError("la publication SKOS", response.statusCode(), response.body());
+                throw httpError(I18n.tr("java.svc.publicationSkos"), response.statusCode(), response.body());
             }
         } catch (InvalidToolboxDataException ex) {
             throw ex;
         } catch (Exception ex) {
-            throw wrap("Impossible d'enregistrer la soumission SKOS", ex);
+            throw wrap(I18n.tr("java.svc.impossibleEnregistrerSoumissionSkos"), ex);
         }
     }
 
@@ -231,7 +232,7 @@ public class OntoPortalClient {
     static String resolveApiBase(String portalUrl) {
         String base = StringUtils.removeEnd(StringUtils.trimToEmpty(portalUrl), "/");
         if (StringUtils.isBlank(base)) {
-            throw new InvalidToolboxDataException("L'URL du portail est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.urlPortailEstObligatoire"));
         }
         URI uri = URI.create(base);
         String host = uri.getHost();
@@ -344,12 +345,11 @@ public class OntoPortalClient {
             }
             if (isLoginRedirect(next)) {
                 throw new InvalidToolboxDataException(
-                        "Le portail a redirigé vers la page de connexion. Vérifiez la clé API.");
+                        I18n.tr("java.svc.portailRedirigeVersPageConnexionVerifiez"));
             }
             if (!shouldReplayPost(request.uri(), next)) {
                 throw new InvalidToolboxDataException(
-                        "Le portail a redirigé la publication vers " + next
-                                + ". Vérifiez l'URL du portail et la clé API.");
+                        I18n.tr("java.svc.portailRedirigePublicationVersVerifiezUrl", next));
             }
             request = retarget(request, next);
             response = send(request);
@@ -362,9 +362,9 @@ public class OntoPortalClient {
             return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw wrap("Impossible de contacter le portail", ex);
+            throw wrap(I18n.tr("java.svc.impossibleContacterPortail"), ex);
         } catch (Exception ex) {
-            throw wrap("Impossible de contacter le portail", ex);
+            throw wrap(I18n.tr("java.svc.impossibleContacterPortail"), ex);
         }
     }
 
@@ -427,28 +427,26 @@ public class OntoPortalClient {
 
     private static InvalidToolboxDataException httpError(String action, int status, String body) {
         return new InvalidToolboxDataException(
-                "Erreur HTTP " + status + " lors de " + action + " : " + readableBody(body, status));
+                I18n.tr("java.svc.erreurHttpLors", status, action, readableBody(body, status)));
     }
 
     static String readableBody(String body, int status) {
         String text = StringUtils.defaultString(body);
         if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
-            return "le portail a renvoyé une redirection. "
-                    + "Vérifiez l'URL du portail et la clé API.";
+            return I18n.tr("java.svc.portailRenvoyeRedirectionVerifiezUrlPortail");
         }
         if (status >= 500 && (StringUtils.containsIgnoreCase(text, "<h1>")
                 || StringUtils.containsIgnoreCase(text, "Internal Server Error")
                 || StringUtils.containsIgnoreCase(text, "<html")
                 || StringUtils.containsIgnoreCase(text, "administrator of this website"))) {
-            return "le portail a échoué en enregistrant la soumission. "
-                    + "Vérifiez le compte, la clé API et que l'URL SKOS est publique.";
+            return I18n.tr("java.svc.portailEchoueEnregistrantSoumissionVerifiezCompte");
         }
         if (StringUtils.containsIgnoreCase(text, "<html")
                 || StringUtils.containsIgnoreCase(text, "administrator of this website")) {
-            return "réponse HTML inattendue du portail.";
+            return I18n.tr("java.svc.reponseHtmlInattenduePortail");
         }
         String compact = text.replaceAll("\\s+", " ").trim();
-        return StringUtils.abbreviate(StringUtils.defaultIfBlank(compact, "sans détail"), 280);
+        return StringUtils.abbreviate(StringUtils.defaultIfBlank(compact, I18n.tr("java.svc.sansDetail")), 280);
     }
 
     private static InvalidToolboxDataException wrap(String message, Exception ex) {

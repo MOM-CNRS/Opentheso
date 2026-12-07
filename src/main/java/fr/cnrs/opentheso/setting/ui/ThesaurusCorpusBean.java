@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.setting.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.setting.service.CorpusPersistDraft;
 import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
@@ -221,7 +222,7 @@ public class ThesaurusCorpusBean implements Serializable {
             corpusPager.go(corpusPager.pageCount(corpusList.size()), corpusList.size());
             rebuildCorpusPage();
             corpusError = false;
-            corpusMessage = "Corpus ajouté — cliquez sur Enregistrer pour conserver";
+            corpusMessage = I18n.tr("java.ui.corpusAjouteCliquezSurEnregistrerPour");
         } catch (InvalidSettingDataException e) {
             corpusError = true;
             corpusMessage = e.getMessage();
@@ -246,7 +247,7 @@ public class ThesaurusCorpusBean implements Serializable {
             closeCorpusDialog();
             rebuildCorpusPage();
             corpusError = false;
-            corpusMessage = "Corpus modifié — cliquez sur Enregistrer pour conserver";
+            corpusMessage = I18n.tr("java.ui.corpusModifieCliquezSurEnregistrerPour");
         } catch (InvalidSettingDataException e) {
             corpusError = true;
             corpusMessage = e.getMessage();
@@ -268,7 +269,7 @@ public class ThesaurusCorpusBean implements Serializable {
         closeCorpusDialog();
         rebuildCorpusPage();
         corpusError = false;
-        corpusMessage = "Corpus supprimé — cliquez sur Enregistrer pour conserver";
+        corpusMessage = I18n.tr("java.ui.corpusSupprimeCliquezSurEnregistrerPour");
     }
 
     public boolean isCorpusFormDialog() {
@@ -366,13 +367,13 @@ public class ThesaurusCorpusBean implements Serializable {
 
     private void validateDraftCorpus(ThesaurusCorpus corpus) {
         if (corpus == null || StringUtils.isBlank(corpus.corpusName())) {
-            throw new InvalidSettingDataException("Le nom du corpus est obligatoire.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.nomCorpusEstObligatoire"));
         }
         if (StringUtils.isBlank(corpus.uriLink())) {
-            throw new InvalidSettingDataException("L'URI du lien est obligatoire.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.uriLienEstObligatoire"));
         }
         if (!corpus.onlyUriLink() && StringUtils.isBlank(corpus.uriCount())) {
-            throw new InvalidSettingDataException("L'URI pour le comptage est obligatoire.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.uriPourComptageEstObligatoire"));
         }
     }
 
@@ -381,7 +382,7 @@ public class ThesaurusCorpusBean implements Serializable {
                 .anyMatch(item -> name.equalsIgnoreCase(item.corpusName())
                         && (currentName == null || !currentName.equals(item.corpusName())));
         if (duplicate) {
-            throw new InvalidSettingDataException("Ce corpus existe déjà.");
+            throw new InvalidSettingDataException(I18n.tr("java.ui.ceCorpusExisteDeja"));
         }
     }
 

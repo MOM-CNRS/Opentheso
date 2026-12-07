@@ -623,7 +623,7 @@ document.addEventListener("click", (e) => {
       if (!p) return;
       p.classList.add("has-file", "is-corrected");
       p.classList.remove("is-checked", "is-done");
-      toast("Fichier corrigé réimporté");
+      toast(otT("js.fichierCorrigeReimporte"));
     } else if (act === "bo-run") {
       const p = t.closest(".bo-panel");
       if (p) p.classList.add("is-done");

@@ -18,7 +18,7 @@ window.tpShowLoading = function (msg, mode) {
   } else if (simpleTxt && msg) {
     simpleTxt.textContent = msg;
   } else if (simpleTxt && !msg) {
-    simpleTxt.textContent = 'Ouverture du thésaurus…';
+    simpleTxt.textContent = otT("js.ouvertureThesaurus");
   }
   el.hidden = false;
   el.removeAttribute('hidden');

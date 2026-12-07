@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Note;
 import fr.cnrs.opentheso.entites.CandidatMessages;
 import fr.cnrs.opentheso.entites.CandidatStatus;
@@ -257,7 +258,7 @@ public class CandidatService {
 
         var nodeCandidateOlds = getCandidatesIdFromOldModule(idTheso);
         if(nodeCandidateOlds == null || nodeCandidateOlds.isEmpty()) {
-            return "Pas d'anciens candidats à récupérer";
+            return I18n.tr("java.svc.pasAnciensCandidatsRecuperer");
         }
         
         for (NodeCandidateOld nodeCandidateOld : nodeCandidateOlds) {
@@ -302,10 +303,10 @@ public class CandidatService {
                 try {
                     idNewConcept = saveNewCandidat(concept);
                 } catch (SQLException e) {
-                    messages.append("Erreur : ").append(nodeCandidateOld.getIdCandidate());
+                    messages.append(I18n.tr("java.svc.erreur2")).append(nodeCandidateOld.getIdCandidate());
                 }
                 if (idNewConcept == null) {
-                    messages.append("Erreur : ").append(nodeCandidateOld.getIdCandidate());
+                    messages.append(I18n.tr("java.svc.erreur2")).append(nodeCandidateOld.getIdCandidate());
                     continue;
                 }
 
@@ -320,7 +321,7 @@ public class CandidatService {
                         try {
                             idNewTerm = saveNewTerm(terme, idNewConcept, idUser);                            
                         } catch (SQLException e) {
-                            messages.append("Erreur : ").append(nodeCandidateOld.getIdCandidate());
+                            messages.append(I18n.tr("java.svc.erreur2")).append(nodeCandidateOld.getIdCandidate());
                             continue;                            
                         }
                         first = false;
@@ -354,7 +355,7 @@ public class CandidatService {
             exist = false;
         }
 
-        return "Import réussi\n" + messages;
+        return I18n.tr("java.svc.importReussi", messages);
     }
 
 
@@ -744,9 +745,9 @@ public class CandidatService {
     public void sendMailInvitation(String email) {
         try {
             mailService.sendMail(email, "Invitation à une conversation !", "C'est le body du message");
-            MessageUtils.showInformationMessage("Invitation envoyée !");
+            MessageUtils.showInformationMessage(I18n.tr("candidat.send_message.msg5"));
         } catch (Exception mex) {
-            MessageUtils.showWarnMessage("L'invitation n'a pas pu être envoyée.");
+            MessageUtils.showWarnMessage(I18n.tr("java.svc.invitationNPasPuEtreEnvoyee"));
         }
    /*     try {
             var properties = System.getProperties();
@@ -769,13 +770,13 @@ public class CandidatService {
 
         log.debug("Vérification de l'existance du term (recherche dans prefLabels)");
         if (termService.existsPrefLabel(candidatSelected.getNomPref().trim(), idLang, idThesaurus)) {
-            MessageUtils.showWarnMessage("Un libellé identique existe déjà dans le thésaurus ou dans les candidats !");
+            MessageUtils.showWarnMessage(I18n.tr("java.svc.libelleIdentiqueExisteDejaDansThesaurus"));
             return false;
         }
 
         log.debug("Vérification de l'existance du term (recherche dans altLabels)");
         if (termService.isAltLabelExist(candidatSelected.getNomPref().trim(), idThesaurus, idLang)) {
-            MessageUtils.showWarnMessage("Une variante identique existe déjà dans le thésaurus ou dans les candidats !");
+            MessageUtils.showWarnMessage(I18n.tr("java.svc.varianteIdentiqueExisteDejaDansThesaurus"));
             return false;
         }
 
@@ -791,7 +792,7 @@ public class CandidatService {
                 .build());
 
         if (idNewConcept == null) {
-            MessageUtils.showErrorMessage("Erreur pendant la création du candidat !");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurPendantCreationCandidat2"));
             return false;
         }
         candidatSelected.setIdConcepte(idNewConcept);

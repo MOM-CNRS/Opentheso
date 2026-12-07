@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.ui.ConsultationShellBean;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
@@ -246,7 +247,7 @@ public class EditionBean implements Serializable {
             deletePerennialIdentifiers = false;
             PrimeFaces.current().executeScript("PF('confirmDeleteThesaurus').hide();");
             refreshThesaurusList();
-            MessageUtils.showInformationMessage("Thesaurus supprimé avec succès");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.thesaurusSupprimeAvecSucces"));
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }

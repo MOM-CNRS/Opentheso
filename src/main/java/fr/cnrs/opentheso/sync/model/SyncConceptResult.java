@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.model;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.io.Serializable;
@@ -35,7 +36,7 @@ public record SyncConceptResult(
             List<SyncFieldChange> changes
     ) {
         return new SyncConceptResult(
-                identifier, matchedConceptId, SyncConceptOutcome.PROPOSITION_CREATED, "Proposition créée",
+                identifier, matchedConceptId, SyncConceptOutcome.PROPOSITION_CREATED, I18n.tr("java.svc.propositionCreee"),
                 propositionId, label, changes);
     }
 
@@ -45,7 +46,7 @@ public record SyncConceptResult(
 
     public static SyncConceptResult candidate(String identifier, String createdConceptId, String label) {
         return new SyncConceptResult(
-                identifier, createdConceptId, SyncConceptOutcome.CANDIDATE_CREATED, "Candidat créé",
+                identifier, createdConceptId, SyncConceptOutcome.CANDIDATE_CREATED, I18n.tr("java.svc.candidatCree"),
                 null, label, List.of());
     }
 

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.StringUtils;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
 import fr.cnrs.opentheso.concept.model.ConceptExternalResourceItem;
@@ -429,15 +430,15 @@ public class ConceptResourceBlockEditorBean implements Serializable {
             return true;
         }
         if (uri.isEmpty()) {
-            errorMessage = "L'URI de la ressource est obligatoire.";
+            errorMessage = I18n.tr("java.ui.uriRessourceEstObligatoire");
             return false;
         }
         if (!StringUtils.urlValidator(uri)) {
-            errorMessage = "L'URL n'est pas valide !";
+            errorMessage = I18n.tr("java.ui.urlNEstPasValide");
             return false;
         }
         if (!seen.add(uri)) {
-            errorMessage = "Chaque URI de ressource doit être unique.";
+            errorMessage = I18n.tr("java.ui.chaqueUriRessourceDoitEtreUnique");
             return false;
         }
         ExternalResourceEditRow copy = new ExternalResourceEditRow(oldUri, description);
@@ -471,11 +472,11 @@ public class ConceptResourceBlockEditorBean implements Serializable {
             return true;
         }
         if (uri.isEmpty()) {
-            errorMessage = "L'URI de l'image est obligatoire.";
+            errorMessage = I18n.tr("java.ui.uriImageEstObligatoire");
             return false;
         }
         if (!seen.add(uri)) {
-            errorMessage = "Chaque URI d'image doit être unique.";
+            errorMessage = I18n.tr("java.ui.chaqueUriImageDoitEtreUnique");
             return false;
         }
         ImageEditRow copy = new ImageEditRow(row.getId(), uri, name, creator, copyright);
@@ -540,17 +541,17 @@ public class ConceptResourceBlockEditorBean implements Serializable {
             return "";
         }
         if (lat.isEmpty() || lng.isEmpty()) {
-            errorMessage = "Chaque point GPS doit avoir une latitude et une longitude.";
+            errorMessage = I18n.tr("java.ui.chaquePointGpsDoitAvoirLatitude");
             return null;
         }
         if (!isCoord(lat) || !isCoord(lng)) {
-            errorMessage = "Coordonnées GPS invalides.";
+            errorMessage = I18n.tr("java.ui.coordonneesGpsInvalides");
             return null;
         }
         double latitude = Double.parseDouble(lat);
         double longitude = Double.parseDouble(lng);
         if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
-            errorMessage = "Coordonnées GPS hors limites.";
+            errorMessage = I18n.tr("java.ui.coordonneesGpsHorsLimites");
             return null;
         }
         return lat + " " + lng;
@@ -558,14 +559,14 @@ public class ConceptResourceBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
         if (result.outcome() == MutationOutcome.OK) {
             return true;
         }
-        errorMessage = org.apache.commons.lang3.StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = org.apache.commons.lang3.StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -578,10 +579,10 @@ public class ConceptResourceBlockEditorBean implements Serializable {
         }
         errorMessage = "";
         flashMessage = switch (org.apache.commons.lang3.StringUtils.defaultString(editingSection)) {
-            case CARD_LINKS -> "Liens enregistrés";
-            case CARD_IMAGES -> "Images enregistrées";
-            case CARD_GPS -> "Coordonnées GPS enregistrées";
-            default -> "Ressources enregistrées";
+            case CARD_LINKS -> I18n.tr("java.ui.liensEnregistres");
+            case CARD_IMAGES -> I18n.tr("java.ui.imagesEnregistrees");
+            case CARD_GPS -> I18n.tr("java.ui.coordonneesGpsEnregistrees");
+            default -> I18n.tr("java.ui.ressourcesEnregistrees");
         };
         editingSection = null;
         flashToken = String.valueOf(System.currentTimeMillis());

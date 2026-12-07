@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.candidat.alignment;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.cnrs.opentheso.client.alignement.AgrovocHelper;
@@ -225,30 +226,30 @@ public class CandidatAutoAlignmentEngine implements Serializable {
                 thesaurusId,
                 selectedAlignementSource.getId()
         ))) {
-            MessageUtils.showErrorMessage("L'ajout de l'alignement a échoué !");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.ajoutAlignementEchoue"));
             return;
         }
 
         if (!persistence.addSelectedTranslations(thesaurusId, conceptId, userId, traductionsOfAlignment)) {
-            MessageUtils.showErrorMessage("L'ajout des traductions a échoué !");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.ajoutTraductionsEchoue"));
             return;
         }
 
         if (!persistence.addSelectedDefinitions(conceptId, thesaurusId, userId, selectedAlignement, descriptionsOfAlignment)) {
-            MessageUtils.showErrorMessage("L'ajout des notes a échoué !");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.ajoutNotesEchoue"));
             return;
         }
 
         if (!persistence.addSelectedImages(
                 conceptId, thesaurusId, userId, conceptValueForAlignment, selectedAlignement, imagesOfAlignment)) {
-            MessageUtils.showErrorMessage("L'ajout des images a échoué !");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.ajoutImagesEchoue"));
             return;
         }
 
         if ("GeoNames".equalsIgnoreCase(selectedNodeAlignment.getThesaurus_target())
                 && !persistence.insertGpsCoordinates(
                 conceptId, thesaurusId, selectedNodeAlignment.getLat(), selectedNodeAlignment.getLng())) {
-            MessageUtils.showErrorMessage("L'ajout des coordonnées GPS a échoué !");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.ajoutCoordonneesGpsEchoue"));
             return;
         }
 
@@ -279,7 +280,7 @@ public class CandidatAutoAlignmentEngine implements Serializable {
             isNameAlignment = false;
         }
         if (selectedAlignement.equalsIgnoreCase("wikidata")) {
-            alertWikidata = "!!! Attention à la casse !!!!";
+            alertWikidata = I18n.tr("java.svc.attentionCasse");
         } else {
             alertWikidata = "";
         }

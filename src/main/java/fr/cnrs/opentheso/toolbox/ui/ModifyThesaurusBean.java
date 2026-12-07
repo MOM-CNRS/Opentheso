@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.ui.ConsultationShellBean;
 import fr.cnrs.opentheso.setting.service.ThesaurusAccessService;
@@ -94,7 +95,7 @@ public class ModifyThesaurusBean implements Serializable {
             modifyThesaurusService.changeSourceLanguage(thesaurusId, sourceLang);
             thesaurusSearchLanguageSync.applyAfterSourceLanguageChange(thesaurusId, sourceLang);
             refreshAll();
-            MessageUtils.showInformationMessage("Langue source modifiée avec succès");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.langueSourceModifieeAvecSucces"));
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
@@ -109,8 +110,8 @@ public class ModifyThesaurusBean implements Serializable {
             refreshDetails();
             refreshMenuThesaurusList();
             MessageUtils.showInformationMessage(privateThesaurus
-                    ? "Le thésaurus est maintenant privé"
-                    : "Le thésaurus est maintenant public");
+                    ? I18n.tr("java.ui.thesaurusEstMaintenantPrive")
+                    : I18n.tr("java.ui.thesaurusEstMaintenantPublic"));
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
@@ -128,7 +129,7 @@ public class ModifyThesaurusBean implements Serializable {
             refreshDetails();
         } catch (InvalidToolboxDataException ex) {
             MessageUtils.showErrorMessage(StringUtils.defaultIfBlank(
-                    ex.getMessage(), "Erreur de connexion au serveur ARK."));
+                    ex.getMessage(), I18n.tr("java.ui.erreurConnexionAuServeurArk")));
         }
     }
 
@@ -142,7 +143,7 @@ public class ModifyThesaurusBean implements Serializable {
             changeIdEditor = ChangeThesaurusIdEditor.forThesaurus(newId);
             refreshAll();
             refreshMenuThesaurusList();
-            MessageUtils.showInformationMessage("Le changement d'identifiant a réussi, veuillez recharger les thésaurus");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.changementIdentifiantReussiVeuillezRechargerThesaurus"));
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
@@ -163,7 +164,7 @@ public class ModifyThesaurusBean implements Serializable {
             addLanguageEditor = AddLanguageEditor.empty();
             refreshLanguages();
             refreshMenuThesaurusList();
-            MessageUtils.showInformationMessage("Langue ajoutée avec succès");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.langueAjouteeAvecSucces"));
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
@@ -182,7 +183,7 @@ public class ModifyThesaurusBean implements Serializable {
             );
             refreshLanguages();
             refreshMenuThesaurusList();
-            MessageUtils.showInformationMessage("Langue modifiée avec succès");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.langueModifieeAvecSucces"));
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
@@ -196,7 +197,7 @@ public class ModifyThesaurusBean implements Serializable {
             modifyThesaurusService.deleteLanguage(thesaurusId, languageCode);
             thesaurusSearchLanguageSync.applyAfterLanguageListChange(thesaurusId, languageCode);
             refreshAll();
-            MessageUtils.showInformationMessage("Langue supprimée avec succès");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.langueSupprimeeAvecSucces"));
         } catch (InvalidToolboxDataException e) {
             MessageUtils.showErrorMessage(e.getMessage());
         }
@@ -215,9 +216,9 @@ public class ModifyThesaurusBean implements Serializable {
         try {
             modifyThesaurusService.deleteMetadata(thesaurusId, metadataRow.getId());
             refreshMetadata();
-            MessageUtils.showInformationMessage("Métadonnée supprimée");
+            MessageUtils.showInformationMessage(I18n.tr("java.ui.metadonneeSupprimee"));
         } catch (RuntimeException e) {
-            MessageUtils.showErrorMessage("Erreur lors de la suppression de la métadonnée");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.erreurLorsSuppressionMetadonnee"));
         }
     }
 

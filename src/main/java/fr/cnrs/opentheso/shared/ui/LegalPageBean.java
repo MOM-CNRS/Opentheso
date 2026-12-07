@@ -23,6 +23,9 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class LegalPageBean implements Serializable {
 
+    /** Page « Crédits » : texte fixé dans les fichiers de langue, jamais modifiable depuis l'interface. */
+    public static final String CREDITS = "credits";
+
     private final transient LegalPageService legalPageService;
     private final transient UserSession userSession;
     private final transient LocaleBean localeBean;
@@ -81,6 +84,14 @@ public class LegalPageBean implements Serializable {
         return displayTitle(LegalPageService.ACCESSIBILITY);
     }
 
+    public boolean isCredits() {
+        return CREDITS.equalsIgnoreCase(StringUtils.trimToEmpty(code));
+    }
+
+    public String getCreditsTitle() {
+        return localeBean.getMsg("legal.credits.title");
+    }
+
     public void startEditing() {
         if (!isCanEdit()) {
             return;
@@ -118,6 +129,12 @@ public class LegalPageBean implements Serializable {
     }
 
     private void applyStored() {
+        if (isCredits()) {
+            known = false;
+            title = getCreditsTitle();
+            html = "";
+            return;
+        }
         if (!legalPageService.isKnown(code)) {
             known = false;
             title = localeBean.getMsg("legal.unknown");

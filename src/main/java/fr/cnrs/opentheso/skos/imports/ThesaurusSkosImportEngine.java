@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.skos.imports;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.CandidatStatus;
 import fr.cnrs.opentheso.entites.ExternalResource;
 import fr.cnrs.opentheso.entites.HierarchicalRelationship;
@@ -149,7 +150,7 @@ public class ThesaurusSkosImportEngine {
 
         SKOSResource conceptScheme = skosXmlDocument.getConceptScheme();
         if (conceptScheme == null) {
-            message.append("Erreur SKOS !!! manque balise conceptSheme");
+            message.append(I18n.tr("java.svc.erreurSkosManqueBaliseConceptsheme"));
             return null;
         }
 
@@ -174,7 +175,7 @@ public class ThesaurusSkosImportEngine {
             thesaurus.setLanguage(langueSource);
         }
         if ((idTheso1 = thesaurusService.addThesaurusRollBack()) == null) {
-            message.append("Erreur lors de la création du thésaurus");
+            message.append(I18n.tr("java.svc.erreurLorsCreationThesaurus"));
             return null;
         }
 
@@ -1032,7 +1033,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept2()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1045,7 +1046,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept1()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1059,7 +1060,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept2()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1072,7 +1073,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept1()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1086,7 +1087,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept2()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1099,7 +1100,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept1()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1113,7 +1114,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept2()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1126,7 +1127,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept1()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1140,7 +1141,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept2()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1153,7 +1154,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept1()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1167,7 +1168,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept2()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1180,7 +1181,7 @@ public class ThesaurusSkosImportEngine {
                             hierarchicalRelationship.getIdConcept1()) == null) {
 
                         message.append(System.lineSeparator());
-                        message.append("Erreur sur la relation = ");
+                        message.append(I18n.tr("java.svc.erreurSurRelation"));
                         message.append(acs.concept.getIdConcept());
                         message.append(" ## ");
                         message.append(hierarchicalRelationship.getRole());
@@ -1645,7 +1646,7 @@ public class ThesaurusSkosImportEngine {
             if (message.length() != 0) {
                 message.append(System.lineSeparator());
             }
-            message.append("Identifiant (DC:Identifier) non détecté pour l'URL:");
+            message.append(I18n.tr("java.svc.identifiantDcIdentifierNonDetectePour"));
             message.append(uri);
             originalId = getIdFromUri(uri);
             return originalId;

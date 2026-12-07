@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.proposition.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
 import fr.cnrs.opentheso.concept.model.ConceptNote;
@@ -302,7 +303,7 @@ public class PropositionSubmitBean implements Serializable {
 
     public void addNoteOption() {
         if (StringUtils.isBlank(newNoteValue) || StringUtils.isBlank(newNoteTypeCode)) {
-            MessageUtils.showWarnMessage("Veuillez saisir une note");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.veuillezSaisirNote"));
             return;
         }
         PropositionNoteOption target = noteOptions.stream()
@@ -313,7 +314,7 @@ public class PropositionSubmitBean implements Serializable {
             return;
         }
         if (StringUtils.isNotBlank(target.getValue())) {
-            MessageUtils.showWarnMessage("Une note de ce type existe déjà — utilisez Modifier");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.noteCeTypeExisteDejaUtilisez"));
             return;
         }
         target.setValue(newNoteValue.trim());
@@ -333,7 +334,7 @@ public class PropositionSubmitBean implements Serializable {
 
     public void addSynonymOption() {
         if (StringUtils.isBlank(newSynonymValue)) {
-            MessageUtils.showWarnMessage("Veuillez saisir une valeur");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.veuillezSaisirValeur"));
             return;
         }
         String lang = StringUtils.defaultIfBlank(newSynonymLang, conceptSelectionContext.getSummary().lang());
@@ -343,7 +344,7 @@ public class PropositionSubmitBean implements Serializable {
                         && Strings.CI.equals(option.getLang(), lang)
                         && Strings.CI.equals(option.getValue(), value));
         if (duplicate) {
-            MessageUtils.showWarnMessage("Cette variante existe déjà");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.cetteVarianteExisteDeja"));
             return;
         }
         var option = new PropositionSynonymOption();
@@ -372,7 +373,7 @@ public class PropositionSubmitBean implements Serializable {
 
     public void addTranslationOption() {
         if (StringUtils.isBlank(newTranslationLang) || StringUtils.isBlank(newTranslationValue)) {
-            MessageUtils.showWarnMessage("Veuillez choisir une langue et saisir une valeur");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.veuillezChoisirLangueSaisirValeur"));
             return;
         }
         var option = new PropositionTranslationOption();
@@ -413,17 +414,17 @@ public class PropositionSubmitBean implements Serializable {
                 userSession,
                 thesaurusContext.resolveThesaurusId(),
                 thesaurusContext.resolveWorkLanguage())) {
-            return reject("La suggestion est désactivée pour le thésaurus dans lequel la proposition sélectionnée appartient !");
+            return reject(I18n.tr("java.ui.suggestionEstDesactiveePourThesaurusDans"));
         }
         if (!conceptSelectionContext.hasSelection()) {
-            return reject("Aucun concept sélectionné");
+            return reject(I18n.tr("java.ui.aucunConceptSelectionne"));
         }
         var summary = conceptSelectionContext.getSummary();
         if (StringUtils.isBlank(authorName)) {
-            return reject("Veuillez saisir votre nom");
+            return reject(I18n.tr("java.ui.veuillezSaisirVotreNom"));
         }
         if (StringUtils.isBlank(authorEmail)) {
-            return reject("Veuillez saisir votre adresse email");
+            return reject(I18n.tr("java.ui.veuillezSaisirVotreAdresseEmail"));
         }
         if (StringUtils.isBlank(comment)) {
             commentInvalid = true;
@@ -433,7 +434,7 @@ public class PropositionSubmitBean implements Serializable {
         String thesaurusId = thesaurusContext.resolveThesaurusId();
         String lang = summary.lang();
         if (StringUtils.isAnyBlank(thesaurusId, summary.conceptId(), lang)) {
-            return reject("Impossible d'envoyer la proposition : concept ou thésaurus manquant");
+            return reject(I18n.tr("java.ui.impossibleEnvoyerPropositionConceptOuThesaurus"));
         }
 
         var submission = new PropositionSubmission(
@@ -450,7 +451,7 @@ public class PropositionSubmitBean implements Serializable {
         try {
             var createdId = propositionMutationService.submitDraft(submission);
             if (createdId.isEmpty()) {
-                return reject("L'enregistrement de la proposition a échoué");
+                return reject(I18n.tr("java.ui.enregistrementPropositionEchoue"));
             }
 
             synonymOptions.forEach(this::syncSynonymFlags);
@@ -469,13 +470,13 @@ public class PropositionSubmitBean implements Serializable {
             propositionDraftService.saveDraftDetails(createdId.get(), draft);
         } catch (RuntimeException ex) {
             log.error("Échec de l'enregistrement de la proposition pour le concept {}", summary.conceptId(), ex);
-            return reject("L'enregistrement de la proposition a échoué");
+            return reject(I18n.tr("java.ui.enregistrementPropositionEchoue"));
         }
 
         comment = "";
         composing = false;
         composingConceptId = null;
-        flashMessage = "Votre proposition a bien été envoyée";
+        flashMessage = I18n.tr("java.ui.votrePropositionBienEteEnvoyee");
         flashToken = System.currentTimeMillis();
         propositionBean.refreshPendingCount();
         MessageUtils.showInformationMessage(flashMessage);

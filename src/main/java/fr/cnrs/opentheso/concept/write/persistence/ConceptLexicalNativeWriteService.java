@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.model.MutationResult;
 import fr.cnrs.opentheso.concept.write.model.command.AddSynonymCommand;
 import fr.cnrs.opentheso.concept.write.model.command.AddTranslationCommand;
@@ -27,10 +28,10 @@ public class ConceptLexicalNativeWriteService {
     @Transactional
     public MutationResult addSynonym(AddSynonymCommand command) {
         if (StringUtils.isBlank(command.value())) {
-            return MutationResult.validationError("La valeur est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.svc.valeurEstObligatoire"));
         }
         if (StringUtils.isBlank(command.lang())) {
-            return MutationResult.validationError("Pas de langue choisie !");
+            return MutationResult.validationError(I18n.tr("java.svc.pasLangueChoisie"));
         }
         if (!command.forced()) {
             MutationResult duplicate = validateSynonymDuplicate(
@@ -46,7 +47,7 @@ public class ConceptLexicalNativeWriteService {
         conceptSynonymWriteRepository.insertSynonym(
                 idTerm, command.thesaurusId(), command.lang(), command.value(), command.hidden(), command.userId());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Synonyme ajouté avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.synonymeAjouteAvecSucces"));
     }
 
     @Transactional
@@ -66,21 +67,21 @@ public class ConceptLexicalNativeWriteService {
             if (!conceptSynonymWriteRepository.updateSynonym(
                     idTerm, command.thesaurusId(), command.lang(),
                     command.oldValue(), command.newValue(), command.hidden(), command.userId())) {
-                return MutationResult.failure("La modification a échoué !");
+                return MutationResult.failure(I18n.tr("java.svc.modificationEchoue"));
             }
         } else if (!conceptSynonymWriteRepository.updateSynonymHidden(
                 idTerm, command.thesaurusId(), command.lang(),
                 command.newValue(), command.hidden(), command.userId())) {
-            return MutationResult.failure("La modification a échoué !");
+            return MutationResult.failure(I18n.tr("java.svc.modificationEchoue"));
         }
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Synonyme modifié avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.synonymeModifieAvecSucces"));
     }
 
     @Transactional
     public MutationResult deleteSynonym(DeleteSynonymCommand command) {
         if (StringUtils.isAnyBlank(command.lang(), command.value())) {
-            return MutationResult.validationError("Aucune sélection !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneSelection2"));
         }
         var idTerm = requirePreferredTermId(command.thesaurusId(), command.conceptId());
         if (idTerm == null) {
@@ -89,21 +90,21 @@ public class ConceptLexicalNativeWriteService {
         conceptSynonymWriteRepository.deleteSynonym(
                 idTerm, command.thesaurusId(), command.lang(), command.value(), command.userId());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Synonyme supprimé avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.synonymeSupprimeAvecSucces"));
     }
 
     @Transactional
     public MutationResult addTranslation(AddTranslationCommand command) {
         if (StringUtils.isBlank(command.value())) {
-            return MutationResult.validationError("La valeur est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.svc.valeurEstObligatoire"));
         }
         if (StringUtils.isBlank(command.lang())) {
-            return MutationResult.validationError("Aucune langue sélectionnée !");
+            return MutationResult.validationError(I18n.tr("java.ui.aucuneLangueSelectionnee"));
         }
         String convertedValue = fr.cnrs.opentheso.utils.StringUtils.convertString(command.value());
         if (conceptLexicalWriteRepository.existsTermIgnoreCase(
                 convertedValue, command.lang(), command.thesaurusId())) {
-            return MutationResult.validationError("Un label identique existe dans cette langue !");
+            return MutationResult.validationError(I18n.tr("java.svc.labelIdentiqueExisteDansCetteLangue"));
         }
         var idTerm = requirePreferredTermId(command.thesaurusId(), command.conceptId());
         if (idTerm == null) {
@@ -112,18 +113,18 @@ public class ConceptLexicalNativeWriteService {
         conceptTranslationWriteRepository.insertTranslation(
                 idTerm, command.thesaurusId(), command.lang(), convertedValue, command.userId());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Traduction ajoutée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionAjouteeAvecSucces"));
     }
 
     @Transactional
     public MutationResult updateTranslation(UpdateTranslationCommand command) {
         if (StringUtils.isBlank(command.value())) {
-            return MutationResult.validationError("Veuillez saisir une valeur !");
+            return MutationResult.validationError(I18n.tr("java.svc.veuillezSaisirValeur"));
         }
         String convertedValue = fr.cnrs.opentheso.utils.StringUtils.convertString(command.value());
         if (conceptLexicalWriteRepository.existsTermIgnoreCase(
                 convertedValue, command.lang(), command.thesaurusId())) {
-            return MutationResult.validationError("Un label identique existe dans cette langue !");
+            return MutationResult.validationError(I18n.tr("java.svc.labelIdentiqueExisteDansCetteLangue"));
         }
         var idTerm = requirePreferredTermId(command.thesaurusId(), command.conceptId());
         if (idTerm == null) {
@@ -132,13 +133,13 @@ public class ConceptLexicalNativeWriteService {
         conceptTranslationWriteRepository.updateTranslation(
                 idTerm, command.thesaurusId(), command.lang(), convertedValue, command.userId());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Traduction modifiée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionModifieeAvecSucces"));
     }
 
     @Transactional
     public MutationResult deleteTranslation(DeleteTranslationCommand command) {
         if (StringUtils.isBlank(command.lang())) {
-            return MutationResult.validationError("Erreur de sélection de traduction !");
+            return MutationResult.validationError(I18n.tr("java.svc.erreurSelectionTraduction"));
         }
         var idTerm = requirePreferredTermId(command.thesaurusId(), command.conceptId());
         if (idTerm == null) {
@@ -146,13 +147,13 @@ public class ConceptLexicalNativeWriteService {
         }
         conceptTranslationWriteRepository.deleteTranslation(idTerm, command.thesaurusId(), command.lang());
         finalizeMutation(command.thesaurusId(), command.conceptId(), command.userId(), command.contributorName());
-        return MutationResult.ok("Traduction supprimée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionSupprimeeAvecSucces"));
     }
 
     private MutationResult validateSynonymDuplicate(String thesaurusId, String lang, String value) {
         String label = StringUtils.trimToEmpty(value);
         if (conceptLexicalWriteRepository.existsConceptOrCandidateLabel(label, lang, thesaurusId)) {
-            return MutationResult.duplicate("Un label identique existe déjà !");
+            return MutationResult.duplicate(I18n.tr("java.svc.labelIdentiqueExisteDeja"));
         }
         return null;
     }

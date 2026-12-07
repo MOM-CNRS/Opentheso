@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
@@ -125,10 +126,10 @@ public class MaintenanceBean implements Serializable {
         try {
             int count = thesaurusMaintenanceService.correctDisplayTopTerm(thesaurusContext.getCurrentThesaurusId());
             markRun(MaintenanceLastRunStore.TOP_TERM);
-            succeed("Correction réussie, concepts affectés : " + count, true);
+            succeed(I18n.tr("java.ui.correctionReussieConceptsAffectes", count), true);
         } catch (RuntimeException e) {
             fail(StringUtils.defaultIfBlank(e.getMessage(),
-                    "Erreur lors de la correction des faux top termes"));
+                    I18n.tr("java.ui.erreurLorsCorrectionFauxTopTermes")));
         }
     }
 
@@ -139,10 +140,10 @@ public class MaintenanceBean implements Serializable {
         try {
             thesaurusMaintenanceService.reorganizeHierarchy(thesaurusContext.getCurrentThesaurusId());
             markRun(MaintenanceLastRunStore.RESTRUCTURE);
-            succeed("Correction réussie !!!", true);
+            succeed(I18n.tr("java.ui.correctionReussie"), true);
         } catch (RuntimeException e) {
             fail(StringUtils.defaultIfBlank(e.getMessage(),
-                    "Erreur lors de la réorganisation de la hiérarchie"));
+                    I18n.tr("java.ui.erreurLorsReorganisationHierarchie")));
         }
     }
 
@@ -152,7 +153,7 @@ public class MaintenanceBean implements Serializable {
         }
         if (!isSuperAdmin()) {
             lastOk = false;
-            String message = "Action réservée aux super-administrateurs";
+            String message = I18n.tr("java.ui.actionReserveeAuxSuperAdministrateurs");
             MessageUtils.showWarnMessage(message);
             toast(message, true);
             return;
@@ -161,10 +162,10 @@ public class MaintenanceBean implements Serializable {
             int cleaned = thesaurusMaintenanceService.reorganizeConceptsAndCollections(
                     thesaurusContext.getCurrentThesaurusId());
             markRun(MaintenanceLastRunStore.COLLECTIONS);
-            succeed("Correction réussie !!! Liens collection/concept nettoyés : " + cleaned, true);
+            succeed(I18n.tr("java.ui.correctionReussieLiensCollectionConceptNettoyes", cleaned), true);
         } catch (RuntimeException e) {
             fail(StringUtils.defaultIfBlank(e.getMessage(),
-                    "Erreur lors de la réorganisation des concepts et collections"));
+                    I18n.tr("java.ui.erreurLorsReorganisationConceptsCollections")));
         }
     }
 
@@ -175,9 +176,9 @@ public class MaintenanceBean implements Serializable {
         try {
             thesaurusMaintenanceService.switchRolesFromTermToConcept(thesaurusContext.getCurrentThesaurusId());
             markRun(MaintenanceLastRunStore.ROLES);
-            succeed("Correction réussie !!!", false);
+            succeed(I18n.tr("java.ui.correctionReussie"), false);
         } catch (RuntimeException e) {
-            fail(StringUtils.defaultIfBlank(e.getMessage(), "Erreur lors du changement de rôles"));
+            fail(StringUtils.defaultIfBlank(e.getMessage(), I18n.tr("java.ui.erreurLorsChangementRoles")));
         }
     }
 
@@ -186,7 +187,7 @@ public class MaintenanceBean implements Serializable {
             return;
         }
         if (StringUtils.isBlank(arkEditor.getNaan())) {
-            fail("Le NAAN est obligatoire");
+            fail(I18n.tr("java.ui.naanEstObligatoire"));
             return;
         }
         try {
@@ -197,10 +198,10 @@ public class MaintenanceBean implements Serializable {
                     arkEditor.isOverwrite()
             );
             markRun(MaintenanceLastRunStore.ARK);
-            succeed("Concepts changés: " + count, false);
+            succeed(I18n.tr("java.ui.conceptsChanges", count), false);
         } catch (RuntimeException e) {
             fail(StringUtils.defaultIfBlank(e.getMessage(),
-                    "Erreur lors de la génération des identifiants ARK"));
+                    I18n.tr("java.ui.erreurLorsGenerationIdentifiantsArk")));
         }
     }
 
@@ -214,10 +215,10 @@ public class MaintenanceBean implements Serializable {
                     arkEditor.isOverwriteLocalArk()
             );
             markRun(MaintenanceLastRunStore.ARK);
-            succeed("Concepts changés: " + count, false);
+            succeed(I18n.tr("java.ui.conceptsChanges", count), false);
         } catch (RuntimeException e) {
             fail(StringUtils.defaultIfBlank(e.getMessage(),
-                    "Erreur lors de la génération des identifiants ARK locaux"));
+                    I18n.tr("java.ui.erreurLorsGenerationIdentifiantsArkLocaux")));
         }
     }
 
@@ -229,16 +230,16 @@ public class MaintenanceBean implements Serializable {
             String thesaurusId = thesaurusContext.getCurrentThesaurusId();
             String xml = thesaurusMaintenanceService.buildSitemapXml(thesaurusId);
             if (StringUtils.isBlank(xml)) {
-                fail("Le sitemap n'a pas pu être généré.");
+                fail(I18n.tr("java.ui.sitemapNPasPuEtreGenere"));
                 return;
             }
             lastRunStore.putPendingSitemap(thesaurusId + ".xml", xml.getBytes(StandardCharsets.UTF_8));
             markRun(MaintenanceLastRunStore.SITEMAP);
-            succeed("Sitemap généré. Téléchargement…", false);
+            succeed(I18n.tr("java.ui.sitemapGenereTelechargement"), false);
             executeScript("window.downloadMaintSitemap && window.downloadMaintSitemap()");
         } catch (RuntimeException e) {
             fail(StringUtils.defaultIfBlank(e.getMessage(),
-                    "Erreur lors de la génération du sitemap"));
+                    I18n.tr("java.ui.erreurLorsGenerationSitemap")));
         }
     }
 
@@ -247,7 +248,7 @@ public class MaintenanceBean implements Serializable {
             return true;
         }
         lastOk = false;
-        toast("Action réservée aux administrateurs du projet.", true);
+        toast(I18n.tr("java.ui.actionReserveeAuxAdministrateursProjet"), true);
         return false;
     }
 

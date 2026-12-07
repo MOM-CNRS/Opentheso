@@ -22,11 +22,11 @@
 .cvp-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .cvp :focus-visible{outline:3px solid var(--a-300);outline-offset:2px;border-radius:4px}
 
-/* Bandeau des membres qui prévisualisent la fiche publique */
-.cvp-preview-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;
-  border-radius:var(--r);background:var(--se-info-soft);color:var(--ink);font-size:14px}
-.cvp-preview-bar svg{width:18px;height:18px;color:var(--se-info);flex:0 0 auto}
-.cvp-preview-back{margin-left:auto;font-weight:600}
+/* Haut de fiche : fil d'Ariane à gauche, bouton « Vue professionnelle » à droite */
+.cvp-top{display:flex;align-items:flex-start;gap:8px 12px;min-height:26px}
+.cvp-top .cvp-path{flex:1 1 auto;min-width:0;margin-bottom:0;padding-top:3px}
+.cvp-top .cv-public-switch{margin-left:auto}
+.cvp a.cv-public-switch:hover{text-decoration:none}
 
 /* Fil d'Ariane */
 .cvp-path{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:13.5px;color:var(--ink-3);margin-bottom:6px}
@@ -141,7 +141,7 @@
   background:color-mix(in srgb,var(--se-info,#3a6ea5) 11%,transparent)}
 /* Fiche collection (dessinée côté navigateur) : boutons-liens et langues en boutons */
 .cvp button.cvp-lang{font:inherit;text-align:left;cursor:pointer}
-.cvp .cvp-more.cvp-linkbtn,.cvp .cvp-switch.cvp-linkbtn,.cvp .cvp-preview-back.cvp-linkbtn{font-weight:600}
+.cvp .cvp-more.cvp-linkbtn{font-weight:600}
 .cv-head .cv-pref .cv-public-switch{margin-left:auto}
 .cvp-fact-list{display:flex;flex-wrap:wrap;gap:4px 14px}
 .cvp-members{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
@@ -181,12 +181,11 @@
 /* Pied */
 .cvp-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;padding-top:16px;
   border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-3)}
-.cvp-switch{font-weight:600}
 
-/* Bouton « Voir comme le public » / « Vue simplifiée » dans la fiche pro */
-.cv-pref .cv-public-switch{margin-left:auto;flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;gap:6px;
+/* Bouton « Voir comme le public » / « Vue simplifiée » (fiche pro) et « Vue professionnelle » (fiche publique) */
+.cv-pref .cv-public-switch,.cvp-top .cv-public-switch{margin-left:auto;flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;gap:6px;
   height:26px;padding:0 9px;font-size:12.5px;font-weight:500;white-space:nowrap}
-.cv-pref .cv-public-switch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cv-pref .cv-public-switch svg,.cvp-top .cv-public-switch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cv-pref .cv-public-switch + .cv-fold-all{margin-left:6px}
 
 /* Panneau étroit (fiche à côté de l'arbre, tablette, téléphone) */
@@ -202,7 +201,7 @@
   .cvp-align-uri{display:none}
 }
 @media (max-width:520px){
-  .cv-pref .cv-public-switch span{display:none}
+  .cv-pref .cv-public-switch span,.cvp-top .cv-public-switch span{display:none}
 }
 
 /* ───────── Vue grand public, visiteur : bandeau au lieu de la barre de gauche ───────── */

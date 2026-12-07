@@ -18,30 +18,32 @@
        data-pref="#{pf.label}"
        data-status="#{thesaurusViewBean.conceptDisplayStatus}">
 
-    <ui:fragment rendered="#{conceptPublicViewBean.connected}">
-      <div class="cvp-preview-bar" role="status">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span>#{localeBean.getMsg('concept.public.previewBar')}</span>
-        <h:commandLink styleClass="cvp-preview-back" action="#{conceptPublicViewBean.showPro}">
+    <!-- En haut : fil d'Ariane à gauche, bascule vers la vue professionnelle à droite (même place que « Voir comme le public ») -->
+    <ui:fragment rendered="#{(thesaurusViewBean.breadcrumbEnabled and not empty pc.breadcrumbPaths and pc.breadcrumbPaths[0].size() gt 1) or conceptPublicViewBean.connected or conceptPublicViewBean.switchAvailable}">
+    <div class="cvp-top">
+      <ui:fragment rendered="#{thesaurusViewBean.breadcrumbEnabled and not empty pc.breadcrumbPaths and pc.breadcrumbPaths[0].size() gt 1}">
+        <nav class="cvp-path" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
+          <ui:repeat value="#{pc.breadcrumbPaths[0]}" var="step" varStatus="st">
+            <ui:fragment rendered="#{not st.last}">
+              <a class="path-link" href="thesaurus/consultation.xhtml?id=#{step.conceptId}"
+                 data-act="open" data-id="#{step.conceptId}" data-type="concept">#{step.label}</a>
+              <span class="cvp-path-sep" aria-hidden="true">›</span>
+            </ui:fragment>
+            <ui:fragment rendered="#{st.last}">
+              <span class="cvp-path-current" aria-current="page">#{step.label}</span>
+            </ui:fragment>
+          </ui:repeat>
+        </nav>
+      </ui:fragment>
+      <ui:fragment rendered="#{conceptPublicViewBean.connected or conceptPublicViewBean.switchAvailable}">
+        <h:commandLink styleClass="bo-btn ghost sm cv-public-switch cvp-to-pro" action="#{conceptPublicViewBean.showPro}"
+                       title="#{conceptPublicViewBean.connected ? localeBean.getMsg('concept.public.previewBar').concat(' ').concat(localeBean.getMsg('concept.public.backToPro')) : localeBean.getMsg('concept.public.toPro')}">
           <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
-          #{localeBean.getMsg('concept.public.backToPro')}
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <span>#{localeBean.getMsg('concept.public.toPro')}</span>
         </h:commandLink>
-      </div>
-    </ui:fragment>
-
-    <ui:fragment rendered="#{thesaurusViewBean.breadcrumbEnabled and not empty pc.breadcrumbPaths and pc.breadcrumbPaths[0].size() gt 1}">
-      <nav class="cvp-path" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
-        <ui:repeat value="#{pc.breadcrumbPaths[0]}" var="step" varStatus="st">
-          <ui:fragment rendered="#{not st.last}">
-            <a class="path-link" href="thesaurus/consultation.xhtml?id=#{step.conceptId}"
-               data-act="open" data-id="#{step.conceptId}" data-type="concept">#{step.label}</a>
-            <span class="cvp-path-sep" aria-hidden="true">›</span>
-          </ui:fragment>
-          <ui:fragment rendered="#{st.last}">
-            <span class="cvp-path-current" aria-current="page">#{step.label}</span>
-          </ui:fragment>
-        </ui:repeat>
-      </nav>
+      </ui:fragment>
+    </div>
     </ui:fragment>
 
     <!-- En-tête : nom, définition, synonymes, repères, adresse permanente — et les images à côté -->
@@ -380,12 +382,6 @@
         <ui:fragment rendered="#{not empty thesaurusViewBean.modifiedDateLabel}">#{localeBean.getMsg('concept.public.updated', thesaurusViewBean.modifiedDateLabel)}</ui:fragment>
         <ui:fragment rendered="#{not empty thesaurusViewBean.createdDateLabel}"> · #{localeBean.getMsg('concept.public.created', thesaurusViewBean.createdDateLabel)}</ui:fragment>
       </span>
-      <ui:fragment rendered="#{conceptPublicViewBean.switchAvailable and not conceptPublicViewBean.connected}">
-        <h:commandLink styleClass="cvp-switch" action="#{conceptPublicViewBean.showPro}">
-          <f:ajax execute="@this" render=":previewDetailForm:previewDetail"/>
-          #{localeBean.getMsg('concept.public.toPro')}
-        </h:commandLink>
-      </ui:fragment>
     </footer>
 
     <!-- Données structurées pour les moteurs de recherche (non exécutées par JSF : type non JavaScript) -->

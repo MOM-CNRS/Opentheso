@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.facet.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.model.GroupTranslationItem;
@@ -55,7 +56,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class FacetDetailEditorBean implements Serializable {
 
-    private static final String INVALID_SELECTION = "Sélection invalide !";
     private static final String STATUS_ERROR = "error";
 
     private final transient FacetMutationService facetMutationService;
@@ -167,7 +167,7 @@ public class FacetDetailEditorBean implements Serializable {
             return;
         }
         if (StringUtils.isBlank(childPreferredLabel)) {
-            MessageUtils.showWarnMessage("le label est obligatoire !");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.labelEstObligatoire"));
             return;
         }
         var facet = thesaurusBrowseBean.getSelectedFacet();
@@ -193,7 +193,7 @@ public class FacetDetailEditorBean implements Serializable {
         }
         childDuplicateLabelWarning = false;
         if (!createResult.success() || StringUtils.isBlank(createResult.createdConceptId())) {
-            MessageUtils.showErrorMessage(createResult.message() != null ? createResult.message() : "Erreur");
+            MessageUtils.showErrorMessage(createResult.message() != null ? createResult.message() : I18n.tr("sync.outcome.error"));
             return;
         }
         MutationResult memberResult = facetMutationService.addMember(new AddFacetMemberCommand(
@@ -339,7 +339,7 @@ public class FacetDetailEditorBean implements Serializable {
         }
         if (StringUtils.isBlank(label)) {
             createRunState = STATUS_ERROR;
-            createErrorMessage = "Le libellé est obligatoire !";
+            createErrorMessage = I18n.tr("java.ui.libelleEstObligatoire2");
             return;
         }
         MutationResult result;
@@ -352,19 +352,19 @@ public class FacetDetailEditorBean implements Serializable {
             ));
         } catch (org.springframework.dao.IncorrectResultSizeDataAccessException e) {
             createRunState = STATUS_ERROR;
-            createErrorMessage = "Le nom de la facette '" + label.trim() + "' existe déjà !";
+            createErrorMessage = I18n.tr("java.ui.nomFacetteExisteDeja", label.trim());
             return;
         } catch (RuntimeException e) {
             createRunState = STATUS_ERROR;
             createErrorMessage = StringUtils.defaultIfBlank(
-                    e.getMessage(), "Erreur pendant la création de la Facette !");
+                    e.getMessage(), I18n.tr("java.ui.erreurPendantCreationFacette"));
             return;
         }
         if (result == null || !result.success()) {
             createRunState = STATUS_ERROR;
             createErrorMessage = result != null
                     ? result.message()
-                    : "Erreur pendant la création de la Facette !";
+                    : I18n.tr("java.ui.erreurPendantCreationFacette");
             return;
         }
         persistCreateExtras(result.createdConceptId());
@@ -373,9 +373,9 @@ public class FacetDetailEditorBean implements Serializable {
         composing = false;
         String success = StringUtils.isNotBlank(createdFacetId)
                 ? "Facette « " + label.trim() + " » créée"
-                : "La facette a bien été créée";
+                : I18n.tr("java.ui.facetteBienEteCreee");
         if (extrasPersistFailed) {
-            success += " — certaines informations n'ont pas pu être enregistrées";
+            success += I18n.tr("java.ui.certainesInformationsNOntPasPu");
         }
         flashCreateSuccess(success);
     }
@@ -477,7 +477,7 @@ public class FacetDetailEditorBean implements Serializable {
         Integer userId = userSession.getCurrentUserId();
         if (userId == null) {
             if (StringUtils.isNotBlank(value)) {
-                throw new IllegalStateException("Session expirée : note non enregistrée");
+                throw new IllegalStateException(I18n.tr("java.ui.sessionExpireeNoteNonEnregistree"));
             }
             return;
         }
@@ -503,7 +503,7 @@ public class FacetDetailEditorBean implements Serializable {
 
     private boolean handleMutation(MutationResult result, String dialogWidget) {
         if (result == null || !result.success()) {
-            MessageUtils.showErrorMessage(result != null ? result.message() : "Erreur");
+            MessageUtils.showErrorMessage(result != null ? result.message() : I18n.tr("sync.outcome.error"));
             return false;
         }
         refreshSelectedFacet();

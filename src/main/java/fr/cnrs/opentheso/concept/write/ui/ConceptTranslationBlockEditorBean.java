@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
 import fr.cnrs.opentheso.concept.model.ConceptLabel;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
@@ -182,17 +183,17 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
         if (ConceptLabelBlockEditorBean.FIELD_PREF.equals(field)) {
             String value = StringUtils.trimToEmpty(fieldValue);
             if (value.isEmpty()) {
-                errorMessage = "Le libellé est obligatoire. Pour retirer cette traduction, utilisez « Ajouter ou retirer ».";
+                errorMessage = I18n.tr("java.ui.libelleEstObligatoirePourRetirerCette");
                 return;
             }
             row.setValue(value);
         } else {
             if (StringUtils.isBlank(row.getValue())) {
-                errorMessage = "Ajoutez d'abord le libellé dans cette langue.";
+                errorMessage = I18n.tr("java.ui.ajoutezAbordLibelleDansCetteLangue");
                 return;
             }
             if (fieldAlts.stream().anyMatch(alt -> alt.contains(","))) {
-                errorMessage = "Une forme alternative ne peut pas contenir de virgule.";
+                errorMessage = I18n.tr("java.ui.formeAlternativeNePeutPasContenir");
                 return;
             }
             row.setAlts(ConceptLabelBlockEditorBean.joinCsv(fieldAlts));
@@ -281,23 +282,23 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
         String lang = normalizeLang(row.getLang());
         String value = StringUtils.trimToEmpty(row.getValue());
         if (lang.isEmpty()) {
-            errorMessage = "Aucune langue sélectionnée !";
+            errorMessage = I18n.tr("java.ui.aucuneLangueSelectionnee");
             return false;
         }
         if (lang.equals(normalizeLang(workLang))) {
-            errorMessage = "La langue de travail s'édite dans le bloc Libellé.";
+            errorMessage = I18n.tr("java.ui.langueTravailSEditeDansBloc");
             return false;
         }
         if (value.isEmpty()) {
             return true;
         }
         if (selected.put(lang, row) != null) {
-            errorMessage = "Chaque langue ne peut apparaître qu'une fois.";
+            errorMessage = I18n.tr("java.ui.chaqueLangueNePeutApparaitreQu");
             return false;
         }
         List<String> alts = ConceptLabelBlockEditorBean.parseCsv(row.getAlts());
         if (alts.stream().anyMatch(alt -> alt.equalsIgnoreCase(value))) {
-            errorMessage = "Une forme alternative ne peut pas être identique au libellé.";
+            errorMessage = I18n.tr("java.ui.formeAlternativeNePeutPasEtre");
             return false;
         }
         return true;
@@ -503,14 +504,14 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
         if (result.outcome() == MutationOutcome.OK) {
             return true;
         }
-        errorMessage = StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -522,7 +523,7 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Traductions enregistrées";
+        flashMessage = I18n.tr("java.ui.traductionsEnregistrees");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());

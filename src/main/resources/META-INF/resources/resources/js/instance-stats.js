@@ -783,7 +783,7 @@
   }
 
   function drawerSub(total, shown, prefix) {
-    const extra = shown < total ? " · aperçu " + fmt(shown) : "";
+    const extra = shown < total ? otT("js.apercu") + fmt(shown) : "";
     return prefix + fmt(total) + " concept(s)" + extra;
   }
 
@@ -793,17 +793,17 @@
       .then((body) => {
         const page = drawerPage(body);
         openDrawer(
-          "Concepts à traduire",
+          otT("js.conceptsTraduire"),
           drawerSub(page.total, page.items.length, n + " langue(s) — "),
           page.items,
           [
-            { key: "label", label: "Libellé" },
+            { key: "label", label: otT("js.libelle") },
             { key: "conceptId", label: "ID" },
             { key: "existingLangs", label: "Langues", html: "langs" }
           ]
         );
       })
-      .catch(() => openDrawer("Concepts à traduire", "", [], []));
+      .catch(() => openDrawer(otT("js.conceptsTraduire"), "", [], []));
   }
 
   function openMissing(lang) {
@@ -812,16 +812,16 @@
       .then((body) => {
         const page = drawerPage(body);
         openDrawer(
-          "Sans définition",
+          otT("js.sansDefinition"),
           drawerSub(page.total, page.items.length, String(lang).toUpperCase() + " — "),
           page.items,
           [
-            { key: "label", label: "Libellé" },
+            { key: "label", label: otT("js.libelle") },
             { key: "conceptId", label: "ID" }
           ]
         );
       })
-      .catch(() => openDrawer("Sans définition", "", [], []));
+      .catch(() => openDrawer(otT("js.sansDefinition"), "", [], []));
   }
 
   function applyOverview(body) {

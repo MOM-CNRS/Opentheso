@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.graph.api;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.graph.api.dto.AddGraphExportRequest;
 import fr.cnrs.opentheso.graph.api.dto.CreateGraphViewRequest;
 import fr.cnrs.opentheso.graph.api.dto.GraphViewResponse;
@@ -127,7 +128,7 @@ public class GraphViewController {
         graphAuthSupport.requireAuthenticated(userId);
         graphViewReadService.requireViewForUser(viewId, userId);
         if (!graphViewCommandService.addExportEntry(viewId, request.thesaurusId(), request.conceptId())) {
-            throw new InvalidGraphDataException("Cette combinaison d'export existe déjà");
+            throw new InvalidGraphDataException(I18n.tr("java.svc.cetteCombinaisonExportExisteDeja"));
         }
         return GraphApiMapper.toResponse(graphViewReadService.requireViewForUser(viewId, userId));
     }

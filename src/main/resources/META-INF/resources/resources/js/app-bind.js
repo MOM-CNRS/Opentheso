@@ -460,7 +460,7 @@ window.onMetadataSaved = function (data) {
   if (data.status === "error") {
     metadataPendingToast = "";
     document.querySelectorAll("#previewMetadataForm tr[hidden]").forEach((tr) => { tr.hidden = false; });
-    publishMetadataResult("L'opération n'a pas pu être effectuée.", true);
+    publishMetadataResult(otT("js.operationNPasPuEtreEffectuee"), true);
     return;
   }
   if (data.status !== "success") return;
@@ -543,7 +543,7 @@ function paintMaintProgress(tool, phase, pct, { done = false, detail } = {}) {
   if (els.title) {
     els.title.textContent = done
       ? ((els.prog && els.prog.getAttribute("data-done-title")) || "Correction terminée")
-      : ("Étape " + (idx + 1) + " / " + n + " — " + maintStepLabel(step));
+      : otT("js.maint.step", idx + 1, n, maintStepLabel(step));
   }
   if (els.detail) {
     const doneDetail = (els.prog && els.prog.getAttribute("data-done-detail")) || "Traitement terminé.";
@@ -615,7 +615,7 @@ function finishMaintProgress(tool, ok) {
     paintMaintProgress(tool, n - 1, 100, { done: true });
   } else {
     paintMaintProgress(tool, state.phase < 0 ? 0 : state.phase, parseInt(els.pct && els.pct.textContent, 10) || 0, {
-      detail: "Le traitement a été interrompu."
+      detail: otT("js.traitementEteInterrompu")
     });
   }
   window.setTimeout(() => {

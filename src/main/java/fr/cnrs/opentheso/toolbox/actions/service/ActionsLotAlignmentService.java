@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotMessages;
 import fr.cnrs.opentheso.models.alignment.NodeAlignment;
 import fr.cnrs.opentheso.models.alignment.NodeAlignmentImport;
@@ -82,14 +83,14 @@ public class ActionsLotAlignmentService {
             if (headers == null || headers.isEmpty()) {
                 return AlignmentImportParse.fail(StringUtils.defaultIfBlank(
                         reader.getMessage(),
-                        "En-têtes CSV introuvables. Attendu : localId + colonnes de sources."
+                        I18n.tr("java.svc.tetesCsvIntrouvablesAttenduLocalidColonnes")
                 ));
             }
             try (Reader bodyReader = new InputStreamReader(new ByteArrayInputStream(content), StandardCharsets.UTF_8)) {
                 if (!reader.readFileAlignment(bodyReader, headers)) {
                     return AlignmentImportParse.fail(StringUtils.defaultIfBlank(
                             reader.getMessage(),
-                            "Lecture CSV impossible. Vérifiez le séparateur."
+                            I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateur")
                     ));
                 }
             }
@@ -97,12 +98,12 @@ public class ActionsLotAlignmentService {
             if (imports == null || imports.isEmpty()) {
                 return AlignmentImportParse.fail(StringUtils.defaultIfBlank(
                         reader.getMessage(),
-                        "Aucune ligne d'alignement lue. Vérifiez le séparateur et les en-têtes."
+                        I18n.tr("java.svc.aucuneLigneAlignementLueVerifiezSeparateur")
                 ));
             }
             return AlignmentImportParse.ok(imports);
         } catch (Exception ex) {
-            return AlignmentImportParse.fail("Erreur de lecture : " + ex.getMessage());
+            return AlignmentImportParse.fail(I18n.tr("java.svc.erreurLecture", ex.getMessage()));
         }
     }
 
@@ -152,12 +153,12 @@ public class ActionsLotAlignmentService {
         }
         String conceptId = resolved.get(localId);
         if (StringUtils.isBlank(conceptId)) {
-            errors.add(new ActionsLotLineError(line, localId, LOCAL_ID, "Identifiant introuvable dans le thésaurus"));
+            errors.add(new ActionsLotLineError(line, localId, LOCAL_ID, I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")));
             return;
         }
         List<NodeAlignmentSmall> alignments = row.getNodeAlignmentSmalls();
         if (alignments == null || alignments.isEmpty()) {
-            errors.add(new ActionsLotLineError(line, localId, "URI", "Aucune URI d'alignement sur cette ligne"));
+            errors.add(new ActionsLotLineError(line, localId, "URI", I18n.tr("java.svc.aucuneUriAlignementSurCetteLigne")));
             return;
         }
         boolean anyUri = appendImportAlignments(alignments, line, localId, conceptId, valid);
@@ -227,16 +228,16 @@ public class ActionsLotAlignmentService {
             if (!reader.readFileAlignmentToDelete(bodyReader)) {
                 return AlignmentDeleteParse.fail(StringUtils.defaultIfBlank(
                         reader.getMessage(),
-                        "Lecture CSV impossible. Vérifiez le séparateur (colonnes localId, URI)."
+                        I18n.tr("java.svc.lectureCsvImpossibleVerifiezSeparateurColonnes")
                 ));
             }
             List<ThesaurusCsvConceptObject> rows = reader.getConceptObjects();
             if (rows == null || rows.isEmpty()) {
-                return AlignmentDeleteParse.fail("Aucune ligne lue. Vérifiez le séparateur et les en-têtes localId / URI.");
+                return AlignmentDeleteParse.fail(I18n.tr("java.svc.aucuneLigneLueVerifiezSeparateurTetes"));
             }
             return AlignmentDeleteParse.ok(rows);
         } catch (Exception ex) {
-            return AlignmentDeleteParse.fail("Erreur de lecture : " + ex.getMessage());
+            return AlignmentDeleteParse.fail(I18n.tr("java.svc.erreurLecture", ex.getMessage()));
         }
     }
 
@@ -368,7 +369,7 @@ public class ActionsLotAlignmentService {
         }
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " alignement(s) ajouté(s).",
+                I18n.tr("java.svc.importTermineAlignementSAjouteS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -384,7 +385,7 @@ public class ActionsLotAlignmentService {
             return ActionsLotApplyResult.failure(ActionsLotMessages.NO_THESAURUS);
         }
         if (candidates == null || candidates.isEmpty()) {
-            return ActionsLotApplyResult.failure("Aucune ligne valide à supprimer.");
+            return ActionsLotApplyResult.failure(I18n.tr("java.ui.aucuneLigneValideSupprimer"));
         }
 
         int applied = 0;
@@ -402,7 +403,7 @@ public class ActionsLotAlignmentService {
         }
         return new ActionsLotApplyResult(
                 true,
-                "Suppression terminée : " + applied + " alignement(s) supprimé(s).",
+                I18n.tr("java.svc.suppressionTermineeAlignementSSupprimeS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -414,7 +415,7 @@ public class ActionsLotAlignmentService {
             throw new IllegalArgumentException(ActionsLotMessages.NO_THESAURUS);
         }
         if (StringUtils.isBlank(alignmentSource)) {
-            throw new IllegalArgumentException("Le nom de la source est obligatoire.");
+            throw new IllegalArgumentException(I18n.tr("java.svc.nomSourceEstObligatoire"));
         }
 
         ArrayList<NodeIdValue> listAlignments = collectExportAlignments(
@@ -422,7 +423,7 @@ public class ActionsLotAlignmentService {
 
         byte[] csv = thesaurusCsvWriter.writeCsvForAlignment(listAlignments, alignmentSource.trim());
         if (csv == null || csv.length == 0) {
-            throw new IllegalStateException("Échec de la génération du CSV.");
+            throw new IllegalStateException(I18n.tr("java.svc.echecGenerationCsv"));
         }
         return csv;
     }
@@ -432,7 +433,7 @@ public class ActionsLotAlignmentService {
             return persistence.getAllIdConceptOfThesaurus(thesaurusId);
         }
         if (!persistence.isIdExiste(branchConceptId.trim(), thesaurusId)) {
-            throw new IllegalArgumentException("L'identifiant de concept n'existe pas.");
+            throw new IllegalArgumentException(I18n.tr("java.svc.identifiantConceptNExistePas"));
         }
         return persistence.getIdsOfBranch(branchConceptId.trim(), thesaurusId);
     }

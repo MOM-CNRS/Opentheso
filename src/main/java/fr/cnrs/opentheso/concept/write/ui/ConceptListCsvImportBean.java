@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
 import fr.cnrs.opentheso.services.imports.csv.CsvImportHelper;
 import fr.cnrs.opentheso.services.imports.csv.CsvReadHelper;
@@ -218,7 +219,7 @@ public class ConceptListCsvImportBean implements Serializable {
             importedCount = count;
             loadDone = false;
             importDone = true;
-            info = "import réussi\n" + StringUtils.defaultString(csvImportHelper.getMessage());
+            info = I18n.tr("java.ui.importReussi", StringUtils.defaultString(csvImportHelper.getMessage()));
             if (StringUtils.isNotBlank(csvImportHelper.getMessage())) {
                 warning = csvImportHelper.getMessage();
             }

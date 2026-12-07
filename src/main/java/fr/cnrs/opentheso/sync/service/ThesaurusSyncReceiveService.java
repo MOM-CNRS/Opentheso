@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.User;
 import fr.cnrs.opentheso.models.candidats.CandidatDto;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
@@ -42,7 +43,7 @@ public class ThesaurusSyncReceiveService {
     @Transactional
     public SyncBatchResponse receiveBatch(String masterThesaurusId, SyncBatchRequest request, User user) {
         if (!toolboxPreferencePersistence.isMaster(masterThesaurusId)) {
-            throw new IllegalStateException("Le thésaurus cible n'est pas configuré comme maître");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusCibleNEstPasConfigure"));
         }
         return applyIncoming(
                 masterThesaurusId,
@@ -116,7 +117,7 @@ public class ThesaurusSyncReceiveService {
                     return SyncConceptResult.skipped(
                             incoming.identifier(),
                             null,
-                            "Création de candidat désactivée");
+                            I18n.tr("java.svc.creationCandidatDesactivee"));
                 }
                 return createCandidate(request.masterThesaurusId(), request.workLang(), incoming, request.user());
             }
@@ -132,7 +133,7 @@ public class ThesaurusSyncReceiveService {
         } catch (Exception ex) {
             log.warn("Sync concept {} failed: {}", incoming.identifier(), ex.getMessage());
             return SyncConceptResult.error(incoming.identifier(),
-                    StringUtils.defaultIfBlank(ex.getMessage(), "Erreur de synchronisation"));
+                    StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.ui.erreurSynchronisation")));
         }
     }
 
@@ -171,14 +172,14 @@ public class ThesaurusSyncReceiveService {
                 .loadFullConcept(masterThesaurusId, conceptId, workLang, 0, true)
                 .orElse(null);
         if (masterSnapshot == null) {
-            return SyncConceptResult.error(incoming.identifier(), "Concept maître introuvable après matching");
+            return SyncConceptResult.error(incoming.identifier(), I18n.tr("java.svc.conceptMaitreIntrouvableApresMatching"));
         }
 
         PropositionDraft draft = conceptDiffService.diff(incoming, masterSnapshot, workLang);
         draft.setThesaurusId(masterThesaurusId);
         draft.setConceptId(conceptId);
         if (draft.isEmpty()) {
-            return SyncConceptResult.skipped(incoming.identifier(), conceptId, "Aucun écart détecté");
+            return SyncConceptResult.skipped(incoming.identifier(), conceptId, I18n.tr("java.svc.aucunEcartDetecte"));
         }
 
         String conceptLabel = resolveConceptLabel(incoming, workLang, conceptId);
@@ -198,7 +199,7 @@ public class ThesaurusSyncReceiveService {
             return SyncConceptResult.skipped(
                     incoming.identifier(),
                     conceptId,
-                    "Impossible de créer la proposition (données insuffisantes)");
+                    I18n.tr("java.svc.impossibleCreerPropositionDonneesInsuffisantes"));
         }
         propositionDraftService.saveDraftDetails(propositionId.get(), draft);
         return SyncConceptResult.proposition(
@@ -218,7 +219,7 @@ public class ThesaurusSyncReceiveService {
     ) {
         String prefLabel = resolveConceptLabel(incoming, workLang, null);
         if (StringUtils.isBlank(prefLabel)) {
-            return SyncConceptResult.error(incoming.identifier(), "Impossible de créer un candidat sans libellé préféré");
+            return SyncConceptResult.error(incoming.identifier(), I18n.tr("java.svc.impossibleCreerCandidatSansLibellePrefere"));
         }
         String definition = firstNote(incoming.definitions(), workLang);
         CandidatDto candidat = new CandidatDto(prefLabel);
@@ -235,7 +236,7 @@ public class ThesaurusSyncReceiveService {
         if (!created) {
             return SyncConceptResult.error(
                     incoming.identifier(),
-                    "Création du candidat refusée (libellé déjà présent ou erreur)");
+                    I18n.tr("java.svc.creationCandidatRefuseeLibelleDejaPresent"));
         }
         return SyncConceptResult.candidate(incoming.identifier(), candidat.getIdConcepte(), prefLabel);
     }

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.facet.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.FacetDetailOverview;
 import fr.cnrs.opentheso.concept.model.GroupTranslationItem;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
@@ -146,15 +147,15 @@ public class FacetTranslationBlockEditorBean implements Serializable {
             String lang = normalizeLang(row.getLang());
             String value = StringUtils.trimToEmpty(row.getValue());
             if (lang.isEmpty()) {
-                errorMessage = "Aucune langue sélectionnée !";
+                errorMessage = I18n.tr("java.ui.aucuneLangueSelectionnee");
                 return Optional.empty();
             }
             if (lang.equals(normalizeLang(workLang))) {
-                errorMessage = "La langue de travail s'édite dans le bloc Libellé.";
+                errorMessage = I18n.tr("java.ui.langueTravailSEditeDansBloc");
                 return Optional.empty();
             }
             if (!seen.add(lang)) {
-                errorMessage = "Chaque langue ne peut apparaître qu'une fois.";
+                errorMessage = I18n.tr("java.ui.chaqueLangueNePeutApparaitreQu");
                 return Optional.empty();
             }
             if (value.isEmpty()) {
@@ -208,14 +209,14 @@ public class FacetTranslationBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
         if (result.outcome() == MutationOutcome.OK) {
             return true;
         }
-        errorMessage = StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -226,7 +227,7 @@ public class FacetTranslationBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Traductions enregistrées";
+        flashMessage = I18n.tr("java.ui.traductionsEnregistrees");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
     }

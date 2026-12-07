@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.identifier;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.client.ArkApiClient;
 import fr.cnrs.opentheso.client.ArkApiException;
 import fr.cnrs.opentheso.entites.Concept;
@@ -76,18 +77,18 @@ public class ConceptArkWriteService {
             if (result != null && !result.isEmpty()) {
                 throw new IllegalStateException(StringUtils.defaultIfBlank(
                         result.get(0).getValue(),
-                        "La création du Ark a échoué"));
+                        I18n.tr("java.svc.creationArkEchoue")));
             }
         }
         if (preferences.isUseArkLocal() && !generateLocalArkIds(thesaurusId, List.of(conceptId))) {
-            throw new IllegalStateException("La création du Ark local a échouée");
+            throw new IllegalStateException(I18n.tr("java.svc.creationArkLocalEchouee"));
         }
     }
 
     public List<NodeIdValue> generateArkIds(String thesaurusId, List<String> conceptIds, String lang) {
         Preferences preferences = preferencesRepository.findByIdThesaurus(thesaurusId).orElse(null);
         if (preferences == null) {
-            return List.of(errorValue("", "Pas de préférences pour le thésaurus !!"));
+            return List.of(errorValue("", I18n.tr("java.svc.pasPreferencesPourThesaurus")));
         }
         if (preferences.isUseOpenArk()) {
             String configError = validateOpenArkPreferences(preferences);
@@ -139,29 +140,29 @@ public class ConceptArkWriteService {
      */
     public String validateOpenArkPreferences(Preferences preferences) {
         if (preferences == null || !preferences.isUseOpenArk()) {
-            return "OpenArk n'est pas activé pour ce thésaurus";
+            return I18n.tr("java.svc.openarkNEstPasActivePour");
         }
         String server = StringUtils.trimToEmpty(preferences.getServerOpenArk());
         if (StringUtils.isBlank(server)) {
-            return "Paramètres OpenArk incomplets : URL du serveur obligatoire (ex. http://localhost:8080/api)";
+            return I18n.tr("java.svc.parametresOpenarkIncompletsUrlServeurObligatoire");
         }
         if (!hasHttpScheme(server)) {
-            return "Paramètres OpenArk incomplets : l'URL du serveur doit commencer par http:// ou https://";
+            return I18n.tr("java.svc.parametresOpenarkIncompletsUrlServeurDoit");
         }
         String naan = StringUtils.trimToEmpty(preferences.getNaanOpenArk());
         if (StringUtils.isBlank(naan)) {
-            return "Paramètres OpenArk incomplets : NAAN obligatoire";
+            return I18n.tr("java.svc.parametresOpenarkIncompletsNaanObligatoire");
         }
         try {
             Integer.parseInt(naan);
         } catch (NumberFormatException ex) {
-            return "Paramètres OpenArk incomplets : NAAN invalide (nombre attendu, ex. 66666)";
+            return I18n.tr("java.svc.parametresOpenarkIncompletsNaanInvalideNombre");
         }
         if (StringUtils.isBlank(preferences.getPrefixOpenArk())) {
-            return "Paramètres OpenArk incomplets : préfixe Ark obligatoire";
+            return I18n.tr("java.svc.parametresOpenarkIncompletsPrefixeArkObligatoire");
         }
         if (StringUtils.isBlank(decryptApiKey(preferences.getApiKeyOpenArk()))) {
-            return "Paramètres OpenArk incomplets : clé API obligatoire (enregistrez-la via Valider dans les préférences)";
+            return I18n.tr("java.svc.parametresOpenarkIncompletsCleApiObligatoire");
         }
         return null;
     }
@@ -193,7 +194,7 @@ public class ConceptArkWriteService {
                 }
             } catch (ArkApiException | IllegalStateException | IllegalArgumentException ex) {
                 log.warn("Échec génération OpenArk pour {} : {}", conceptId, ex.getMessage());
-                errors.add(errorValue(conceptId, StringUtils.defaultIfBlank(ex.getMessage(), "Échec OpenArk")));
+                errors.add(errorValue(conceptId, StringUtils.defaultIfBlank(ex.getMessage(), I18n.tr("java.svc.echecOpenark"))));
             }
         }
         return errors.isEmpty() ? null : errors;
@@ -211,7 +212,7 @@ public class ConceptArkWriteService {
             if (arkResponse != null && arkResponse.getArk() != null) {
                 updateArkId(conceptId, thesaurusId, arkResponse.getArk().getArkId());
             } else {
-                errors.add(errorValue(conceptId, "Impossible de récupérer l'ARK existant sur OpenArk"));
+                errors.add(errorValue(conceptId, I18n.tr("java.svc.impossibleRecupererArkExistantSurOpenark")));
             }
             return;
         }
@@ -220,7 +221,7 @@ public class ConceptArkWriteService {
                 call.serverUrl(),
                 call.apiKey());
         if (response == null || response.getArk() == null) {
-            errors.add(errorValue(conceptId, "La création OpenArk n'a renvoyé aucun identifiant"));
+            errors.add(errorValue(conceptId, I18n.tr("java.svc.creationOpenarkNRenvoyeAucunIdentifiant")));
             return;
         }
         updateArkId(conceptId, thesaurusId, response.getArk().getArkId());
@@ -292,7 +293,7 @@ public class ConceptArkWriteService {
         }
         if (preferences.isUseArkLocal()) {
             if (!generateLocalArkIds(thesaurusId, conceptIds)) {
-                nodeIdValues.add(errorValue("", "La création du Ark local a échoué"));
+                nodeIdValues.add(errorValue("", I18n.tr("java.svc.creationArkLocalEchoue")));
                 return nodeIdValues;
             }
             return List.of();
@@ -302,7 +303,7 @@ public class ConceptArkWriteService {
         if (!arkHelper2.login()) {
             String loginMessage = StringUtils.defaultIfBlank(
                     arkHelper2.getMessage(),
-                    "Erreur pendant la connexion avec le serveur Ark");
+                    I18n.tr("java.svc.erreurPendantConnexionAvecServeurArk"));
             log.error(loginMessage);
             nodeIdValues.add(errorValue("", loginMessage));
             return nodeIdValues;
@@ -324,7 +325,7 @@ public class ConceptArkWriteService {
     ) {
         var conceptOpt = conceptRepository.findByIdConceptAndIdThesaurus(conceptId, thesaurusId);
         if (conceptOpt.isEmpty()) {
-            nodeIdValues.add(errorValue(conceptId, "Erreur: ce concept n'existe pas"));
+            nodeIdValues.add(errorValue(conceptId, I18n.tr("java.svc.erreurCeConceptNExistePas")));
             return;
         }
         Concept concept = conceptOpt.get();
@@ -355,7 +356,7 @@ public class ConceptArkWriteService {
             List<NodeIdValue> nodeIdValues
     ) {
         if (!arkHelper2.addArk(privateUri, nodeMetaData)) {
-            nodeIdValues.add(errorValue(conceptId, "Erreur: La création Ark a échoué: " + arkHelper2.getMessage()));
+            nodeIdValues.add(errorValue(conceptId, I18n.tr("java.svc.erreurCreationArkEchoue", arkHelper2.getMessage())));
             return;
         }
         updateArkId(conceptId, thesaurusId, arkHelper2.getIdArk());
@@ -371,7 +372,7 @@ public class ConceptArkWriteService {
     ) {
         if (!arkHelper2.updateArk(idArk, privateUri, nodeMetaData)) {
             nodeIdValues.add(errorValue(conceptId,
-                    "Erreur: Ark existe sur le serveur, mais la mise à jour a échoué : " + arkHelper2.getMessage()));
+                    I18n.tr("java.svc.erreurArkExisteSurServeurMais", arkHelper2.getMessage())));
         }
     }
 
@@ -386,7 +387,7 @@ public class ConceptArkWriteService {
     ) {
         if (!arkHelper2.addArkWithProvidedId(idArk, privateUri, nodeMetaData)) {
             nodeIdValues.add(errorValue(conceptId,
-                    "Erreur: Ark n'existe pas sur le serveur, mais la création a échoué : " + arkHelper2.getMessage()));
+                    I18n.tr("java.svc.erreurArkNExistePasSur", arkHelper2.getMessage())));
             return;
         }
         if (StringUtils.isNotBlank(arkHelper2.getIdArk())) {
@@ -428,7 +429,7 @@ public class ConceptArkWriteService {
 
     private Concept requireConcept(String conceptId, String thesaurusId) {
         return conceptRepository.findByIdConceptAndIdThesaurus(conceptId, thesaurusId)
-                .orElseThrow(() -> new IllegalStateException("Concept introuvable: " + conceptId));
+                .orElseThrow(() -> new IllegalStateException(I18n.tr("java.svc.conceptIntrouvable", conceptId)));
     }
 
     private String resolvePreferredLabel(String conceptId, String thesaurusId, String lang) {

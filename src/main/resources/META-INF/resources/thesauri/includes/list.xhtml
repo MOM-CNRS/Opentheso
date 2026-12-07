@@ -519,7 +519,7 @@
                     <td class="tp-c-cfg"><span class="tp-c-id" title="#{row.id}">#{row.id}</span></td>
                     <ui:repeat value="#{thesaurusPickerBean.columnCfg}" var="col">
                       <ui:fragment rendered="#{col.key eq 'name'}">
-                        <td data-label="Thésaurus" data-col="name" class="tp-c-name tp-col-name#{col.on ? '' : ' is-col-off'}">
+                        <td data-label="#{localeBean.getMsg('picker.import.report.thesaurus')}" data-col="name" class="tp-c-name tp-col-name#{col.on ? '' : ' is-col-off'}">
                           <a class="tp-c-name-in" href="#{thesaurusPickerBean.browseUrl(row.id)}"
                              onclick="return window.tpShowLoading &amp;&amp; window.tpShowLoading();">
                             <span class="tp-name-wrap">
@@ -538,7 +538,7 @@
                         </td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'access'}">
-                        <td data-label="Accès" data-col="access" class="tp-c-access#{col.on ? '' : ' is-col-off'}">
+                        <td data-label="#{localeBean.getMsg('picker.col.access')}" data-col="access" class="tp-c-access#{col.on ? '' : ' is-col-off'}">
                           <span class="tp-badge #{row.accessBadgeClass}" title="#{row.accessTitle}">
                             <ui:fragment rendered="#{not row.privateThesaurus}">
                               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
@@ -551,7 +551,7 @@
                         </td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'role'}">
-                        <td data-label="Rôle" data-col="role" class="tp-c-role#{col.on ? '' : ' is-col-off'}">
+                        <td data-label="#{localeBean.getMsg('profile.role')}" data-col="role" class="tp-c-role#{col.on ? '' : ' is-col-off'}">
                           <ui:fragment rendered="#{row.hasRole}">
                             <span class="tp-badge #{row.roleBadgeClass}" title="#{row.roleTitle}">
                               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.6 7.6L3 21l3-1 1-3 7.4-7.4M14 6l4 4"/></svg>
@@ -564,33 +564,33 @@
                         </td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'terms'}">
-                        <td data-label="Termes" data-col="terms" class="tp-num#{col.on ? '' : ' is-col-off'}">#{row.termsLabel}</td>
+                        <td data-label="#{localeBean.getMsg('picker.col.terms')}" data-col="terms" class="tp-num#{col.on ? '' : ' is-col-off'}">#{row.termsLabel}</td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'created'}">
-                        <td data-label="Créé le" data-col="created" class="tp-mono#{col.on ? '' : ' is-col-off'}">#{row.createdLabel}</td>
+                        <td data-label="#{localeBean.getMsg('picker.col.created')}" data-col="created" class="tp-mono#{col.on ? '' : ' is-col-off'}">#{row.createdLabel}</td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'domain'}">
-                        <td data-label="Domaine" data-col="domain" class="#{col.on ? '' : 'is-col-off'}">
+                        <td data-label="#{localeBean.getMsg('picker.col.domain')}" data-col="domain" class="#{col.on ? '' : 'is-col-off'}">
                           <span class="tp-clip" title="#{row.domain}">#{empty row.domain ? '—' : row.domain}</span>
                         </td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'projects'}">
-                        <td data-label="Projets" data-col="projects" class="#{col.on ? '' : 'is-col-off'}">
+                        <td data-label="#{localeBean.getMsg('picker.col.projects')}" data-col="projects" class="#{col.on ? '' : 'is-col-off'}">
                           <span class="tp-clip" title="#{row.projects}">#{empty row.projects ? '—' : row.projects}</span>
                         </td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'org'}">
-                        <td data-label="Organisation" data-col="org" class="#{col.on ? '' : 'is-col-off'}">
+                        <td data-label="#{localeBean.getMsg('picker.col.org')}" data-col="org" class="#{col.on ? '' : 'is-col-off'}">
                           <span class="tp-clip" title="#{row.organization}">#{empty row.organization ? '—' : row.organization}</span>
                         </td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'chrono'}">
-                        <td data-label="Chronologie" data-col="chrono" class="tp-mono#{col.on ? '' : ' is-col-off'}">
+                        <td data-label="#{localeBean.getMsg('picker.col.chrono')}" data-col="chrono" class="tp-mono#{col.on ? '' : ' is-col-off'}">
                           <span class="tp-clip" title="#{row.chronology}">#{empty row.chronology ? '—' : row.chronology}</span>
                         </td>
                       </ui:fragment>
                       <ui:fragment rendered="#{col.key eq 'lang'}">
-                        <td data-label="Langues" data-col="lang" class="tp-c-lang#{col.on ? '' : ' is-col-off'}" title="#{thesaurusPickerBean.languagesTitle(row.languages)}">
+                        <td data-label="#{localeBean.getMsg('picker.col.lang')}" data-col="lang" class="tp-c-lang#{col.on ? '' : ' is-col-off'}" title="#{thesaurusPickerBean.languagesTitle(row.languages)}">
                           <span class="tp-langs-in">
                             <ui:repeat value="#{row.languages}" var="lang" varStatus="langSt">
                               <span class="tp-lang#{thesaurusPickerBean.isCollapsedLanguage(row.languages, langSt.index) ? ' tp-lang--extra' : ''}"
@@ -604,7 +604,7 @@
                                       class="tp-lang tp-lang--more"
                                       data-more="+#{thesaurusPickerBean.hiddenLanguageCount(row.languages)}"
                                       aria-expanded="false"
-                                      title="Afficher toutes les langues"
+                                      title="#{localeBean.getMsg('misc.ui.afficherToutesLangues')}"
                                       onclick="return window.tpToggleLangs(this, event);">
                                 +#{thesaurusPickerBean.hiddenLanguageCount(row.languages)}
                               </button>

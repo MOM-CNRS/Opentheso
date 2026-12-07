@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Concept;
 import fr.cnrs.opentheso.entites.ConceptGroupConcept;
 import fr.cnrs.opentheso.entites.HierarchicalRelationship;
@@ -97,12 +98,12 @@ public class ThesaurusMaintenancePersistence {
     public int generateArkFromConceptId(String thesaurusId, String prefix, String naan, boolean overwrite) {
         int count = 0;
         if (StringUtils.isBlank(naan)) {
-            MessageUtils.showErrorMessage("Le NAAN est obligatoire");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.naanEstObligatoire"));
             return count;
         }
         Preferences preference = toolboxPreferencePersistence.findPreferences(thesaurusId);
         if (preference == null) {
-            MessageUtils.showErrorMessage("Pas de paramètres !! ");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.pasParametres"));
             return count;
         }
         String safePrefix = StringUtils.trimToEmpty(prefix);
@@ -123,7 +124,7 @@ public class ThesaurusMaintenancePersistence {
         int count = 0;
         Preferences preference = toolboxPreferencePersistence.findPreferences(thesaurusId);
         if (preference == null) {
-            MessageUtils.showErrorMessage("Pas de paramètres !! ");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.pasParametres"));
             return count;
         }
         for (String conceptId : loadAllConceptIds(thesaurusId)) {
@@ -150,14 +151,14 @@ public class ThesaurusMaintenancePersistence {
             File file = new File(new URI(Objects.requireNonNull(this.getClass().getResource("/")).toString()) + fileName);
             Files.deleteIfExists(file.toPath());
             if (!file.createNewFile()) {
-                throw new IllegalStateException("Impossible de créer le sitemap " + fileName);
+                throw new IllegalStateException(I18n.tr("java.svc.impossibleCreerSitemap", fileName));
             }
             try (var writeFile = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
                 writeFile.write(buildSitemapXml(thesaurusId, originBaseUrl()));
             }
-            MessageUtils.showInformationMessage("L'export du siteMap a réussi, nom du fichier " + fileName);
+            MessageUtils.showInformationMessage(I18n.tr("java.svc.exportSitemapReussiNomFichier", fileName));
         } catch (Exception e) {
-            MessageUtils.showErrorMessage("L'export du siteMap a échoué");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.exportSitemapEchoue"));
         }
     }
 
@@ -324,7 +325,7 @@ public class ThesaurusMaintenancePersistence {
             return count;
         } catch (Exception e) {
             log.error("Error while deleting empty group relations for thesaurus: {}", thesaurusId, e);
-            throw new IllegalStateException("Erreur pendant la suppression des relations vides", e);
+            throw new IllegalStateException(I18n.tr("java.svc.erreurPendantSuppressionRelationsVides"), e);
         }
     }
 
@@ -345,7 +346,7 @@ public class ThesaurusMaintenancePersistence {
         } catch (Exception e) {
             log.error("Error while deleting invalid group-concept relations for thesaurus: {}", thesaurusId, e);
             throw new IllegalStateException(
-                    "Erreur pendant la suppression des relations vers collections absentes", e);
+                    I18n.tr("java.svc.erreurPendantSuppressionRelationsVersCollections"), e);
         }
     }
 
@@ -367,7 +368,7 @@ public class ThesaurusMaintenancePersistence {
         } catch (Exception e) {
             log.error("Error while deleting invalid group-concept relations for thesaurus: {}", thesaurusId, e);
             throw new IllegalStateException(
-                    "Erreur pendant la suppression des relations vers concepts absents", e);
+                    I18n.tr("java.svc.erreurPendantSuppressionRelationsVersConcepts"), e);
         }
     }
 

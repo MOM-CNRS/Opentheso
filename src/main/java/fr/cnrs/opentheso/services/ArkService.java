@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.client.ArkApiClient;
 import fr.cnrs.opentheso.client.ArkApiException;
 import fr.cnrs.opentheso.ws.dto.ArkRequest;
@@ -146,10 +147,10 @@ public class ArkService {
                     ArkResponse arkResponse= arkApiClient.getArkByNaanAndUrlWithApiKey(naan, url, preference.getServerOpenArk(), apiKey);
                     if(arkResponse != null){
                         if (!updateArkIdOfConcept(idConcept, idThesaurus, arkResponse.getArk().getArkId())) {
-                            MessageUtils.showErrorMessage("Génération ARK : " + " Erreur");
+                            MessageUtils.showErrorMessage(I18n.tr("java.svc.generationArkErreur"));
                             return true;
                         } else {
-                            MessageUtils.showWarnMessage("Génération ARK : " + "Une Url existe déjà avec ce NAAN, l'Ark est récupéré pour mise à jour locale");
+                            MessageUtils.showWarnMessage(I18n.tr("java.svc.generationArkUrlExisteDejaAvec"));
                             return true;
                         }
                     }
@@ -174,7 +175,7 @@ public class ArkService {
                     }
                     catch (ArkApiException e) {
                         log.warn("Échec génération ARK : {}", e.getMessage());
-                        MessageUtils.showWarnMessage("Échec génération ARK : " + e.getMessage());
+                        MessageUtils.showWarnMessage(I18n.tr("java.svc.echecGenerationArk", e.getMessage()));
                         return false;
                     }
                 }
@@ -196,7 +197,7 @@ public class ArkService {
                     }
                     catch (ArkApiException e) {
                         log.warn("Échec mise à jour ARK : {}", e.getMessage());
-                        MessageUtils.showWarnMessage("Échec mise à jour ARK : " + e.getMessage());
+                        MessageUtils.showWarnMessage(I18n.tr("java.svc.echecMiseJourArk", e.getMessage()));
                         return false;
                     }
 
@@ -218,7 +219,7 @@ public class ArkService {
                     }
                     catch (ArkApiException e) {
                         log.warn("Échec génération ARK : {}", e.getMessage());
-                        MessageUtils.showWarnMessage("Échec génération ARK : " + e.getMessage());
+                        MessageUtils.showWarnMessage(I18n.tr("java.svc.echecGenerationArk", e.getMessage()));
                         return false;
                     }
                 }
@@ -261,8 +262,7 @@ public class ArkService {
 
                 if (response == null || !"OK".equalsIgnoreCase(response.getStatus())) {
                     MessageUtils.showErrorMessage(
-                            "Suppression ARK échouée : " +
-                                    (response != null ? response.getMessage() : "Réponse vide")
+                            I18n.tr("java.svc.suppressionArkEchouee", (response != null ? response.getMessage() : "Réponse vide"))
                     );
                     return false;
                 }
@@ -270,18 +270,18 @@ public class ArkService {
                 // Mise à jour locale : suppression de l’ARK du concept
                 if (!updateArkIdOfConcept(idConcept, idThesaurus, "")) {
                     MessageUtils.showErrorMessage(
-                            "Erreur lors de la suppression locale de l'ARK"
+                            I18n.tr("java.svc.erreurLorsSuppressionLocaleArk")
                     );
                     return false;
                 }
                 MessageUtils.showInformationMessage(
-                        "ARK supprimé avec succès : " + idArk
+                        I18n.tr("java.svc.arkSupprimeAvecSucces", idArk)
                 );
 
             } catch (ArkApiException e) {
                 log.warn("Erreur suppression ARK : {}", e.getMessage());
                 MessageUtils.showErrorMessage(
-                        "Erreur suppression ARK : " + e.getMessage()
+                        I18n.tr("java.svc.erreurSuppressionArk", e.getMessage())
                 );
                 return false;
             }

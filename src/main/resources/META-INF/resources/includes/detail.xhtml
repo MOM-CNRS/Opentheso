@@ -41,14 +41,14 @@
     <h:inputHidden id="htmlDropType" value="#{conceptTreeDragDropBean.htmlDropType}"/>
     <h:inputHidden id="htmlParentId" value="#{conceptTreeDragDropBean.htmlParentId}"/>
     <h:inputHidden id="htmlDropRoot" value="#{conceptTreeDragDropBean.htmlDropRoot}"/>
-    <h:commandButton id="dropBtn" value="Déposer" styleClass="preview-open-btn"
+    <h:commandButton id="dropBtn" value="#{localeBean.getMsg('inc.ui.deposer')}" styleClass="preview-open-btn"
                      action="#{conceptFicheMenuBean.dropFromTree}">
       <f:ajax execute="@form" render=":previewDetailForm:previewDetail :previewTree" onevent="onCvMenuAjax"/>
     </h:commandButton>
   </h:form>
 
   <div class="view-panel" id="viewLive">
-    <div class="cv-progress" id="liveProgress" role="progressbar" aria-label="Chargement de la fiche" aria-hidden="true"></div>
+    <div class="cv-progress" id="liveProgress" role="progressbar" aria-label="#{localeBean.getMsg('inc.ui.chargementFiche')}" aria-hidden="true"></div>
     <a class="cv-back-graph" id="liveBackPropList" hidden="hidden"
        href="#{propositionBean.boardHref}" data-act="back-prop-list"
        title="#{localeBean.getMsg('proposition.review.backBoard')}">
@@ -149,8 +149,8 @@
           <ui:fragment rendered="#{thesaurusViewBean.detailRequested and not thesaurusViewBean.detailVisible}">
             <div class="empty">
               <div class="empty-ico">◆</div>
-              <p class="empty-t">Élément introuvable</p>
-              <p class="empty-s">Ce concept, candidat ou cette facette n'est pas disponible dans la langue courante.</p>
+              <p class="empty-t">#{localeBean.getMsg('inc.ui.elementIntrouvable')}</p>
+              <p class="empty-s">#{localeBean.getMsg('inc.ui.ceConceptCandidatCetteFacette')}</p>
             </div>
           </ui:fragment>
           <ui:fragment rendered="#{not empty conceptFicheMenuBean.dialogToReopen}">

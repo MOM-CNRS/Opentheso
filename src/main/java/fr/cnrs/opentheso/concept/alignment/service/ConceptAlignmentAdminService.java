@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.alignment.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.ThesaurusAlignementSource;
 import fr.cnrs.opentheso.models.alignment.AlignementSource;
 import fr.cnrs.opentheso.models.alignment.NodeAlignment;
@@ -668,10 +669,10 @@ public class ConceptAlignmentAdminService {
             return SOURCE_URL_REQUIRED;
         }
         if (StringUtils.isBlank(sourceThesaurusId)) {
-            return "L'Id. du thésaurus est obligatoire !";
+            return I18n.tr("java.svc.idThesaurusEstObligatoire");
         }
         if (!isPingOk(normalizeOpenthesoUri(sourceUri))) {
-            return "Uri du serveur non valide !";
+            return I18n.tr("java.svc.uriServeurNonValide");
         }
         return null;
     }

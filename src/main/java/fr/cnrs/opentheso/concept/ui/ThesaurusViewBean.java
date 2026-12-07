@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.repository.FacetParentRow;
 import fr.cnrs.opentheso.config.JsfPrettyUrlFilter;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
@@ -101,6 +102,9 @@ public class ThesaurusViewBean implements Serializable {
     private Boolean sortByNotation;
     private Boolean customRelationVisible;
     private Boolean suggestionEnabled;
+    /** Préférences « Afficher la note historique / éditoriale » (visiteurs non connectés). */
+    private Boolean visitorHistoryNoteVisible;
+    private Boolean visitorEditorialNoteVisible;
     private Boolean languageCodes;
     @Getter
     private boolean showAllNoteLanguages;
@@ -418,6 +422,8 @@ public class ThesaurusViewBean implements Serializable {
         breadcrumbEnabled = null;
         customRelationVisible = null;
         suggestionEnabled = null;
+        visitorHistoryNoteVisible = null;
+        visitorEditorialNoteVisible = null;
         languageCodes = null;
         if (editing) {
             homeHtml = thesaurusHomeWriteService.loadHtml(getId(), thesaurusContext.resolveWorkLanguage());
@@ -458,7 +464,7 @@ public class ThesaurusViewBean implements Serializable {
 
     public String getSettingsReturnTitle() {
         return StringUtils.isBlank(settingsConceptId())
-                ? "Retour à l'accueil thésaurus"
+                ? I18n.tr("projects.backHome")
                 : "Retour au concept";
     }
 
@@ -1003,8 +1009,8 @@ public class ThesaurusViewBean implements Serializable {
             return false;
         }
         String lang = getSelectedLang();
-        return selectedConcept.getNotes().stream()
-                .anyMatch(note -> note != null && !matchesNoteLang(note.lang(), lang));
+        return readableNotes(selectedConcept.getNotes()).stream()
+                .anyMatch(note -> !matchesNoteLang(note.lang(), lang));
     }
 
     public boolean hasDisplayedNotes() {
@@ -1070,13 +1076,46 @@ public class ThesaurusViewBean implements Serializable {
         if (selectedConcept == null || selectedConcept.getNotes() == null) {
             return Collections.emptyList();
         }
+        List<ConceptNote> readable = readableNotes(selectedConcept.getNotes());
         if (showAllNoteLanguages) {
-            return selectedConcept.getNotes();
+            return readable;
         }
         String lang = getSelectedLang();
-        return selectedConcept.getNotes().stream()
-                .filter(note -> note != null && matchesNoteLang(note.lang(), lang))
+        return readable.stream()
+                .filter(note -> matchesNoteLang(note.lang(), lang))
                 .toList();
+    }
+
+    /** Notes de la facette affichée, filtrées comme celles du concept (préférences des notes historique / éditoriale). */
+    public List<ConceptNote> getVisibleFacetNotes() {
+        return selectedFacet == null ? Collections.emptyList() : readableNotes(selectedFacet.getNotes());
+    }
+
+    /**
+     * Notes que le lecteur courant peut voir : un membre connecté les voit toutes ; un visiteur
+     * ne voit les notes historique et éditoriale que si les préférences du thésaurus l'autorisent.
+     */
+    private List<ConceptNote> readableNotes(List<ConceptNote> notes) {
+        if (notes == null || notes.isEmpty()) {
+            return Collections.emptyList();
+        }
+        boolean member = userSession.isLoggedIn();
+        return notes.stream()
+                .filter(note -> note != null && (member || noteVisibleToVisitor(note.typeCode())))
+                .toList();
+    }
+
+    private boolean noteVisibleToVisitor(String typeCode) {
+        if (visitorHistoryNoteVisible == null || visitorEditorialNoteVisible == null) {
+            ThesaurusPreferences preferences = loadThesaurusPreferences();
+            visitorHistoryNoteVisible = ThesaurusPreferences.noteVisibleToVisitor(preferences, "historyNote");
+            visitorEditorialNoteVisible = ThesaurusPreferences.noteVisibleToVisitor(preferences, "editorialNote");
+        }
+        return switch (StringUtils.defaultString(typeCode).trim()) {
+            case "historyNote" -> visitorHistoryNoteVisible;
+            case "editorialNote" -> visitorEditorialNoteVisible;
+            default -> true;
+        };
     }
 
     private static boolean matchesNoteLang(String noteLang, String selected) {
@@ -1557,13 +1596,13 @@ public class ThesaurusViewBean implements Serializable {
 
     public String noteTypeLabel(String typeCode) {
         return switch (StringUtils.defaultString(typeCode)) {
-            case "definition" -> "Définition";
-            case "scopeNote" -> "Note d'application";
-            case "example" -> "Exemple";
-            case "historyNote" -> "Note historique";
-            case "editorialNote" -> "Note éditoriale";
-            case "changeNote" -> "Note de changement";
-            default -> "Note";
+            case "definition" -> I18n.tr("search.note");
+            case "scopeNote" -> I18n.tr("java.noteType.scopeNote");
+            case "example" -> I18n.tr("java.noteType.example");
+            case "historyNote" -> I18n.tr("java.noteType.historyNote");
+            case "editorialNote" -> I18n.tr("rightbody.concept.editorial_note");
+            case "changeNote" -> I18n.tr("java.noteType.changeNote");
+            default -> I18n.tr("java.noteType.note");
         };
     }
 
@@ -1825,13 +1864,13 @@ public class ThesaurusViewBean implements Serializable {
         );
         if (!ok) {
             saveError = true;
-            saveMessage = "L'enregistrement a échoué.";
+            saveMessage = I18n.tr("java.ui.enregistrementEchoue");
             return;
         }
         editing = false;
         homeHtml = null;
         invalidateHomeOverview();
-        saveMessage = "Description enregistrée.";
+        saveMessage = I18n.tr("java.ui.descriptionEnregistree");
     }
 
     private ThesaurusHomeOverview home() {
@@ -2288,30 +2327,30 @@ public class ThesaurusViewBean implements Serializable {
     public String metadataLabel(String name) {
         String key = dcLocalName(name);
         return switch (key.toLowerCase(Locale.ROOT)) {
-            case "creator" -> "Créateur";
-            case "contributor" -> "Contributeur";
-            case "subject" -> "Sujet";
-            case "description" -> "Description";
-            case "publisher" -> "Éditeur";
-            case "date" -> "Date";
-            case "type" -> "Type";
-            case "format" -> "Format";
-            case "identifier" -> "Identifiant";
-            case "source" -> "Source";
-            case "language" -> "Langue";
-            case "relation" -> "Relation";
-            case "coverage" -> "Couverture";
-            case "rights" -> "Droits";
-            case "rightsholder" -> "Titulaire des droits";
-            case "conformsto" -> "Conforme à";
-            case "created" -> "Créé";
-            case "modified" -> "Modifié";
-            case "license" -> "Licence";
-            case "replaces" -> "Remplace";
-            case "isreplacedby" -> "Est remplacé par";
-            case "alternative" -> "Alternative";
-            case "title" -> "Titre";
-            case "maitre" -> "Maître";
+            case "creator" -> I18n.tr("java.ui.createur");
+            case "contributor" -> I18n.tr("java.dc.contributor");
+            case "subject" -> I18n.tr("java.dc.subject");
+            case "description" -> I18n.tr("java.dc.description");
+            case "publisher" -> I18n.tr("java.ui.editeur");
+            case "date" -> I18n.tr("java.dc.date");
+            case "type" -> I18n.tr("java.dc.type");
+            case "format" -> I18n.tr("java.dc.format");
+            case "identifier" -> I18n.tr("java.dc.identifier");
+            case "source" -> I18n.tr("java.dc.source");
+            case "language" -> I18n.tr("java.dc.language");
+            case "relation" -> I18n.tr("java.dc.relation");
+            case "coverage" -> I18n.tr("java.dc.coverage");
+            case "rights" -> I18n.tr("java.dc.rights");
+            case "rightsholder" -> I18n.tr("java.ui.titulaireDroits");
+            case "conformsto" -> I18n.tr("java.ui.conforme");
+            case "created" -> I18n.tr("java.dc.created");
+            case "modified" -> I18n.tr("view.table.col.modified");
+            case "license" -> I18n.tr("java.dc.license");
+            case "replaces" -> I18n.tr("java.dc.replaces");
+            case "isreplacedby" -> I18n.tr("rightbody.conceptdialog.is_replaced_by");
+            case "alternative" -> I18n.tr("java.dc.alternative");
+            case "title" -> I18n.tr("java.dc.title");
+            case "maitre" -> I18n.tr("picker.sync.master");
             default -> key.isEmpty() ? StringUtils.defaultString(name) : key;
         };
     }

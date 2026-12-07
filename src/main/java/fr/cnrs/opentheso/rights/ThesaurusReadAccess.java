@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.rights;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.repositories.ThesaurusRepository;
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
 import lombok.RequiredArgsConstructor;
@@ -44,7 +45,7 @@ public class ThesaurusReadAccess {
     /** Sans identifiant, rien n'est vérifié : la route renvoie alors son résultat vide habituel. */
     public void require(String thesaurusId) {
         if (StringUtils.isNotBlank(thesaurusId) && !canRead(thesaurusId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous n'avez pas accès à ce thésaurus.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, I18n.tr("java.svc.vousNAvezPasAccesCe"));
         }
     }
 }

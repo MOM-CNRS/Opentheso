@@ -13,10 +13,10 @@
             <a href="info/page.xhtml?code=mentions">#{legalPageBean.mentionsTitle}</a>
             <a href="info/page.xhtml?code=donnees">#{legalPageBean.privacyTitle}</a>
             <a href="info/page.xhtml?code=accessibilite">#{legalPageBean.accessibilityTitle}</a>
-            <span class="gv-lic">Code sous licence CeCILL</span>
+            <a href="info/page.xhtml?code=credits">#{legalPageBean.creditsTitle}</a>
           </nav>
           <ui:fragment rendered="#{not empty pickerFooterBean.links}">
-            <nav class="gv-links" aria-label="Sites publics">
+            <nav class="gv-links" aria-label="#{localeBean.getMsg('inc.ui.sitesPublics')}">
               <ui:repeat value="#{pickerFooterBean.links}" var="footerLink">
                 <a href="#{footerLink.url}" target="_blank" rel="noreferrer">#{footerLink.label}<span class="gv-ext" aria-hidden="true">↗</span></a>
               </ui:repeat>

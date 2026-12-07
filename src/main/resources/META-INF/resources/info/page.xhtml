@@ -6,7 +6,7 @@
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 template="/includes/layout.xhtml">
   <ui:param name="page" value="legal"/>
-  <ui:define name="title">OpenTheso — #{legalPageBean.title}</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('misc.ui.opentheso0', legalPageBean.title)}</ui:define>
   <ui:define name="viewActions">
     <f:viewParam name="code" value="#{legalPageBean.code}"/>
     <f:viewAction action="#{legalPageBean.load}" onPostback="false"/>
@@ -28,6 +28,8 @@
              href="info/page.xhtml?code=donnees">#{legalPageBean.privacyTitle}</a>
           <a class="legal-tab#{legalPageBean.code eq 'accessibilite' ? ' is-on' : ''}"
              href="info/page.xhtml?code=accessibilite">#{legalPageBean.accessibilityTitle}</a>
+          <a class="legal-tab#{legalPageBean.credits ? ' is-on' : ''}"
+             href="info/page.xhtml?code=credits">#{legalPageBean.creditsTitle}</a>
         </nav>
       </header>
       <h:form id="legalPageForm" styleClass="legal-form">
@@ -65,6 +67,28 @@
             </ui:fragment>
             <ui:fragment rendered="#{legalPageBean.known and not legalPageBean.contentPresent}">
               <p class="legal-empty">#{localeBean.getMsg('legal.empty')}</p>
+            </ui:fragment>
+            <!-- Crédits du logiciel : fixés dans le code (fichiers de langue), identiques sur toutes les instances, non modifiables. -->
+            <ui:fragment rendered="#{legalPageBean.credits}">
+              <section class="legal-body legal-credits">
+                <h3>#{localeBean.getMsg('legal.credits.devTitle')}</h3>
+                <p>#{localeBean.getMsg('legal.credits.dev')}</p>
+                <h3>#{localeBean.getMsg('legal.credits.supportTitle')}</h3>
+                <ul>
+                  <li>#{localeBean.getMsg('legal.credits.support1')}</li>
+                  <li>#{localeBean.getMsg('legal.credits.support2')}</li>
+                  <li>#{localeBean.getMsg('legal.credits.support3')}</li>
+                  <li>#{localeBean.getMsg('legal.credits.support4')}</li>
+                </ul>
+                <h3>#{localeBean.getMsg('legal.credits.contribTitle')}</h3>
+                <ul>
+                  <li>#{localeBean.getMsg('legal.credits.design')}</li>
+                  <li>#{localeBean.getMsg('legal.credits.integration')}</li>
+                  <li>#{localeBean.getMsg('legal.credits.experts')}</li>
+                </ul>
+                <h3>#{localeBean.getMsg('legal.credits.licenceTitle')}</h3>
+                <p>#{localeBean.getMsg('inc.ui.codeSousLicenceCecill')}</p>
+              </section>
             </ui:fragment>
           </ui:fragment>
 

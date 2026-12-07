@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.config.JsfPrettyUrlFilter;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.model.ThesaurusPickerRow;
@@ -657,7 +658,7 @@ public class ThesaurusPickerBean implements Serializable {
         cancelEditThesaurus();
         cancelExportThesaurus();
         if (newThesaurusService == null) {
-            MessageUtils.showErrorMessage("Service de création indisponible — rechargez la page.");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.serviceCreationIndisponibleRechargezPage"));
             return;
         }
         Integer userId = userSession.getCurrentUserId();
@@ -682,7 +683,7 @@ public class ThesaurusPickerBean implements Serializable {
     }
 
     public String getCreateSelectedProjectLabel() {
-        String empty = createSuperAdmin ? "Aucun projet" : "Choisir un projet…";
+        String empty = createSuperAdmin ? I18n.tr("projects.empty.title") : I18n.tr("picker.import.chooseProject");
         if (createEditor == null || StringUtils.isBlank(createEditor.getSelectedProjectId())) {
             return empty;
         }

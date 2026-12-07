@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.project.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.user.service.AccountPasswordResetService;
 import fr.cnrs.opentheso.project.exception.InvalidProjectDataException;
 import fr.cnrs.opentheso.project.exception.ProjectAccessDeniedException;
@@ -119,10 +120,10 @@ public class ProjectMemberService {
         validateAssignableRole(context, roleId);
         ensureUserExists(userId);
         if (callerId == userId) {
-            throw new InvalidProjectDataException("Vous ne pouvez pas vous ajouter vous-même au projet.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.vousNePouvezPasVousAjouter"));
         }
         if (projectAdminQueryRepository.isProjectAccessible(userId, projectId)) {
-            throw new InvalidProjectDataException("Cet utilisateur est déjà membre de ce projet.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.cetUtilisateurEstDejaMembreCe"));
         }
         if (limitedOnThesaurus) {
             requireThesaurusIds(projectId, thesaurusIds);
@@ -148,7 +149,7 @@ public class ProjectMemberService {
         ensureUserExists(userId);
         requireThesaurusIds(projectId, List.of(thesaurusId));
         if (projectMembershipRepository.hasLimitedRoleOnThesaurus(userId, thesaurusId)) {
-            throw new InvalidProjectDataException("Cet utilisateur a déjà un rôle limité sur ce thésaurus.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.cetUtilisateurDejaRoleLimiteSur"));
         }
         boolean hasProjectWideRole = projectAdminQueryRepository.findMembersOfProject(
                         projectId, ProjectAccessPolicy.ROLE_ADMIN)
@@ -156,7 +157,7 @@ public class ProjectMemberService {
                 .anyMatch(row -> row.userId() == userId);
         if (hasProjectWideRole) {
             throw new InvalidProjectDataException(
-                    "Cet utilisateur a déjà un accès à tout le projet (tous les thésaurus).");
+                    I18n.tr("java.svc.cetUtilisateurDejaAccesToutProjet"));
         }
         projectMembershipRepository.assignLimitedRole(userId, roleId, projectId, thesaurusId);
         rightsService.invalidate(userId);
@@ -197,7 +198,7 @@ public class ProjectMemberService {
         ensureUserExists(request.userId());
         if (request.limitedOnThesaurus()) {
             if (!projectMembershipRepository.isThesaurusInProject(request.thesaurusId(), request.projectId())) {
-                throw new InvalidProjectDataException("Le thésaurus n'appartient pas à ce projet.");
+                throw new InvalidProjectDataException(I18n.tr("java.svc.thesaurusNAppartientPasCeProjet"));
             }
             projectMembershipRepository.deleteLimitedRole(
                     request.userId(), request.oldRoleId(), request.projectId(), request.thesaurusId());
@@ -228,7 +229,7 @@ public class ProjectMemberService {
         requireProjectAdmin(callerId, superAdmin, projectId);
         ensureUserExists(userId);
         if (callerId == userId) {
-            throw new InvalidProjectDataException("Vous ne pouvez pas vous retirer vous-même du projet.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.vousNePouvezPasVousRetirer"));
         }
         projectMembershipRepository.deleteProjectRole(userId, projectId);
         projectMembershipRepository.deleteAllLimitedRoles(userId, projectId);
@@ -267,11 +268,11 @@ public class ProjectMemberService {
         var current = userProfileService.getProfile(request.userId());
         if (!current.username().equalsIgnoreCase(validUsername)
                 && userCommandRepository.existsByUsernameIgnoreCase(validUsername)) {
-            throw new InvalidProjectDataException("Ce pseudo est déjà utilisé.");
+            throw new InvalidProjectDataException(I18n.tr("java.ui.cePseudoEstDejaUtilise"));
         }
         if (!current.email().equalsIgnoreCase(validEmail)
                 && userCommandRepository.existsByMailIgnoreCase(validEmail)) {
-            throw new InvalidProjectDataException("Cet email est déjà utilisé.");
+            throw new InvalidProjectDataException(I18n.tr("java.ui.cetEmailEstDejaUtilise"));
         }
         userCommandRepository.updateUserProfile(
                 request.userId(), validUsername, validEmail, request.alertMail(), request.institution(), request.active());
@@ -318,7 +319,7 @@ public class ProjectMemberService {
         requireProjectAdmin(callerId, superAdmin, projectId);
         projectLookupService.requireEntity(targetProjectId);
         if (!projectMembershipRepository.isThesaurusInProject(thesaurusId, projectId)) {
-            throw new InvalidProjectDataException("Le thésaurus n'appartient pas à ce projet.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.thesaurusNAppartientPasCeProjet"));
         }
         if (!superAdmin) {
             projectLookupService.requireAccessibleProject(callerId, false, targetProjectId);
@@ -340,7 +341,7 @@ public class ProjectMemberService {
     ) {
         requireProjectAdmin(callerId, superAdmin, projectId);
         if (!projectMembershipRepository.isThesaurusInProject(thesaurusId, projectId)) {
-            throw new InvalidProjectDataException("Le thésaurus n'appartient pas à ce projet.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.thesaurusNAppartientPasCeProjet"));
         }
         projectMembershipRepository.removeThesaurusFromProject(thesaurusId, projectId);
         log.info("Thésaurus {} retiré du projet id={}", thesaurusId, projectId);
@@ -398,12 +399,12 @@ public class ProjectMemberService {
     private static InvalidProjectDataException duplicateAccount(RuntimeException exception) {
         String text = exceptionText(exception);
         if (text.contains("username")) {
-            return new InvalidProjectDataException("Ce pseudo est déjà utilisé.");
+            return new InvalidProjectDataException(I18n.tr("java.ui.cePseudoEstDejaUtilise"));
         }
         if (text.contains("mail")) {
-            return new InvalidProjectDataException("Cet email est déjà utilisé.");
+            return new InvalidProjectDataException(I18n.tr("java.ui.cetEmailEstDejaUtilise"));
         }
-        return new InvalidProjectDataException("Ce compte existe déjà.");
+        return new InvalidProjectDataException(I18n.tr("java.svc.ceCompteExisteDeja"));
     }
 
     private static String exceptionText(Throwable exception) {
@@ -462,29 +463,29 @@ public class ProjectMemberService {
         try {
             userLookupService.requireEntity(userId);
         } catch (UserNotFoundException e) {
-            throw new InvalidProjectDataException("Utilisateur introuvable.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.utilisateurIntrouvable"));
         }
     }
 
     private void ensureUsernameAvailable(String username) {
         if (userCommandRepository.existsByUsernameIgnoreCase(username)) {
-            throw new InvalidProjectDataException("Ce pseudo est déjà utilisé.");
+            throw new InvalidProjectDataException(I18n.tr("java.ui.cePseudoEstDejaUtilise"));
         }
     }
 
     private void ensureEmailAvailable(String email) {
         if (userCommandRepository.existsByMailIgnoreCase(email)) {
-            throw new InvalidProjectDataException("Cet email est déjà utilisé.");
+            throw new InvalidProjectDataException(I18n.tr("java.ui.cetEmailEstDejaUtilise"));
         }
     }
 
     private void requireThesaurusIds(int projectId, List<String> thesaurusIds) {
         if (CollectionUtils.isEmpty(thesaurusIds)) {
-            throw new InvalidProjectDataException("Au moins un thésaurus est requis pour un rôle limité.");
+            throw new InvalidProjectDataException(I18n.tr("java.svc.auMoinsThesaurusEstRequisPour"));
         }
         var missing = projectAdminQueryRepository.findThesauriNotInProject(thesaurusIds, projectId);
         if (!missing.isEmpty()) {
-            throw new InvalidProjectDataException("Les thésaurus suivants n'appartiennent pas à ce projet : " + missing);
+            throw new InvalidProjectDataException(I18n.tr("java.svc.thesaurusSuivantsNAppartiennentPasCe", missing));
         }
     }
 

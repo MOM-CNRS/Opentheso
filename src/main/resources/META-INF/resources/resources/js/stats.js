@@ -251,20 +251,20 @@ function renderCandidateOutcome(container, body) {
   const cap = $("[data-stat-outcome-cap]");
   if (cap) {
     cap.textContent = total === 1
-      ? "1 terme proposé"
-      : total.toLocaleString("fr-FR") + " termes proposés";
+      ? otT("js.1TermePropose")
+      : total.toLocaleString("fr-FR") + otT("js.termesProposes");
   }
   if (!total) {
-    container.innerHTML = '<p class="cs-foot">Aucune proposition pour le moment.</p>';
+    container.innerHTML = '<p class="cs-foot">' + otT("js.aucunePropositionPourMoment") + '</p>';
     container.removeAttribute("aria-busy");
     if (window.syncViewRail) window.syncViewRail();
     return;
   }
   const pct = (n) => Math.round(n * 1000 / total) / 10;
   const segs = [
-    { cls: "t-ins", count: accepted, label: "Insérés" },
+    { cls: "t-ins", count: accepted, label: otT("js.inseres") },
     { cls: "t-cand", count: pendingCount, label: "En attente" },
-    { cls: "t-rej", count: rejected, label: "Rejetés" }
+    { cls: "t-rej", count: rejected, label: otT("js.rejetes") }
   ];
   const pipe = segs.filter((s) => s.count > 0).map((s) => (
     '<span class="cs-seg ' + s.cls + '" data-width="' + pct(s.count) + '"><b>'
@@ -282,15 +282,12 @@ function renderCandidateOutcome(container, body) {
     : (medianRaw == null ? null : Number(medianRaw));
   let foot;
   if (!decided) {
-    foot = "Aucune proposition n'a encore été tranchée.";
+    foot = otT("js.aucunePropositionNEncoreEteTranchee");
   } else {
-    foot = "Sur <b>" + decided.toLocaleString("fr-FR") + "</b> proposition"
-      + (decided > 1 ? "s" : "") + " déjà tranchée" + (decided > 1 ? "s" : "")
-      + ", <b>" + decidedRate + "\u202f%</b> ont été acceptées.";
+    foot = otT(decided > 1 ? "js.stats.decided.many" : "js.stats.decided.one",
+      "<b>" + decided.toLocaleString("fr-FR") + "</b>", "<b>" + decidedRate + "\u202f%</b>");
     if (median != null && Number.isFinite(median)) {
-      foot += " Délai médian entre proposition et décision : <b>"
-        + median.toLocaleString("fr-FR") + "\u202fjour" + (median > 1 ? "s" : "")
-        + "</b>.";
+      foot += otT("js.stats.median", "<b>" + otT(median > 1 ? "js.stats.days.many" : "js.stats.days.one", median.toLocaleString("fr-FR")) + "</b>");
     }
   }
   container.innerHTML = '<div class="cs-pipe">' + pipe + "</div>"
@@ -318,10 +315,10 @@ function monthTooltip(row) {
   const accepted = monthCount(row, "accepted");
   const pendingCount = monthCount(row, "pending");
   const rejected = monthCount(row, "rejected");
-  if (accepted) parts.push(accepted.toLocaleString("fr-FR") + " inséré" + (accepted > 1 ? "s" : ""));
-  if (pendingCount) parts.push(pendingCount.toLocaleString("fr-FR") + " en attente");
-  if (rejected) parts.push(rejected.toLocaleString("fr-FR") + " rejeté" + (rejected > 1 ? "s" : ""));
-  const head = total === 1 ? "1 proposé" : total.toLocaleString("fr-FR") + " proposés";
+  if (accepted) parts.push(otT(accepted > 1 ? "js.stats.inserted.many" : "js.stats.inserted.one", accepted.toLocaleString("fr-FR")));
+  if (pendingCount) parts.push(otT("js.stats.pending", pendingCount.toLocaleString("fr-FR")));
+  if (rejected) parts.push(otT(rejected > 1 ? "js.stats.rejected.many" : "js.stats.rejected.one", rejected.toLocaleString("fr-FR")));
+  const head = otT(total === 1 ? "js.stats.proposed.one" : "js.stats.proposed.many", total.toLocaleString("fr-FR"));
   return parts.length ? head + " · " + parts.join(", ") : head;
 }
 
@@ -348,9 +345,9 @@ function renderCandidateMonths(container, months) {
       + "</div>";
   }).join("");
   const legend = '<div class="cs-legend">'
-    + '<span class="cs-lg"><i class="cs-dot t-ins"></i>Insérés</span>'
+    + '<span class="cs-lg"><i class="cs-dot t-ins"></i>' + otT("js.inseres") + '</span>'
     + '<span class="cs-lg"><i class="cs-dot t-cand"></i>En attente</span>'
-    + '<span class="cs-lg"><i class="cs-dot t-rej"></i>Rejetés</span>'
+    + '<span class="cs-lg"><i class="cs-dot t-rej"></i>' + otT("js.rejetes") + '</span>'
     + "</div>";
   container.innerHTML = '<div class="cs-months">' + (cols || "") + "</div>" + legend;
   container.removeAttribute("aria-busy");
@@ -415,7 +412,7 @@ function applyOverview(body) {
   const cap = $("[data-stat-collections-cap]");
   if (cap) {
     cap.textContent = overview.collectionsTruncated
-      ? "12 collections les plus peuplées"
+      ? otT("js.12CollectionsPlusPeuplees")
       : "";
   }
   fillCandidateLife(overview.candidates);

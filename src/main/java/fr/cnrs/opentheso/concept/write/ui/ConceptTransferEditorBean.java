@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.session.ConceptNavigationSupport;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
@@ -102,17 +103,17 @@ public class ConceptTransferEditorBean implements Serializable {
         }
         List<String> conceptIds = parseBulkConceptIds(bulkConceptIds);
         if (conceptIds.isEmpty()) {
-            bulkXferMessage = "Aucun concept à déplacer.";
+            bulkXferMessage = I18n.tr("java.ui.aucunConceptDeplacer");
             return;
         }
         String targetId = StringUtils.trimToEmpty(bulkTargetThesaurusId);
         if (targetId.isEmpty()) {
-            bulkXferMessage = "Choisissez un thésaurus de destination";
+            bulkXferMessage = I18n.tr("java.ui.choisissezThesaurusDestination");
             return;
         }
         String parentId = StringUtils.trimToEmpty(bulkParentConceptId);
         if (parentId.isEmpty()) {
-            bulkXferMessage = "Choisissez un emplacement";
+            bulkXferMessage = I18n.tr("java.ui.choisissezEmplacement");
             return;
         }
         String newParent = "__root".equalsIgnoreCase(parentId) ? null : parentId;
@@ -128,7 +129,7 @@ public class ConceptTransferEditorBean implements Serializable {
                 )
         );
         if (result == null || !result.success()) {
-            bulkXferMessage = result != null ? result.message() : "Le déplacement a échoué";
+            bulkXferMessage = result != null ? result.message() : I18n.tr("java.ui.deplacementEchoue");
             return;
         }
         conceptNavigationSupport.invalidateConceptTree();
@@ -208,17 +209,17 @@ public class ConceptTransferEditorBean implements Serializable {
         }
         Integer userId = userSession.getCurrentUserId();
         if (userId == null || StringUtils.isBlank(targetThesaurusId) || branchConceptIds.isEmpty()) {
-            errorMessage = "Choisissez un thésaurus de destination";
+            errorMessage = I18n.tr("java.ui.choisissezThesaurusDestination");
             return false;
         }
         if (!"root".equals(destMode) && !"parent".equals(destMode)) {
-            errorMessage = "Choisissez un emplacement";
+            errorMessage = I18n.tr("java.ui.choisissezEmplacement");
             return false;
         }
         boolean toRoot = "root".equals(destMode);
         String parentId = toRoot ? null : parentConceptId;
         if (!toRoot && StringUtils.isBlank(parentId)) {
-            errorMessage = "Choisissez un concept parent, ou la racine";
+            errorMessage = I18n.tr("java.ui.choisissezConceptParentOuRacine");
             return false;
         }
         var command = new MoveConceptToThesaurusCommand(
@@ -234,7 +235,7 @@ public class ConceptTransferEditorBean implements Serializable {
         try {
             MutationResult result = conceptTransferMutationService.moveConceptToThesaurus(command);
             if (result == null || !result.success()) {
-                errorMessage = result != null ? result.message() : "Le déplacement a échoué";
+                errorMessage = result != null ? result.message() : I18n.tr("java.ui.deplacementEchoue");
                 return false;
             }
             conceptNavigationSupport.invalidateConceptTree();
@@ -243,7 +244,7 @@ public class ConceptTransferEditorBean implements Serializable {
                     sourceLabel + " → " + getTargetThesaurusLabel()));
             return true;
         } catch (RuntimeException exception) {
-            errorMessage = "Le déplacement a échoué";
+            errorMessage = I18n.tr("java.ui.deplacementEchoue");
             return false;
         }
     }

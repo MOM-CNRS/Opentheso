@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.facet.write.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.entites.ConceptFacet;
 import fr.cnrs.opentheso.entites.NodeLabel;
@@ -41,18 +42,18 @@ public class FacetMutationService {
     @Transactional
     public MutationResult renamePreferredLabel(RenameFacetLabelCommand command) {
         if (StringUtils.isBlank(command.label())) {
-            return MutationResult.validationError("Le libellé est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.ui.libelleEstObligatoire2"));
         }
         var label = nodeLabelRepository.findByIdFacetAndIdThesaurusAndLang(
                 command.facetId(), command.thesaurusId(), command.lang());
         if (label.isEmpty()) {
-            return MutationResult.validationError("Facette introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.facetteIntrouvable"));
         }
         var entity = label.get();
         entity.setLexicalValue(fr.cnrs.opentheso.utils.StringUtils.convertString(command.label()));
         entity.setModified(Dates.nowUtilDate());
         nodeLabelRepository.save(entity);
-        return MutationResult.ok("La facette a bien été modifiée");
+        return MutationResult.ok(I18n.tr("java.svc.facetteBienEteModifiee"));
     }
 
     @Transactional
@@ -60,7 +61,7 @@ public class FacetMutationService {
         thesaurusArrayRepository.deleteAllByIdThesaurusAndIdFacet(command.thesaurusId(), command.facetId());
         conceptFacetRepository.deleteAllByIdThesaurusAndIdFacet(command.thesaurusId(), command.facetId());
         nodeLabelRepository.deleteAllByIdThesaurusAndIdFacet(command.thesaurusId(), command.facetId());
-        return MutationResult.ok("La facette a bien été supprimée");
+        return MutationResult.ok(I18n.tr("java.svc.facetteBienEteSupprimee"));
     }
 
     @Transactional
@@ -73,19 +74,19 @@ public class FacetMutationService {
                 command.thesaurusId(),
                 command.facetId()
         );
-        return MutationResult.ok("Le concept parent a bien été modifié");
+        return MutationResult.ok(I18n.tr("java.svc.conceptParentBienEteModifie"));
     }
 
     @Transactional
     public MutationResult addMember(AddFacetMemberCommand command) {
         if (StringUtils.isAnyBlank(command.facetId(), command.conceptId())) {
-            return MutationResult.validationError("Sélection invalide !");
+            return MutationResult.validationError(I18n.tr("java.svc.selectionInvalide"));
         }
         List<String> conceptIds = command.applyToBranch()
                 ? branchConceptSupport.collectBranchConceptIds(command.thesaurusId(), command.conceptId())
                 : List.of(command.conceptId());
         if (CollectionUtils.isEmpty(conceptIds)) {
-            return MutationResult.validationError("Aucun concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptSelectionne"));
         }
         changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.FACET,
                 command.facetId(), conceptIds, "ADD", null);
@@ -97,8 +98,8 @@ public class FacetMutationService {
                     .build());
         }
         return MutationResult.ok(command.applyToBranch()
-                ? "La branche a bien été ajoutée à la facette"
-                : "Le concept a été ajouté à la facette");
+                ? I18n.tr("java.svc.brancheBienEteAjouteeFacette")
+                : I18n.tr("java.svc.conceptEteAjouteFacette"));
     }
 
     @Transactional
@@ -107,7 +108,7 @@ public class FacetMutationService {
                 ? branchConceptSupport.collectBranchConceptIds(command.thesaurusId(), command.conceptId())
                 : List.of(command.conceptId());
         if (CollectionUtils.isEmpty(conceptIds)) {
-            return MutationResult.validationError("Aucun concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptSelectionne"));
         }
         changeLog.recordMembership(command.thesaurusId(), ConceptChangeLog.FACET,
                 command.facetId(), conceptIds, "DELETE", null);
@@ -116,18 +117,18 @@ public class FacetMutationService {
                     conceptId, command.thesaurusId(), command.facetId());
         }
         return MutationResult.ok(command.applyToBranch()
-                ? "La branche a bien été enlevée de la facette"
-                : "Le concept a bien été enlevé de la facette");
+                ? I18n.tr("java.svc.brancheBienEteEnleveeFacette")
+                : I18n.tr("java.svc.conceptBienEteEnleveFacette"));
     }
 
     @Transactional
     public MutationResult addTranslation(AddFacetTranslationCommand command) {
         if (StringUtils.isAnyBlank(command.lang(), command.label())) {
-            return MutationResult.validationError("La langue et le libellé sont obligatoires !");
+            return MutationResult.validationError(I18n.tr("java.svc.langueLibelleSontObligatoires"));
         }
         if (nodeLabelRepository.findByIdFacetAndIdThesaurusAndLang(
                 command.facetId(), command.thesaurusId(), command.lang()).isPresent()) {
-            return MutationResult.duplicate("Une traduction existe déjà pour cette langue !");
+            return MutationResult.duplicate(I18n.tr("java.svc.traductionExisteDejaPourCetteLangue"));
         }
         nodeLabelRepository.save(NodeLabel.builder()
                 .idFacet(command.facetId())
@@ -137,48 +138,48 @@ public class FacetMutationService {
                 .created(Dates.nowUtilDate())
                 .modified(Dates.nowUtilDate())
                 .build());
-        return MutationResult.ok("Traduction ajoutée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionAjouteeAvecSucces"));
     }
 
     @Transactional
     public MutationResult updateTranslation(UpdateFacetTranslationCommand command) {
         if (StringUtils.isAnyBlank(command.lang(), command.label())) {
-            return MutationResult.validationError("La langue et le libellé sont obligatoires !");
+            return MutationResult.validationError(I18n.tr("java.svc.langueLibelleSontObligatoires"));
         }
         var label = nodeLabelRepository.findByIdFacetAndIdThesaurusAndLang(
                 command.facetId(), command.thesaurusId(), command.lang());
         if (label.isEmpty()) {
-            return MutationResult.validationError("Traduction introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.traductionIntrouvable"));
         }
         var entity = label.get();
         entity.setLexicalValue(fr.cnrs.opentheso.utils.StringUtils.convertString(command.label()));
         entity.setModified(Dates.nowUtilDate());
         nodeLabelRepository.save(entity);
-        return MutationResult.ok("Traduction modifiée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionModifieeAvecSucces"));
     }
 
     @Transactional
     public MutationResult deleteTranslation(DeleteFacetTranslationCommand command) {
         if (StringUtils.isBlank(command.lang())) {
-            return MutationResult.validationError("La langue est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.ui.langueEstObligatoire"));
         }
         nodeLabelRepository.deleteAllByIdThesaurusAndIdFacetAndLang(
                 command.thesaurusId(), command.facetId(), command.lang());
-        return MutationResult.ok("Traduction supprimée avec succès");
+        return MutationResult.ok(I18n.tr("java.svc.traductionSupprimeeAvecSucces"));
     }
 
     @Transactional
     public MutationResult createFacet(CreateFacetCommand command) {
         if (StringUtils.isAnyBlank(command.label(), command.parentConceptId())) {
-            return MutationResult.validationError("Le libellé et le concept parent sont obligatoires !");
+            return MutationResult.validationError(I18n.tr("java.svc.libelleConceptParentSontObligatoires"));
         }
         String lexicalValue = fr.cnrs.opentheso.utils.StringUtils.convertString(command.label());
         if (StringUtils.isBlank(lexicalValue)) {
-            return MutationResult.validationError("Le libellé et le concept parent sont obligatoires !");
+            return MutationResult.validationError(I18n.tr("java.svc.libelleConceptParentSontObligatoires"));
         }
         if (nodeLabelRepository.existsByIdThesaurusAndLexicalValueAndLang(
                 command.thesaurusId(), lexicalValue, command.lang())) {
-            return MutationResult.duplicate("Le nom de la facette '" + lexicalValue + "' existe déjà !");
+            return MutationResult.duplicate(I18n.tr("java.svc.nomFacetteExisteDeja", lexicalValue));
         }
         String facetId = generateFacetId();
         nodeLabelRepository.save(NodeLabel.builder()
@@ -194,13 +195,13 @@ public class FacetMutationService {
                 .idConceptParent(command.parentConceptId())
                 .idFacet(facetId)
                 .build());
-        return MutationResult.ok("La facette a bien été créée", facetId);
+        return MutationResult.ok(I18n.tr("java.ui.facetteBienEteCreee"), facetId);
     }
 
     private String generateFacetId() {
         Long nextId = thesaurusArrayRepository.getNextFacetSequenceId();
         if (nextId == null) {
-            throw new IllegalStateException("Impossible de générer un nouvel ID de facette.");
+            throw new IllegalStateException(I18n.tr("java.svc.impossibleGenererNouvelIdFacette"));
         }
         String facetId = "F" + nextId;
         while (conceptFacetRepository.findByIdFacet(facetId).isPresent()) {

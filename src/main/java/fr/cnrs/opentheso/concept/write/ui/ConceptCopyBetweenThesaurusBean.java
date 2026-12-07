@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.session.ConceptSelectionContext;
 import fr.cnrs.opentheso.concept.write.model.ConceptWriteThesaurusOption;
 import fr.cnrs.opentheso.concept.write.model.MutationResult;
@@ -129,7 +130,7 @@ public class ConceptCopyBetweenThesaurusBean implements Serializable {
         MutationResult valid = conceptCopyBetweenThesaurusMutationService.validateIdsAvailable(
                 targetThesaurusId, conceptsToCopy);
         if (valid == null || !valid.success()) {
-            errorMessage = valid != null ? valid.message() : "La copie a échoué";
+            errorMessage = valid != null ? valid.message() : I18n.tr("java.ui.copieEchoue");
             return false;
         }
         MutationResult result = conceptCopyBetweenThesaurusMutationService.copyBranch(
@@ -143,7 +144,7 @@ public class ConceptCopyBetweenThesaurusBean implements Serializable {
                         userSession.getCurrentUserId()
                 ));
         if (result == null || !result.success()) {
-            errorMessage = result != null ? result.message() : "La copie a échoué";
+            errorMessage = result != null ? result.message() : I18n.tr("java.ui.copieEchoue");
             return false;
         }
         flashSuccess(StringUtils.defaultIfBlank(result.message(),
@@ -158,13 +159,13 @@ public class ConceptCopyBetweenThesaurusBean implements Serializable {
         if (userSession.getCurrentUserId() == null
                 || StringUtils.isBlank(targetThesaurusId)
                 || conceptsToCopy.isEmpty()) {
-            return "Choisissez un thésaurus de destination";
+            return I18n.tr("java.ui.choisissezThesaurusDestination");
         }
         if (!"root".equals(destMode) && !"parent".equals(destMode)) {
-            return "Choisissez un emplacement";
+            return I18n.tr("java.ui.choisissezEmplacement");
         }
         if (!"root".equals(destMode) && StringUtils.isBlank(parentConceptId)) {
-            return "Choisissez un concept parent, ou la racine";
+            return I18n.tr("java.ui.choisissezConceptParentOuRacine");
         }
         return null;
     }

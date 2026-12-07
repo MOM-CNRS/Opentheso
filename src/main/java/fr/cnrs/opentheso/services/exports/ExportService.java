@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services.exports;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.models.SkosConceptProjection;
 import fr.cnrs.opentheso.models.SkosFacetProjection;
@@ -602,7 +603,7 @@ public class ExportService {
         //controle si l'URL d'origine est vide
         if(StringUtils.isEmpty(nodePreference.getOriginalUri())) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "",
-                    "Veuillez ajouter une URI valide dans les préférences du thésaurus !"));
+                    I18n.tr("java.svc.veuillezAjouterUriValideDansPreferences")));
             return null;
         }
 
@@ -673,7 +674,7 @@ public class ExportService {
         //controle si l'URL d'origine est vide
         if(StringUtils.isEmpty(nodePreference.getOriginalUri())) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "",
-                    "Veuillez ajouter une URI valide dans les préférences du thésaurus !"));
+                    I18n.tr("java.svc.veuillezAjouterUriValideDansPreferences")));
             return null;
         }
 

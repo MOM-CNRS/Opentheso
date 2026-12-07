@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.io.skos;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.ConceptGroup;
 import fr.cnrs.opentheso.entites.ConceptGroupConcept;
 import fr.cnrs.opentheso.entites.ConceptGroupLabelHistorique;
@@ -147,13 +148,13 @@ public class ThesaurusEditionSkosImportEngine {
 
         SKOSResource conceptScheme = skosXmlDocument.getConceptScheme();
         if (conceptScheme == null) {
-            message.append("Erreur SKOS !!! manque balise conceptSheme");
+            message.append(I18n.tr("java.svc.erreurSkosManqueBaliseConceptsheme"));
             return null;
         }
 
         var duplicateGroupId = resourceIndex.duplicateGroupId();
         if (duplicateGroupId.isPresent()) {
-            message.append("Erreur SKOS : plusieurs collections ont le même identifiant : ")
+            message.append(I18n.tr("java.svc.erreurSkosPlusieursCollectionsOntMeme"))
                     .append(duplicateGroupId.get());
             return null;
         }
@@ -168,7 +169,7 @@ public class ThesaurusEditionSkosImportEngine {
             thesaurus.setLanguage(langueSource);
         }
         if ((idTheso1 = toolboxThesaurusPersistence.createThesaurusId()) == null) {
-            message.append("Erreur lors de la création du thésaurus");
+            message.append(I18n.tr("java.svc.erreurLorsCreationThesaurus"));
             return null;
         }
 

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.persistence.ConceptRelationWriteRepository;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotApplyResult;
 import fr.cnrs.opentheso.toolbox.actions.model.ActionsLotImportValidationResult;
@@ -58,7 +59,7 @@ public class ActionsLotRelationService {
             return ActionsLotImportValidationResult.failure(ActionsLotMessages.READ_ERROR_PREFIX + ex.getMessage());
         }
         if (rows.isEmpty()) {
-            return ActionsLotImportValidationResult.failure("Aucune ligne lue. " + EXPECTED_COLUMNS);
+            return ActionsLotImportValidationResult.failure(I18n.tr("java.svc.aucuneLigneLue2", EXPECTED_COLUMNS));
         }
 
         Set<String> localIds = new HashSet<>();
@@ -118,7 +119,7 @@ public class ActionsLotRelationService {
         }
         return new ActionsLotApplyResult(
                 true,
-                "Import terminé : " + applied + " association(s) appliquée(s).",
+                I18n.tr("java.svc.importTermineAssociationSAppliqueeS", applied),
                 candidates.size(),
                 applied,
                 rejected
@@ -145,28 +146,28 @@ public class ActionsLotRelationService {
         }
         String sourceId = resolved.get(source);
         if (StringUtils.isBlank(sourceId)) {
-            errors.add(new ActionsLotLineError(row.line(), source, "localId", "Identifiant introuvable dans le thésaurus"));
+            errors.add(new ActionsLotLineError(row.line(), source, "localId", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")));
             return;
         }
         String targetId = resolved.get(target);
         if (StringUtils.isBlank(targetId)) {
             errors.add(new ActionsLotLineError(
-                    row.line(), target, "localId cible", "Identifiant introuvable dans le thésaurus"
+                    row.line(), target, "localId cible", I18n.tr("java.svc.identifiantIntrouvableDansThesaurus")
             ));
             return;
         }
         if (sourceId.equals(targetId)) {
-            errors.add(new ActionsLotLineError(row.line(), source, "localId cible", "Un concept ne peut pas être associé à lui-même"));
+            errors.add(new ActionsLotLineError(row.line(), source, "localId cible", I18n.tr("java.svc.conceptNePeutPasEtreAssocie")));
             return;
         }
         String pairKey = pairKey(sourceId, targetId);
         if (!seen.add(pairKey)) {
-            errors.add(new ActionsLotLineError(row.line(), source, "localId cible", "Association déjà présente dans le fichier"));
+            errors.add(new ActionsLotLineError(row.line(), source, "localId cible", I18n.tr("java.svc.associationDejaPresenteDansFichier")));
             return;
         }
         if (relations.hasRelatedRelation(sourceId, targetId, thesaurusId)
                 || relations.hasRelatedRelation(targetId, sourceId, thesaurusId)) {
-            errors.add(new ActionsLotLineError(row.line(), source, "localId cible", "Relation déjà existante"));
+            errors.add(new ActionsLotLineError(row.line(), source, "localId cible", I18n.tr("java.svc.relationDejaExistante")));
             return;
         }
         valid.add(new ActionsLotRelationCandidate(row.line(), source, target, sourceId, targetId));

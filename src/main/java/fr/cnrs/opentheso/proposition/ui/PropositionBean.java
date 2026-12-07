@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.proposition.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
 import fr.cnrs.opentheso.proposition.model.NoteReviewEntry;
@@ -765,8 +766,8 @@ public class PropositionBean implements Serializable {
                 selectedProposition.conceptLabel(),
                 thesaurusContext.getCurrentThesaurusTitle()
         );
-        MessageUtils.showInformationMessage("Proposition approuvée");
-        flashMessage = "Proposition approuvée";
+        MessageUtils.showInformationMessage(I18n.tr("java.ui.propositionApprouvee"));
+        flashMessage = I18n.tr("java.ui.propositionApprouvee");
         flashToken = System.currentTimeMillis();
         finishReview();
         reloadConceptFiche();
@@ -786,8 +787,8 @@ public class PropositionBean implements Serializable {
                 selectedProposition.conceptLabel(),
                 thesaurusContext.getCurrentThesaurusTitle()
         );
-        MessageUtils.showInformationMessage("Proposition refusée");
-        flashMessage = "Proposition refusée";
+        MessageUtils.showInformationMessage(I18n.tr("java.ui.propositionRefusee"));
+        flashMessage = I18n.tr("java.ui.propositionRefusee");
         flashToken = System.currentTimeMillis();
         finishReview();
     }
@@ -847,8 +848,8 @@ public class PropositionBean implements Serializable {
             return;
         }
         propositionMutationService.delete(selectedProposition.id());
-        MessageUtils.showInformationMessage("Proposition supprimée");
-        flashMessage = "Proposition supprimée";
+        MessageUtils.showInformationMessage(I18n.tr("java.ui.propositionSupprimee"));
+        flashMessage = I18n.tr("java.ui.propositionSupprimee");
         flashToken = System.currentTimeMillis();
         finishReview();
     }

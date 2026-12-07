@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Concept;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
@@ -169,7 +170,7 @@ public class ThesaurusSyncSendService {
                 masterLink != null ? masterLink.masterApiKey() : null, prefs.getMasterApiKey());
         validateMasterLink(masterServerUrl, masterThesaurusId);
         if (StringUtils.isBlank(masterApiKey)) {
-            throw new InvalidToolboxDataException("La clé API du serveur maître est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.cleApiServeurMaitreEstObligatoire"));
         }
 
         String workLang = StringUtils.defaultIfBlank(prefs.getSourceLang(), "fr");
@@ -178,7 +179,7 @@ public class ThesaurusSyncSendService {
                 : listConceptsToSync(slaveThesaurusId, prefs.getLastSyncAt());
 
         if (conceptIds.isEmpty()) {
-            report(progressConsumer, new SyncProgress(0, 0, 0, 0, 0, 0, "Aucun concept à synchroniser"));
+            report(progressConsumer, new SyncProgress(0, 0, 0, 0, 0, 0, I18n.tr("java.svc.aucunConceptSynchroniser")));
             // Baseline posée même à vide, sinon le bouton reste bloqué sur « jamais ».
             toolboxPreferencePersistence.updateLastSyncAt(slaveThesaurusId, Dates.nowDateTime());
             return SyncBatchResponse.from(List.of());
@@ -203,7 +204,7 @@ public class ThesaurusSyncSendService {
                     count(allResults, SyncConceptOutcome.PROPOSITION_CREATED),
                     count(allResults, SyncConceptOutcome.CANDIDATE_CREATED),
                     count(allResults, SyncConceptOutcome.ERROR),
-                    "Préparation du lot " + batchNumber + "…"
+                    I18n.tr("java.svc.preparationLot", batchNumber)
             ));
 
             List<SyncConceptPayload> payloads = new ArrayList<>();
@@ -211,7 +212,7 @@ public class ThesaurusSyncSendService {
                 payloadBuilder.build(slaveThesaurusId, conceptId, workLang).ifPresentOrElse(
                         payloads::add,
                         () -> allResults.add(SyncConceptResult.error(
-                                conceptId, "Concept introuvable ou illisible à l'envoi"))
+                                conceptId, I18n.tr("java.svc.conceptIntrouvableOuIllisibleEnvoi")))
                 );
             }
             if (payloads.isEmpty()) {
@@ -223,7 +224,7 @@ public class ThesaurusSyncSendService {
                         count(allResults, SyncConceptOutcome.PROPOSITION_CREATED),
                         count(allResults, SyncConceptOutcome.CANDIDATE_CREATED),
                         count(allResults, SyncConceptOutcome.ERROR),
-                        "Lot " + batchNumber + " : aucun concept lisible"
+                        I18n.tr("java.svc.lotAucunConceptLisible", batchNumber)
                 ));
                 continue;
             }
@@ -249,7 +250,7 @@ public class ThesaurusSyncSendService {
                     count(allResults, SyncConceptOutcome.PROPOSITION_CREATED),
                     count(allResults, SyncConceptOutcome.CANDIDATE_CREATED),
                     count(allResults, SyncConceptOutcome.ERROR),
-                    "Lot " + batchNumber + " envoyé"
+                    I18n.tr("java.svc.lotEnvoye", batchNumber)
             ));
         }
 
@@ -265,8 +266,8 @@ public class ThesaurusSyncSendService {
                 response.candidatesCreated(),
                 response.errors(),
                 response.errors() == 0
-                        ? "Synchronisation terminée"
-                        : "Synchronisation terminée avec " + response.errors() + " erreur(s)"
+                        ? I18n.tr("sync.done.title")
+                        : I18n.tr("java.svc.synchronisationTermineeAvecErreurS", response.errors())
         ));
         return response;
     }
@@ -288,10 +289,10 @@ public class ThesaurusSyncSendService {
     private Preferences requireSlavePreferences(String thesaurusId) {
         Preferences prefs = toolboxPreferencePersistence.findPreferences(thesaurusId);
         if (prefs == null) {
-            throw new InvalidToolboxDataException("Préférences introuvables pour le thésaurus");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.preferencesIntrouvablesPourThesaurus"));
         }
         if (prefs.isMaster()) {
-            throw new InvalidToolboxDataException("La synchronisation n'est disponible que pour un thésaurus copie");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.synchronisationNEstDisponibleQuePour"));
         }
         return prefs;
     }
@@ -302,10 +303,10 @@ public class ThesaurusSyncSendService {
 
     private void validateMasterLink(String masterServerUrl, String masterThesaurusId) {
         if (StringUtils.isBlank(masterServerUrl)) {
-            throw new InvalidToolboxDataException("L'URL du serveur maître est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.urlServeurMaitreEstObligatoire"));
         }
         if (StringUtils.isBlank(masterThesaurusId)) {
-            throw new InvalidToolboxDataException("L'identifiant du thésaurus maître est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.identifiantThesaurusMaitreEstObligatoire"));
         }
     }
 

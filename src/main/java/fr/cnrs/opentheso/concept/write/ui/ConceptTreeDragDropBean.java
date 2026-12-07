@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.model.ConceptRelation;
 import fr.cnrs.opentheso.concept.service.ConceptReadService;
@@ -49,8 +50,6 @@ import fr.cnrs.opentheso.concept.model.ConceptTreeNodeKinds;
 @RequiredArgsConstructor
 public class ConceptTreeDragDropBean implements Serializable {
 
-    private static final String ACTION_NOT_ALLOWED = "Action non permise !!!";
-    private static final String ERROR_TITLE = "Erreur";
 
     private final transient ConceptRelationMutationService conceptRelationMutationService;
     private final transient ConceptCollectionMutationService conceptCollectionMutationService;
@@ -150,12 +149,12 @@ public class ConceptTreeDragDropBean implements Serializable {
         }
         List<String> conceptIds = parseBulkConceptIds(bulkConceptIds);
         if (conceptIds.isEmpty()) {
-            bulkMoveMessage = "Aucun concept à déplacer.";
+            bulkMoveMessage = I18n.tr("java.ui.aucunConceptDeplacer");
             return;
         }
         String target = StringUtils.trimToEmpty(bulkMoveTargetId);
         if (target.isEmpty()) {
-            bulkMoveMessage = "Choisissez une destination.";
+            bulkMoveMessage = I18n.tr("java.ui.choisissezDestination");
             return;
         }
         String newBroaderId = "__root".equalsIgnoreCase(target) ? null : target;
@@ -169,7 +168,7 @@ public class ConceptTreeDragDropBean implements Serializable {
                 )
         );
         if (result == null || !result.success()) {
-            bulkMoveMessage = result != null ? result.message() : ERROR_TITLE;
+            bulkMoveMessage = result != null ? result.message() : I18n.tr("sync.outcome.error");
             return;
         }
         thesaurusBrowseBean.invalidateConceptTree();
@@ -225,7 +224,7 @@ public class ConceptTreeDragDropBean implements Serializable {
 
     public void pasteUnderCurrentConcept() {
         if (!isPasteUnderAvailable()) {
-            MessageUtils.showWarnMessage(ACTION_NOT_ALLOWED);
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.actionNotAllowed"));
             return;
         }
         preparePasteFromClipboard(
@@ -237,7 +236,7 @@ public class ConceptTreeDragDropBean implements Serializable {
 
     public void pasteAtRoot() {
         if (!isPasteAtRootAvailable()) {
-            MessageUtils.showWarnMessage(ACTION_NOT_ALLOWED);
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.actionNotAllowed"));
             return;
         }
         preparePasteFromClipboard(null, "Root", true);
@@ -314,7 +313,7 @@ public class ConceptTreeDragDropBean implements Serializable {
             return;
         }
         if (!toRoot && (dropId == null || dropId.equalsIgnoreCase(dragId))) {
-            MessageUtils.showErrorMessage("Relation non permise !");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.relationNonPermise"));
             return;
         }
 
@@ -363,7 +362,7 @@ public class ConceptTreeDragDropBean implements Serializable {
             dropConceptId = null;
             dropLabel = "Root";
         } else if (isGroupType(dropType) || isFacetType(dropType)) {
-            MessageUtils.showErrorMessage("Relation non permise !");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.relationNonPermise"));
             resetDialogState();
             return false;
         } else {
@@ -403,7 +402,7 @@ public class ConceptTreeDragDropBean implements Serializable {
                 StringUtils.defaultString(userSession.getCurrentUsername())
         ));
         if (result == null || !result.success()) {
-            MessageUtils.showErrorMessage(result != null ? result.message() : ERROR_TITLE);
+            MessageUtils.showErrorMessage(result != null ? result.message() : I18n.tr("sync.outcome.error"));
             resetDialogState();
             return;
         }
@@ -505,13 +504,13 @@ public class ConceptTreeDragDropBean implements Serializable {
 
     private void handleFacetDrag(String facetId, String dropId, String dropType, String thesaurusId) {
         if (StringUtils.isBlank(dropId) || isFacetType(dropType) || isRootType(dropType) || isGroupType(dropType)) {
-            MessageUtils.showErrorMessage("Déplacement non permis !");
+            MessageUtils.showErrorMessage(I18n.tr("java.ui.deplacementNonPermis"));
             return;
         }
         MutationResult result = facetMutationService.updateParent(new UpdateFacetParentCommand(
                 thesaurusId, facetId, dropId));
         if (result == null || !result.success()) {
-            MessageUtils.showErrorMessage(result != null ? result.message() : ERROR_TITLE);
+            MessageUtils.showErrorMessage(result != null ? result.message() : I18n.tr("sync.outcome.error"));
             return;
         }
         lastMovedId = facetId;
@@ -525,13 +524,13 @@ public class ConceptTreeDragDropBean implements Serializable {
         List<String> children = conceptRelationWriteRepository.listNarrowerChildConceptIds(
                 conceptId, thesaurusId);
         if (!children.isEmpty()) {
-            MessageUtils.showWarnMessage(ACTION_NOT_ALLOWED);
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.actionNotAllowed"));
             return;
         }
         MutationResult result = facetMutationService.addMember(new AddFacetMemberCommand(
                 thesaurusId, facetId, conceptId, false));
         if (result == null || !result.success()) {
-            MessageUtils.showErrorMessage(result != null ? result.message() : ERROR_TITLE);
+            MessageUtils.showErrorMessage(result != null ? result.message() : I18n.tr("sync.outcome.error"));
             return;
         }
         lastMovedId = facetId;

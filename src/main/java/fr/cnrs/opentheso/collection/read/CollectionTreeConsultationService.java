@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.collection.read;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.collection.model.CollectionDetail;
 import fr.cnrs.opentheso.collection.model.CollectionMemberItem;
 import fr.cnrs.opentheso.collection.model.CollectionNoteItem;
@@ -7,6 +8,8 @@ import fr.cnrs.opentheso.collection.model.CollectionTranslationItem;
 import fr.cnrs.opentheso.collection.model.CollectionTreeNode;
 import fr.cnrs.opentheso.concept.model.ConceptLabelSort;
 import fr.cnrs.opentheso.concept.policy.ConceptStatusPolicy;
+import fr.cnrs.opentheso.setting.model.ThesaurusPreferences;
+import fr.cnrs.opentheso.setting.service.ThesaurusPreferenceService;
 import fr.cnrs.opentheso.shared.repository.CollectionTreeQueryRepository;
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
 import org.apache.commons.lang3.StringUtils;
@@ -24,13 +27,16 @@ public class CollectionTreeConsultationService {
 
     private final CollectionTreeQueryRepository collectionTreeQueryRepository;
     private final AuthenticatedUserSource authenticatedUserSource;
+    private final ThesaurusPreferenceService thesaurusPreferenceService;
 
     public CollectionTreeConsultationService(
             CollectionTreeQueryRepository collectionTreeQueryRepository,
-            AuthenticatedUserSource authenticatedUserSource
+            AuthenticatedUserSource authenticatedUserSource,
+            ThesaurusPreferenceService thesaurusPreferenceService
     ) {
         this.collectionTreeQueryRepository = collectionTreeQueryRepository;
         this.authenticatedUserSource = authenticatedUserSource;
+        this.thesaurusPreferenceService = thesaurusPreferenceService;
     }
 
     @Transactional(readOnly = true)
@@ -97,6 +103,8 @@ public class CollectionTreeConsultationService {
             return CollectionDetail.empty();
         }
         boolean includePrivate = authenticatedUserSource.isLoggedIn();
+        // Visiteur : notes historique / éditoriale selon les préférences du thésaurus (membres : toutes)
+        ThesaurusPreferences preferences = includePrivate ? null : thesaurusPreferenceService.loadPreferencesOrNull(thesaurusId, lang);
         return collectionTreeQueryRepository.findGroupHeader(groupId, thesaurusId, lang, includePrivate)
                 .map(header -> {
                     String typeCode = str(header, 5);
@@ -118,6 +126,8 @@ public class CollectionTreeConsultationService {
                                     .map(row -> new CollectionTranslationItem(str(row, 0), str(row, 1)))
                                     .toList(),
                             collectionTreeQueryRepository.findGroupNotes(groupId, thesaurusId).stream()
+                                    .filter(row -> includePrivate
+                                            || ThesaurusPreferences.noteVisibleToVisitor(preferences, str(row, 0)))
                                     .map(row -> new CollectionNoteItem(
                                             str(row, 0),
                                             noteTypeLabel(str(row, 0)),
@@ -185,11 +195,11 @@ public class CollectionTreeConsultationService {
 
     static String noteTypeLabel(String typeCode) {
         return switch (StringUtils.defaultString(typeCode)) {
-            case "definition" -> "Définition";
+            case "definition" -> I18n.tr("search.note");
             case "scopeNote" -> "Note d'application";
             case "example" -> "Exemple";
             case "historyNote" -> "Note historique";
-            case "editorialNote" -> "Note éditoriale";
+            case "editorialNote" -> I18n.tr("rightbody.concept.editorial_note");
             case "changeNote" -> "Note de changement";
             default -> "Note";
         };

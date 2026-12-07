@@ -3,7 +3,7 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/includes/layout.xhtml">
   <ui:param name="page" value="preference"/>
-  <ui:define name="title">OpenTheso — Identifiants</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('set.ui.openthesoIdentifiants')}</ui:define>
   <ui:define name="main">
     <script>location.replace("setting/preference.xhtml?section=servers");</script>
   </ui:define>

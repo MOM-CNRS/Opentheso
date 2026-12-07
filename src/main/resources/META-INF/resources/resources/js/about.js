@@ -445,7 +445,7 @@ window.onPreviewPrefSave = function (data) {
     hideConfirm("#stSaveConfirm");
   }
   if (data.status === "error") {
-    toast("L'enregistrement a échoué. Réessayez.");
+    toast(otT("js.enregistrementEchoueReessayez"));
     return;
   }
   if (data.status !== "success") return;
@@ -454,7 +454,7 @@ window.onPreviewPrefSave = function (data) {
   if (!msg) return;
   const text = (msg.textContent || "").trim();
   if (!text) {
-    toast("L'enregistrement n'a pas pu être effectué.");
+    toast(otT("js.enregistrementNPasPuEtreEffectue"));
     return;
   }
   if (msg.getAttribute("data-ok") === "true") {
@@ -475,7 +475,7 @@ window.onPreviewPrefSave = function (data) {
 };
 window.onPreviewAccountSave = function (data) {
   if (data.status === "error") {
-    toast("L'enregistrement a échoué. Réessayez.");
+    toast(otT("js.enregistrementEchoueReessayez"));
     return;
   }
   if (data.status !== "success") return;
@@ -483,7 +483,7 @@ window.onPreviewAccountSave = function (data) {
   if (!msg) return;
   const text = (msg.textContent || "").trim();
   if (!text) {
-    toast("L'enregistrement n'a pas pu être effectué.");
+    toast(otT("js.enregistrementNPasPuEtreEffectue"));
     return;
   }
   if (msg.getAttribute("data-ok") === "true") {
@@ -503,7 +503,7 @@ window.onPreviewAccountSave = function (data) {
 };
 window.onPreviewUiLang = function (data) {
   if (data.status === "error") {
-    toast("Le changement de langue a échoué.");
+    toast(otT("js.changementLangueEchoue"));
     return;
   }
   if (data.status === "success") {
@@ -512,7 +512,7 @@ window.onPreviewUiLang = function (data) {
 };
 window.onPreviewTermLang = function (data) {
   if (data.status === "error") {
-    toast("Le changement de langue du thésaurus a échoué.");
+    toast(otT("js.changementLangueThesaurusEchoue"));
     return;
   }
   if (data.status === "success") {

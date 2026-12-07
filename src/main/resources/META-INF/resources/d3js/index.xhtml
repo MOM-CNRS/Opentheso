@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
       xmlns:p="http://primefaces.org/ui">
 <h:head>
+    <ui:include src="/includes/js-messages.xhtml"/>
     <meta charset="UTF-8"/>
     <link rel="stylesheet" href="assets/style.css"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -19,59 +21,58 @@
     </div>
     <div id="button-group" style="position: absolute; top: 5px; left: 5px; display: flex; gap: 5px">
         <button id="back-button" style="font-size: 0.8rem;">
-            Retour sur Opentheso
+            #{localeBean.getMsg('misc.ui.retourSurOpentheso')}
         </button>
         <button id="settings-button" style="font-size: 0.8rem;">
-            Ouvrir/fermer le menu
+            #{localeBean.getMsg('misc.ui.ouvrirFermerMenu')}
         </button>
     </div>
 
 
     <div id="settings-panel" style="">
         <div class="legend-row-container">
-            <label>URL pour récupérer les données:
+            <label>#{localeBean.getMsg('misc.ui.urlPourRecupererDonnees')}
                 <input id="data-url" type="text" class="text-input" style="width: 500px"/>
             </label>
-            <button id="show-data">Afficher</button>
+            <button id="show-data">#{localeBean.getMsg('misc.ui.afficher')}</button>
         </div>
         <div class="legend-row-container">
-            <label>Afficher les libellés des relations
+            <label>#{localeBean.getMsg('misc.ui.afficherLibellesRelations')}
                 <input id="show-relationships" type="checkbox"/>
             </label>
             <label class="danger-text">
-                Activer cette fonctionnalité peut provoquer un
-                ralentissement de la simulation
+                #{localeBean.getMsg('misc.ui.activerCetteFonctionnalitePeutProvoquer')}
             </label>
         </div>
         <div class="legend-row-container">
-            <label>Relations affichées:
+            <label>#{localeBean.getMsg('misc.ui.relationsAffichees')}
             </label>
             <select id="select-links" multiple="multiple" style="min-width: 500px">
-                <option value="skos__broader">Terme générique</option>
-                <option value="skos__narrower" selected="selected">Terme spécifique</option>
-                <option value="skos__related">Terme associé</option>
-                <option value="skos__exactMatch">Alignement exact</option>
-                <option value="skos__inScheme">Dans thésaurus</option>
-                <option value="skos__hasTopConcept" selected="selected">Top Concept</option>
-                <option value="ns0__isReplacedBy">Est replacé par</option>
-                <option value="ns0__replace">Remplace</option>
-                <option value="ns2__memberOf">Membre de</option>
+                <option value="skos__broader">#{localeBean.getMsg('concept.addScope')}</option>
+                <option value="skos__narrower" selected="selected">#{localeBean.getMsg('misc.ui.termeSpecifique')}</option>
+                <option value="skos__related">#{localeBean.getMsg('misc.ui.termeAssocie')}</option>
+                <option value="skos__exactMatch">#{localeBean.getMsg('misc.ui.alignementExact')}</option>
+                <option value="skos__inScheme">#{localeBean.getMsg('misc.ui.dansThesaurus')}</option>
+                <option value="skos__hasTopConcept" selected="selected">#{localeBean.getMsg('misc.ui.topConcept')}</option>
+                <option value="ns0__isReplacedBy">#{localeBean.getMsg('misc.ui.estReplacePar')}</option>
+                <option value="ns0__replace">#{localeBean.getMsg('misc.ui.replaces')}</option>
+                <option value="ns2__memberOf">#{localeBean.getMsg('misc.ui.membre')}</option>
             </select>
         </div>
         <div class="legend-row-container">
-            <label>Noeuds affichés:
+            <label>#{localeBean.getMsg('misc.ui.noeudsAffiches')}
             </label>
             <select id="select-nodes" multiple="multiple" style="min-width: 500px">
-                <option value="skos__Concept" selected="selected">Concept</option>
-                <option value="skos__Collection">Collection</option>
+                <option value="skos__Concept" selected="selected">#{localeBean.getMsg('leftbody.concept')}</option>
+                <option value="skos__Collection">#{localeBean.getMsg('leftbody.collection')}</option>
                 <option value="skos__ConceptScheme" selected="selected">
-                    Thésaurus
+                    #{localeBean.getMsg('picker.import.report.thesaurus')}
                 </option>
-                <option value="Resource" selected="selected">Resource</option>
+                <option value="Resource" selected="selected">#{localeBean.getMsg('misc.ui.resource')}</option>
             </select>
         </div>
         <div class="legend-row-container">
-            <label>Code de langue:
+            <label>#{localeBean.getMsg('misc.ui.codeLangue')}
                 <input
                         id="language-input"
                         placeholder="fr, en, es..."
@@ -82,15 +83,15 @@
             </label>
         </div>
         <div class="legend-row-container">
-            <label>Exportation au format SVG:
+            <label>#{localeBean.getMsg('misc.ui.exportationFormatSvg')}
                 <input
                         id="download-file-name"
-                        placeholder="Nom du fichier"
+                        placeholder="#{localeBean.getMsg('misc.ui.nomFichier')}"
                         class="text-input"
                         style="width: 200px"
                 />
             </label>
-            <button id="download-svg">Télécharger</button>
+            <button id="download-svg">#{localeBean.getMsg('download')}</button>
         </div>
     </div>
 </h:body>

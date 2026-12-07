@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeTree;
 import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
 import fr.cnrs.opentheso.utils.MessageUtils;
@@ -577,7 +578,7 @@ public class ThesaurusPickerImportBean implements Serializable {
     private void loadCsvStructured(byte[] content) {
         var result = csvStructuredImportService.loadCsvFile(content, CsvDelimiterSupport.resolveDelimiter(csvDelimiter));
         if (!result.success()) {
-            throw new IllegalStateException(StringUtils.defaultIfBlank(result.error(), "CSV structuré invalide"));
+            throw new IllegalStateException(StringUtils.defaultIfBlank(result.error(), I18n.tr("java.ui.csvStructureInvalide")));
         }
         structuredRoot = result.root();
         totalConcepts = result.totalConcepts();

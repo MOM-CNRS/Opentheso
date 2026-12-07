@@ -13,14 +13,14 @@
           <div class="bo-acc-h">
             <button type="button" class="bo-acc-h-btn" data-act="bo-acc">
               <span class="bo-step-n">1</span>
-              <span class="bo-acc-t">Télécharger le modèle<small>colonnes attendues &amp; exemple</small></span>
+              <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.telechargerModele')}<small>#{localeBean.getMsg('toolbox.ui.colonnesAttenduesExemple')}</small></span>
             </button>
             <span class="bo-acc-sp"></span>
             <a class="bo-btn ghost sm" href="#{request.contextPath}/api/toolbox/identifiants/template" download="modele-identifiants-ark.csv">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Modèle
+              #{localeBean.getMsg('toolbox.ui.modele')}
             </a>
-            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="Déplier">
+            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="#{localeBean.getMsg('block.expand')}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
@@ -39,22 +39,22 @@
                 </tr>
               </tbody>
             </table>
-            <div class="bo-fmt-note">Une ligne par concept. <code>localId</code> est l'<b>identifiant interne</b> du concept (pas un ARK ni un handle).</div>
+            <div class="bo-fmt-note">#{localeBean.getMsg('toolbox.ui.ligneParConcept')} <code>localId</code> #{localeBean.getMsg('toolbox.ui.est')}<b>#{localeBean.getMsg('toolbox.ui.identifiantInterne')}</b> #{localeBean.getMsg('toolbox.ui.conceptPasArkNiHandle')}</div>
           </div>
         </div>
         <div class="bo-acc-step">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">2</span>
-            <span class="bo-acc-t">Remplir le fichier<small>une ligne = un concept · règles d'application</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.remplirFichier')}<small>#{localeBean.getMsg('toolbox.ui.ligneConceptReglesApplication')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Séparateur accepté : <code>,</code> <code>;</code> ou tabulation.</li>
-              <li class="warn">Si l'identifiant interne n'existe pas dans le thésaurus, la ligne est <b>rejetée</b>.</li>
-              <li>Sans « remplacer l'existant », l'ARK n'est écrit que si le concept n'en a pas encore.</li>
-              <li>Avec « remplacer l'existant », l'ARK est toujours écrasé.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.separateurAccepte')} <code>,</code> <code>;</code> #{localeBean.getMsg('toolbox.ui.tabulation')}</li>
+              <li class="warn">#{localeBean.getMsg('toolbox.ui.siIdentifiantInterneNExiste')} <b>#{localeBean.getMsg('toolbox.ui.rejetee')}</b>.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.sansRemplacerExistantArkN')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.avecRemplacerExistantArkEst')}</li>
             </ul>
           </div>
         </div>
@@ -64,8 +64,8 @@
         <div class="bo-import-h">
           <span class="bo-step-n acc">3</span>
           <div>
-            <div class="bo-import-t">Importer le fichier</div>
-            <div class="bo-import-s">déposez votre CSV rempli et lancez · #{actionsLotArkBean.thesaurusTitle}</div>
+            <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.importerFichier')}</div>
+            <div class="bo-import-s">#{localeBean.getMsg('toolbox.ui.deposezVotreCsvRempliLancez', actionsLotArkBean.thesaurusTitle)}</div>
           </div>
         </div>
 
@@ -83,24 +83,24 @@
 
           <div class="bo-cfg">
             <div class="bo-field">
-              <div class="bo-field-l">Délimiteur CSV</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.delimiteurCsv')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotArkBean.importPanel.choiceDelimiter}">
-                <f:selectItem itemLabel=", (virgule)" itemValue="0"/>
-                <f:selectItem itemLabel="; (point-virgule)" itemValue="1"/>
-                <f:selectItem itemLabel="tabulation" itemValue="2"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.virgule')}" itemValue="0"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.pointVirgule')}" itemValue="1"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('concept.csvTab')}" itemValue="2"/>
               </h:selectOneMenu>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Remplacer les ARK existants ?</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.remplacerArkExistants')}</div>
               <h:selectBooleanCheckbox styleClass="bo-check" value="#{actionsLotArkBean.importPanel.clearBefore}"/>
-              <div class="bo-field-hint">Si décoché, seuls les concepts sans ARK sont mis à jour.</div>
+              <div class="bo-field-hint">#{localeBean.getMsg('toolbox.ui.siDecocheSeulsConceptsSans')}</div>
             </div>
           </div>
 
           <label class="bo-drop bo-drop-empty" for="arkImportFile">
             <span class="bo-drop-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>
-            <span class="bo-drop-t">Glissez le fichier rempli ou <span class="lk">parcourir</span></span>
-            <span class="bo-drop-s">.csv, .tsv ou .txt</span>
+            <span class="bo-drop-t">#{localeBean.getMsg('toolbox.ui.glissezFichierRempli')} <span class="lk">#{localeBean.getMsg('picker.import.browse')}</span></span>
+            <span class="bo-drop-s">#{localeBean.getMsg('picker.import.acceptCsv')}</span>
           </label>
           <h:inputFile id="arkImportFile" styleClass="bo-file-input" value="#{actionsLotArkBean.importUpload}">
             <f:ajax event="valueChange" listener="#{actionsLotArkBean.onImportFileSelected}"
@@ -113,10 +113,10 @@
               <div class="bo-file-n">#{actionsLotArkBean.importPanel.fileName}</div>
               <div class="bo-file-m">#{actionsLotArkBean.importPanel.fileMeta}</div>
             </div>
-            <span class="bo-file-x bo-btn-hit" title="Retirer le fichier">
+            <span class="bo-file-x bo-btn-hit" title="#{localeBean.getMsg('picker.import.clearFile')}">
               <h:commandButton id="arkImportClearFile" styleClass="bo-btn-hit-in"
-                               action="#{actionsLotArkBean.clearImport}" value="Retirer le fichier"
-                               title="Retirer le fichier" aria-label="Retirer le fichier">
+                               action="#{actionsLotArkBean.clearImport}" value="#{localeBean.getMsg('picker.import.clearFile')}"
+                               title="#{localeBean.getMsg('picker.import.clearFile')}" aria-label="#{localeBean.getMsg('picker.import.clearFile')}">
                 <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
@@ -129,42 +129,41 @@
             <span class="bo-btn primary bo-btn-hit" data-act="bo-check">
               <h:commandButton id="arkImportValidate" styleClass="bo-btn-hit-in"
                                action="#{actionsLotArkBean.validateImport}"
-                               value="Valider le fichier"
+                               value="#{localeBean.getMsg('toolbox.ui.validerFichier')}"
                                disabled="#{!actionsLotArkBean.importPanel.hasFile or actionsLotArkBean.importPanel.checked}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Valider le fichier<span class="bo-need-file"> — déposez un fichier</span>
+                #{localeBean.getMsg('toolbox.ui.validerFichier')}<span class="bo-need-file"> #{localeBean.getMsg('toolbox.ui.deposezFichier')}</span>
               </span>
             </span>
-            <span class="bo-hint bo-hint-idle">Aperçu et validation avant exécution.</span>
-            <span class="bo-hint bo-hint-file">Le fichier est analysé et prévisualisé avant d'être appliqué.</span>
+            <span class="bo-hint bo-hint-idle">#{localeBean.getMsg('toolbox.ui.apercuValidationAvantExecution')}</span>
+            <span class="bo-hint bo-hint-file">#{localeBean.getMsg('toolbox.ui.fichierEstAnalysePrevisualiseAvant')}</span>
           </div>
 
           <div class="bo-valid">
             <div class="bo-valid-h">
               <span class="bo-step-n acc sm">✓</span>
               <div>
-                <div class="bo-import-t">Validation du fichier</div>
-                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotArkBean.importPanel.fileName}</span> · aperçu avant application</div>
+                <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.validationFichier')}</div>
+                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotArkBean.importPanel.fileName}</span> #{localeBean.getMsg('toolbox.ui.apercuAvantApplication')}</div>
               </div>
             </div>
             <div class="bo-valid-sum">
-              <div class="bo-stat ok"><b>#{actionsLotArkBean.importPanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotArkBean.importPanel.validCount}</b><span>valides</span></div>
-              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotArkBean.importPanel.errorCount}</b><span>en erreur</span></div>
-              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>en erreur</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotArkBean.importPanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotArkBean.importPanel.validCount}</b><span>#{localeBean.getMsg('toolbox.ui.valides')}</span></div>
+              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotArkBean.importPanel.errorCount}</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
+              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
             </div>
 
             <div class="bo-valid-errors">
               <div class="bo-valid-msg err">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                <span>#{actionsLotArkBean.importPanel.errorCount} ligne(s) en erreur.
-                  Vous pouvez n'appliquer que les #{actionsLotArkBean.importPanel.validCount} identifiants valides.</span>
+                <span>#{localeBean.getMsg('toolbox.ui.0LigneSErreurVous5', actionsLotArkBean.importPanel.errorCount, actionsLotArkBean.importPanel.validCount)}</span>
               </div>
               <table class="bo-errtbl">
-                <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Problème</th></tr></thead>
+                <thead><tr><th>#{localeBean.getMsg('toolbox.ui.ligne')}</th><th>#{localeBean.getMsg('menu.username')}</th><th>#{localeBean.getMsg('toolbox.ui.colonne')}</th><th>#{localeBean.getMsg('toolbox.ui.probleme')}</th></tr></thead>
                 <tbody>
                   <ui:repeat value="#{actionsLotArkBean.importPanel.errors}" var="err">
                     <tr>
@@ -179,26 +178,26 @@
               <div class="bo-run">
                 <label class="bo-btn primary" for="arkImportFile">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                  Réimporter le fichier corrigé
+                  #{localeBean.getMsg('toolbox.ui.reimporterFichierCorrige')}
                 </label>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="arkImportPartial" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotArkBean.applyImport}"
-                                   value="Importer les #{actionsLotArkBean.importPanel.validCount} identifiants valides"
+                                   value="#{localeBean.getMsg('toolbox.ui.importer0IdentifiantsValides', actionsLotArkBean.importPanel.validCount)}"
                                    disabled="#{actionsLotArkBean.importPanel.validCount eq 0}">
                     <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Importer les #{actionsLotArkBean.importPanel.validCount} identifiants valides
+                    #{localeBean.getMsg('toolbox.ui.importer0IdentifiantsValides', actionsLotArkBean.importPanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="arkImportCancelErr" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotArkBean.clearImport}" value="Annuler">
+                                   action="#{actionsLotArkBean.clearImport}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
@@ -206,37 +205,37 @@
             <div class="bo-valid-ok">
               <div class="bo-valid-msg ok">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Aucune erreur détectée — #{actionsLotArkBean.importPanel.validCount} identifiant(s) prêt(s).</span>
+                <span>#{localeBean.getMsg('toolbox.ui.aucuneErreurDetectee0Identifiant', actionsLotArkBean.importPanel.validCount)}</span>
               </div>
               <div class="bo-run">
                 <span class="bo-btn primary bo-btn-hit">
                   <h:commandButton id="arkImportApply" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotArkBean.applyImport}"
-                                   value="Confirmer — Importer les #{actionsLotArkBean.importPanel.validCount} identifiants">
+                                   value="#{localeBean.getMsg('toolbox.ui.confirmerImporter0Identifiants', actionsLotArkBean.importPanel.validCount)}">
                     <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Confirmer — Importer les #{actionsLotArkBean.importPanel.validCount} identifiants
+                    #{localeBean.getMsg('toolbox.ui.confirmerImporter0Identifiants', actionsLotArkBean.importPanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="arkImportCancelOk" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotArkBean.clearImport}" value="Annuler">
+                                   action="#{actionsLotArkBean.clearImport}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
           </div>
 
           <div class="bo-result">
-            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Importer terminé</div>
+            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> #{localeBean.getMsg('toolbox.ui.importerTermine')}</div>
             <div class="bo-result-stats">
-              <div class="bo-stat ok"><b>#{actionsLotArkBean.importPanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b>#{actionsLotArkBean.importPanel.appliedCount}</b><span>appliqués</span></div>
-              <div class="bo-stat rej"><b>#{actionsLotArkBean.importPanel.rejectedCount}</b><span>déjà présents / rejetés</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotArkBean.importPanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotArkBean.importPanel.appliedCount}</b><span>#{localeBean.getMsg('toolbox.ui.appliques')}</span></div>
+              <div class="bo-stat rej"><b>#{actionsLotArkBean.importPanel.rejectedCount}</b><span>#{localeBean.getMsg('toolbox.ui.dejaPresentsRejetes')}</span></div>
             </div>
           </div>
         </h:form>
@@ -252,31 +251,31 @@
         <div class="bo-acc-step open">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">1</span>
-            <span class="bo-acc-t">À partir de l'identifiant interne<small>NAAN / préfixe + id concept</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.partirIdentifiantInterne')}<small>#{localeBean.getMsg('toolbox.ui.naanPrefixeIdConcept')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Pas de connexion à un serveur : les ARK sont générés en local.</li>
-              <li>Formule : <code>NAAN/préfixe + idConcept</code> — le préfixe est facultatif.</li>
-              <li>Exemple : id = <code>300</code>, préfixe = <code>ndp</code>, NAAN = <code>66666</code> → <code>66666/ndp300</code>.</li>
-              <li class="warn">Les ARK existants ne sont pas écrasés sauf si vous le forcez.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.pasConnexionServeurArkSont')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.formule')} <code>NAAN/préfixe + idConcept</code> #{localeBean.getMsg('toolbox.ui.prefixeEstFacultatif')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.exempleId')} <code>300</code>#{localeBean.getMsg('toolbox.ui.prefixe')} <code>ndp</code>#{localeBean.getMsg('toolbox.ui.naan')} <code>66666</code> → <code>66666/ndp300</code>.</li>
+              <li class="warn">#{localeBean.getMsg('toolbox.ui.arkExistantsNeSontPas')}</li>
             </ul>
           </div>
         </div>
         <div class="bo-acc-step">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">2</span>
-            <span class="bo-acc-t">ARK opaque (paramètres du thésaurus)<small>identifiants aléatoires</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.arkOpaqueParametresThesaurus')}<small>#{localeBean.getMsg('toolbox.ui.identifiantsAleatoires')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Utilise NAAN, préfixe et taille définis dans <b>Paramètres / identifiants</b>.</li>
-              <li>Exemple : NAAN = <code>66666</code>, préfixe = <code>ndp</code> → <code>66666/ndp…id opaque…</code>.</li>
-              <li class="warn">Les ARK existants ne sont pas écrasés sauf si vous le forcez.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.utiliseNaanPrefixeTailleDefinis')} <b>#{localeBean.getMsg('toolbox.ui.parametresIdentifiants')}</b>.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.exempleNaan')} <code>66666</code>#{localeBean.getMsg('toolbox.ui.prefixe')} <code>ndp</code> → <code>66666/ndp…id opaque…</code>.</li>
+              <li class="warn">#{localeBean.getMsg('toolbox.ui.arkExistantsNeSontPas')}</li>
             </ul>
           </div>
         </div>
@@ -298,7 +297,7 @@
           <div class="bo-import-h">
             <span class="bo-step-n acc">A</span>
             <div>
-              <div class="bo-import-t">Générer depuis l'identifiant interne</div>
+              <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.genererDepuisIdentifiantInterne')}</div>
               <div class="bo-import-s">#{actionsLotArkBean.thesaurusTitle}</div>
             </div>
           </div>
@@ -309,25 +308,25 @@
               <h:inputText styleClass="bo-input" value="#{actionsLotArkBean.generateState.naan}"/>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Préfixe</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.prefixe2')}</div>
               <h:inputText styleClass="bo-input" value="#{actionsLotArkBean.generateState.prefix}"/>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Écraser les ARK existants ?</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.ecraserArkExistants')}</div>
               <h:selectBooleanCheckbox styleClass="bo-check" value="#{actionsLotArkBean.generateState.overwrite}"/>
-              <div class="bo-field-hint">Si décoché, seuls les concepts sans ARK sont mis à jour.</div>
+              <div class="bo-field-hint">#{localeBean.getMsg('toolbox.ui.siDecocheSeulsConceptsSans')}</div>
             </div>
           </div>
           <div class="bo-run">
             <span class="bo-btn primary bo-btn-hit">
               <h:commandButton id="arkGenFromId" styleClass="bo-btn-hit-in"
                                action="#{actionsLotArkBean.generateFromConceptId}"
-                               value="Générer les identifiants ARK">
+                               value="#{localeBean.getMsg('toolbox.ui.genererIdentifiantsArk')}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Générer les identifiants ARK
+                #{localeBean.getMsg('toolbox.ui.genererIdentifiantsArk')}
               </span>
             </span>
           </div>
@@ -338,8 +337,8 @@
           <div class="bo-import-h">
             <span class="bo-step-n acc">B</span>
             <div>
-              <div class="bo-import-t">Générer des ARK opaques</div>
-              <div class="bo-import-s">paramètres du thésaurus</div>
+              <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.genererArkOpaques')}</div>
+              <div class="bo-import-s">#{localeBean.getMsg('toolbox.ui.parametresThesaurus')}</div>
             </div>
           </div>
           <div class="bo-card-b">
@@ -349,34 +348,34 @@
               <div class="bo-field-hint"><b>#{actionsLotArkBean.generateState.localSettings.naan}</b></div>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Préfixe</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.prefixe2')}</div>
               <div class="bo-field-hint"><b>#{actionsLotArkBean.generateState.localSettings.prefix}</b></div>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Taille de l'id</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.tailleId')}</div>
               <div class="bo-field-hint"><b>#{actionsLotArkBean.generateState.localSettings.size}</b></div>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Écraser les ARK existants ?</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.ecraserArkExistants')}</div>
               <h:selectBooleanCheckbox styleClass="bo-check" value="#{actionsLotArkBean.generateState.overwriteLocal}"/>
-              <div class="bo-field-hint">Ajustez NAAN / préfixe / taille dans Paramètres → identifiants.</div>
+              <div class="bo-field-hint">#{localeBean.getMsg('toolbox.ui.ajustezNaanPrefixeTailleDans')}</div>
             </div>
           </div>
           <h:panelGroup layout="block" styleClass="bo-valid-msg err" rendered="#{!actionsLotArkBean.localGenerateReady}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-            <span>Paramètres ARK locaux incomplets — renseignez le NAAN dans Paramètres / identifiants.</span>
+            <span>#{localeBean.getMsg('toolbox.ui.parametresArkLocauxIncompletsRenseignez')}</span>
           </h:panelGroup>
           <div class="bo-run">
             <span class="bo-btn primary bo-btn-hit">
               <h:commandButton id="arkGenLocal" styleClass="bo-btn-hit-in"
                                action="#{actionsLotArkBean.generateLocal}"
-                               value="Générer les identifiants ARK opaques"
+                               value="#{localeBean.getMsg('toolbox.ui.genererIdentifiantsArkOpaques')}"
                                disabled="#{!actionsLotArkBean.localGenerateReady}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Générer les identifiants ARK opaques
+                #{localeBean.getMsg('toolbox.ui.genererIdentifiantsArkOpaques')}
               </span>
             </span>
           </div>
@@ -384,9 +383,9 @@
         </div>
 
         <div class="bo-result">
-          <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Génération terminée</div>
+          <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> #{localeBean.getMsg('toolbox.ui.generationTerminee')}</div>
           <div class="bo-result-stats">
-            <div class="bo-stat ok"><b>#{actionsLotArkBean.generateState.appliedCount}</b><span>identifiants appliqués</span></div>
+            <div class="bo-stat ok"><b>#{actionsLotArkBean.generateState.appliedCount}</b><span>#{localeBean.getMsg('toolbox.ui.identifiantsAppliques')}</span></div>
           </div>
         </div>
       </h:form>

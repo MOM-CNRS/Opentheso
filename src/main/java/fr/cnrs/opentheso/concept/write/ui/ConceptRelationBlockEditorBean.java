@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.ConceptDetail;
 import fr.cnrs.opentheso.concept.model.ConceptHierarchicalRelation;
 import fr.cnrs.opentheso.concept.model.ConceptRelation;
@@ -388,14 +389,14 @@ public class ConceptRelationBlockEditorBean implements Serializable {
 
     private boolean applyResult(MutationResult result, boolean dirty) {
         if (result == null) {
-            errorMessage = "L'enregistrement a échoué.";
+            errorMessage = I18n.tr("java.ui.enregistrementEchoue");
             reloadIfDirty(dirty);
             return false;
         }
         if (result.outcome() == MutationOutcome.OK) {
             return true;
         }
-        errorMessage = StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+        errorMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
         reloadIfDirty(dirty);
         return false;
     }
@@ -406,7 +407,7 @@ public class ConceptRelationBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Relations enregistrées";
+        flashMessage = I18n.tr("java.ui.relationsEnregistrees");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
         conceptSelectionContext.update(thesaurusViewBean.getId(), thesaurusViewBean.getSelectedConcept());
@@ -420,12 +421,12 @@ public class ConceptRelationBlockEditorBean implements Serializable {
     ) {
         if (hasOverlap(broaderIds, narrowerIds) || hasOverlap(broaderIds, relatedIds)
                 || hasOverlap(narrowerIds, relatedIds)) {
-            errorMessage = "Un concept ne peut pas avoir plusieurs types de relation à la fois.";
+            errorMessage = I18n.tr("java.ui.conceptNePeutPasAvoirPlusieurs");
             return false;
         }
         String selfId = normalizeId(conceptId);
         if (broaderIds.contains(selfId) || narrowerIds.contains(selfId) || relatedIds.contains(selfId)) {
-            errorMessage = "Un concept ne peut pas être en relation avec lui-même.";
+            errorMessage = I18n.tr("concept.rel.self");
             return false;
         }
         return true;

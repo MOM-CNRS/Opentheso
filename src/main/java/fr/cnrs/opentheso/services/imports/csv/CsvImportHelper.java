@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services.imports.csv;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.ExternalResource;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.entites.PreferredTerm;
@@ -173,7 +174,7 @@ public class CsvImportHelper {
                 term.setStatus("");
                 idConcept = conceptAddService.addConcept(idConceptPere, "NT", concept, term, idUser);
                 if (idConcept == null) {
-                    message = message + "\n" + "erreur dans l'intégration du concept " + prefLabel.getLabel();
+                    message = I18n.tr("java.svc.erreurDansIntegrationConcept", message, prefLabel.getLabel());
                     return;
                 } else {
                     conceptObject.setIdConcept(idConcept);
@@ -598,7 +599,7 @@ public class CsvImportHelper {
 
         } catch (Exception e) {
             log.error("Erreur lors de l'appel à opentheso_add_new_concept pour le concept {} : {}", conceptObject.getIdConcept(), e.getMessage(), e);
-            message += "Erreur concept : " + prefTerm + " (" + conceptObject.getIdConcept() + ")\n";
+            message += I18n.tr("java.svc.erreurConcept", prefTerm, conceptObject.getIdConcept());
             return false;
         }
 
@@ -798,7 +799,7 @@ public class CsvImportHelper {
         term.setStatus("");
 
         if (!termService.addLinkTerm(term.getIdConcept(), term.getIdThesaurus(), conceptObject.getIdTerm())) {
-            message = message + "\n" + "erreur dans l'intégration du concept " + conceptObject.getIdConcept();
+            message = I18n.tr("java.svc.erreurDansIntegrationConcept", message, conceptObject.getIdConcept());
             return false;
         }
 
@@ -874,32 +875,32 @@ public class CsvImportHelper {
 
         for (String idConcept2 : conceptObject.getBroaders()) {
             if (relationService.addHierarchicalRelation(conceptObject.getIdConcept(), idTheso, "BT", idConcept2) == null) {
-                message = message + "\n" + "erreur dans de la relation BT: " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansRelationBt", message, conceptObject.getIdConcept());
             }
             // pour créer la relation réciproque si elle n'existe pas
             if (relationService.addHierarchicalRelation(idConcept2, idTheso, "NT", conceptObject.getIdConcept()) == null) {
-                message = message + "\n" + "erreur dans de la relation BT: " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansRelationBt", message, conceptObject.getIdConcept());
             }
             conceptService.setTopConcept(conceptObject.getIdConcept(), idTheso, false);
         }
 
         for (String idConcept2 : conceptObject.getNarrowers()) {
             if (relationService.addHierarchicalRelation(conceptObject.getIdConcept(), idTheso, "NT", idConcept2) == null) {
-                message = message + "\n" + "erreur dans de la relation NT: " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansRelationNt", message, conceptObject.getIdConcept());
             }
             // pour créer la relation réciproque si elle n'existe pas
             if (relationService.addHierarchicalRelation(idConcept2, idTheso, "BT", conceptObject.getIdConcept()) == null) {
-                message = message + "\n" + "erreur dans de la relation NT: " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansRelationNt", message, conceptObject.getIdConcept());
             }
         }
 
         for (String idConcept2 : conceptObject.getRelateds()) {
             if (relationService.addHierarchicalRelation(conceptObject.getIdConcept(), idTheso, "RT", idConcept2) == null) {
-                message = message + "\n" + "erreur dans de la relation RT: " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansRelationRt", message, conceptObject.getIdConcept());
             }
             // pour créer la relation réciproque si elle n'existe pas
             if (relationService.addHierarchicalRelation(idConcept2, idTheso, "RT", conceptObject.getIdConcept()) == null) {
-                message = message + "\n" + "erreur dans de la relation RT: " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansRelationRt", message, conceptObject.getIdConcept());
             }
         }
         return true;
@@ -923,35 +924,35 @@ public class CsvImportHelper {
             nodeAlignment.setUri_target(uri);
             nodeAlignment.setAlignement_id_type(1);
             if (!alignmentService.addNewAlignment(nodeAlignment)) {
-                message = message + "\n" + "erreur dans l'ajout de l'alignement : " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansAjoutAlignement", message, conceptObject.getIdConcept());
             }
         }
         for (String uri : conceptObject.getCloseMatchs()) {
             nodeAlignment.setUri_target(uri);
             nodeAlignment.setAlignement_id_type(2);
             if (!alignmentService.addNewAlignment(nodeAlignment)) {
-                message = message + "\n" + "erreur dans l'ajout de l'alignement : " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansAjoutAlignement", message, conceptObject.getIdConcept());
             }
         }
         for (String uri : conceptObject.getBroadMatchs()) {
             nodeAlignment.setUri_target(uri);
             nodeAlignment.setAlignement_id_type(3);
             if (!alignmentService.addNewAlignment(nodeAlignment)) {
-                message = message + "\n" + "erreur dans l'ajout de l'alignement : " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansAjoutAlignement", message, conceptObject.getIdConcept());
             }
         }
         for (String uri : conceptObject.getRelatedMatchs()) {
             nodeAlignment.setUri_target(uri);
             nodeAlignment.setAlignement_id_type(4);
             if (!alignmentService.addNewAlignment(nodeAlignment)) {
-                message = message + "\n" + "erreur dans l'ajout de l'alignement : " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansAjoutAlignement", message, conceptObject.getIdConcept());
             }
         }
         for (String uri : conceptObject.getNarrowMatchs()) {
             nodeAlignment.setUri_target(uri);
             nodeAlignment.setAlignement_id_type(5);
             if (!alignmentService.addNewAlignment(nodeAlignment)) {
-                message = message + "\n" + "erreur dans l'ajout de l'alignement : " + conceptObject.getIdConcept();
+                message = I18n.tr("java.svc.erreurDansAjoutAlignement", message, conceptObject.getIdConcept());
             }
         }
 
@@ -1055,18 +1056,18 @@ public class CsvImportHelper {
             case SKOSProperty.PREF_LABEL:
                 if(!StringUtils.isEmpty(nodeReplaceValueByValue.getNewValue())) {
                     if (!updatePrefLabel(idTheso, nodeReplaceValueByValue, idUser1)) {
-                        addMessage("Erreur : ", nodeReplaceValueByValue);
+                        addMessage(I18n.tr("java.svc.erreur2"), nodeReplaceValueByValue);
                     }
                 }
                 break;
             case SKOSProperty.ALT_LABEL:
                 if (!updateAltLabel(idTheso, nodeReplaceValueByValue, idUser1)) {
-                    addMessage("Erreur : ", nodeReplaceValueByValue);
+                    addMessage(I18n.tr("java.svc.erreur2"), nodeReplaceValueByValue);
                 }
                 break;    
             case SKOSProperty.DEFINITION:
                 if (!updateDefinition(idTheso, nodeReplaceValueByValue, idUser1)) {
-                    addMessage("Erreur : ", nodeReplaceValueByValue);
+                    addMessage(I18n.tr("java.svc.erreur2"), nodeReplaceValueByValue);
                 }
                 break;                  
                 
@@ -1074,7 +1075,7 @@ public class CsvImportHelper {
             /*    Action dangereuse, à activer plus tard */
             case SKOSProperty.BROADER:
                 if (!updateBroader(idTheso, nodeReplaceValueByValue, idUser1)) {
-                    addMessage("Erreur : ", nodeReplaceValueByValue);
+                    addMessage(I18n.tr("java.svc.erreur2"), nodeReplaceValueByValue);
                 }
                 break;                
                 

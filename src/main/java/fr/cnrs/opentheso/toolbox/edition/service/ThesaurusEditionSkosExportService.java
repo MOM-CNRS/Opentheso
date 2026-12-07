@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.shared.io.SkosRdfFormatSupport;
 import fr.cnrs.opentheso.toolbox.edition.io.rdf.ThesaurusSkosSerializer;
@@ -33,7 +34,7 @@ public class ThesaurusEditionSkosExportService {
             ThesaurusEditionExportOptions exportOptions
     ) throws Exception {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new IllegalStateException("Thésaurus manquant");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusManquant"));
         }
 
         var document = thesaurusSkosDocumentBuilder.buildDocument(
@@ -58,7 +59,7 @@ public class ThesaurusEditionSkosExportService {
                     .stream(() -> new ByteArrayInputStream(bytes))
                     .build();
         } catch (IOException ex) {
-            throw new IllegalStateException("Export SKOS impossible", ex);
+            throw new IllegalStateException(I18n.tr("java.ui.exportSkosImpossible"), ex);
         }
     }
 }

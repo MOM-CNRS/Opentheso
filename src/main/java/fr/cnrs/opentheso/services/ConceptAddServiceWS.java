@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.skos.SkosConceptImageDto;
 import fr.cnrs.opentheso.entites.Gps;
 import fr.cnrs.opentheso.entites.PreferredTerm;
@@ -59,7 +60,7 @@ public class ConceptAddServiceWS {
         // Sauvegarde multi-langues labels
         String idTerm = savePrefLabels(identifier, idThesaurus, dto.getPrefLabels(), creator);
         if (idTerm == null) {
-            throw new RuntimeException("Un prefLabel est obligatoire !");
+            throw new RuntimeException(I18n.tr("java.svc.preflabelEstObligatoire"));
         }
         boolean isAltLabel = true;
         saveMultiLabels(idTerm, identifier, idThesaurus, dto.getAltLabels(), isAltLabel, creator);
@@ -101,7 +102,7 @@ public class ConceptAddServiceWS {
         // récupération des préférences.
         var preferences = preferenceService.getThesaurusPreferences(idThesaurus);
         if (preferences == null) {
-            throw new RuntimeException("Pas de préférences valides pour ce thésaurus !");
+            throw new RuntimeException(I18n.tr("java.svc.pasPreferencesValidesPourCeThesaurus"));
         }
 
         // génération de l'identifiant
@@ -134,7 +135,7 @@ public class ConceptAddServiceWS {
                 ArrayList<String> idConcepts = new ArrayList<>();
                 idConcepts.add(identifier);
                 if (!arkService.generateArkIdLocal(idThesaurus, idConcepts)) {
-                    throw new RuntimeException("La création du Ark a échoué");
+                    throw new RuntimeException(I18n.tr("java.svc.creationArkEchoue"));
                 }
             }
             if (preferences.isUseOpenArk()) {
@@ -144,7 +145,7 @@ public class ConceptAddServiceWS {
                 String apiKeyOpenArk = cryptoService.decrypt(preferences.getApiKeyOpenArk());
                 if (!arkService.generateArkWithOpenArk(idThesaurus, idConcepts,
                         preferences.getSourceLang(), "" + creator, apiKeyOpenArk, preferences)) {
-                    throw new RuntimeException("La création du Ark a échoué");
+                    throw new RuntimeException(I18n.tr("java.svc.creationArkEchoue"));
                 }
             }
         }
@@ -318,7 +319,7 @@ public class ConceptAddServiceWS {
             }
         }
         if (dto.getPrefLabels() == null || dto.getPrefLabels().isEmpty()) {
-            throw new RuntimeException("Un prefLabel est obligatoire");
+            throw new RuntimeException(I18n.tr("java.svc.preflabelEstObligatoire2"));
         }
     }
 

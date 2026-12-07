@@ -92,7 +92,7 @@ function MultiselectDropdown(options) {
     var config = {
         search: true,
         height: "15rem",
-        placeholder: "Sélectionner des éléments",
+        placeholder: otT("js.selectionnerElements"),
         txtSelected: "selected",
         txtAll: "All",
         txtRemove: "Remove",

@@ -23,8 +23,8 @@ var SIDE = {
   collection: "panelCollection", recherche: "panelResults"
 };
 var VIEW_LABEL = {
-  arbo: "Arborescence", tableau: "Tableau", hyper: "Graphe",
-  collection: "Collection", recherche: "Recherche"
+  arbo: otT("js.view.arbo"), tableau: otT("js.view.tableau"), hyper: otT("js.view.hyper"),
+  collection: otT("js.view.collection"), recherche: otT("js.view.recherche")
 };
 var GROUPS = {
   actif: ["valide", "insere"],
@@ -158,7 +158,7 @@ function toast(msg, opts) {
   if (href) {
     link.hidden = false;
     link.href = href;
-    link.textContent = (opts && opts.hrefLabel) || "Télécharger";
+    link.textContent = (opts && opts.hrefLabel) || otT("js.telecharger");
   } else {
     link.hidden = true;
     link.removeAttribute("href");

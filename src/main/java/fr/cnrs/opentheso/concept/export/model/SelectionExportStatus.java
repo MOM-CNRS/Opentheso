@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.export.model;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 public record SelectionExportStatus(
         String status,
         int progress,
@@ -18,7 +19,7 @@ public record SelectionExportStatus(
 ) {
     public static SelectionExportStatus idle() {
         return new SelectionExportStatus(
-                "idle", 0, 0, 0, "", null, null, "resolve", "Préparer", 0, 4, 0, false, 0
+                "idle", 0, 0, 0, "", null, null, "resolve", I18n.tr("picker.export.progress.step.prepare"), 0, 4, 0, false, 0
         );
     }
 }

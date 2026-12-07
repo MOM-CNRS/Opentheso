@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.alignment.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.models.alignment.AlignementSource;
 import fr.cnrs.opentheso.models.alignment.NodeAlignment;
@@ -64,7 +65,7 @@ public class ConceptAlignmentSearchBean implements Serializable {
         String previousBranchRoot = adminBean != null ? adminBean.getRootConceptId() : null;
 
         engine.addAlignment(thesaurusContext.resolveThesaurusId(), conceptId, userId);
-        MessageUtils.showInformationMessage("Alignement ajouté avec succès");
+        MessageUtils.showInformationMessage(I18n.tr("java.ui.alignementAjouteAvecSucces"));
         conceptNavigationSupport.openConcept(conceptId);
         if (adminBean != null) {
             if (StringUtils.isNotBlank(previousBranchRoot)) {
@@ -79,7 +80,7 @@ public class ConceptAlignmentSearchBean implements Serializable {
 
     public void addManualAlignment() {
         if (StringUtils.isBlank(engine.getManualAlignmentUri())) {
-            MessageUtils.showWarnMessage("L'URI cible est obligatoire !");
+            MessageUtils.showWarnMessage(I18n.tr("java.ui.uriCibleEstObligatoire"));
             return;
         }
         var fake = new NodeAlignment();

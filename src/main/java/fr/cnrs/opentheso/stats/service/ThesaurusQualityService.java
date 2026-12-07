@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.stats.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.setting.model.ThesaurusPreferences;
 import fr.cnrs.opentheso.setting.service.ThesaurusPreferenceService;
 import fr.cnrs.opentheso.stats.model.ConceptMissingDefinition;
@@ -61,21 +62,21 @@ public class ThesaurusQualityService {
     private ThesaurusQualitySnapshot doLoad(String thesaurusId) {
         String sourceLang = resolveSourceLang(thesaurusId);
         List<QualityCriterion> criteria = List.of(
-                new QualityCriterion("definition", "Concepts avec une définition",
+                new QualityCriterion("definition", I18n.tr("java.svc.conceptsAvecDefinition"),
                         qualityQueryRepository.definitionCoverage(thesaurusId, sourceLang), WEIGHT_DEFINITION),
                 new QualityCriterion("translatedTerms", "Termes traduits",
                         qualityQueryRepository.translatedTermsCoverage(thesaurusId, sourceLang), WEIGHT_TRANSLATED_TERMS),
-                new QualityCriterion("translatedDefs", "Définitions traduites",
+                new QualityCriterion("translatedDefs", I18n.tr("java.svc.definitionsTraduites"),
                         qualityQueryRepository.translatedDefinitionsCoverage(thesaurusId, sourceLang), WEIGHT_TRANSLATED_DEFS),
-                new QualityCriterion("alignments", "Concepts alignés",
+                new QualityCriterion("alignments", I18n.tr("java.svc.conceptsAlignes"),
                         qualityQueryRepository.alignmentCoverage(thesaurusId), WEIGHT_ALIGNMENT),
                 new QualityCriterion("ark", "Identifiants ARK",
                         qualityQueryRepository.arkCoverage(thesaurusId), WEIGHT_ARK),
                 new QualityCriterion("rt", "Relations associatives (RT)",
                         qualityQueryRepository.rtCoverage(thesaurusId), WEIGHT_RT),
-                new QualityCriterion("hierarchy", "Relations hiérarchiques (BT/NT)",
+                new QualityCriterion("hierarchy", I18n.tr("java.svc.relationsHierarchiquesBtNt"),
                         qualityQueryRepository.hierarchyCoverage(thesaurusId), WEIGHT_HIERARCHY),
-                new QualityCriterion("freshness", "Fraîcheur du thésaurus",
+                new QualityCriterion("freshness", I18n.tr("java.svc.fraicheurThesaurus"),
                         freshnessScore(qualityQueryRepository.lastModification(thesaurusId)), WEIGHT_FRESHNESS)
         );
         double overall = criteria.stream().mapToDouble(QualityCriterion::contribution).sum();

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.alignment.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -69,7 +70,7 @@ public class WikidataClient {
         if (it.hasNext()) {
             return it.next();
         }
-        throw new IOException("Entité Wikidata introuvable : " + entityId);
+        throw new IOException(I18n.tr("java.svc.entiteWikidataIntrouvable", entityId));
     }
 
     /** Auteur / licence / miniature pour chaque fichier (clé = nom tel que fourni). */
@@ -138,7 +139,7 @@ public class WikidataClient {
             return MAPPER.readTree(response.body());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Requête interrompue", e);
+            throw new IOException(I18n.tr("java.svc.requeteInterrompue"), e);
         }
     }
 

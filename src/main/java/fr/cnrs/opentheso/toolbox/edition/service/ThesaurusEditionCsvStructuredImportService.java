@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeTree;
 import fr.cnrs.opentheso.toolbox.edition.persistence.ThesaurusEditionCsvStructuredImportPersistence;
 import fr.cnrs.opentheso.toolbox.model.NewThesaurusFormOptions;
@@ -47,7 +48,7 @@ public class ThesaurusEditionCsvStructuredImportService {
         );
 
         if (!result.isSuccess()) {
-            throw new IllegalStateException(StringUtils.defaultIfBlank(result.message(), "Import CSV structuré impossible"));
+            throw new IllegalStateException(StringUtils.defaultIfBlank(result.message(), I18n.tr("java.svc.importCsvStructureImpossible")));
         }
         return new StructuredImportOutcome(result.thesaurusId(), result.importedConcepts(), result.message());
     }

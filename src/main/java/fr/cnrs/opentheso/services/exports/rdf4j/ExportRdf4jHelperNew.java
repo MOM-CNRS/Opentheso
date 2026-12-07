@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services.exports.rdf4j;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.time.Dates;
 import fr.cnrs.opentheso.entites.CandidatStatus;
 import fr.cnrs.opentheso.entites.Preferences;
@@ -80,7 +81,7 @@ public class ExportRdf4jHelperNew {
         NodeConceptExport nodeConcept = conceptService.getConceptForExport(idConcept, idTheso, isCandidatExport);
 
         if (nodeConcept == null) {
-            messages = messages + ("Erreur concept non exporté importé: " + idConcept + "\n");
+            messages = messages + (I18n.tr("java.svc.erreurConceptNonExporteImporte", idConcept));
             return null;
         }
 

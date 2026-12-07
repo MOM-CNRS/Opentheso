@@ -106,7 +106,7 @@
             <div class="vo-pop-wrap" id="voWrap">
               <button type="button" class="vo-gear" id="voGear" title="#{localeBean.getMsg('view.options')}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
               <div class="vo-pop" id="voPop">
-                <div class="vo-pop-h">#{localeBean.getMsg('view.options')} · <span id="voPopView">Arborescence</span></div>
+                <div class="vo-pop-h">#{localeBean.getMsg('view.options')} · <span id="voPopView">#{localeBean.getMsg('view.tree')}</span></div>
                 <ui:fragment rendered="#{userSession.loggedIn}">
                 <div class="vo-pop-stk" id="voStatusOpts">
                   <div class="stk">
@@ -191,7 +191,7 @@
                 </div>
                 </ui:fragment>
                 <div class="vo-sort" id="voSortRow">
-                  <div class="vo-sort-h">Tri</div>
+                  <div class="vo-sort-h">#{localeBean.getMsg('inc.ui.tri')}</div>
                   <h:form id="previewTreeSortForm" prependId="false" styleClass="vo-sort-opts">
                     <span id="previewTreeSortState" hidden="hidden"
                           data-tree-sort="#{thesaurusViewBean.sortByNotation ? 'nota' : 'alpha'}"></span>
@@ -199,14 +199,14 @@
                                    styleClass="vo-sort-b#{thesaurusViewBean.sortByNotation ? '' : ' is-on'}"
                                    action="#{thesaurusViewBean.setAlphabeticSort}"
                                    pt:data-sort="alpha"
-                                   title="Trier par ordre alphabétique">
+                                   title="#{localeBean.getMsg('inc.ui.trierParOrdreAlphabetique')}">
                       <f:ajax execute="@this" render="previewTreeSortForm :previewTree"/>
                       <span class="vo-sort-ico" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>
                       </span>
                       <span class="vo-sort-copy">
-                        <span class="vo-sort-t">Alphabétique</span>
-                        <span class="vo-sort-d">A → Z, selon le libellé</span>
+                        <span class="vo-sort-t">#{localeBean.getMsg('inc.ui.alphabetique')}</span>
+                        <span class="vo-sort-d">#{localeBean.getMsg('inc.ui.zSelonLibelle')}</span>
                       </span>
                       <span class="vo-sort-tick" aria-hidden="true"></span>
                     </h:commandLink>
@@ -214,57 +214,57 @@
                                    styleClass="vo-sort-b#{thesaurusViewBean.sortByNotation ? ' is-on' : ''}"
                                    action="#{thesaurusViewBean.setNotationSort}"
                                    pt:data-sort="nota"
-                                   title="Trier par notation">
+                                   title="#{localeBean.getMsg('inc.ui.trierParNotation')}">
                       <f:ajax execute="@this" render="previewTreeSortForm :previewTree"/>
                       <span class="vo-sort-ico" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h16"/><path d="M16 10v8"/><path d="m13 15 3 3 3-3"/></svg>
                       </span>
                       <span class="vo-sort-copy">
-                        <span class="vo-sort-t">Notation</span>
-                        <span class="vo-sort-d">Code documentaire</span>
+                        <span class="vo-sort-t">#{localeBean.getMsg('rightbody.concept.notation')}</span>
+                        <span class="vo-sort-d">#{localeBean.getMsg('inc.ui.codeDocumentaire')}</span>
                       </span>
                       <span class="vo-sort-tick" aria-hidden="true"></span>
                     </h:commandLink>
                   </h:form>
                 </div>
                 <div class="vo-sort" id="voColSortRow" hidden="hidden">
-                  <div class="vo-sort-h">Tri</div>
+                  <div class="vo-sort-h">#{localeBean.getMsg('inc.ui.tri')}</div>
                   <div class="vo-sort-opts">
-                    <button type="button" class="vo-sort-b is-on" data-act="col-sort" data-sort="alpha" title="Trier par ordre alphabétique">
+                    <button type="button" class="vo-sort-b is-on" data-act="col-sort" data-sort="alpha" title="#{localeBean.getMsg('inc.ui.trierParOrdreAlphabetique')}">
                       <span class="vo-sort-ico" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>
                       </span>
                       <span class="vo-sort-copy">
-                        <span class="vo-sort-t">Alphabétique</span>
-                        <span class="vo-sort-d">A → Z, selon le libellé</span>
+                        <span class="vo-sort-t">#{localeBean.getMsg('inc.ui.alphabetique')}</span>
+                        <span class="vo-sort-d">#{localeBean.getMsg('inc.ui.zSelonLibelle')}</span>
                       </span>
                       <span class="vo-sort-tick" aria-hidden="true"></span>
                     </button>
-                    <button type="button" class="vo-sort-b" data-act="col-sort" data-sort="nota" title="Trier par notation">
+                    <button type="button" class="vo-sort-b" data-act="col-sort" data-sort="nota" title="#{localeBean.getMsg('inc.ui.trierParNotation')}">
                       <span class="vo-sort-ico" aria-hidden="true">
                         <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h16"/><path d="M16 10v8"/><path d="m13 15 3 3 3-3"/></svg>
                       </span>
                       <span class="vo-sort-copy">
-                        <span class="vo-sort-t">Notation</span>
-                        <span class="vo-sort-d">Code documentaire</span>
+                        <span class="vo-sort-t">#{localeBean.getMsg('rightbody.concept.notation')}</span>
+                        <span class="vo-sort-d">#{localeBean.getMsg('inc.ui.codeDocumentaire')}</span>
                       </span>
                       <span class="vo-sort-tick" aria-hidden="true"></span>
                     </button>
                   </div>
                 </div>
                 <div class="vo-pop-row" id="voSearchOpts" hidden="hidden">
-                  <span class="vo-pop-l">Densité</span>
+                  <span class="vo-pop-l">#{localeBean.getMsg('inc.ui.densite')}</span>
                   <div class="vo-seg">
-                    <button type="button" class="vo-seg-b" data-act="density" data-density="compact">Compacte</button>
-                    <button type="button" class="vo-seg-b is-on" data-act="density" data-density="regular">Aérée</button>
+                    <button type="button" class="vo-seg-b" data-act="density" data-density="compact">#{localeBean.getMsg('inc.ui.compacte')}</button>
+                    <button type="button" class="vo-seg-b is-on" data-act="density" data-density="regular">#{localeBean.getMsg('inc.ui.aeree')}</button>
                   </div>
                 </div>
                 <div class="vo-pop-row" id="voPathRow" hidden="hidden">
-                  <span class="vo-pop-l">Afficher le chemin</span>
+                  <span class="vo-pop-l">#{localeBean.getMsg('inc.ui.afficherChemin')}</span>
                   <button type="button" class="vo-sw on" id="voPath" data-act="toggle-path" role="switch" aria-checked="true"></button>
                 </div>
                 <div class="vo-pop-row" id="voHlRow" hidden="hidden">
-                  <span class="vo-pop-l">Surligner le terme</span>
+                  <span class="vo-pop-l">#{localeBean.getMsg('inc.ui.surlignerTerme')}</span>
                   <button type="button" class="vo-sw on" id="voHl" data-act="toggle-hl" role="switch" aria-checked="true"></button>
                 </div>
                 <div class="vo-pop-stk" id="voTableOpts" hidden="hidden">
@@ -317,11 +317,11 @@
                  data-msg-dnd-root="#{localeBean.getMsg('tree.dnd.root')}">
             <h:form id="previewTreeRevealForm" styleClass="preview-open-form">
               <h:inputHidden id="revealId" value="#{thesaurusViewBean.revealId}"/>
-              <h:commandButton id="revealBtn" value="Révéler" styleClass="preview-open-btn"
+              <h:commandButton id="revealBtn" value="#{localeBean.getMsg('inc.ui.reveler')}" styleClass="preview-open-btn"
                                action="#{thesaurusViewBean.revealInTree}">
                 <f:ajax execute="@form" render=":previewTree"/>
               </h:commandButton>
-              <h:commandButton id="clearRevealBtn" value="Effacer" styleClass="preview-open-btn"
+              <h:commandButton id="clearRevealBtn" value="#{localeBean.getMsg('admin.users.create.projects.clear')}" styleClass="preview-open-btn"
                                action="#{thesaurusViewBean.clearTreeReveal}">
                 <f:ajax execute="@this"/>
               </h:commandButton>
@@ -329,7 +329,7 @@
             <h:form id="previewTreeForm" prependId="false">
               <h:panelGroup id="previewTree" layout="block">
                 <ui:fragment rendered="#{thesaurusViewBean.treeEmpty}">
-                  <div class="tree-empty">Aucun concept à afficher dans cette langue.</div>
+                  <div class="tree-empty">#{localeBean.getMsg('inc.ui.aucunConceptAfficherDansCette')}</div>
                 </ui:fragment>
                 <ui:include src="/includes/tree-nodes.xhtml"/>
               </h:panelGroup>
@@ -343,7 +343,7 @@
           <div class="flat-loading" id="panelCollectionLoading" hidden="hidden" aria-live="polite">
             <div class="mg-bars-loading">
               <span class="mg-kpi-spin" aria-hidden="true"></span>
-              <span class="flat-loading-lbl">Chargement des collections…</span>
+              <span class="flat-loading-lbl">#{localeBean.getMsg('inc.ui.chargementCollections')}</span>
             </div>
           </div>
           <div class="tree-body" id="panelCollectionTree"></div>
@@ -353,8 +353,8 @@
           <div class="rl is-idle" id="resultsList">
             <div class="rl-empty rl-idle">
               <div class="rl-empty-ico">⌕</div>
-              <p>Lancez une recherche depuis la barre.</p>
-              <p class="rl-empty-sub">Les résultats s’affichent ici, la fiche à droite.</p>
+              <p>#{localeBean.getMsg('inc.ui.lancezRechercheDepuisBarre')}</p>
+              <p class="rl-empty-sub">#{localeBean.getMsg('inc.ui.resultatsSaffichentIciFicheDroite')}</p>
               <ui:fragment rendered="#{userSession.loggedIn}">
                 <div class="rl-programs" id="rlPrograms">
                   <div class="smm-h">#{localeBean.getMsg('search.preprogrammedSearch')}</div>
@@ -398,7 +398,7 @@
           <div class="flat-loading" id="panelTableLoading" hidden="hidden" aria-live="polite">
             <div class="mg-bars-loading">
               <span class="mg-kpi-spin" aria-hidden="true"></span>
-              <span class="flat-loading-lbl">Chargement du tableau…</span>
+              <span class="flat-loading-lbl">#{localeBean.getMsg('inc.ui.chargementTableau')}</span>
             </div>
           </div>
           <div class="flat-fbar" id="panelTableFbar" hidden="hidden"
@@ -457,21 +457,21 @@
                 </thead>
               <tbody>
                 <tr class="flat-empty-row" data-empty="1">
-                  <td colspan="#{consultationShellBean.adminOnCurrentThesaurus ? 14 : 13}">Aucun concept à afficher.</td>
+                  <td colspan="#{consultationShellBean.adminOnCurrentThesaurus ? 14 : 13}">#{localeBean.getMsg('inc.ui.aucunConceptAfficher')}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="flat-foot">
             <div class="flat-count"></div>
-            <label class="flat-pagesz" title="Nombre de lignes par page">
-              <select id="panelTablePageSize" aria-label="Lignes par page">
+            <label class="flat-pagesz" title="#{localeBean.getMsg('inc.ui.nombreLignesParPage')}">
+              <select id="panelTablePageSize" aria-label="#{localeBean.getMsg('inc.ui.lignesParPage')}">
                 <option value="25">25</option>
                 <option value="50">50</option>
                 <option value="100">100</option>
                 <option value="200">200</option>
               </select>
-              <span>par page</span>
+              <span>#{localeBean.getMsg('inc.ui.parPage')}</span>
             </label>
             <div class="st-pager" id="panelTablePager" hidden="hidden"></div>
           </div>
@@ -481,8 +481,8 @@
         <ui:fragment rendered="#{consultationShellBean.adminOnCurrentThesaurus}">
         <div class="bulksel bulksel-mini" id="bulkSel">
           <span class="bulksel-mini-n"><b id="bulkN">0</b> sélectionné<span id="bulkPlural">s</span></span>
-          <button type="button" class="bulksel-all" data-act="sel-all-visible" title="Sélectionner tous les concepts du thésaurus">Tout</button>
-          <button type="button" class="bulksel-mini-x" data-act="clear-sel" title="Tout désélectionner" aria-label="Tout désélectionner">
+          <button type="button" class="bulksel-all" data-act="sel-all-visible" title="#{localeBean.getMsg('inc.ui.selectionnerTousConceptsThesaurus')}">#{localeBean.getMsg('inc.ui.tout')}</button>
+          <button type="button" class="bulksel-mini-x" data-act="clear-sel" title="#{localeBean.getMsg('admin.projects.thesauri.add.clear')}" aria-label="#{localeBean.getMsg('admin.projects.thesauri.add.clear')}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>
           </button>
         </div>

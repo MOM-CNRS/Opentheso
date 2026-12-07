@@ -9,20 +9,20 @@
 
 (function () {
   const PAGE = 50;
-  const ELEMENTS = { label: "Libellé", synonym: "Alternatif", note: "Note", relation: "Relation",
-    collection: "Collection", facet: "Facette", alignment: "Alignement", image: "Image",
-    gps: "GPS", status: "Statut", notation: "Notation", identifier: "Identifiant", dcterm: "Métadonnée",
-    resource: "Ressource externe", replacedBy: "Remplacé par", concept: "Concept" };
-  const STATUSES = { D: "Actif", DEP: "Obsolète", CA: "Candidat", RJ: "Refusé", "": "Actif" };
+  const ELEMENTS = { label: otT("js.libelle"), synonym: otT("js.el.synonym"), note: otT("js.el.note"), relation: otT("js.el.relation"),
+    collection: otT("js.el.collection"), facet: otT("js.el.facet"), alignment: otT("js.el.alignment"), image: otT("js.el.image"),
+    gps: "GPS", status: otT("js.statut"), notation: otT("js.el.notation"), identifier: otT("js.el.identifier"), dcterm: otT("js.metadonnee"),
+    resource: otT("js.el.resource"), replacedBy: otT("js.remplacePar"), concept: otT("js.el.concept") };
+  const STATUSES = { D: otT("js.status.active"), DEP: otT("js.obsolete"), CA: otT("js.status.candidate"), RJ: otT("js.refuse"), "": otT("js.status.active") };
   // Éléments dont la valeur est un identifiant : on montre le libellé résolu par le serveur
   const LINKED = { collection: 1, facet: 1, replacedBy: 1 };
-  const ACTIONS = { ADD: "Ajout", UPDATE: "Modification", DELETE: "Suppression" };
-  const NOTE_TYPES = { definition: "Définition", scopeNote: "Note d'application", note: "Note",
-    historyNote: "Note historique", editorialNote: "Note éditoriale", changeNote: "Note de changement",
-    example: "Exemple" };
-  const ROLES = { BT: "TG", BTG: "TG générique", BTP: "TG partitif", BTI: "TG instance",
-    NT: "TS", NTG: "TS générique", NTP: "TS partitif", NTI: "TS instance",
-    RT: "TA", RHP: "A pour partie", RPO: "Partie de" };
+  const ACTIONS = { ADD: otT("js.action.add"), UPDATE: otT("js.action.update"), DELETE: otT("js.action.delete") };
+  const NOTE_TYPES = { definition: otT("js.definition"), scopeNote: otT("js.note.scope"), note: otT("js.el.note"),
+    historyNote: otT("js.note.history"), editorialNote: otT("js.noteEditoriale"), changeNote: otT("js.note.change"),
+    example: otT("js.note.example") };
+  const ROLES = { BT: otT("js.role.bt"), BTG: otT("js.tgGenerique"), BTP: otT("js.role.btp"), BTI: otT("js.role.bti"),
+    NT: otT("js.role.nt"), NTG: otT("js.tsGenerique"), NTP: otT("js.role.ntp"), NTI: otT("js.role.nti"),
+    RT: otT("js.role.rt"), RHP: otT("js.pourPartie"), RPO: otT("js.role.rpo") };
 
   const esc = (v) => String(v == null ? "" : v)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -48,7 +48,7 @@
 
   function elementText(e) {
     if (e.element === "note") return NOTE_TYPES[e.detail] || ELEMENTS.note;
-    if (e.element === "synonym" && e.detail === "hidden") return "Forme cachée";
+    if (e.element === "synonym" && e.detail === "hidden") return otT("js.formeCachee");
     return ELEMENTS[e.element] || e.element;
   }
 
@@ -57,7 +57,7 @@
   }
 
   function skosHtml(e) {
-    return '<details class="chg-skos"><summary>Concept complet (SKOS)</summary><pre>' + esc(e.detail) + "</pre></details>";
+    return '<details class="chg-skos"><summary>' + otT("js.history.fullSkos") + '</summary><pre>' + esc(e.detail) + "</pre></details>";
   }
 
   function changeHtml(e) {
@@ -79,7 +79,7 @@
   function conceptHtml(box, e) {
     const label = esc(conceptText(e));
     if (e.conceptDeleted) {
-      return '<span class="chg-gone" title="' + esc(e.conceptId) + '">' + label + '</span> <span class="chg-tag">supprimé</span>';
+      return '<span class="chg-gone" title="' + esc(e.conceptId) + '">' + label + '</span> <span class="chg-tag">' + otT("js.supprime") + '</span>';
     }
     const ctx = document.body.getAttribute("data-ctx") || "";
     const href = ctx + "/?idc=" + encodeURIComponent(e.conceptId) + "&idt=" + encodeURIComponent(box.getAttribute("data-thesaurus"));
@@ -87,7 +87,7 @@
   }
 
   function options(values, labels) {
-    return '<option value="">Tous</option>' + values.map(v =>
+    return '<option value="">' + otT("js.all") + '</option>' + values.map(v =>
       '<option value="' + esc(v) + '">' + esc((labels && labels[v]) || v) + "</option>").join("");
   }
 
@@ -154,7 +154,7 @@
     if (pager) {
       pager.hidden = all.length <= PAGE;
       const info = pager.querySelector(".chg-page-info");
-      if (info) info.textContent = (start + 1) + "–" + (start + rows.length) + " sur " + all.length;
+      if (info) info.textContent = otT("js.pageRange", start + 1, start + rows.length, all.length);
       const prev = pager.querySelector('[data-page="prev"]');
       const next = pager.querySelector('[data-page="next"]');
       if (prev) prev.disabled = st.page <= 1;
@@ -165,15 +165,14 @@
     const purge = box.querySelector(".chg-purge");
     if (purge) {
       purge.disabled = all.length === 0;
-      purge.textContent = all.length ? "Purger " + all.length + " ligne" + (all.length > 1 ? "s" : "") + "…" : "Purger…";
+      purge.textContent = all.length ? otT(all.length > 1 ? "js.history.purgeNMany" : "js.history.purgeN", all.length) : otT("js.history.purge");
     }
     const note = box.querySelector(".chg-note");
     if (note) {
       const narrowed = serverFilters(box).some(n => st.filters[n]);
       note.textContent = st.entries.length >= max
-        ? "Seules les " + max + " modifications les plus récentes" + (narrowed ? " pour ces critères" : "")
-          + " sont chargées : restreignez les dates" + (wide ? ", l'élément ou l'action" : "") + " pour voir les plus anciennes."
-        : (all.length > PAGE ? PAGE + " modifications par page : utilisez les filtres pour cibler une période, un élément ou un utilisateur." : "");
+        ? otT("js.history.limit" + (narrowed ? "Narrowed" : "") + (wide ? "Wide" : ""), max)
+        : (all.length > PAGE ? otT("js.history.perPage", PAGE) : "");
       note.hidden = !note.textContent;
     }
   }
@@ -189,11 +188,11 @@
     const st = box._hist;
     if (!st) return;
     const wide = isThesaurus(box);
-    const head = ["Date"].concat(wide ? ["Identifiant du concept", "Concept", "Concept supprimé"] : [],
-      ["Élément", "Langue", "Action", "Modification", "Ancienne valeur", "Nouvelle valeur",
-        "Identifiant lié", "Détail", "Utilisateur", "Origine"]);
+    const head = ["Date"].concat(wide ? [otT("js.identifiantConcept"), otT("js.el.concept"), otT("js.conceptSupprime")] : [],
+      [otT("js.element"), otT("js.langue"), otT("js.col.action"), otT("js.col.change"), otT("js.col.oldValue"), otT("js.col.newValue"),
+        otT("js.identifiantLie"), otT("js.detail"), otT("js.col.user"), otT("js.col.origin")]);
     const lines = [head].concat(filtered(box, st).map(e => [e.changedAt.replace("T", " ")]
-      .concat(wide ? [e.conceptId, conceptText(e), e.conceptDeleted ? "oui" : "non"] : [],
+      .concat(wide ? [e.conceptId, conceptText(e), e.conceptDeleted ? otT("js.yes") : otT("js.non")] : [],
         [elementText(e), e.lang, ACTIONS[e.action] || e.action, changeText(e), e.oldValue, e.newValue,
           e.itemKey, e.detail, e.user, e.origin])));
     const csv = "﻿" + lines.map(l => l.map(csvCell).join(";")).join("\r\n") + "\r\n";
@@ -213,13 +212,13 @@
   function describeFilters(box, st) {
     const f = st.filters;
     const out = [];
-    if (f.from || f.to) out.push("Période : " + (f.from ? "du " + f.from : "depuis le début") + (f.to ? " au " + f.to : " à aujourd'hui"));
-    if (f.element) out.push("Élément : " + (ELEMENTS[f.element] || f.element));
-    if (f.action) out.push("Action : " + (ACTIONS[f.action] || f.action));
-    if (f.lang) out.push("Langue : " + f.lang);
-    if (f.user) out.push("Utilisateur : " + f.user);
-    if (f.concept) out.push("Concept : " + f.concept);
-    if (f.gone === "1") out.push("Concepts supprimés uniquement");
+    if (f.from || f.to) out.push(f.from ? (f.to ? otT("js.history.periodFromTo", f.from, f.to) : otT("js.history.periodFrom", f.from)) : otT("js.history.periodTo", f.to));
+    if (f.element) out.push(otT("js.element2") + (ELEMENTS[f.element] || f.element));
+    if (f.action) out.push(otT("js.filter.action") + (ACTIONS[f.action] || f.action));
+    if (f.lang) out.push(otT("js.langue2") + f.lang);
+    if (f.user) out.push(otT("js.filter.user") + f.user);
+    if (f.concept) out.push(otT("js.filter.concept") + f.concept);
+    if (f.gone === "1") out.push(otT("js.conceptsSupprimesUniquement"));
     if (f.q) out.push("Texte : " + f.q);
     return out;
   }
@@ -233,12 +232,10 @@
     const concepts = new Set(rows.map(e => e.conceptId)).size;
     const days = rows.map(e => e.changedAt.slice(0, 10)).sort();
     dlg._ids = rows.map(e => e.id);
-    dlg.querySelector(".chg-purge-sum").textContent = rows.length + " ligne" + (rows.length > 1 ? "s" : "")
-      + " du journal (" + concepts + " concept" + (concepts > 1 ? "s" : "") + ", du " + days[0] + " au " + days[days.length - 1]
-      + ") seront supprimées.";
+    dlg.querySelector(".chg-purge-sum").textContent = otT("js.history.purgeSummary", rows.length, concepts, days[0], days[days.length - 1]);
     const crit = describeFilters(box, st);
-    if (st.entries.length >= cap(box)) crit.push("Seules les lignes chargées sont concernées : relancez la purge pour les suivantes.");
-    dlg.querySelector(".chg-purge-list").innerHTML = (crit.length ? crit : ["Aucun filtre : toutes les lignes chargées"])
+    if (st.entries.length >= cap(box)) crit.push(otT("js.seulesLignesChargeesSontConcerneesRelancez"));
+    dlg.querySelector(".chg-purge-list").innerHTML = (crit.length ? crit : [otT("js.aucunFiltreToutesLignesChargees")])
       .map(c => "<li>" + esc(c) + "</li>").join("");
     const err = dlg.querySelector(".chg-purge-err");
     err.hidden = true;
@@ -266,14 +263,14 @@
         const note = box.querySelector(".chg-note");
         box._histKey = null;
         load(box);
-        if (window.toast) window.toast((res.deleted || 0) + " ligne(s) supprimée(s) du journal");
-        else if (note) { note.hidden = false; note.textContent = (res.deleted || 0) + " ligne(s) supprimée(s) du journal."; }
+        if (window.toast) window.toast((res.deleted || 0) + otT("js.ligneSSupprimeeSJournal"));
+        else if (note) { note.hidden = false; note.textContent = (res.deleted || 0) + otT("js.ligneSSupprimeeSJournal2"); }
       })
       .catch(status => {
         btn.disabled = false;
         err.hidden = false;
-        err.textContent = status === 403 ? "Purge refusée : réservée aux administrateurs du thésaurus."
-          : "La purge a échoué" + (typeof status === "number" ? " (" + status + ")" : "") + ".";
+        err.textContent = status === 403 ? otT("js.purgeRefuseeReserveeAuxAdministrateursThesaurus")
+          : otT("js.purgeEchoue") + (typeof status === "number" ? " (" + status + ")" : "") + ".";
       });
   }
 

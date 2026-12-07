@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.graph.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.graph.model.GraphExportEntry;
 import lombok.RequiredArgsConstructor;
@@ -37,7 +38,7 @@ public class GraphNeo4jExportService {
 
     public void exportView(String viewId, String openthesoBaseUrl) {
         if (!neo4jEnabled) {
-            MessageUtils.showWarnMessage("Export Neo4J désactivé (app.neo4j.enabled=false)");
+            MessageUtils.showWarnMessage(I18n.tr("java.svc.exportNeo4jDesactiveAppNeo4jEnabled"));
             return;
         }
 
@@ -73,9 +74,9 @@ public class GraphNeo4jExportService {
                             .build())
                     .execute();
 
-            MessageUtils.showInformationMessage("Export réussi vers Neo4J !");
+            MessageUtils.showInformationMessage(I18n.tr("java.svc.exportReussiVersNeo4j"));
         } catch (Exception ex) {
-            MessageUtils.showErrorMessage("Erreur de connexion à la base de données Neo4J !");
+            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurConnexionBaseDonneesNeo4j"));
         }
     }
 

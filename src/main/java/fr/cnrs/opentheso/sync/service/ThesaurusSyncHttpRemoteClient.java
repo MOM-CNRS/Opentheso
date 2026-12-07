@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.sync.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.cnrs.opentheso.sync.model.SyncBatchRequest;
 import fr.cnrs.opentheso.sync.model.SyncBatchResponse;
@@ -68,17 +69,16 @@ public class ThesaurusSyncHttpRemoteClient implements ThesaurusSyncRemoteClient 
                 return objectMapper.readValue(response.body(), type);
             }
             throw new InvalidToolboxDataException(
-                    "Erreur HTTP " + response.statusCode() + " lors de l'appel au maître: "
-                            + StringUtils.abbreviate(response.body(), 300));
+                    I18n.tr("java.svc.erreurHttpLorsAppelAuMaitre", response.statusCode(), StringUtils.abbreviate(response.body(), 300)));
         } catch (InvalidToolboxDataException ex) {
             throw ex;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new InvalidToolboxDataException(
-                    "Impossible de contacter le serveur maître: " + ex.getMessage());
+                    I18n.tr("java.svc.impossibleContacterServeurMaitre", ex.getMessage()));
         } catch (Exception ex) {
             throw new InvalidToolboxDataException(
-                    "Impossible de contacter le serveur maître: " + ex.getMessage());
+                    I18n.tr("java.svc.impossibleContacterServeurMaitre", ex.getMessage()));
         }
     }
 }

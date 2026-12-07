@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.collection.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.entites.ConceptGroupType;
 import fr.cnrs.opentheso.repositories.ConceptGroupTypeRepository;
@@ -69,7 +70,6 @@ public class CollectionDetailEditorBean implements Serializable {
     private static final ObjectMapper FICHE_JSON = new ObjectMapper();
     private static final Set<String> NOTE_TYPES = Set.of(
             "definition", "scopeNote", "example", "historyNote", "editorialNote", "changeNote", "note");
-    private static final String FICHE_UPDATED = "La collection a bien été modifiée";
 
     private final transient CollectionMutationService collectionMutationService;
     private final transient CollectionReadService collectionReadService;
@@ -164,7 +164,7 @@ public class CollectionDetailEditorBean implements Serializable {
         String thesaurusId = StringUtils.trimToEmpty(thesaurusContext.resolveThesaurusId());
         String groupId = StringUtils.trimToEmpty(ficheGroupId);
         if (StringUtils.isAnyBlank(thesaurusId, groupId)) {
-            ficheMessage = "Collection introuvable !";
+            ficheMessage = I18n.tr("java.ui.collectionIntrouvable");
             return;
         }
         MutationResult result = switch (StringUtils.trimToEmpty(ficheMode)) {
@@ -182,7 +182,7 @@ public class CollectionDetailEditorBean implements Serializable {
             default -> MutationResult.validationError("Modification inconnue.");
         };
         if (result == null) {
-            ficheMessage = "Erreur";
+            ficheMessage = I18n.tr("sync.outcome.error");
             return;
         }
         ficheOk = result.success();
@@ -230,12 +230,12 @@ public class CollectionDetailEditorBean implements Serializable {
         }
         String name = StringUtils.trimToEmpty(bulkLabel);
         if (StringUtils.isBlank(name)) {
-            bulkMessage = "Le nom de la collection est obligatoire.";
+            bulkMessage = I18n.tr("create.collection.needName");
             return;
         }
         List<String> conceptIds = parseBulkConceptIds(bulkConceptIds);
         if (conceptIds.isEmpty()) {
-            bulkMessage = "Aucun concept à rattacher.";
+            bulkMessage = I18n.tr("java.ui.aucunConceptRattacher");
             return;
         }
         MutationResult result = collectionMutationService.createCollectionWithMembers(
@@ -250,7 +250,7 @@ public class CollectionDetailEditorBean implements Serializable {
                 conceptIds
         );
         if (result == null || !result.success()) {
-            bulkMessage = result != null ? result.message() : "Erreur";
+            bulkMessage = result != null ? result.message() : I18n.tr("sync.outcome.error");
             return;
         }
         thesaurusBrowseBean.invalidateCollectionTree();
@@ -269,12 +269,12 @@ public class CollectionDetailEditorBean implements Serializable {
         }
         String collectionId = StringUtils.trimToEmpty(bulkCollectionId);
         if (StringUtils.isBlank(collectionId)) {
-            bulkMessage = "Choisissez une collection.";
+            bulkMessage = I18n.tr("java.ui.choisissezCollection");
             return;
         }
         List<String> conceptIds = parseBulkConceptIds(bulkConceptIds);
         if (conceptIds.isEmpty()) {
-            bulkMessage = "Aucun concept à rattacher.";
+            bulkMessage = I18n.tr("java.ui.aucunConceptRattacher");
             return;
         }
         MutationResult result = collectionMutationService.addConceptsToCollection(
@@ -283,7 +283,7 @@ public class CollectionDetailEditorBean implements Serializable {
                 conceptIds
         );
         if (result == null || !result.success()) {
-            bulkMessage = result != null ? result.message() : "Erreur";
+            bulkMessage = result != null ? result.message() : I18n.tr("sync.outcome.error");
             return;
         }
         thesaurusBrowseBean.invalidateCollectionTree();
@@ -307,7 +307,7 @@ public class CollectionDetailEditorBean implements Serializable {
             return;
         }
         if (StringUtils.isBlank(label)) {
-            createMessage = "Le nom de la collection est obligatoire.";
+            createMessage = I18n.tr("create.collection.needName");
             return;
         }
         if (StringUtils.isBlank(typeCode)) {
@@ -333,12 +333,12 @@ public class CollectionDetailEditorBean implements Serializable {
                         userId
                 ));
         if (result == null || !result.success()) {
-            createMessage = result != null ? result.message() : "Erreur";
+            createMessage = result != null ? result.message() : I18n.tr("sync.outcome.error");
             return;
         }
         thesaurusBrowseBean.invalidateCollectionTree();
         createOk = true;
-        createMessage = StringUtils.defaultIfBlank(result.message(), "Collection créée");
+        createMessage = StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.collectionCreee"));
         createdGroupId = StringUtils.trimToEmpty(result.createdConceptId());
         if (StringUtils.isNotBlank(createdGroupId)) {
             thesaurusBrowseBean.focusGroup(createdGroupId);
@@ -360,7 +360,7 @@ public class CollectionDetailEditorBean implements Serializable {
 
     private boolean handleMutation(MutationResult result, String dialogWidget) {
         if (result == null || !result.success()) {
-            MessageUtils.showErrorMessage(result != null ? result.message() : "Erreur");
+            MessageUtils.showErrorMessage(result != null ? result.message() : I18n.tr("sync.outcome.error"));
             return false;
         }
         refreshSelectedCollection();
@@ -414,12 +414,12 @@ public class CollectionDetailEditorBean implements Serializable {
     private MutationResult saveFicheTranslations(String thesaurusId, String groupId, int userId) {
         List<Map<String, String>> rows = readFicheRows();
         if (rows == null) {
-            return MutationResult.validationError("Modification impossible.");
+            return MutationResult.validationError(I18n.tr("java.ui.modificationImpossible"));
         }
         String workLang = StringUtils.defaultString(thesaurusContext.resolveWorkLanguage()).toLowerCase(Locale.ROOT);
         var detail = collectionReadService.loadDetail(thesaurusId, groupId, thesaurusContext.resolveWorkLanguage());
         if (detail.isEmpty()) {
-            return MutationResult.validationError("Collection introuvable !");
+            return MutationResult.validationError(I18n.tr("java.ui.collectionIntrouvable"));
         }
         Map<String, String> wanted = new LinkedHashMap<>();
         for (Map<String, String> row : rows) {
@@ -429,7 +429,7 @@ public class CollectionDetailEditorBean implements Serializable {
                 continue;
             }
             if (StringUtils.isBlank(lang)) {
-                return MutationResult.validationError("La langue est obligatoire !");
+                return MutationResult.validationError(I18n.tr("java.ui.langueEstObligatoire"));
             }
             if (lang.equals(workLang) || !lang.matches("[a-z]{2,3}(-[a-z0-9]{2,8})?")) {
                 return MutationResult.validationError("Langue inconnue.");
@@ -453,10 +453,10 @@ public class CollectionDetailEditorBean implements Serializable {
             MutationResult deleted = collectionMutationService.deleteTranslation(
                     new DeleteCollectionTranslationCommand(thesaurusId, groupId, lang));
             if (deleted == null || !deleted.success()) {
-                return deleted == null ? MutationResult.failure("Erreur") : deleted;
+                return deleted == null ? MutationResult.failure(I18n.tr("sync.outcome.error")) : deleted;
             }
         }
-        MutationResult last = MutationResult.ok(FICHE_UPDATED);
+        MutationResult last = MutationResult.ok(I18n.tr("java.ui.collectionUpdated"));
         for (Map.Entry<String, String> entry : wanted.entrySet()) {
             MutationResult step = existing.contains(entry.getKey())
                     ? collectionMutationService.updateTranslation(new UpdateCollectionTranslationCommand(
@@ -464,7 +464,7 @@ public class CollectionDetailEditorBean implements Serializable {
                     : collectionMutationService.addTranslation(new AddCollectionTranslationCommand(
                     thesaurusId, groupId, entry.getKey(), entry.getValue()));
             if (step == null || !step.success()) {
-                return step == null ? MutationResult.failure("Erreur") : step;
+                return step == null ? MutationResult.failure(I18n.tr("sync.outcome.error")) : step;
             }
             last = step;
         }
@@ -486,7 +486,7 @@ public class CollectionDetailEditorBean implements Serializable {
         var detail = collectionReadService.loadDetail(
                 thesaurusId, groupId, thesaurusContext.resolveWorkLanguage());
         if (detail.isEmpty()) {
-            return MutationResult.validationError("Collection introuvable !");
+            return MutationResult.validationError(I18n.tr("java.ui.collectionIntrouvable"));
         }
         LinkedHashSet<String> existing = new LinkedHashSet<>();
         List<FacetMemberItem> members = detail.get().members();
@@ -497,7 +497,7 @@ public class CollectionDetailEditorBean implements Serializable {
                 }
             }
         }
-        MutationResult last = MutationResult.ok(FICHE_UPDATED);
+        MutationResult last = MutationResult.ok(I18n.tr("java.ui.collectionUpdated"));
         for (String conceptId : existing) {
             if (wanted.contains(conceptId)) {
                 continue;
@@ -505,7 +505,7 @@ public class CollectionDetailEditorBean implements Serializable {
             MutationResult deleted = collectionMutationService.removeMember(new RemoveMemberFromCollectionCommand(
                     thesaurusId, groupId, conceptId, false));
             if (deleted == null || !deleted.success()) {
-                return deleted == null ? MutationResult.failure("Erreur") : deleted;
+                return deleted == null ? MutationResult.failure(I18n.tr("sync.outcome.error")) : deleted;
             }
             last = deleted;
         }
@@ -516,7 +516,7 @@ public class CollectionDetailEditorBean implements Serializable {
             MutationResult added = collectionMutationService.addMember(new AddMemberToCollectionCommand(
                     thesaurusId, groupId, conceptId, false));
             if (added == null || !added.success()) {
-                return added == null ? MutationResult.failure("Erreur") : added;
+                return added == null ? MutationResult.failure(I18n.tr("sync.outcome.error")) : added;
             }
             last = added;
         }
@@ -548,13 +548,13 @@ public class CollectionDetailEditorBean implements Serializable {
                 continue;
             }
             if (!seen.add(type + "\0" + lang)) {
-                return MutationResult.validationError("Chaque type ne peut apparaître qu'une fois par langue.");
+                return MutationResult.validationError(I18n.tr("java.ui.chaqueTypeNePeutApparaitreQu"));
             }
             rows.add(new FicheNoteLine(type, lang, value, source));
         }
         if (collectionReadService.loadDetail(
                 thesaurusId, groupId, thesaurusContext.resolveWorkLanguage()).isEmpty()) {
-            return MutationResult.validationError("Collection introuvable !");
+            return MutationResult.validationError(I18n.tr("java.ui.collectionIntrouvable"));
         }
         List<ConceptNote> existing = collectionReadService.loadNotes(thesaurusId, groupId);
         for (ConceptNote note : existing) {
@@ -565,15 +565,15 @@ public class CollectionDetailEditorBean implements Serializable {
             try {
                 noteId = Integer.parseInt(StringUtils.trimToEmpty(note.id()));
             } catch (NumberFormatException ex) {
-                return MutationResult.validationError("Note introuvable !");
+                return MutationResult.validationError(I18n.tr("java.ui.noteIntrouvable"));
             }
             MutationResult deleted = conceptNoteMutationService.deleteNote(new DeleteNoteCommand(
                     thesaurusId, groupId, noteId, note.lang(), note.typeCode(), userId, contributorName()));
             if (deleted == null || !deleted.success()) {
-                return deleted == null ? MutationResult.failure("Erreur") : deleted;
+                return deleted == null ? MutationResult.failure(I18n.tr("sync.outcome.error")) : deleted;
             }
         }
-        MutationResult last = MutationResult.ok(FICHE_UPDATED);
+        MutationResult last = MutationResult.ok(I18n.tr("java.ui.collectionUpdated"));
         for (FicheNoteLine row : rows) {
             ConceptNote previous = existing.stream()
                     .filter(note -> note != null && noteKey(note.typeCode(), note.lang()).equals(noteKey(row.type(), row.lang())))
@@ -588,7 +588,7 @@ public class CollectionDetailEditorBean implements Serializable {
                     thesaurusId, groupId, row.lang(), row.type(), row.value(), row.source(),
                     userId, contributorName()));
             if (step == null || !step.success()) {
-                return step == null ? MutationResult.failure("Erreur") : step;
+                return step == null ? MutationResult.failure(I18n.tr("sync.outcome.error")) : step;
             }
             last = step;
         }

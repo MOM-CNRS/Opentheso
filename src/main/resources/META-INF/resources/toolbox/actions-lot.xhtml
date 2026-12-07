@@ -7,133 +7,133 @@
   <ui:param name="page" value="atelier"/>
   <ui:define name="viewActions">
   </ui:define>
-  <ui:define name="title">OpenTheso — Atelier</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('toolbox.ui.openthesoAtelier')}</ui:define>
   <ui:define name="main">
 
           <div class="view-panel is-on" id="viewBatch">
             <div class="bo" id="boRoot" data-obj="alignements" data-op="import">
-              <a class="bo-back" href="index.xhtml" title="Retour à l'accueil thésaurus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
+              <a class="bo-back" href="index.xhtml" title="#{localeBean.getMsg('projects.backHome')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
               
               <div class="bo-head" data-obj="alignements">
                 <div>
-                  <h1 class="bo-title">Alignements</h1>
-                  <div class="bo-head-sub">Liens vers d'autres référentiels (Wikidata, AAT…)</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('view.table.col.alignments')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.liensVersAutresReferentielsWikidata')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="relations">
                 <div>
-                  <h1 class="bo-title">Associations</h1>
-                  <div class="bo-head-sub">Relations « associé » (skos:related) entre concepts</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('home.workshop.relations')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.relationsAssocieSkosRelatedEntre')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="synonymes">
                 <div>
-                  <h1 class="bo-title">Formes alternatives</h1>
-                  <div class="bo-head-sub">Formes rejetées / variantes (altLabels)</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('concept.translation.alts')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.formesRejeteesVariantesAltlabels')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="notes">
                 <div>
-                  <h1 class="bo-title">Notes</h1>
-                  <div class="bo-head-sub">Définitions et notes d'application</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('proposition.notes')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.definitionsNotesApplication')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="identifiants">
                 <div>
-                  <h1 class="bo-title">Identifiants ARK</h1>
-                  <div class="bo-head-sub">Identifiants pérennes des concepts</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('home.workshop.ark')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.identifiantsPerennesConcepts')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="images">
                 <div>
-                  <h1 class="bo-title">Images</h1>
-                  <div class="bo-head-sub">Importer des images</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('home.workshop.images')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.importerImages')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="notations">
                 <div>
-                  <h1 class="bo-title">Notations</h1>
-                  <div class="bo-head-sub">Codes de classification</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('home.workshop.notations')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.codesClassification')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="collections">
                 <div>
-                  <h1 class="bo-title">Collections</h1>
-                  <div class="bo-head-sub">Associer les concepts aux collections</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('block.collections')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.associerConceptsCollections')}</div>
                 </div>
               </div>
               <div class="bo-head" data-obj="concepts">
                 <div>
-                  <h1 class="bo-title">Concepts &amp; listes</h1>
-                  <div class="bo-head-sub">Ajout, remplacement, obsolescence et comparaison</div>
+                  <h1 class="bo-title">#{localeBean.getMsg('home.workshop.concepts')}</h1>
+                  <div class="bo-head-sub">#{localeBean.getMsg('toolbox.ui.ajoutRemplacementObsolescenceComparaison')}</div>
                 </div>
               </div>
               <div class="bo-opsel" data-obj="alignements">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="alignements" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button><button type="button" role="tab" class="bo-op-seg danger" data-act="bo-op" data-obj="alignements" data-op="delete">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>Supprimer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>#{localeBean.getMsg('btnDelete')}</span>
                   </button><button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="alignements" data-op="export">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>Exporter</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>#{localeBean.getMsg('picker.export')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="relations">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="relations" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="synonymes">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="synonymes" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button><button type="button" role="tab" class="bo-op-seg danger" data-act="bo-op" data-obj="synonymes" data-op="delete">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>Supprimer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>#{localeBean.getMsg('btnDelete')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="notes">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="notes" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="identifiants">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="identifiants" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button><button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="identifiants" data-op="generate">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Générer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('picker.edit.ark.generate')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="images">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="images" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="notations">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="notations" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="collections">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="collections" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button>
                 </div>
               </div><div class="bo-opsel" data-obj="concepts">
                 <div class="bo-ops" role="tablist">
                   <button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="concepts" data-op="import">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Importer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('candidat.import')}</span>
                   </button><button type="button" role="tab" class="bo-op-seg danger" data-act="bo-op" data-obj="concepts" data-op="replace">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Remplacer l'existant</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('toolbox.ui.remplacerExistant')}</span>
                   </button><button type="button" role="tab" class="bo-op-seg danger" data-act="bo-op" data-obj="concepts" data-op="deprecate">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>Rendre obsolète</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>#{localeBean.getMsg('toolbox.ui.rendreObsolete')}</span>
                   </button><button type="button" role="tab" class="bo-op-seg" data-act="bo-op" data-obj="concepts" data-op="compare">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Comparer</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>#{localeBean.getMsg('concept.note.compare')}</span>
                   </button>
                 </div>
               </div>

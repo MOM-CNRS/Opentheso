@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.user.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.user.exception.InvalidProfileDataException;
 import fr.cnrs.opentheso.user.mapper.UserProfileMapper;
 import fr.cnrs.opentheso.user.model.ProfileWithRoles;
@@ -87,13 +88,13 @@ public class UserProfileService {
 
     private void ensureUsernameAvailable(String username, int userId) {
         if (userProfileRepository.existsByUsernameIgnoreCaseExcludingId(username, userId)) {
-            throw new InvalidProfileDataException("Ce pseudo est déjà utilisé.");
+            throw new InvalidProfileDataException(I18n.tr("java.ui.cePseudoEstDejaUtilise"));
         }
     }
 
     private void ensureEmailAvailable(String email, int userId) {
         if (userProfileRepository.existsByMailIgnoreCaseExcludingId(email, userId)) {
-            throw new InvalidProfileDataException("Cet email est déjà utilisé.");
+            throw new InvalidProfileDataException(I18n.tr("java.ui.cetEmailEstDejaUtilise"));
         }
     }
 }

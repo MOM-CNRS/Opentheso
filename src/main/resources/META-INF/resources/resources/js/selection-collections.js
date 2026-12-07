@@ -17,7 +17,7 @@ function paintAddCollMembers() {
   renderSelectionChips(
     host,
     members.map(id => ({ id: id, label: selectionPrefLabel(id) })),
-    '<p class="bap-members-empty">Aucun concept dans la sélection. Les facettes ne peuvent pas rejoindre une collection.</p>'
+    '<p class="bap-members-empty">' + otT("js.aucunConceptDansSelectionFacettesNe2") + '</p>'
   );
   if (count) {
     const n = members.length;
@@ -52,13 +52,13 @@ function paintBulkAddCollPick() {
     return hay.includes(q);
   });
   if (!bulkAddCollItems) {
-    pick.innerHTML = '<div class="bulksel-empty">Chargement des collections…</div>';
+    pick.innerHTML = '<div class="bulksel-empty">' + otT("js.chargementCollections") + '</div>';
     pick.hidden = false;
     return;
   }
   if (!items.length) {
     pick.innerHTML = '<div class="bulksel-empty">'
-      + (q ? "Aucune collection ne correspond." : "Aucune collection dans ce thésaurus.")
+      + (q ? "Aucune collection ne correspond." : otT("js.aucuneCollectionDansCeThesaurus"))
       + "</div>";
     pick.hidden = false;
     return;
@@ -85,7 +85,7 @@ function loadBulkAddCollections() {
   paintBulkAddCollPick();
   if (typeof collectionApi !== "function") {
     bulkAddCollItems = [];
-    showAddCollErr("Liste des collections indisponible.");
+    showAddCollErr(otT("js.listeCollectionsIndisponible"));
     paintBulkAddCollPick();
     return;
   }
@@ -96,7 +96,7 @@ function loadBulkAddCollections() {
   }).catch(() => {
     if (bulkAddCollKey !== key) return;
     bulkAddCollItems = [];
-    showAddCollErr("Impossible de charger les collections.");
+    showAddCollErr(otT("js.impossibleChargerCollections"));
     paintBulkAddCollPick();
   });
 }
@@ -171,22 +171,20 @@ function runBulkAddCollection() {
   const members = selectedCollectionMembers();
   showAddCollErr("");
   if (!target || !target.id) {
-    showAddCollErr("Choisissez une collection.");
+    showAddCollErr(otT("js.choisissezCollection"));
     const q = $("#bulkAddCollQ");
     if (q) q.focus();
     return;
   }
   if (!members.length) {
-    showAddCollErr("Aucun concept à rattacher.");
+    showAddCollErr(otT("js.aucunConceptRattacher"));
     return;
   }
   const text = $("#bulkAddCollConfirmText");
   if (text) {
     const n = members.length;
     const s = n > 1 ? "s" : "";
-    text.textContent = n + " concept" + s + " "
-      + (n > 1 ? "seront ajoutés" : "sera ajouté")
-      + " à « " + (target.label || target.id) + " ».";
+    text.textContent = otT(n > 1 ? "js.coll.addConfirm.many" : "js.coll.addConfirm.one", n, target.label || target.id);
   }
   if (typeof showConfirm === "function") showConfirm("#bulkAddCollConfirm");
 }
@@ -200,7 +198,7 @@ function confirmBulkAddCollection() {
     return;
   }
   if (typeof clickPreviewJsf !== "function") {
-    showAddCollErr("Ajout indisponible.");
+    showAddCollErr(otT("js.addUnavailable"));
     return;
   }
   clickPreviewJsf("previewBulkAddCollGo", {
@@ -225,12 +223,12 @@ function onBulkAddCollAjax(data) {
   const ok = !!(status && status.classList.contains("is-ok"));
   const msg = status ? (status.textContent || "").trim() : "";
   if (ok) {
-    if (typeof toast === "function") toast(msg || "Concepts ajoutés à la collection");
+    if (typeof toast === "function") toast(msg || otT("js.conceptsAjoutesCollection"));
     if (typeof invalidateCollectionTree === "function") invalidateCollectionTree();
     clearSelection();
     return;
   }
-  showAddCollErr(msg || "Ajout impossible.");
+  showAddCollErr(msg || otT("js.ajoutImpossible"));
   syncAddCollRun();
 }
 
@@ -388,11 +386,11 @@ function paintStatusMembers() {
   const all = currentStatusMembers();
   const members = action ? all.filter((member) => statusMatchesAction(member.status, action)) : all;
   if (!all.length) {
-    renderSelectionChips(host, [], '<p class="bap-members-empty">Aucun concept dans la sélection. Les facettes ne changent pas de statut.</p>');
+    renderSelectionChips(host, [], '<p class="bap-members-empty">' + otT("js.aucunConceptDansSelectionFacettesNe3") + '</p>');
   } else if (action && !members.length) {
     renderSelectionChips(host, [], action === "approve" || action === "reject"
-      ? '<p class="bap-members-empty">Aucun candidat dans la sélection.</p>'
-      : '<p class="bap-members-empty">Aucun concept validé à rendre obsolète.</p>');
+      ? '<p class="bap-members-empty">' + otT("js.aucunCandidatDansSelection") + '</p>'
+      : '<p class="bap-members-empty">' + otT("js.aucunConceptValideRendreObsolete") + '</p>');
   } else {
     renderSelectionChips(host, statusMemberChips(members).map(chip => {
       const st = String(chip.status || "").toLowerCase();
@@ -407,10 +405,10 @@ function paintStatusMembers() {
   }
   const hint = $("#bulkStatusHint span");
   if (hint) {
-    if (action === "approve") hint.textContent = "Seuls les candidats de la sélection seront validés.";
-    else if (action === "reject") hint.textContent = "Seuls les candidats de la sélection seront refusés.";
-    else if (action === "deprecate") hint.textContent = "Seuls les concepts validés seront rendus obsolètes. Les candidats et les déjà obsolètes restent inchangés.";
-    else hint.textContent = "Choisissez une action. Seuls les concepts au statut correspondant seront modifiés.";
+    if (action === "approve") hint.textContent = otT("js.seulsCandidatsSelectionSerontValides");
+    else if (action === "reject") hint.textContent = otT("js.seulsCandidatsSelectionSerontRefuses");
+    else if (action === "deprecate") hint.textContent = otT("js.seulsConceptsValidesSerontRendusObsoletes");
+    else hint.textContent = otT("js.choisissezActionSeulsConceptsAuStatut");
   }
 }
 
@@ -462,10 +460,10 @@ function ensureBulkStatusConfirm() {
   box.setAttribute("role", "presentation");
   box.innerHTML = '<div class="confirm-modal" role="dialog" aria-modal="true"'
     + ' aria-labelledby="bulkStatusConfirmTitle" data-act="bulk-status-modal">'
-    + '<div class="confirm-h" id="bulkStatusConfirmTitle">Changer le statut ?</div>'
-    + '<p class="confirm-p" id="bulkStatusConfirmText">Le statut des concepts concernés sera modifié.</p>'
+    + '<div class="confirm-h" id="bulkStatusConfirmTitle">' + otT("js.changerStatut") + '</div>'
+    + '<p class="confirm-p" id="bulkStatusConfirmText">' + otT("js.statutConceptsConcernesSeraModifie") + '</p>'
     + '<div class="confirm-actions">'
-    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="bulk-status-dismiss">Annuler</button>'
+    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="bulk-status-dismiss">' + otT("js.annuler") + '</button>'
     + '<button type="button" class="bo-btn primary" id="bulkStatusConfirmGo" data-act="bulk-status-go">Appliquer</button>'
     + "</div></div>";
   host.appendChild(box);
@@ -478,13 +476,13 @@ function runBulkStatus() {
   const members = selectedStatusMembers(action);
   showStatusErr("");
   if (!action) {
-    showStatusErr("Choisissez un statut.");
+    showStatusErr(otT("js.choisissezStatut"));
     return;
   }
   if (!members.length) {
     showStatusErr(action === "approve"
-      ? "Aucun candidat à valider."
-      : (action === "reject" ? "Aucun candidat à refuser." : "Aucun concept à rendre obsolète."));
+      ? otT("js.aucunCandidatValider")
+      : (action === "reject" ? otT("js.aucunCandidatRefuser") : otT("js.aucunConceptRendreObsolete")));
     return;
   }
   ensureBulkStatusConfirm();
@@ -493,16 +491,14 @@ function runBulkStatus() {
   const n = members.length;
   const s = n > 1 ? "s" : "";
   if (action === "approve") {
-    if (title) title.textContent = "Valider ces candidats ?";
-    if (text) text.textContent = n + " candidat" + s + " " + (n > 1 ? "passeront" : "passera")
-      + " au statut de concept validé.";
+    if (title) title.textContent = otT("js.validerCesCandidats");
+    if (text) text.textContent = otT(n > 1 ? "js.bulk.approve.many" : "js.bulk.approve.one", n);
   } else if (action === "reject") {
-    if (title) title.textContent = "Refuser ces candidats ?";
-    if (text) text.textContent = n + " candidat" + s + " " + (n > 1 ? "seront refusés" : "sera refusé") + ".";
+    if (title) title.textContent = otT("js.bulk.rejectTitle");
+    if (text) text.textContent = otT(n > 1 ? "js.bulk.reject.many" : "js.bulk.reject.one", n);
   } else {
-    if (title) title.textContent = "Rendre ces concepts obsolètes ?";
-    if (text) text.textContent = n + " concept" + s + " " + (n > 1 ? "seront dépréciés" : "sera déprécié")
-      + " sans être " + (n > 1 ? "supprimés" : "supprimé") + ".";
+    if (title) title.textContent = otT("js.rendreCesConceptsObsoletes");
+    if (text) text.textContent = otT(n > 1 ? "js.bulk.deprecate.many" : "js.bulk.deprecate.one", n);
   }
   if (typeof showConfirm === "function") showConfirm("#bulkStatusConfirm");
 }
@@ -541,12 +537,12 @@ function onBulkStatusAjax(data) {
   const ok = !!(status && status.classList.contains("is-ok"));
   const msg = status ? (status.textContent || "").trim() : "";
   if (ok) {
-    toast(msg || "Statut modifié");
+    toast(msg || otT("js.statutModifie"));
     if (typeof syncStatusUi === "function") syncStatusUi();
     clearSelection();
     return;
   }
-  showStatusErr(msg || "Changement de statut impossible.");
+  showStatusErr(msg || otT("js.changementStatutImpossible"));
   syncStatusRun();
 }
 

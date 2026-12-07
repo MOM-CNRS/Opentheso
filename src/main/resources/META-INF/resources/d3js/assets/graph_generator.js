@@ -391,12 +391,12 @@ export class Graph {
 }
 
 const relationships_dict = {
-    skos__broader: "Terme Générique",
-    skos__narrower: "Terme Spécifique",
-    skos__exactMatch: "Alignement Exact",
-    skos__related: "Terme Associé",
-    ns0__isReplacedBy: "Est replacé par",
-    ns0__replaces: "Remplace",
-    ns2__memberOf: "Membre de",
-    skos__hasTopConcept: "Top Concept",
+    skos__broader: otT("js.termeGenerique"),
+    skos__narrower: otT("js.termeSpecifique"),
+    skos__exactMatch: otT("js.graph.exactMatch"),
+    skos__related: otT("js.termeAssocie"),
+    ns0__isReplacedBy: otT("js.estReplacePar"),
+    ns0__replaces: otT("js.remplace"),
+    ns2__memberOf: otT("js.graph.memberOf"),
+    skos__hasTopConcept: otT("js.graph.topConcept"),
 };

@@ -24,7 +24,7 @@
           <div class="tp-form">
             <div class="tp-form-card">
               <div class="tp-form-row">
-                <label class="tp-form-l" for="tpCreateTitle">Nom <span class="tp-req">*</span></label>
+                <label class="tp-form-l" for="tpCreateTitle">#{localeBean.getMsg('rightbody.conceptdialog.name')} <span class="tp-req">*</span></label>
                 <div class="tp-name-lang">
                   <h:inputText id="tpCreateTitle"
                                styleClass="tp-form-i"
@@ -36,7 +36,7 @@
                     <button type="button"
                             class="tree-lang-btn tp-lang-btn"
                             data-act="tp-lang-toggle"
-                            title="Langue de ce nom"
+                            title="#{localeBean.getMsg('misc.ui.langueCeNom')}"
                             aria-haspopup="listbox"
                             aria-expanded="false">
                       <span class="tree-lang-flag" aria-hidden="true">#{thesaurusPickerBean.createSelectedLanguageFlag}</span>
@@ -44,12 +44,12 @@
                       <span class="tree-lang-code">#{thesaurusPickerBean.createEditor.selectedLanguage}</span>
                       <span class="tree-lang-caret" aria-hidden="true">▾</span>
                     </button>
-                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="Langue">
+                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="#{localeBean.getMsg('proposition.submit.lang')}">
                       <input type="search"
                              class="tp-project-q"
-                             placeholder="Rechercher une langue…"
+                             placeholder="#{localeBean.getMsg('misc.ui.rechercherLangue')}"
                              autocomplete="off"
-                             aria-label="Rechercher une langue"
+                             aria-label="#{localeBean.getMsg('misc.ui.rechercherLangue2')}"
                              oninput="window.tpFilterPickMenu &amp;&amp; window.tpFilterPickMenu(this);"
                              onkeydown="if (event.key === 'Enter') event.preventDefault();"/>
                       <div class="tp-project-scroll">
@@ -66,28 +66,28 @@
                             <span class="tree-lang-opt-check" aria-hidden="true">✓</span>
                           </button>
                         </ui:repeat>
-                        <p class="tp-project-empty" hidden="hidden">Aucune langue trouvée</p>
+                        <p class="tp-project-empty" hidden="hidden">#{localeBean.getMsg('misc.ui.aucuneLangueTrouvee')}</p>
                       </div>
                     </div>
                   </h:panelGroup>
                 </div>
               </div>
               <div class="tp-form-row">
-                <label class="tp-form-l" for="tpCreateAcronym">Acronyme</label>
+                <label class="tp-form-l" for="tpCreateAcronym">#{localeBean.getMsg('picker.import.acronym')}</label>
                 <h:inputText id="tpCreateAcronym"
                              styleClass="tp-form-i"
                              value="#{thesaurusPickerBean.createEditor.persistentNameThesaurus}"
                              pt:placeholder="Nom pérenne ou acronyme (optionnel)"/>
               </div>
               <div class="tp-form-row">
-                <label class="tp-form-l" for="tpCreateOrg">Organisation</label>
+                <label class="tp-form-l" for="tpCreateOrg">#{localeBean.getMsg('picker.col.org')}</label>
                 <h:inputText id="tpCreateOrg"
                              styleClass="tp-form-i"
                              value="#{thesaurusPickerBean.createEditor.organization}"
                              pt:placeholder="Ex. Ministère de la Culture, CNRS…"/>
               </div>
               <div class="tp-form-row">
-                <label class="tp-form-l" for="tpCreateDomain">Domaine</label>
+                <label class="tp-form-l" for="tpCreateDomain">#{localeBean.getMsg('picker.col.domain')}</label>
                 <div class="tp-domain-field">
                   <h:inputText id="tpCreateDomain"
                                styleClass="tp-form-i"
@@ -96,7 +96,7 @@
                 </div>
               </div>
               <div class="tp-form-row">
-                <span class="tp-form-l">Langues possibles</span>
+                <span class="tp-form-l">#{localeBean.getMsg('misc.ui.languesPossibles')}</span>
                 <div class="tp-lang-multi" id="tpCreateLangsUi">
                   <h:inputHidden id="tpCreateLangs" styleClass="tp-lang-multi-value" value="#{thesaurusPickerBean.createPossibleLanguagesCsv}"/>
                   <h:inputHidden id="tpCreateTitles" value="#{thesaurusPickerBean.createTitlesEncoded}"/>
@@ -107,18 +107,18 @@
                             id="tpCreateLangsBtn"
                             class="tree-lang-btn tp-lang-btn"
                             data-act="tp-lang-toggle"
-                            title="Ajouter une langue"
+                            title="#{localeBean.getMsg('misc.ui.ajouterLangue')}"
                             aria-haspopup="listbox"
                             aria-expanded="false">
-                      <span class="tree-lang-name">Ajouter une langue</span>
+                      <span class="tree-lang-name">#{localeBean.getMsg('misc.ui.ajouterLangue')}</span>
                       <span class="tree-lang-caret" aria-hidden="true">▾</span>
                     </button>
-                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="Langues possibles" aria-multiselectable="true">
+                    <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="#{localeBean.getMsg('misc.ui.languesPossibles')}" aria-multiselectable="true">
                       <input type="search"
                              class="tp-project-q"
-                             placeholder="Rechercher une langue…"
+                             placeholder="#{localeBean.getMsg('misc.ui.rechercherLangue')}"
                              autocomplete="off"
-                             aria-label="Rechercher une langue"
+                             aria-label="#{localeBean.getMsg('misc.ui.rechercherLangue2')}"
                              oninput="window.tpFilterPickMenu &amp;&amp; window.tpFilterPickMenu(this);"
                              onkeydown="if (event.key === 'Enter') event.preventDefault();"/>
                       <div class="tp-lang-multi-list tp-project-scroll">
@@ -137,42 +137,42 @@
                             <span class="tp-lang-multi-code">#{lg.code}</span>
                           </button>
                         </ui:repeat>
-                        <p class="tp-project-empty" hidden="hidden">Aucune langue trouvée</p>
+                        <p class="tp-project-empty" hidden="hidden">#{localeBean.getMsg('misc.ui.aucuneLangueTrouvee')}</p>
                       </div>
                     </div>
                   </div>
-                  <p class="tp-lang-hint">Ajoutez une langue, puis saisissez le nom du thésaurus dans cette langue.</p>
+                  <p class="tp-lang-hint">#{localeBean.getMsg('misc.ui.ajoutezLanguePuisSaisissezNom')}</p>
                 </div>
               </div>
               <div class="tp-form-row">
-                <label class="tp-form-l" for="tpCreateProjectBtn">Projet</label>
+                <label class="tp-form-l" for="tpCreateProjectBtn">#{localeBean.getMsg('picker.import.project')}</label>
                 <div class="tp-lang-pick tp-project-pick">
                   <h:inputHidden id="tpCreateProject" value="#{thesaurusPickerBean.createEditor.selectedProjectId}"/>
                   <button type="button"
                           id="tpCreateProjectBtn"
                           class="tree-lang-btn tp-lang-btn"
                           data-act="tp-lang-toggle"
-                          title="Projet"
+                          title="#{localeBean.getMsg('picker.import.project')}"
                           aria-haspopup="listbox"
                           aria-expanded="false">
                     <span class="tree-lang-name">#{thesaurusPickerBean.createSelectedProjectLabel}</span>
                     <span class="tree-lang-caret" aria-hidden="true">▾</span>
                   </button>
-                  <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="Projet">
+                  <div class="tree-lang-menu tp-lang-menu tp-project-menu" role="listbox" aria-label="#{localeBean.getMsg('picker.import.project')}">
                     <input type="search"
                            class="tp-project-q"
-                           placeholder="Rechercher un projet…"
+                           placeholder="#{localeBean.getMsg('admin.users.create.projects.search')}"
                            autocomplete="off"
-                           aria-label="Rechercher un projet"
+                           aria-label="#{localeBean.getMsg('misc.ui.rechercherProjet')}"
                            oninput="window.tpFilterPickMenu &amp;&amp; window.tpFilterPickMenu(this);"
                            onkeydown="if (event.key === 'Enter') event.preventDefault();"/>
                     <div class="tp-project-scroll">
                       <button type="button"
                               class="tree-lang-opt#{empty thesaurusPickerBean.createEditor.selectedProjectId ? ' is-on' : ''}"
                               data-value=""
-                              data-label="#{thesaurusPickerBean.createSuperAdmin ? 'Aucun projet' : 'Choisir un projet…'}"
+                              data-label="#{localeBean.getMsg(thesaurusPickerBean.createSuperAdmin ? 'projects.empty.title' : 'picker.import.chooseProject')}"
                               onclick="return window.tpPickCreateProject &amp;&amp; window.tpPickCreateProject(this);">
-                        <span class="tree-lang-opt-name">#{thesaurusPickerBean.createSuperAdmin ? 'Aucun projet' : 'Choisir un projet…'}</span>
+                        <span class="tree-lang-opt-name">#{localeBean.getMsg(thesaurusPickerBean.createSuperAdmin ? 'projects.empty.title' : 'picker.import.chooseProject')}</span>
                         <span class="tree-lang-opt-check" aria-hidden="true">✓</span>
                       </button>
                       <ui:repeat value="#{thesaurusPickerBean.createProjects}" var="proj">
@@ -185,13 +185,13 @@
                           <span class="tree-lang-opt-check" aria-hidden="true">✓</span>
                         </button>
                       </ui:repeat>
-                      <p class="tp-project-empty" hidden="hidden">Aucun projet trouvé</p>
+                      <p class="tp-project-empty" hidden="hidden">#{localeBean.getMsg('misc.ui.aucunProjetTrouve')}</p>
                     </div>
                   </div>
                 </div>
               </div>
               <div class="tp-form-row">
-                <span class="tp-form-l">Type</span>
+                <span class="tp-form-l">#{localeBean.getMsg('suggest.kind')}</span>
                 <h:panelGroup id="tpCreateRole" layout="block" styleClass="tp-form-radios" pt:data-field="tpCreateMaster">
                   <h:inputHidden id="tpCreateMaster" value="#{thesaurusPickerBean.createMasterValue}"/>
                   <button type="button"
@@ -200,7 +200,7 @@
                           onclick="return window.tpPickCreateChoice &amp;&amp; window.tpPickCreateChoice(this);">
                     <span class="tp-radio-ui" aria-hidden="true"></span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h16l-1.6-8-4.4 3.2L12 6l-2 5.2L5.6 8z"/><path d="M6 16v3h12v-3"/></svg>
-                    <span><b>#{localeBean.getMsg('picker.sync.master')}</b> — source de synchronisation</span>
+                    <span><b>#{localeBean.getMsg('picker.sync.master')}</b> #{localeBean.getMsg('misc.ui.sourceSynchronisation')}</span>
                   </button>
                   <button type="button"
                           class="tp-form-radio#{not thesaurusPickerBean.createEditor.master ? ' is-on' : ''}"
@@ -208,12 +208,12 @@
                           onclick="return window.tpPickCreateChoice &amp;&amp; window.tpPickCreateChoice(this);">
                     <span class="tp-radio-ui" aria-hidden="true"></span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="13" rx="1.5"/><path d="M16 8V6.5A1.5 1.5 0 0 0 14.5 5H6.5A1.5 1.5 0 0 0 5 6.5v12A1.5 1.5 0 0 0 6.5 20H8"/></svg>
-                    <span><b>#{localeBean.getMsg('picker.sync.copy')}</b> — se synchronise avec un maître</span>
+                    <span><b>#{localeBean.getMsg('picker.sync.copy')}</b> #{localeBean.getMsg('misc.ui.seSynchroniseAvecMaitre')}</span>
                   </button>
                 </h:panelGroup>
               </div>
               <div class="tp-form-row">
-                <span class="tp-form-l">Visibilité</span>
+                <span class="tp-form-l">#{localeBean.getMsg('picker.edit.visibility')}</span>
                 <h:panelGroup id="tpCreateVis" layout="block" styleClass="tp-form-radios" pt:data-field="tpCreatePrivate">
                   <h:inputHidden id="tpCreatePrivate" value="#{thesaurusPickerBean.createPrivateValue}"/>
                   <button type="button"
@@ -222,7 +222,7 @@
                           onclick="return window.tpPickCreateChoice &amp;&amp; window.tpPickCreateChoice(this);">
                     <span class="tp-radio-ui" aria-hidden="true"></span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-                    <span><b>Public</b> — consultation ouverte</span>
+                    <span><b>#{localeBean.getMsg('picker.edit.public')}</b> #{localeBean.getMsg('misc.ui.consultationOuverte')}</span>
                   </button>
                   <button type="button"
                           class="tp-form-radio#{thesaurusPickerBean.createEditor.privateThesaurus ? ' is-on' : ''}"
@@ -230,7 +230,7 @@
                           onclick="return window.tpPickCreateChoice &amp;&amp; window.tpPickCreateChoice(this);">
                     <span class="tp-radio-ui" aria-hidden="true"></span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-                    <span><b>Privé</b> — accès restreint</span>
+                    <span><b>#{localeBean.getMsg('picker.edit.private')}</b> #{localeBean.getMsg('misc.ui.accesRestreint')}</span>
                   </button>
                 </h:panelGroup>
               </div>

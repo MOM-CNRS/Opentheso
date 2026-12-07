@@ -3,6 +3,7 @@ package fr.cnrs.opentheso.collection.read;
 import fr.cnrs.opentheso.collection.model.CollectionDetail;
 import fr.cnrs.opentheso.collection.model.CollectionTreeNode;
 import fr.cnrs.opentheso.shared.repository.CollectionTreeQueryRepository;
+import fr.cnrs.opentheso.setting.service.ThesaurusPreferenceService;
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,12 +31,15 @@ class CollectionTreeConsultationServiceTest {
     private CollectionTreeQueryRepository collectionTreeQueryRepository;
     @Mock
     private AuthenticatedUserSource authenticatedUserSource;
+    @Mock
+    private ThesaurusPreferenceService thesaurusPreferenceService;
 
     private CollectionTreeConsultationService service;
 
     @BeforeEach
     void setUp() {
-        service = new CollectionTreeConsultationService(collectionTreeQueryRepository, authenticatedUserSource);
+        service = new CollectionTreeConsultationService(collectionTreeQueryRepository, authenticatedUserSource,
+                thesaurusPreferenceService);
     }
 
     @Test
@@ -164,6 +168,26 @@ class CollectionTreeConsultationServiceTest {
         assertEquals(1, detail.translations().size());
         assertEquals("Définition", detail.notes().get(0).typeLabel());
         assertEquals("Pactols", detail.notes().get(0).source());
+    }
+
+    @Test
+    void loadDetail_hidesHistoryAndEditorialNotesFromVisitorsWithoutPreferences() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(false);
+        when(thesaurusPreferenceService.loadPreferencesOrNull("TH1", "fr")).thenReturn(null);
+        when(collectionTreeQueryRepository.findGroupHeader("G1", "TH1", "fr", false))
+                .thenReturn(Optional.of(new Object[]{"G1", "Matière", "01", "", "", "MT", "", ""}));
+        when(collectionTreeQueryRepository.findGroupType("MT")).thenReturn(Optional.empty());
+        when(collectionTreeQueryRepository.findGroupNotes("G1", "TH1"))
+                .thenReturn(List.<Object[]>of(
+                        new Object[]{"definition", "fr", "Définition", ""},
+                        new Object[]{"historyNote", "fr", "Historique", ""},
+                        new Object[]{"editorialNote", "fr", "Éditoriale", ""}
+                ));
+
+        CollectionDetail detail = service.loadDetail("TH1", "G1", "fr");
+
+        assertEquals(1, detail.notes().size());
+        assertEquals("definition", detail.notes().get(0).typeCode());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.time.Dates;
 import fr.cnrs.opentheso.entites.ConceptFacet;
 import fr.cnrs.opentheso.entites.Preferences;
@@ -107,10 +108,10 @@ public class ThesaurusSkosDocumentBuilder {
     ) throws Exception {
         var preferences = toolboxPreferencePersistence.findPreferences(thesaurusId);
         if (preferences == null) {
-            throw new IllegalStateException("Préférences du thésaurus introuvables");
+            throw new IllegalStateException(I18n.tr("java.svc.preferencesThesaurusIntrouvables"));
         }
         if (StringUtils.isEmpty(preferences.getOriginalUri())) {
-            throw new IllegalStateException("Veuillez ajouter une URI valide dans les préférences du thésaurus !");
+            throw new IllegalStateException(I18n.tr("java.svc.veuillezAjouterUriValideDansPreferences"));
         }
 
         var resolvedOptions = options == null ? ThesaurusEditionExportOptions.full() : options;

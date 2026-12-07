@@ -246,7 +246,7 @@ window.tpSubmitCreate = function (btn) {
     return false;
   }
   window.tpSyncLangMultis && window.tpSyncLangMultis();
-  window.tpShowLoading && window.tpShowLoading('Création du thésaurus…');
+  window.tpShowLoading && window.tpShowLoading(otT("js.creationThesaurus"));
   var go = document.getElementById('tpCreateSubmit');
   if (go) go.click();
   return false;

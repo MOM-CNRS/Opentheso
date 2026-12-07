@@ -44,7 +44,7 @@ function showImgAt(index, alsoLightbox) {
     main.onerror = () => setImgGalleryBroken(item, number, n);
     setImgGalleryBroken(item.broken ? item : null, number, n);
     main.src = item.src || "";
-    main.alt = item.name || "Image du concept";
+    main.alt = item.name || otT("js.imageConcept");
   }
   const cap = $("#cvImgGalleryCap");
   if (cap) cap.textContent = imgGalleryCaption(item);
@@ -62,7 +62,7 @@ function showImgAt(index, alsoLightbox) {
     const light = $("#cvImgLightboxImg");
     if (light) {
       light.src = item.src || "";
-      light.alt = item.name || "Image du concept";
+      light.alt = item.name || otT("js.imageConcept");
     }
     const lightCap = $("#cvImgLightboxCap");
     if (lightCap) lightCap.textContent = imgGalleryCaption(item);
@@ -327,7 +327,7 @@ function gpsPartsFromGeoJson(obj, out) {
     case "MultiLineString": c.forEach((line) => list.push({ shape: "line", pts: line.map(pt) })); break;
     case "Polygon": list.push({ shape: "polygon", pts: (c[0] || []).map(pt) }); break;
     case "MultiPolygon": c.forEach((poly) => list.push({ shape: "polygon", pts: (poly[0] || []).map(pt) })); break;
-    default: throw new Error("Type GeoJSON non pris en charge : " + obj.type);
+    default: throw new Error(otT("js.typeGeojsonNonPrisCharge") + obj.type);
   }
   return list;
 }
@@ -371,7 +371,7 @@ function gpsPartsFromWkt(text) {
     else if (type === "POLYGON") out.push({ shape: "polygon", pts: polygon() });
     else if (type === "MULTIPOLYGON") { expect("("); do { out.push({ shape: "polygon", pts: polygon() }); } while (accept(",")); expect(")"); }
     else if (type === "GEOMETRYCOLLECTION") { expect("("); do { geometry(); } while (accept(",")); expect(")"); }
-    else throw new Error("Type WKT non pris en charge : " + type);
+    else throw new Error(otT("js.typeWktNonPrisCharge") + type);
   };
   geometry();
   skip();
@@ -385,7 +385,7 @@ function gpsPartsFromWkt(text) {
  */
 function gpsParseGeometry(raw) {
   const text = String(raw || "").trim();
-  if (!text) throw new Error("Rien à importer.");
+  if (!text) throw new Error(otT("js.rienImporter"));
   let parts;
   let latFirst = false;
   if (text.charAt(0) === "{" || text.charAt(0) === "[") {
@@ -401,14 +401,14 @@ function gpsParseGeometry(raw) {
     shape: p.shape,
     pts: p.pts.map((v) => latFirst ? { lat: v.x, lng: v.y } : { lat: v.y, lng: v.x })
   }));
-  if (!parts.length) throw new Error("Aucune coordonnée trouvée.");
+  if (!parts.length) throw new Error(otT("js.aucuneCoordonneeTrouvee"));
   const all = parts.flatMap((p) => p.pts);
   const bad = all.find((p) => !Number.isFinite(p.lat) || !Number.isFinite(p.lng) || Math.abs(p.lat) > 90 || Math.abs(p.lng) > 180);
   if (bad) {
     const swapped = Math.abs(bad.lng) <= 90 && Math.abs(bad.lat) <= 180;
     throw new Error(swapped
-      ? "Latitude hors limites : les valeurs semblent être dans l'ordre latitude longitude. En WKT et en GeoJSON, la longitude vient en premier."
-      : "Coordonnée hors limites (latitude −90 à 90, longitude −180 à 180).");
+      ? otT("js.latitudeHorsLimitesValeursSemblentEtre")
+      : otT("js.coordonneeHorsLimitesLatitude9090"));
   }
   return parts;
 }
@@ -420,7 +420,7 @@ function gpsVisibleCount() {
 }
 
 function gpsBadgeText() {
-  if (gpsMap.edit && !gpsMap.points.length) return "Cliquez pour poser un point";
+  if (gpsMap.edit && !gpsMap.points.length) return otT("js.cliquezPourPoserPoint");
   return gpsPartsSummary(gpsMap.parts || []) || "Point";
 }
 
@@ -604,10 +604,10 @@ function copyGpsGeoText(btn) {
   const text = gpsGeoText();
   if (!text) return;
   const done = () => {
-    if (typeof toast === "function") toast("Coordonnées copiées");
+    if (typeof toast === "function") toast(otT("js.coordonneesCopiees"));
     if (btn) {
       const label = btn.textContent;
-      btn.textContent = "Copié";
+      btn.textContent = otT("js.copie");
       setTimeout(() => { btn.textContent = label; }, 1400);
     }
   };

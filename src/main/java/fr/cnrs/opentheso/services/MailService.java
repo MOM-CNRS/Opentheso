@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import java.io.Serializable;
 
 import jakarta.faces.application.FacesMessage;
@@ -49,7 +50,7 @@ public class MailService implements Serializable {
     public boolean sendMail(String sendTo, String subject, String messageContent) {
         if (ObjectUtils.isEmpty(mailFrom) || ObjectUtils.isEmpty(sendTo)) {
             FacesMessage fm = new FacesMessage(FacesMessage.SEVERITY_FATAL, "",
-                    "Adresse de l'expéditeur ou du destinataire manquante");
+                    I18n.tr("java.svc.adresseExpediteurOuDestinataireManquante"));
             FacesContext.getCurrentInstance().addMessage(null, fm);
             return false;
         }

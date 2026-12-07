@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.io.csv;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.ConceptGroup;
 import fr.cnrs.opentheso.entites.ConceptGroupConcept;
 import fr.cnrs.opentheso.entites.ConceptGroupLabelHistorique;
@@ -377,7 +378,7 @@ public class ThesaurusCsvImportEngine {
             persistCsvConcept(idTheso, conceptObject, idUser, formatDate, prefTerm);
         } catch (Exception e) {
             log.error("Erreur lors de l'appel à opentheso_add_new_concept pour le concept {} : {}", conceptObject.getIdConcept(), e.getMessage(), e);
-            message += "Erreur concept : " + prefTerm + " (" + conceptObject.getIdConcept() + ")\n";
+            message += I18n.tr("java.svc.erreurConcept", prefTerm, conceptObject.getIdConcept());
             return false;
         }
         addExternalResources(idTheso, conceptObject.getIdConcept(), conceptObject.getExternalResources());

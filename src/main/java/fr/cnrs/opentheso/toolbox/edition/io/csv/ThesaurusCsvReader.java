@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.io.csv;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.alignment.NodeAlignmentImport;
 import fr.cnrs.opentheso.toolbox.edition.model.ThesaurusCsvConceptLabel;
 import fr.cnrs.opentheso.toolbox.edition.model.ThesaurusCsvConceptObject;
@@ -363,7 +364,7 @@ public class ThesaurusCsvReader {
 
         } catch (IOException ex) {
             log.error(ThesaurusCsvReader.class.getName() +  ex.getMessage());
-            message = "Erreur lors de la lecture du fichier CSV : " + ex.getMessage();
+            message = I18n.tr("java.svc.erreurLorsLectureFichierCsv", ex.getMessage());
             return false;
         }
     }
@@ -581,7 +582,7 @@ public class ThesaurusCsvReader {
                 String uriForValidation = uri1.contains("##") ? uri1.split("##", 2)[0] : uri1;
                 if (!toolsHelper.isValidURI(uriForValidation)) {
                     log.error("Erreur lors de la lecture du fichier CSV : l'URI " + uri1 + " n'est pas valide.");
-                    message = "Erreur lors de la lecture du fichier CSV : l'URI " + uri1 + " n'est pas valide.";
+                    message = I18n.tr("java.svc.erreurLorsLectureFichierCsvUri", uri1);
                     return null;
                 }
                 nodeAlignmentImport = getAlignmentSource(nodeAlignmentImport, alignSource, uri1);

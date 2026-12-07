@@ -88,7 +88,7 @@ function renderSelectionChips(host, items, emptyHtml) {
     return;
   }
   const heading = host.parentElement && host.parentElement.querySelector(".bap-field-l");
-  host.setAttribute("data-list-title", (heading && heading.textContent.trim()) || "Concepts sélectionnés");
+  host.setAttribute("data-list-title", (heading && heading.textContent.trim()) || otT("js.conceptsSelectionnes"));
   selectionLists.set(host.id, items);
   const shown = items.slice(0, SELECTION_PREVIEW);
   const extra = items.length - shown.length;
@@ -96,8 +96,7 @@ function renderSelectionChips(host, items, emptyHtml) {
     '<span class="bap-chip' + (item.cls || "") + '" title="' + esc(item.title || item.id) + '">'
     + esc(item.label || item.id) + "</span>"
   )).join("") + (extra > 0
-    ? '<button type="button" class="bap-chip bap-chip-more" data-act="sel-list-open">Voir les '
-      + items.length.toLocaleString("fr-FR") + " concepts</button>"
+    ? '<button type="button" class="bap-chip bap-chip-more" data-act="sel-list-open">' + otT("js.sel.seeAll", items.length.toLocaleString("fr-FR")) + "</button>"
     : "");
   if (selectionListHostId === host.id) {
     const modal = $("#selListModal");
@@ -118,12 +117,12 @@ function ensureSelectionListModal() {
   box.setAttribute("role", "presentation");
   box.innerHTML = '<div class="confirm-modal sel-list-modal" role="dialog" aria-modal="true"'
     + ' aria-labelledby="selListTitle" data-act="sel-list-modal">'
-    + '<div class="confirm-h" id="selListTitle">Concepts sélectionnés</div>'
+    + '<div class="confirm-h" id="selListTitle">' + otT("js.conceptsSelectionnes") + '</div>'
     + '<p class="confirm-p" id="selListCount"></p>'
-    + '<input class="bulksel-input bap-input" id="selListQuery" type="search" placeholder="Filtrer par nom ou identifiant…" autocomplete="off"/>'
+    + '<input class="bulksel-input bap-input" id="selListQuery" type="search" placeholder="' + otT("js.filtrerParNomOuIdentifiant") + '" autocomplete="off"/>'
     + '<div class="sel-list-body" id="selListBody"></div>'
     + '<div class="confirm-actions">'
-    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="sel-list-dismiss">Fermer</button>'
+    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="sel-list-dismiss">' + otT("js.fermer") + '</button>'
     + "</div></div>";
   document.body.appendChild(box);
   const query = box.querySelector("#selListQuery");
@@ -182,7 +181,7 @@ function paintSelectionListModal() {
       : selectionListOpen.length.toLocaleString("fr-FR") + " concept" + (selectionListOpen.length > 1 ? "s" : "");
   }
   if (!rows.length) {
-    body.innerHTML = '<p class="bap-members-empty">Aucun concept ne correspond.</p>';
+    body.innerHTML = '<p class="bap-members-empty">' + otT("js.noMatchingConcept") + '</p>';
     return;
   }
   body.innerHTML = '<ul class="sel-list">' + rows.map(item => (
@@ -236,7 +235,7 @@ function paintCollMembers() {
   renderSelectionChips(
     host,
     members.map(id => ({ id: id, label: selectionPrefLabel(id) })),
-    '<p class="bap-members-empty">Aucun concept dans la sélection. Les facettes ne peuvent pas rejoindre une collection.</p>'
+    '<p class="bap-members-empty">' + otT("js.aucunConceptDansSelectionFacettesNe2") + '</p>'
   );
   if (count) {
     const n = members.length;
@@ -271,11 +270,11 @@ function ensureBulkCollConfirm() {
   box.setAttribute("role", "presentation");
   box.innerHTML = '<div class="confirm-modal" role="dialog" aria-modal="true"'
     + ' aria-labelledby="bulkCollConfirmTitle" data-act="bulk-coll-modal">'
-    + '<div class="confirm-h" id="bulkCollConfirmTitle">Créer cette collection ?</div>'
-    + '<p class="confirm-p" id="bulkCollConfirmText">La collection sera créée et les concepts sélectionnés y seront rattachés.</p>'
+    + '<div class="confirm-h" id="bulkCollConfirmTitle">' + otT("js.creerCetteCollection") + '</div>'
+    + '<p class="confirm-p" id="bulkCollConfirmText">' + otT("js.collectionSeraCreeeConceptsSelectionnesY") + '</p>'
     + '<div class="confirm-actions">'
-    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="bulk-coll-dismiss">Annuler</button>'
-    + '<button type="button" class="bo-btn primary" id="bulkCollConfirmGo" data-act="bulk-coll-go">Créer la collection</button>'
+    + '<button type="button" class="bo-btn ghost confirm-cancel" data-act="bulk-coll-dismiss">' + otT("js.annuler") + '</button>'
+    + '<button type="button" class="bo-btn primary" id="bulkCollConfirmGo" data-act="bulk-coll-go">' + otT("js.creerCollection") + '</button>'
     + "</div></div>";
   host.appendChild(box);
 }
@@ -291,13 +290,13 @@ function runBulkCollection() {
   const members = selectedCollectionMembers();
   showCollErr("");
   if (!name) {
-    showCollErr("Le nom de la collection est obligatoire.");
+    showCollErr(otT("js.nomCollectionEstObligatoire"));
     const input = $("#bulkCollName");
     if (input) input.focus();
     return;
   }
   if (!members.length) {
-    showCollErr("Aucun concept à rattacher.");
+    showCollErr(otT("js.aucunConceptRattacher"));
     return;
   }
   ensureBulkCollConfirm();
@@ -305,8 +304,7 @@ function runBulkCollection() {
   if (text) {
     const n = members.length;
     const s = n > 1 ? "s" : "";
-    text.textContent = "La collection « " + name + " » regroupera " + n
-      + " concept" + s + ". Ils gardent leur place dans l'arbre.";
+    text.textContent = otT(n > 1 ? "js.sel.createSummary.many" : "js.sel.createSummary.one", name, n);
   }
   if (typeof showConfirm === "function") {
     showConfirm("#bulkCollConfirm");
@@ -324,7 +322,7 @@ function confirmBulkCollection() {
     return;
   }
   if (typeof clickPreviewJsf !== "function") {
-    showCollErr("Création indisponible.");
+    showCollErr(otT("js.creationIndisponible"));
     return;
   }
   clickPreviewJsf("previewBulkCollGo", {
@@ -349,11 +347,11 @@ function onBulkCollAjax(data) {
   const ok = !!(status && status.classList.contains("is-ok"));
   const msg = status ? (status.textContent || "").trim() : "";
   if (ok) {
-    toast(msg || "Collection créée");
+    toast(msg || otT("js.collectionCreee"));
     clearSelection();
     return;
   }
-  showCollErr(msg || "Création impossible.");
+  showCollErr(msg || otT("js.creationImpossible"));
   syncCollRun();
 }
 

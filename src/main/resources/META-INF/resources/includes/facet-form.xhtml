@@ -33,10 +33,10 @@
     </ui:fragment>
     <div class="cv-head">
       <h1 class="cv-pref">
-        <span class="cv-kind-ico is-facet" title="Facette" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>
+        <span class="cv-kind-ico is-facet" title="#{localeBean.getMsg('leftbody.facet')}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></span>
         <span class="cv-pref-label">#{thesaurusViewBean.dash(thesaurusViewBean.selectedFacet.label)}</span>
         <span class="cv-lang">#{thesaurusViewBean.dash(thesaurusViewBean.selectedFacet.lang)}</span>
-        <span class="cv-status is-facet">facette</span>
+        <span class="cv-status is-facet">#{localeBean.getMsg('inc.ui.facette')}</span>
         <ui:fragment rendered="#{conceptPublicViewBean.switchAvailable}">
           <h:commandLink styleClass="bo-btn ghost sm cv-public-switch" action="#{conceptPublicViewBean.showPublic}"
                          title="#{localeBean.getMsg(conceptPublicViewBean.connected ? 'concept.public.previewHint' : 'concept.public.toPublicHint')}">
@@ -50,7 +50,7 @@
     <div class="cv-blocks">
       <section class="cblock#{facetLabelBlockEditorBean.editing ? ' is-editing' : ''}" data-card-id="f-label">
         <div class="cblock-head">
-          <span class="cblock-title">Libellé</span>
+          <span class="cblock-title">#{localeBean.getMsg('rightbody.concept.preferred_term')}</span>
           <div class="cblock-tools">
             <h:commandLink id="fcLabelEditStart"  styleClass="cblock-gear"
                              title="#{localeBean.getMsg('edit')}"
@@ -69,7 +69,7 @@
         <div class="cblock-body">
           <ui:fragment rendered="#{facetLabelBlockEditorBean.editing}">
             <div class="crow cblock-edit-row">
-              <div class="crow-lbl">Libellé</div>
+              <div class="crow-lbl">#{localeBean.getMsg('rightbody.concept.preferred_term')}</div>
               <div class="crow-val">
                 <h:inputText id="fcLabelPrefInput" styleClass="st-input"
                              value="#{facetLabelBlockEditorBean.preferredLabel}"
@@ -78,7 +78,7 @@
               </div>
             </div>
             <div class="crow">
-              <div class="crow-lbl">Concept parent</div>
+              <div class="crow-lbl">#{localeBean.getMsg('graph.sphere.facet.parent')}</div>
               <div class="crow-val">
                 <ui:fragment rendered="#{empty thesaurusViewBean.selectedFacet.parentConceptId}">
                   <span class="muted">—</span>
@@ -91,7 +91,7 @@
               </div>
             </div>
             <div class="crow">
-              <div class="crow-lbl">Identifiant</div>
+              <div class="crow-lbl">#{localeBean.getMsg('menu.username')}</div>
               <div class="crow-val is-mono"><span>#{thesaurusViewBean.selectedFacet.facetId}</span></div>
             </div>
             <ui:fragment rendered="#{not empty facetLabelBlockEditorBean.errorMessage}">
@@ -114,14 +114,14 @@
           </ui:fragment>
           <ui:fragment rendered="#{not facetLabelBlockEditorBean.editing}">
             <div class="crow">
-              <div class="crow-lbl">Libellé</div>
+              <div class="crow-lbl">#{localeBean.getMsg('rightbody.concept.preferred_term')}</div>
               <div class="crow-val">
                 <span class="val-strong">#{thesaurusViewBean.dash(thesaurusViewBean.selectedFacet.label)}</span>
                 <span class="val-lang">(#{thesaurusViewBean.selectedFacet.lang})</span>
               </div>
             </div>
             <div class="crow">
-              <div class="crow-lbl">Concept parent</div>
+              <div class="crow-lbl">#{localeBean.getMsg('graph.sphere.facet.parent')}</div>
               <div class="crow-val">
                 <ui:fragment rendered="#{empty thesaurusViewBean.selectedFacet.parentConceptId}">
                   <span class="muted">—</span>
@@ -134,7 +134,7 @@
               </div>
             </div>
             <div class="crow">
-              <div class="crow-lbl">Identifiant</div>
+              <div class="crow-lbl">#{localeBean.getMsg('menu.username')}</div>
               <div class="crow-val is-mono"><span>#{thesaurusViewBean.selectedFacet.facetId}</span></div>
             </div>
           </ui:fragment>
@@ -143,7 +143,7 @@
 
       <section class="cblock#{facetMemberBlockEditorBean.editing ? ' is-editing' : ''}" data-card-id="f-mem">
         <div class="cblock-head">
-          <span class="cblock-title">Membres</span>
+          <span class="cblock-title">#{localeBean.getMsg('projects.tab.members')}</span>
           <div class="cblock-tools">
             <h:commandLink id="fcMemEditStart"  styleClass="cblock-gear"
                              title="#{localeBean.getMsg('edit')}"
@@ -204,7 +204,7 @@
           </ui:fragment>
           <ui:fragment rendered="#{not facetMemberBlockEditorBean.editing}">
             <ui:fragment rendered="#{empty thesaurusViewBean.selectedFacet.members}">
-              <div class="muted">Aucun concept rattaché à cette facette.</div>
+              <div class="muted">#{localeBean.getMsg('inc.ui.aucunConceptRattacheCetteFacette')}</div>
             </ui:fragment>
             <div class="rel-items">
               <ui:repeat value="#{thesaurusViewBean.selectedFacet.members}" var="member">
@@ -349,7 +349,7 @@
 
       <section class="cblock#{facetNoteBlockEditorBean.editing ? ' is-editing' : ''}" data-card-id="f-notes">
         <div class="cblock-head">
-          <span class="cblock-title">Notes</span>
+          <span class="cblock-title">#{localeBean.getMsg('proposition.notes')}</span>
           <div class="cblock-tools">
             <h:commandLink id="fcNoteEditStart"  styleClass="cblock-gear"
                              title="#{localeBean.getMsg('edit')}"
@@ -418,10 +418,10 @@
             </div>
           </ui:fragment>
           <ui:fragment rendered="#{not facetNoteBlockEditorBean.editing}">
-            <ui:fragment rendered="#{empty thesaurusViewBean.selectedFacet.notes}">
+            <ui:fragment rendered="#{empty thesaurusViewBean.visibleFacetNotes}">
               <div class="muted">#{localeBean.getMsg('concept.note.none')}</div>
             </ui:fragment>
-            <ui:repeat value="#{thesaurusViewBean.selectedFacet.notes}" var="note">
+            <ui:repeat value="#{thesaurusViewBean.visibleFacetNotes}" var="note">
               <div class="note-grp">
                 <div class="note-grp-t">#{thesaurusViewBean.noteTypeLabel(note.typeCode)}</div>
                 <div class="note-line">

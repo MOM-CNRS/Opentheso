@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.concept.write.model.MutationResult;
 import fr.cnrs.opentheso.concept.write.model.command.UpdateConceptTypeCommand;
@@ -25,12 +26,12 @@ public class ConceptAttributeWritePersistence {
         if (StringUtils.isNotBlank(notation)
                 && conceptAttributeWriteRepository.existsNotation(
                 command.thesaurusId(), notation, command.conceptId())) {
-            return MutationResult.validationError("La notation existe déjà dans le thésaurus !!");
+            return MutationResult.validationError(I18n.tr("java.svc.notationExisteDejaDansThesaurus"));
         }
         String previous = StringUtils.trimToEmpty(
                 conceptAttributeWriteRepository.findNotation(command.thesaurusId(), command.conceptId()));
         if (!conceptAttributeWriteRepository.updateNotation(command.thesaurusId(), command.conceptId(), notation)) {
-            return MutationResult.failure("Erreur de cohérence de BDD !!");
+            return MutationResult.failure(I18n.tr("java.svc.erreurCoherenceBdd"));
         }
         if (!previous.equals(notation)) {
             String action = previous.isEmpty() ? "ADD" : notation.isEmpty() ? "DELETE" : "UPDATE";
@@ -39,25 +40,25 @@ public class ConceptAttributeWritePersistence {
                     previous.isEmpty() ? null : previous, notation.isEmpty() ? null : notation, null, command.userId()));
         }
         touchConcept(command);
-        return MutationResult.ok("La notation a bien été modifiée");
+        return MutationResult.ok(I18n.tr("java.svc.notationBienEteModifiee"));
     }
 
     public MutationResult updateConceptType(UpdateConceptTypeCommand command) {
         if (StringUtils.isBlank(command.conceptTypeCode())) {
-            return MutationResult.validationError("aucune relation n'est définie !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneRelationNEstDefinie"));
         }
         List<String> conceptIds = command.applyToBranch()
                 ? branchConceptSupport.collectBranchConceptIds(command.thesaurusId(), command.conceptId())
                 : List.of(command.conceptId());
         if (CollectionUtils.isEmpty(conceptIds)) {
-            return MutationResult.validationError("aucun concept sélectionné !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucunConceptSelectionne2"));
         }
         for (String conceptId : conceptIds) {
             conceptAttributeWriteRepository.updateConceptType(
                     command.thesaurusId(), conceptId, command.conceptTypeCode());
         }
         touchConcept(command);
-        return MutationResult.ok("Le changement a réussi");
+        return MutationResult.ok(I18n.tr("java.svc.changementReussi"));
     }
 
     private void touchConcept(UpdateNotationCommand command) {

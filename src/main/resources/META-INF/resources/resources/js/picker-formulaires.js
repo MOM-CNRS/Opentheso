@@ -29,7 +29,7 @@ window.tpConfirmCreateOk = function () {
     var dlg = document.getElementById('tpCreateConfirm');
     if (dlg) dlg.hidden = true;
   }
-  window.tpShowLoading('Création du thésaurus…');
+  window.tpShowLoading(otT("js.creationThesaurus"));
   var go = document.getElementById('tpCreateSubmit');
   if (go) go.click();
   return false;
@@ -219,7 +219,7 @@ window.tpAnimateBackToList = function (el, submitEl) {
 };
 function tpLangPaint(btn, expanded) {
   btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-  btn.setAttribute('title', expanded ? 'Réduire la liste des langues' : 'Afficher toutes les langues');
+  btn.setAttribute('title', expanded ? otT("js.reduireListeLangues") : otT("js.afficherToutesLangues"));
   btn.textContent = expanded ? '−' : (btn.getAttribute('data-more') || '+');
 }
 function tpLangFinish(wrap, expanded) {

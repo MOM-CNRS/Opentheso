@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.history.ConceptChangeLog;
 import fr.cnrs.opentheso.entites.Alignement;
 import fr.cnrs.opentheso.models.NodeAlignmentProjection;
@@ -56,17 +57,17 @@ public class ConceptAlignmentMutationService {
     public MutationResult addManualAlignment(AddManualAlignmentCommand command) {
         String uri = StringUtils.trimToEmpty(command.uri());
         if (StringUtils.isBlank(uri)) {
-            return MutationResult.validationError("Veuillez saisir une valeur  !");
+            return MutationResult.validationError(I18n.tr("java.svc.veuillezSaisirValeur2"));
         }
         if (!AlignmentUrlProbe.isValidFormat(uri)) {
-            return MutationResult.validationError("L'URL n'est pas valide !");
+            return MutationResult.validationError(I18n.tr("java.ui.urlNEstPasValide"));
         }
         if (command.typeId() <= 0) {
-            return MutationResult.validationError("Le type d'alignement est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.ui.typeAlignementEstObligatoire"));
         }
         var alignementType = alignementTypeRepository.findById(command.typeId());
         if (alignementType.isEmpty()) {
-            return MutationResult.validationError("Le type d'alignement est introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.typeAlignementEstIntrouvable"));
         }
         uri = fr.cnrs.opentheso.utils.StringUtils.convertString(uri);
         String source = fr.cnrs.opentheso.utils.StringUtils.convertString(
@@ -74,11 +75,11 @@ public class ConceptAlignmentMutationService {
 
         if (alignementRepository.existsByConceptThesaurusTypeAndUri(
                 command.thesaurusId(), command.conceptId(), command.typeId(), uri)) {
-            return MutationResult.duplicate("Cet alignement existe déjà pour ce concept !");
+            return MutationResult.duplicate(I18n.tr("java.svc.cetAlignementExisteDejaPourCe"));
         }
         if (alignementRepository.existsByInternalIdThesaurusAndInternalIdConceptAndUriTarget(
                 command.thesaurusId(), command.conceptId(), uri)) {
-            return MutationResult.duplicate("Cette URI est déjà alignée avec un autre type d'équivalence !");
+            return MutationResult.duplicate(I18n.tr("java.svc.cetteUriEstDejaAligneeAvec"));
         }
 
         var now = Dates.nowUtilDate();
@@ -106,7 +107,7 @@ public class ConceptAlignmentMutationService {
                 command.conceptId(),
                 command.userId(),
                 command.contributorName(),
-                "Alignement ajouté avec succès"
+                I18n.tr("java.ui.alignementAjouteAvecSucces")
         );
     }
 
@@ -114,22 +115,22 @@ public class ConceptAlignmentMutationService {
     public MutationResult updateAlignment(UpdateAlignmentCommand command) {
         String uri = StringUtils.trimToEmpty(command.uri());
         if (StringUtils.isBlank(uri)) {
-            return MutationResult.validationError("Veuillez saisir une valeur  !");
+            return MutationResult.validationError(I18n.tr("java.svc.veuillezSaisirValeur2"));
         }
         if (!AlignmentUrlProbe.isValidFormat(uri)) {
-            return MutationResult.validationError("L'URL n'est pas valide !");
+            return MutationResult.validationError(I18n.tr("java.ui.urlNEstPasValide"));
         }
         if (command.typeId() <= 0) {
-            return MutationResult.validationError("Le type d'alignement est obligatoire !");
+            return MutationResult.validationError(I18n.tr("java.ui.typeAlignementEstObligatoire"));
         }
         var alignement = alignementRepository.findByInternalIdThesaurusAndInternalIdConceptAndId(
                 command.thesaurusId(), command.conceptId(), command.alignmentId());
         if (alignement.isEmpty()) {
-            return MutationResult.validationError("Alignement introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.alignementIntrouvable"));
         }
         var alignementType = alignementTypeRepository.findById(command.typeId());
         if (alignementType.isEmpty()) {
-            return MutationResult.validationError("Le type d'alignement est introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.typeAlignementEstIntrouvable"));
         }
 
         uri = fr.cnrs.opentheso.utils.StringUtils.convertString(uri);
@@ -166,7 +167,7 @@ public class ConceptAlignmentMutationService {
                 command.conceptId(),
                 command.userId(),
                 command.contributorName(),
-                "Alignement modifié avec succès"
+                I18n.tr("java.svc.alignementModifieAvecSucces")
         );
     }
 
@@ -175,7 +176,7 @@ public class ConceptAlignmentMutationService {
         var alignement = alignementRepository.findByInternalIdThesaurusAndInternalIdConceptAndId(
                 command.thesaurusId(), command.conceptId(), command.alignmentId());
         if (alignement.isEmpty()) {
-            return MutationResult.validationError("Alignement introuvable !");
+            return MutationResult.validationError(I18n.tr("java.svc.alignementIntrouvable"));
         }
         Alignement entity = alignement.get();
         String source = StringUtils.trimToEmpty(entity.getThesaurusTarget());
@@ -194,7 +195,7 @@ public class ConceptAlignmentMutationService {
                 command.conceptId(),
                 command.userId(),
                 command.contributorName(),
-                "Alignement supprimé avec succès"
+                I18n.tr("java.svc.alignementSupprimeAvecSucces")
         );
     }
 

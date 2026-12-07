@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.identifier.handle;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import java.io.FileInputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
@@ -232,7 +233,7 @@ public class ConceptHandleConnectionService {
                     nodePreference.getPathCertHandle(), nodePreference.getUrlApiHandle(), idHandle);
             if (!status) {
                 if (first) {
-                    failedIds.append("Id handle non supprimé :\n ");
+                    failedIds.append(I18n.tr("java.svc.idHandleNonSupprime"));
                     first = false;
                 }
                 failedIds.append(idHandle).append(" ## ");

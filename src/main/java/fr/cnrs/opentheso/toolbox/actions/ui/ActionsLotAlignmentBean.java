@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.actions.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
 import fr.cnrs.opentheso.shared.ui.UserSession;
@@ -92,7 +93,7 @@ public class ActionsLotAlignmentBean implements Serializable {
                         importPanel.getIdentifierType(),
                         requireThesaurusId()),
                 importPanel::applyValidation,
-                "ligne(s) prêtes à importer");
+                I18n.tr("java.ui.ligneSPretesImporter"));
     }
 
     public void applyImport() {
@@ -116,7 +117,7 @@ public class ActionsLotAlignmentBean implements Serializable {
 
     public void onDeleteFileSelected() {
         ActionsLotUiSupport.loadFile(deleteUpload, deletePanel, this::updateDeletePanel,
-                "Fichier chargé — validez-le avant de supprimer");
+                I18n.tr("java.ui.fichierChargeValidezAvantSupprimer"));
         deleteUpload = null;
     }
 
@@ -124,7 +125,7 @@ public class ActionsLotAlignmentBean implements Serializable {
         deletePanel.resetFile();
         deleteUpload = null;
         updateDeletePanel();
-        toast("Suppression annulée");
+        toast(I18n.tr("java.ui.suppressionAnnulee"));
     }
 
     public void validateDelete() {
@@ -138,7 +139,7 @@ public class ActionsLotAlignmentBean implements Serializable {
                         deletePanel.getIdentifierType(),
                         requireThesaurusId()),
                 deletePanel::applyValidation,
-                "ligne(s) prêtes à supprimer");
+                I18n.tr("java.ui.ligneSPretesSupprimer"));
     }
 
     public void applyDelete() {
@@ -149,7 +150,7 @@ public class ActionsLotAlignmentBean implements Serializable {
                 () -> alignmentService.applyDelete(
                         deletePanel.getValidCandidates(),
                         requireThesaurusId()),
-                "Aucune ligne valide à supprimer.");
+                I18n.tr("java.ui.aucuneLigneValideSupprimer"));
     }
 
     /* ── Export ── */
@@ -169,13 +170,13 @@ public class ActionsLotAlignmentBean implements Serializable {
             String safeSource = StringUtils.defaultIfBlank(exportSource, "alignements")
                     .replaceAll("[^a-zA-Z0-9_-]+", "-");
             writeDownload("alignements-" + safeSource + ".csv", csv);
-            toast("Export généré (" + csv.length + " octets)");
+            toast(I18n.tr("java.ui.exportGenereOctets", csv.length));
         } catch (IllegalArgumentException | IllegalStateException ex) {
             exportError = ex.getMessage();
             MessageUtils.showErrorMessage(ex.getMessage());
             toast(ex.getMessage(), true);
         } catch (Exception ex) {
-            exportError = "Export impossible : " + ex.getMessage();
+            exportError = I18n.tr("java.ui.exportImpossible", ex.getMessage());
             MessageUtils.showErrorMessage(exportError);
             toast(exportError, true);
         } finally {

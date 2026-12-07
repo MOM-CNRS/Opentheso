@@ -90,7 +90,7 @@ function syncConceptTreeCarets() {
     tn.classList.toggle("is-open", expanded);
     const caret = tn.querySelector(".tn-caret");
     if (!caret || caret.classList.contains("is-empty")) return;
-    const label = expanded ? "Replier" : "Déplier";
+    const label = expanded ? "Replier" : otT("js.deplier");
     caret.setAttribute("title", label);
     caret.setAttribute("aria-label", label);
   });

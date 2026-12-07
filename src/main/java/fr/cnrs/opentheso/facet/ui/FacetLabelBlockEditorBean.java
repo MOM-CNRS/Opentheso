@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.facet.ui;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.model.FacetDetailOverview;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
 import fr.cnrs.opentheso.concept.write.model.MutationOutcome;
@@ -96,7 +97,7 @@ public class FacetLabelBlockEditorBean implements Serializable {
         }
         String value = StringUtils.trimToEmpty(preferredLabel);
         if (value.isEmpty()) {
-            errorMessage = "Le libellé est obligatoire.";
+            errorMessage = I18n.tr("java.ui.libelleEstObligatoire");
             return;
         }
         if (Strings.CS.equals(StringUtils.trimToEmpty(current.label()), value)) {
@@ -111,8 +112,8 @@ public class FacetLabelBlockEditorBean implements Serializable {
         ));
         if (result == null || result.outcome() != MutationOutcome.OK) {
             errorMessage = result == null
-                    ? "L'enregistrement a échoué."
-                    : StringUtils.defaultIfBlank(result.message(), "L'enregistrement a échoué.");
+                    ? I18n.tr("java.ui.enregistrementEchoue")
+                    : StringUtils.defaultIfBlank(result.message(), I18n.tr("java.ui.enregistrementEchoue"));
             return;
         }
         finishSuccess();
@@ -124,7 +125,7 @@ public class FacetLabelBlockEditorBean implements Serializable {
             thesaurusViewBean.setFicheEditCard(null);
         }
         errorMessage = "";
-        flashMessage = "Libellé enregistré";
+        flashMessage = I18n.tr("java.ui.libelleEnregistre");
         flashToken = String.valueOf(System.currentTimeMillis());
         thesaurusViewBean.reloadSelectedConcept();
     }

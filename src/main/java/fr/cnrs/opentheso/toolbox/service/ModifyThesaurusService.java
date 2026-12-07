@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.entites.ThesaurusDcTerm;
 import fr.cnrs.opentheso.models.concept.DCMIResource;
@@ -64,7 +65,7 @@ public class ModifyThesaurusService {
     public EditionThesaurusDetails loadDetails(String thesaurusId) {
         return editionQueryRepository.findThesaurusDetails(thesaurusId, workLanguage)
                 .map(ToolboxMapper::toThesaurusDetails)
-                .orElseThrow(() -> new InvalidToolboxDataException("Thésaurus introuvable"));
+                .orElseThrow(() -> new InvalidToolboxDataException(I18n.tr("java.svc.thesaurusIntrouvable")));
     }
 
     @Transactional(readOnly = true)
@@ -170,10 +171,10 @@ public class ModifyThesaurusService {
     @Transactional
     public void changeSourceLanguage(String thesaurusId, String languageCode) {
         if (StringUtils.isBlank(languageCode)) {
-            throw new InvalidToolboxDataException("La langue source est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.langueSourceEstObligatoire"));
         }
         if (!toolboxPreferencePersistence.setWorkLanguage(languageCode, thesaurusId)) {
-            throw new InvalidToolboxDataException("Erreur pendant la modification de la langue source");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.erreurPendantModificationLangueSource"));
         }
     }
 
@@ -181,16 +182,16 @@ public class ModifyThesaurusService {
     public void changeIdentifier(String currentId, String requestedId) {
         String next = fr.cnrs.opentheso.utils.StringUtils.convertString(StringUtils.trimToEmpty(requestedId));
         if (StringUtils.isBlank(next)) {
-            throw new InvalidToolboxDataException("L'identifiant du thésaurus est obligatoire.");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.identifiantThesaurusEstObligatoire"));
         }
         if (next.equals(currentId)) {
             return;
         }
         if (!THESAURUS_ID.matcher(next).matches()) {
-            throw new InvalidToolboxDataException("L'identifiant ne peut contenir que des lettres, des chiffres, « _ » et « - ».");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.identifiantNePeutContenirQueLettres"));
         }
         if (!thesaurusIdentifierPersistence.changeIdentifier(currentId, next)) {
-            throw new InvalidToolboxDataException("Un thésaurus porte déjà cet identifiant.");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.thesaurusPorteDejaCetIdentifiant"));
         }
     }
 
@@ -207,7 +208,7 @@ public class ModifyThesaurusService {
     @Transactional
     public void updateMasterRole(String thesaurusId, boolean master) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new InvalidToolboxDataException("Thésaurus introuvable");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.thesaurusIntrouvable"));
         }
         toolboxPreferencePersistence.updateMasterRole(thesaurusId, master);
     }
@@ -225,7 +226,7 @@ public class ModifyThesaurusService {
             String masterApiKey
     ) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new InvalidToolboxDataException("Thésaurus introuvable");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.thesaurusIntrouvable"));
         }
         toolboxPreferencePersistence.updateMasterLink(
                 thesaurusId, masterServerUrl, masterThesaurusId, masterApiKey);
@@ -239,10 +240,10 @@ public class ModifyThesaurusService {
     @Transactional
     public String changeThesaurusId(String currentId, String newId) {
         if (StringUtils.isBlank(newId)) {
-            throw new InvalidToolboxDataException("Le nouvel identifiant est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.nouvelIdentifiantEstObligatoire"));
         }
         if (!thesaurusLifecyclePersistence.changeThesaurusId(currentId, newId)) {
-            throw new InvalidToolboxDataException("Erreur de changement d'identifiant, vérifiez que l'identifiant est unique");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.erreurChangementIdentifiantVerifiezQueIdentifiant"));
         }
         return newId;
     }
@@ -250,10 +251,10 @@ public class ModifyThesaurusService {
     @Transactional
     public void addLanguage(String thesaurusId, String title, String languageCode, String creatorName) {
         if (StringUtils.isBlank(title)) {
-            throw new InvalidToolboxDataException("Le label est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.labelEstObligatoire2"));
         }
         if (StringUtils.isBlank(languageCode)) {
-            throw new InvalidToolboxDataException("La langue est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.langueEstObligatoire"));
         }
         Thesaurus thesaurus = new Thesaurus();
         thesaurus.setCreator(creatorName);
@@ -311,11 +312,11 @@ public class ModifyThesaurusService {
             Map<String, String> titlesByLanguage
     ) {
         if (StringUtils.isBlank(title)) {
-            throw new InvalidToolboxDataException("Le label est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.labelEstObligatoire2"));
         }
         String source = StringUtils.trimToEmpty(principal);
         if (StringUtils.isBlank(source)) {
-            throw new InvalidToolboxDataException("La langue principale est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.languePrincipaleEstObligatoire"));
         }
         LinkedHashSet<String> desired = new LinkedHashSet<>();
         if (languages != null) {
@@ -345,7 +346,7 @@ public class ModifyThesaurusService {
             }
             if (termRepository.existsByIdThesaurusAndLang(thesaurusId, language)) {
                 throw new InvalidToolboxDataException(
-                        "Impossible de retirer la langue " + language + " : des termes l'utilisent."
+                        I18n.tr("java.svc.impossibleRetirerLangueTermesUtilisent", language)
                 );
             }
             deleteLanguage(thesaurusId, language);
@@ -390,7 +391,7 @@ public class ModifyThesaurusService {
     @Transactional
     public void updateLanguage(String thesaurusId, String languageCode, String title, String creatorName) {
         if (StringUtils.isBlank(title)) {
-            throw new InvalidToolboxDataException("Le label est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.labelEstObligatoire2"));
         }
         Thesaurus thesaurus = new Thesaurus();
         thesaurus.setCreator(creatorName);
@@ -399,14 +400,14 @@ public class ModifyThesaurusService {
         thesaurus.setTitle(title);
         thesaurus.setLanguage(languageCode);
         if (!toolboxThesaurusPersistence.updateTranslation(thesaurus)) {
-            throw new InvalidToolboxDataException("Erreur pendant la modification");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.erreurPendantModification"));
         }
     }
 
     @Transactional
     public void deleteLanguage(String thesaurusId, String languageCode) {
         if (StringUtils.isBlank(languageCode)) {
-            throw new InvalidToolboxDataException("Pas de langue sélectionnée");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.pasLangueSelectionnee"));
         }
         toolboxThesaurusPersistence.deleteTranslation(thesaurusId, languageCode);
     }
@@ -414,7 +415,7 @@ public class ModifyThesaurusService {
     @Transactional
     public void saveMetadata(String thesaurusId, EditionMetadata metadata) {
         if (StringUtils.isBlank(metadata.getValue())) {
-            throw new InvalidToolboxDataException("La valeur est obligatoire");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.valeurEstObligatoire2"));
         }
         if (metadata.getId() == -1) {
             try {
@@ -433,7 +434,7 @@ public class ModifyThesaurusService {
         }
         var existing = thesaurusDcTermRepository.findById(metadata.getId());
         if (existing.isEmpty()) {
-            throw new InvalidToolboxDataException("Métadonnée introuvable");
+            throw new InvalidToolboxDataException(I18n.tr("java.svc.metadonneeIntrouvable"));
         }
         var entity = existing.get();
         entity.setName(metadata.getName());

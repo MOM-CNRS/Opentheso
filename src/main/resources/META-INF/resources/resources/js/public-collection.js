@@ -73,11 +73,13 @@ function collectionPublicHtml(data) {
   const dir = typeof collectionTextDirection === "function" ? collectionTextDirection(lang) : "ltr";
 
   let html = '<div class="cv cvp is-on is-collection" data-id="' + escapeHtml(data.groupId) + '">';
-  if (connected) {
-    html += '<div class="cvp-preview-bar" role="status">'
-      + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
-      + "<span>" + escapeHtml(cvViewMsg("preview-bar")) + "</span>"
-      + '<button type="button" class="cvp-preview-back cvp-linkbtn" data-act="cv-view-pro">' + escapeHtml(cvViewMsg("back-to-pro")) + "</button></div>";
+  // En haut à droite, à la même place que « Voir comme le public » : retour à la vue professionnelle
+  if (connected || canSwitch) {
+    const title = connected ? cvViewMsg("preview-bar") + " " + cvViewMsg("back-to-pro") : cvViewMsg("to-pro");
+    html += '<div class="cvp-top"><button type="button" class="bo-btn ghost sm cv-public-switch cvp-to-pro" data-act="cv-view-pro"'
+      + ' title="' + escapeHtml(title) + '">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>'
+      + "<span>" + escapeHtml(cvViewMsg("to-pro")) + "</span></button></div>";
   }
 
   html += '<article class="cvp-hero is-text-only"><div class="cvp-hero-main">';
@@ -159,11 +161,7 @@ function collectionPublicHtml(data) {
     html += "</div></section>";
   }
 
-  html += '<footer class="cvp-foot"><span></span>';
-  if (canSwitch && !connected) {
-    html += '<button type="button" class="cvp-switch cvp-linkbtn" data-act="cv-view-pro">' + escapeHtml(cvViewMsg("to-pro")) + "</button>";
-  }
-  html += "</footer></div>";
+  html += "</div>";
   return html;
 }
 

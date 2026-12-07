@@ -13,14 +13,14 @@
           <div class="bo-acc-h">
             <button type="button" class="bo-acc-h-btn" data-act="bo-acc">
               <span class="bo-step-n">1</span>
-              <span class="bo-acc-t">Télécharger le modèle<small>colonnes attendues &amp; exemple</small></span>
+              <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.telechargerModele')}<small>#{localeBean.getMsg('toolbox.ui.colonnesAttenduesExemple')}</small></span>
             </button>
             <span class="bo-acc-sp"></span>
             <a class="bo-btn ghost sm" href="#{request.contextPath}/api/toolbox/notations/template" download="modele-notations.csv">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Modèle
+              #{localeBean.getMsg('toolbox.ui.modele')}
             </a>
-            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="Déplier">
+            <button type="button" class="bo-acc-chev" data-act="bo-acc" aria-label="#{localeBean.getMsg('block.expand')}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
           </div>
@@ -39,22 +39,22 @@
                 </tr>
               </tbody>
             </table>
-            <div class="bo-fmt-note">Une ligne par concept. La 1ʳᵉ ligne (en-têtes) est obligatoire. Une seule notation par concept.</div>
+            <div class="bo-fmt-note">#{localeBean.getMsg('toolbox.ui.ligneParConcept1reLigne2')}</div>
           </div>
         </div>
         <div class="bo-acc-step">
           <button type="button" class="bo-acc-h" data-act="bo-acc">
             <span class="bo-step-n">2</span>
-            <span class="bo-acc-t">Remplir le fichier<small>une ligne = un concept · règles d'application</small></span>
+            <span class="bo-acc-t">#{localeBean.getMsg('toolbox.ui.remplirFichier')}<small>#{localeBean.getMsg('toolbox.ui.ligneConceptReglesApplication')}</small></span>
             <span class="bo-acc-sp"></span>
             <span class="bo-acc-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
           </button>
           <div class="bo-acc-body">
             <ul class="bo-rules">
-              <li>Séparateur accepté : <code>,</code> <code>;</code> ou tabulation.</li>
-              <li class="warn">Si l'identifiant n'existe pas dans le thésaurus, la ligne est <b>rejetée</b>.</li>
-              <li>Sans « remplacer l'existant », la notation n'est écrite que si le concept n'en a pas encore.</li>
-              <li>Avec « remplacer l'existant », la notation est toujours écrasée.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.separateurAccepte')} <code>,</code> <code>;</code> #{localeBean.getMsg('toolbox.ui.tabulation')}</li>
+              <li class="warn">#{localeBean.getMsg('toolbox.ui.siIdentifiantNExistePas')} <b>#{localeBean.getMsg('toolbox.ui.rejetee')}</b>.</li>
+              <li>#{localeBean.getMsg('toolbox.ui.sansRemplacerExistantNotationN')}</li>
+              <li>#{localeBean.getMsg('toolbox.ui.avecRemplacerExistantNotationEst')}</li>
             </ul>
           </div>
         </div>
@@ -64,8 +64,8 @@
         <div class="bo-import-h">
           <span class="bo-step-n acc">3</span>
           <div>
-            <div class="bo-import-t">Importer le fichier</div>
-            <div class="bo-import-s">déposez votre CSV rempli et lancez · #{actionsLotNotationBean.thesaurusTitle}</div>
+            <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.importerFichier')}</div>
+            <div class="bo-import-s">#{localeBean.getMsg('toolbox.ui.deposezVotreCsvRempliLancez', actionsLotNotationBean.thesaurusTitle)}</div>
           </div>
         </div>
 
@@ -83,32 +83,32 @@
 
           <div class="bo-cfg">
             <div class="bo-field">
-              <div class="bo-field-l">L'identifiant est de type</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.identifiantEstType')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotNotationBean.importPanel.identifierType}">
-                <f:selectItem itemLabel="identifier (id interne)" itemValue="identifier"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.identifierIdInterne')}" itemValue="identifier"/>
                 <f:selectItem itemLabel="ark" itemValue="ark"/>
                 <f:selectItem itemLabel="handle" itemValue="handle"/>
               </h:selectOneMenu>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Délimiteur CSV</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.delimiteurCsv')}</div>
               <h:selectOneMenu styleClass="bo-input" value="#{actionsLotNotationBean.importPanel.choiceDelimiter}">
-                <f:selectItem itemLabel=", (virgule)" itemValue="0"/>
-                <f:selectItem itemLabel="; (point-virgule)" itemValue="1"/>
-                <f:selectItem itemLabel="tabulation" itemValue="2"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.virgule')}" itemValue="0"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('toolbox.ui.pointVirgule')}" itemValue="1"/>
+                <f:selectItem itemLabel="#{localeBean.getMsg('concept.csvTab')}" itemValue="2"/>
               </h:selectOneMenu>
             </div>
             <div class="bo-field">
-              <div class="bo-field-l">Remplacer les notations existantes ?</div>
+              <div class="bo-field-l">#{localeBean.getMsg('toolbox.ui.remplacerNotationsExistantes')}</div>
               <h:selectBooleanCheckbox styleClass="bo-check" value="#{actionsLotNotationBean.importPanel.clearBefore}"/>
-              <div class="bo-field-hint">Si décoché, seuls les concepts sans notation sont mis à jour.</div>
+              <div class="bo-field-hint">#{localeBean.getMsg('toolbox.ui.siDecocheSeulsConceptsSans2')}</div>
             </div>
           </div>
 
           <label class="bo-drop bo-drop-empty" for="notaImportFile">
             <span class="bo-drop-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg></span>
-            <span class="bo-drop-t">Glissez le fichier rempli ou <span class="lk">parcourir</span></span>
-            <span class="bo-drop-s">.csv, .tsv ou .txt</span>
+            <span class="bo-drop-t">#{localeBean.getMsg('toolbox.ui.glissezFichierRempli')} <span class="lk">#{localeBean.getMsg('picker.import.browse')}</span></span>
+            <span class="bo-drop-s">#{localeBean.getMsg('picker.import.acceptCsv')}</span>
           </label>
           <h:inputFile id="notaImportFile" styleClass="bo-file-input" value="#{actionsLotNotationBean.importUpload}">
             <f:ajax event="valueChange" listener="#{actionsLotNotationBean.onImportFileSelected}"
@@ -121,10 +121,10 @@
               <div class="bo-file-n">#{actionsLotNotationBean.importPanel.fileName}</div>
               <div class="bo-file-m">#{actionsLotNotationBean.importPanel.fileMeta}</div>
             </div>
-            <span class="bo-file-x bo-btn-hit" title="Retirer le fichier">
+            <span class="bo-file-x bo-btn-hit" title="#{localeBean.getMsg('picker.import.clearFile')}">
               <h:commandButton id="notaImportClearFile" styleClass="bo-btn-hit-in"
-                               action="#{actionsLotNotationBean.clearImport}" value="Retirer le fichier"
-                               title="Retirer le fichier" aria-label="Retirer le fichier">
+                               action="#{actionsLotNotationBean.clearImport}" value="#{localeBean.getMsg('picker.import.clearFile')}"
+                               title="#{localeBean.getMsg('picker.import.clearFile')}" aria-label="#{localeBean.getMsg('picker.import.clearFile')}">
                 <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
@@ -137,42 +137,41 @@
             <span class="bo-btn primary bo-btn-hit" data-act="bo-check">
               <h:commandButton id="notaImportValidate" styleClass="bo-btn-hit-in"
                                action="#{actionsLotNotationBean.validateImport}"
-                               value="Valider le fichier"
+                               value="#{localeBean.getMsg('toolbox.ui.validerFichier')}"
                                disabled="#{!actionsLotNotationBean.importPanel.hasFile or actionsLotNotationBean.importPanel.checked}">
                 <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
               </h:commandButton>
               <span class="bo-btn-hit-ui" aria-hidden="true">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                Valider le fichier<span class="bo-need-file"> — déposez un fichier</span>
+                #{localeBean.getMsg('toolbox.ui.validerFichier')}<span class="bo-need-file"> #{localeBean.getMsg('toolbox.ui.deposezFichier')}</span>
               </span>
             </span>
-            <span class="bo-hint bo-hint-idle">Aperçu et validation avant exécution.</span>
-            <span class="bo-hint bo-hint-file">Le fichier est analysé et prévisualisé avant d'être appliqué.</span>
+            <span class="bo-hint bo-hint-idle">#{localeBean.getMsg('toolbox.ui.apercuValidationAvantExecution')}</span>
+            <span class="bo-hint bo-hint-file">#{localeBean.getMsg('toolbox.ui.fichierEstAnalysePrevisualiseAvant')}</span>
           </div>
 
           <div class="bo-valid">
             <div class="bo-valid-h">
               <span class="bo-step-n acc sm">✓</span>
               <div>
-                <div class="bo-import-t">Validation du fichier</div>
-                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotNotationBean.importPanel.fileName}</span> · aperçu avant application</div>
+                <div class="bo-import-t">#{localeBean.getMsg('toolbox.ui.validationFichier')}</div>
+                <div class="bo-import-s"><span class="bo-file-live">#{actionsLotNotationBean.importPanel.fileName}</span> #{localeBean.getMsg('toolbox.ui.apercuAvantApplication')}</div>
               </div>
             </div>
             <div class="bo-valid-sum">
-              <div class="bo-stat ok"><b>#{actionsLotNotationBean.importPanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotNotationBean.importPanel.validCount}</b><span>valides</span></div>
-              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotNotationBean.importPanel.errorCount}</b><span>en erreur</span></div>
-              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>en erreur</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotNotationBean.importPanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b class="bo-valid-n">#{actionsLotNotationBean.importPanel.validCount}</b><span>#{localeBean.getMsg('toolbox.ui.valides')}</span></div>
+              <div class="bo-stat rej bo-stat-err"><b>#{actionsLotNotationBean.importPanel.errorCount}</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
+              <div class="bo-stat ok bo-stat-zero"><b>0</b><span>#{localeBean.getMsg('toolbox.ui.erreur')}</span></div>
             </div>
 
             <div class="bo-valid-errors">
               <div class="bo-valid-msg err">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                <span>#{actionsLotNotationBean.importPanel.errorCount} ligne(s) en erreur.
-                  Vous pouvez n'appliquer que les #{actionsLotNotationBean.importPanel.validCount} notations valides.</span>
+                <span>#{localeBean.getMsg('toolbox.ui.0LigneSErreurVous7', actionsLotNotationBean.importPanel.errorCount, actionsLotNotationBean.importPanel.validCount)}</span>
               </div>
               <table class="bo-errtbl">
-                <thead><tr><th>Ligne</th><th>Identifiant</th><th>Colonne</th><th>Problème</th></tr></thead>
+                <thead><tr><th>#{localeBean.getMsg('toolbox.ui.ligne')}</th><th>#{localeBean.getMsg('menu.username')}</th><th>#{localeBean.getMsg('toolbox.ui.colonne')}</th><th>#{localeBean.getMsg('toolbox.ui.probleme')}</th></tr></thead>
                 <tbody>
                   <ui:repeat value="#{actionsLotNotationBean.importPanel.errors}" var="err">
                     <tr>
@@ -187,26 +186,26 @@
               <div class="bo-run">
                 <label class="bo-btn primary" for="notaImportFile">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                  Réimporter le fichier corrigé
+                  #{localeBean.getMsg('toolbox.ui.reimporterFichierCorrige')}
                 </label>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="notaImportPartial" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotNotationBean.applyImport}"
-                                   value="Importer les #{actionsLotNotationBean.importPanel.validCount} notations valides"
+                                   value="#{localeBean.getMsg('toolbox.ui.importer0NotationsValides', actionsLotNotationBean.importPanel.validCount)}"
                                    disabled="#{actionsLotNotationBean.importPanel.validCount eq 0}">
                     <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Importer les #{actionsLotNotationBean.importPanel.validCount} notations valides
+                    #{localeBean.getMsg('toolbox.ui.importer0NotationsValides', actionsLotNotationBean.importPanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="notaImportCancelErr" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotNotationBean.clearImport}" value="Annuler">
+                                   action="#{actionsLotNotationBean.clearImport}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
@@ -214,37 +213,37 @@
             <div class="bo-valid-ok">
               <div class="bo-valid-msg ok">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span>Aucune erreur détectée — #{actionsLotNotationBean.importPanel.validCount} notation(s) prête(s).</span>
+                <span>#{localeBean.getMsg('toolbox.ui.aucuneErreurDetectee0Notation', actionsLotNotationBean.importPanel.validCount)}</span>
               </div>
               <div class="bo-run">
                 <span class="bo-btn primary bo-btn-hit">
                   <h:commandButton id="notaImportApply" styleClass="bo-btn-hit-in"
                                    action="#{actionsLotNotationBean.applyImport}"
-                                   value="Confirmer — Importer les #{actionsLotNotationBean.importPanel.validCount} notations">
+                                   value="#{localeBean.getMsg('toolbox.ui.confirmerImporter0Notations', actionsLotNotationBean.importPanel.validCount)}">
                     <f:ajax execute="@form" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
                   <span class="bo-btn-hit-ui" aria-hidden="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
-                    Confirmer — Importer les #{actionsLotNotationBean.importPanel.validCount} notations
+                    #{localeBean.getMsg('toolbox.ui.confirmerImporter0Notations', actionsLotNotationBean.importPanel.validCount)}
                   </span>
                 </span>
                 <span class="bo-btn ghost bo-btn-hit">
                   <h:commandButton id="notaImportCancelOk" styleClass="bo-btn-hit-in"
-                                   action="#{actionsLotNotationBean.clearImport}" value="Annuler">
+                                   action="#{actionsLotNotationBean.clearImport}" value="#{localeBean.getMsg('picker.create.cancel')}">
                     <f:ajax execute="@this" render="@form" onevent="boAjaxBusy"/>
                   </h:commandButton>
-                  <span class="bo-btn-hit-ui" aria-hidden="true">Annuler</span>
+                  <span class="bo-btn-hit-ui" aria-hidden="true">#{localeBean.getMsg('picker.create.cancel')}</span>
                 </span>
               </div>
             </div>
           </div>
 
           <div class="bo-result">
-            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> Importer terminé</div>
+            <div class="bo-result-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> #{localeBean.getMsg('toolbox.ui.importerTermine')}</div>
             <div class="bo-result-stats">
-              <div class="bo-stat ok"><b>#{actionsLotNotationBean.importPanel.linesRead}</b><span>lignes lues</span></div>
-              <div class="bo-stat ok"><b>#{actionsLotNotationBean.importPanel.appliedCount}</b><span>appliquées</span></div>
-              <div class="bo-stat rej"><b>#{actionsLotNotationBean.importPanel.rejectedCount}</b><span>déjà présentes / rejetées</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotNotationBean.importPanel.linesRead}</b><span>#{localeBean.getMsg('toolbox.ui.lignesLues')}</span></div>
+              <div class="bo-stat ok"><b>#{actionsLotNotationBean.importPanel.appliedCount}</b><span>#{localeBean.getMsg('toolbox.ui.appliquees')}</span></div>
+              <div class="bo-stat rej"><b>#{actionsLotNotationBean.importPanel.rejectedCount}</b><span>#{localeBean.getMsg('toolbox.ui.dejaPresentesRejetees')}</span></div>
             </div>
           </div>
         </h:form>

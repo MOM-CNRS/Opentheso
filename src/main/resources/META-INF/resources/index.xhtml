@@ -12,7 +12,7 @@
     <f:viewAction action="#{thesaurusViewBean.restoreOpenedConcept}" onPostback="false"/>
     <f:viewAction action="#{propositionBean.restoreFromRequest}" onPostback="false"/>
   </ui:define>
-  <ui:define name="title">OpenTheso — #{consultationShellBean.thesaurusAccessDenied ? localeBean.getMsg('thesaurus.accessDenied.title') : thesaurusViewBean.title}</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('misc.ui.opentheso0', consultationShellBean.thesaurusAccessDenied ? localeBean.getMsg('thesaurus.accessDenied.title') : thesaurusViewBean.title)}</ui:define>
   <ui:define name="detail">
     <ui:fragment rendered="#{not consultationShellBean.thesaurusAccessDenied}">
       <ui:include src="/includes/detail.xhtml"/>
@@ -32,8 +32,8 @@
           <ui:fragment rendered="#{not consultationShellBean.thesaurusAccessDenied and empty thesaurusViewBean.id}">
             <div class="empty">
               <div class="empty-ico">◆</div>
-              <p class="empty-t">Aucun thésaurus sélectionné</p>
-              <p class="empty-s"><a href="#{request.contextPath}/thesauri">Choisir un thésaurus</a></p>
+              <p class="empty-t">#{localeBean.getMsg('proposition.board.noThesaurus')}</p>
+              <p class="empty-s"><a href="#{request.contextPath}/thesauri">#{localeBean.getMsg('menu.select_thesaurus')}</a></p>
             </div>
           </ui:fragment>
           <ui:fragment rendered="#{not consultationShellBean.thesaurusAccessDenied and not empty thesaurusViewBean.id}">

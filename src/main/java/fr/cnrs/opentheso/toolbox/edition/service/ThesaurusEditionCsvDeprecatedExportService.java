@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.edition.service;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.toolbox.edition.io.csv.ThesaurusCsvWriter;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,7 @@ public class ThesaurusEditionCsvDeprecatedExportService {
             char delimiter
     ) {
         if (StringUtils.isBlank(thesaurusId)) {
-            throw new IllegalStateException("Thésaurus manquant");
+            throw new IllegalStateException(I18n.tr("java.svc.thesaurusManquant"));
         }
         if (StringUtils.isBlank(languageCode)) {
             throw new IllegalStateException("Langue manquante");
@@ -31,7 +32,7 @@ public class ThesaurusEditionCsvDeprecatedExportService {
 
         byte[] csvBytes = thesaurusCsvWriter.writeCsvByDeprecated(thesaurusId, languageCode, delimiter);
         if (csvBytes == null || csvBytes.length == 0) {
-            throw new IllegalStateException("Export concepts dépréciés vide");
+            throw new IllegalStateException(I18n.tr("java.svc.exportConceptsDepreciesVide"));
         }
 
         var node = NodeIdValue.builder()

@@ -9,7 +9,7 @@
   <ui:define name="viewActions">
     <f:viewAction action="#{consultationShellBean.clearThesaurusAccessDenied}" onPostback="false"/>
   </ui:define>
-  <ui:define name="title">OpenTheso — Sélection de thésaurus</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('misc.ui.openthesoSelectionThesaurus')}</ui:define>
   <ui:define name="detail"/>
   <ui:define name="main">
     <h:panelGroup id="tpPage" layout="block" styleClass="tp-page">

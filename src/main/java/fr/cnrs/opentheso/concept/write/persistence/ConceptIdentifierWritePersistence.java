@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
 import fr.cnrs.opentheso.concept.identifier.ConceptArkWriteService;
 import fr.cnrs.opentheso.concept.identifier.ConceptHandleWriteService;
@@ -28,16 +29,16 @@ public class ConceptIdentifierWritePersistence {
             return MutationResult.validationError(NO_SELECTION);
         }
         if (preferencesRepository.findByIdThesaurus(command.thesaurusId()).isEmpty()) {
-            return MutationResult.failure("Pas de préférences pour le thésaurus !!");
+            return MutationResult.failure(I18n.tr("java.svc.pasPreferencesPourThesaurus"));
         }
         var result = conceptArkWriteService.generateArkIds(
                 command.thesaurusId(), command.conceptIds(), command.lang());
         if (result == null || result.isEmpty()) {
-            return MutationResult.ok("L'opération est terminée avec succès");
+            return MutationResult.ok(I18n.tr("java.svc.operationEstTermineeAvecSucces"));
         }
         String firstMessage = StringUtils.defaultIfBlank(
                 result.get(0).getValue(),
-                "La génération Ark a échoué");
+                I18n.tr("concept.arkFailed"));
         if (result.size() == 1 && StringUtils.isBlank(result.get(0).getId())) {
             return MutationResult.failure(firstMessage);
         }
@@ -53,19 +54,19 @@ public class ConceptIdentifierWritePersistence {
         }
         var preferences = preferencesRepository.findByIdThesaurus(command.thesaurusId()).orElse(null);
         if (preferences == null) {
-            return MutationResult.failure("Pas de préférences pour le thésaurus !!");
+            return MutationResult.failure(I18n.tr("java.svc.pasPreferencesPourThesaurus"));
         }
         if (!preferences.isUseOpenArk()) {
-            return MutationResult.forbidden("La suppression Ark n'est disponible que pour OpenArk");
+            return MutationResult.forbidden(I18n.tr("java.svc.suppressionArkNEstDisponibleQue"));
         }
         String configError = conceptArkWriteService.validateOpenArkPreferences(preferences);
         if (configError != null) {
             return MutationResult.failure(configError);
         }
         if (!conceptArkWriteService.deleteOpenArkIds(command.thesaurusId(), command.conceptIds())) {
-            return MutationResult.failure("La suppression Ark a échoué !!");
+            return MutationResult.failure(I18n.tr("java.svc.suppressionArkEchoue"));
         }
-        return MutationResult.ok("L'opération est terminée avec succès !!");
+        return MutationResult.ok(I18n.tr("java.svc.operationEstTermineeAvecSucces2"));
     }
 
     public MutationResult generateHandle(GenerateHandleCommand command) {
@@ -73,22 +74,22 @@ public class ConceptIdentifierWritePersistence {
             return MutationResult.validationError(NO_SELECTION);
         }
         if (!conceptHandleWriteService.generateHandleIds(command.conceptIds(), command.thesaurusId())) {
-            return MutationResult.failure("La génération de Handle a échoué !!");
+            return MutationResult.failure(I18n.tr("java.svc.generationHandleEchoue"));
         }
-        return MutationResult.ok("La génération de Handle a réussi !!");
+        return MutationResult.ok(I18n.tr("java.svc.generationHandleReussi"));
     }
 
     public MutationResult deleteHandle(DeleteHandleCommand command) {
         if (StringUtils.isBlank(command.handleId())) {
-            return MutationResult.validationError("Pas d'identifiant Handle à supprimer !!");
+            return MutationResult.validationError(I18n.tr("java.svc.pasIdentifiantHandleSupprimer"));
         }
         if (!conceptHandleWriteService.deleteHandle(
                 command.conceptId(), command.thesaurusId(), command.handleId())) {
             String message = StringUtils.defaultIfBlank(
                     conceptHandleWriteService.lastErrorMessage(),
-                    "La suppression de Handle a échoué !!");
+                    I18n.tr("java.svc.suppressionHandleEchoue"));
             return MutationResult.failure(message);
         }
-        return MutationResult.ok("La suppression de Handle a réussi !!");
+        return MutationResult.ok(I18n.tr("java.svc.suppressionHandleReussi"));
     }
 }

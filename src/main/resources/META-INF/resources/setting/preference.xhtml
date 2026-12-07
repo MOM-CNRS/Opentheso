@@ -7,7 +7,7 @@
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
                 template="/includes/layout.xhtml">
   <ui:param name="page" value="preference"/>
-  <ui:define name="title">OpenTheso — Préférences</ui:define>
+  <ui:define name="title">#{localeBean.getMsg('set.ui.openthesoPreferences')}</ui:define>
   <ui:define name="viewActions">
     <f:viewAction action="#{thesaurusPreferenceBean.loadPage}" onPostback="false"/>
   </ui:define>
@@ -27,7 +27,7 @@
             <div class="bo">
               <a class="bo-back" href="#{thesaurusViewBean.settingsReturnUrl}"
                  title="#{thesaurusViewBean.settingsReturnTitle}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
-              <div class="bo-head"><div><h1 class="bo-title">#{param.section eq 'prefs' ? 'Préférences du thésaurus' : param.section eq 'servers' ? 'Identifiants des serveurs' : param.section eq 'corpus' ? 'Corpus liés' : param.section eq 'align' ? 'Sources d’alignement' : 'Paramètres du thésaurus'}</h1><p class="bo-sub">Configuration globale de #{thesaurusViewBean.title}. Les modifications restent en brouillon tant que vous n'enregistrez pas.</p></div></div>
+              <div class="bo-head"><div><h1 class="bo-title">#{localeBean.getMsg(param.section eq 'prefs' ? 'home.settings.prefs' : param.section eq 'servers' ? 'home.settings.servers' : param.section eq 'corpus' ? 'set.ui.corpusLies' : param.section eq 'align' ? 'home.settings.align' : 'home.settings')}</h1><p class="bo-sub">#{localeBean.getMsg('set.ui.configurationGlobale0ModificationsRestent', thesaurusViewBean.title)}</p></div></div>
               <div class="bo-full st-scope" data-only="#{param.section}">
                 <h:form id="previewPrefForm" prependId="false">
                 <h:inputHidden id="previewCorpusTarget" value="#{thesaurusCorpusBean.corpusActionTarget}"/>
@@ -102,28 +102,28 @@
                 <h:panelGroup id="previewSettingsBody" layout="block">
                 <h:inputHidden id="previewPrefFlags" value="#{thesaurusPreferenceBean.preferenceFlags}"/>
                 <div class="st-sec" data-st-sec="prefs">
-                <div class="st-group-head" id="stPrefs">Préférences du thésaurus</div>
+                <div class="st-group-head" id="stPrefs">#{localeBean.getMsg('home.settings.prefs')}</div>
                 <div class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Général</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.general')}</span>
                     </button>
                   </div>
                   <div class="bo-card-b st-form">
                     <div class="st-row">
-                      <div class="st-row-l">URL du site local</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.urlSiteLocal')}</div>
                       <div class="st-row-c">
                         <h:inputText id="previewPrefCheminSite" styleClass="st-input"
                                      value="#{thesaurusPreferenceBean.preference.cheminSite}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">URI d'exportation</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.uriExportation')}</div>
                       <div class="st-row-c">
                         <h:selectOneRadio id="previewPrefUriType" styleClass="st-radios" layout="lineDirection"
                                           value="#{thesaurusPreferenceBean.preference.uriType}">
-                          <f:selectItem itemLabel="URI classique" itemValue="uri"/>
+                          <f:selectItem itemLabel="#{localeBean.getMsg('set.ui.uriClassique')}" itemValue="uri"/>
                           <f:selectItem itemLabel="Ark" itemValue="ark"/>
                           <f:selectItem itemLabel="Handle" itemValue="handle"/>
                         </h:selectOneRadio>
@@ -132,7 +132,7 @@
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Langue par défaut</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.langueParDefaut')}</div>
                       <div class="st-row-c">
                         <h:inputHidden id="previewPrefSourceLang"
                                        value="#{thesaurusPreferenceBean.preference.sourceLang}"/>
@@ -140,7 +140,7 @@
                           <button type="button"
                                   class="tree-lang-btn tp-lang-btn"
                                   data-act="pref-lang-toggle"
-                                  title="Langue par défaut"
+                                  title="#{localeBean.getMsg('set.ui.langueParDefaut')}"
                                   aria-haspopup="listbox"
                                   aria-expanded="false">
                             <span class="tree-lang-flag" aria-hidden="true">#{thesaurusPreferenceBean.sourceLanguageFlag}</span>
@@ -148,8 +148,8 @@
                             <span class="tree-lang-code">#{thesaurusPreferenceBean.preference.sourceLang}</span>
                             <span class="tree-lang-caret" aria-hidden="true">▾</span>
                           </button>
-                          <div class="tree-lang-menu tp-lang-menu" role="listbox" aria-label="Langue par défaut">
-                            <div class="tree-lang-menu-h">Langue par défaut</div>
+                          <div class="tree-lang-menu tp-lang-menu" role="listbox" aria-label="#{localeBean.getMsg('set.ui.langueParDefaut')}">
+                            <div class="tree-lang-menu-h">#{localeBean.getMsg('set.ui.langueParDefaut')}</div>
                             <ui:repeat value="#{thesaurusPreferenceBean.preference.languages}" var="lang">
                               <button type="button"
                                       class="tree-lang-opt#{thesaurusPreferenceBean.isSourceLanguageSelected(lang.code) ? ' is-on' : ''}"
@@ -168,27 +168,27 @@
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Type d'identifiant</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.typeIdentifiant')}</div>
                       <div class="st-row-c st-id-type">
-                        <span class="st-id-type-off">Alphanumérique</span>
+                        <span class="st-id-type-off">#{localeBean.getMsg('set.ui.alphanumerique')}</span>
                         <label class="st-sw">
                           <h:selectBooleanCheckbox id="previewPrefIdentifierType"
                                                    styleClass="st-sw-input"
                                                    pt:data-flag="numericIdentifier"
                                                    value="#{thesaurusPreferenceBean.preference.numericIdentifier}"
-                                                   title="Type d'identifiant"/>
+                                                   title="#{localeBean.getMsg('set.ui.typeIdentifiant')}"/>
                         </label>
-                        <span class="st-id-type-on">Numérique</span>
+                        <span class="st-id-type-on">#{localeBean.getMsg('set.ui.numerique')}</span>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Nom pérenne du thésaurus</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.nomPerenneThesaurus')}</div>
                       <div class="st-row-c st-inline">
                         <h:inputText id="previewPrefPreferredName" styleClass="st-input"
                                      value="#{thesaurusPreferenceBean.preference.preferredName}"/>
                         <h:outputLink styleClass="st-hint" value="#{request.contextPath}#{thesaurusPreferenceBean.preferencePermalink}"
                                       rendered="#{not empty thesaurusPreferenceBean.preferencePermalink}"
-                                      target="_blank">Testez le lien</h:outputLink>
+                                      target="_blank">#{localeBean.getMsg('set.ui.testezLien')}</h:outputLink>
                       </div>
                     </div>
                   </div>
@@ -197,75 +197,75 @@
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Affichage &amp; navigation</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.affichageNavigation')}</span>
                     </button>
                   </div>
                   <div class="bo-card-b st-form">
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Déploiement automatique de l'arbre</div>
-                        <div class="st-toggle-d">L'arborescence s'ouvre entièrement au chargement.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.deploiementAutomatiqueArbre')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.arborescenceSOuvreEntierementChargement')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="autoExpandTree"
                                                  value="#{thesaurusPreferenceBean.preference.autoExpandTree}"
-                                                 title="Déploiement automatique de l'arbre"/>
+                                                 title="#{localeBean.getMsg('set.ui.deploiementAutomatiqueArbre')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Cache de l'arbre</div>
-                        <div class="st-toggle-d">Accélère l'affichage des grandes arborescences.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.cacheArbre')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.accelereAffichageGrandesArborescences')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="treeCache"
                                                  value="#{thesaurusPreferenceBean.preference.treeCache}"
-                                                 title="Cache de l'arbre"/>
+                                                 title="#{localeBean.getMsg('set.ui.cacheArbre')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Tri par défaut sur la notation</div>
-                        <div class="st-toggle-d">Ordonne les concepts par code de classification.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.triParDefautSurNotation')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.ordonneConceptsParCodeClassification')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox id="previewPrefSortByNotation" styleClass="st-sw-input"
                                                  pt:data-flag="sortByNotation"
                                                  value="#{thesaurusPreferenceBean.preference.sortByNotation}"
-                                                 title="Tri par défaut sur la notation"/>
+                                                 title="#{localeBean.getMsg('set.ui.triParDefautSurNotation')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Fil d'Ariane</div>
-                        <div class="st-toggle-d">Affiche le chemin complet au-dessus de chaque concept.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('concept.breadcrumb')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.afficheCheminCompletDessusChaque')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="breadcrumb"
                                                  value="#{thesaurusPreferenceBean.preference.breadcrumb}"
-                                                 title="Fil d'Ariane"/>
+                                                 title="#{localeBean.getMsg('concept.breadcrumb')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Marque de langue</div>
-                        <div class="st-toggle-d">Drapeau ou code à deux lettres, dans les blocs Traductions et Notes.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.marqueLangue')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.drapeauCodeDeuxLettresDans')}</div>
                       </div>
-                      <div class="st-mark" role="group" aria-label="Marque de langue">
+                      <div class="st-mark" role="group" aria-label="#{localeBean.getMsg('set.ui.marqueLangue')}">
                         <h:selectBooleanCheckbox styleClass="st-mark-input"
                                                  pt:data-flag="languageCodes"
                                                  value="#{thesaurusPreferenceBean.preference.languageCodes}"
-                                                 title="Codes de langue"/>
+                                                 title="#{localeBean.getMsg('set.ui.codesLangue')}"/>
                         <button type="button"
                                 class="st-mark-opt#{thesaurusPreferenceBean.preference.languageCodes ? '' : ' is-on'}"
                                 data-act="lang-mark"
                                 data-codes="false"
                                 aria-pressed="#{thesaurusPreferenceBean.preference.languageCodes ? 'false' : 'true'}">
                           <span class="st-mark-sample" aria-hidden="true">🇫🇷</span>
-                          <span>Drapeaux</span>
+                          <span>#{localeBean.getMsg('set.ui.drapeaux')}</span>
                         </button>
                         <button type="button"
                                 class="st-mark-opt#{thesaurusPreferenceBean.preference.languageCodes ? ' is-on' : ''}"
@@ -273,7 +273,7 @@
                                 data-codes="true"
                                 aria-pressed="#{thesaurusPreferenceBean.preference.languageCodes ? 'true' : 'false'}">
                           <span class="st-mark-sample st-mark-letters" aria-hidden="true">FR</span>
-                          <span>Codes</span>
+                          <span>#{localeBean.getMsg('set.ui.codes')}</span>
                         </button>
                       </div>
                     </div>
@@ -283,44 +283,44 @@
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Collaboration &amp; suivi</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.collaborationSuivi')}</span>
                     </button>
                   </div>
                   <div class="bo-card-b st-form">
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Afficher le nom des contributeurs</div>
-                        <div class="st-toggle-d">Montre qui a modifié chaque concept.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.afficherNomContributeurs')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.montreQuiModifieChaqueConcept')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="displayUserName"
                                                  value="#{thesaurusPreferenceBean.preference.displayUserName}"
-                                                 title="Afficher le nom des contributeurs"/>
+                                                 title="#{localeBean.getMsg('set.ui.afficherNomContributeurs')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Propositions de modification</div>
-                        <div class="st-toggle-d">Autorise les suggestions sur les concepts publiés.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.propositionsModification')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.autoriseSuggestionsSurConceptsPublies')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="suggestion"
                                                  value="#{thesaurusPreferenceBean.preference.suggestion}"
-                                                 title="Propositions de modification"/>
+                                                 title="#{localeBean.getMsg('set.ui.propositionsModification')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Relations personnalisées</div>
-                        <div class="st-toggle-d">Active les types de relations propres au thésaurus.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.relationsPersonnalisees')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.activeTypesRelationsPropresThesaurus')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="useCustomRelation"
                                                  value="#{thesaurusPreferenceBean.preference.useCustomRelation}"
-                                                 title="Relations personnalisées"/>
+                                                 title="#{localeBean.getMsg('set.ui.relationsPersonnalisees')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
@@ -353,7 +353,7 @@
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Publication au public</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.publicationPublic')}</span>
                     </button>
                   </div>
                   <div class="bo-card-b st-form">
@@ -394,26 +394,26 @@
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Afficher la note historique</div>
-                        <div class="st-toggle-d">Rend la note historique visible côté consultation.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.afficherNoteHistorique')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.rendNoteHistoriqueVisibleCote')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="showHistoryNote"
                                                  value="#{thesaurusPreferenceBean.preference.showHistoryNote}"
-                                                 title="Afficher la note historique"/>
+                                                 title="#{localeBean.getMsg('set.ui.afficherNoteHistorique')}"/>
                       </label>
                     </div>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Afficher la note éditoriale</div>
-                        <div class="st-toggle-d">Rend la note éditoriale visible côté consultation.</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.afficherNoteEditoriale')}</div>
+                        <div class="st-toggle-d">#{localeBean.getMsg('set.ui.rendNoteEditorialeVisibleCote')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="showEditorialNote"
                                                  value="#{thesaurusPreferenceBean.preference.showEditorialNote}"
-                                                 title="Afficher la note éditoriale"/>
+                                                 title="#{localeBean.getMsg('set.ui.afficherNoteEditoriale')}"/>
                       </label>
                     </div>
                   </div>
@@ -422,54 +422,54 @@
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Intégrations</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.integrations')}</span>
                     </button>
                   </div>
                   <div class="bo-card-b st-form">
                     <div class="st-integ#{thesaurusPreferenceBean.preference.webservices ? ' on' : ''}">
                       <div class="st-toggle-row">
                         <div class="st-toggle-main">
-                          <div class="st-toggle-l">Service Web (API REST et GraphQL)</div>
-                          <div class="st-toggle-d">Expose le thésaurus via les API REST et GraphQL d'OpenTheso. Désactivé, ces API refusent l'accès au thésaurus.</div>
+                          <div class="st-toggle-l">#{localeBean.getMsg('set.ui.serviceWebApiRestGraphql')}</div>
+                          <div class="st-toggle-d">#{localeBean.getMsg('set.ui.exposeThesaurusViaApiRest')}</div>
                         </div>
                         <label class="st-sw">
                           <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                    pt:data-flag="webservices"
                                                    value="#{thesaurusPreferenceBean.preference.webservices}"
-                                                   title="Service Web (API REST)"/>
+                                                   title="#{localeBean.getMsg('set.ui.serviceWebApiRest')}"/>
                       </label>
                       </div>
                     </div>
                     <div class="st-integ#{thesaurusPreferenceBean.preference.kohaLink ? ' on' : ''}">
                       <div class="st-toggle-row">
                         <div class="st-toggle-main">
-                          <div class="st-toggle-l">Lien vers Koha Pro</div>
-                          <div class="st-toggle-d">Ajoute un lien vers le catalogue Koha des bibliothèques.</div>
+                          <div class="st-toggle-l">#{localeBean.getMsg('set.ui.lienVersKohaPro')}</div>
+                          <div class="st-toggle-d">#{localeBean.getMsg('set.ui.ajouteLienVersCatalogueKoha')}</div>
                         </div>
                         <label class="st-sw">
                           <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                    pt:data-flag="kohaLink"
                                                    value="#{thesaurusPreferenceBean.preference.kohaLink}"
-                                                   title="Lien vers Koha Pro"/>
+                                                   title="#{localeBean.getMsg('set.ui.lienVersKohaPro')}"/>
                       </label>
                       </div>
                     </div>
                     <div class="st-integ#{thesaurusPreferenceBean.preference.useDeeplTranslation ? ' on' : ''}">
                       <div class="st-toggle-row">
                         <div class="st-toggle-main">
-                          <div class="st-toggle-l">Module de traduction DeepL</div>
-                          <div class="st-toggle-d">Traduction assistée des libellés multilingues.</div>
+                          <div class="st-toggle-l">#{localeBean.getMsg('set.ui.moduleTraductionDeepl')}</div>
+                          <div class="st-toggle-d">#{localeBean.getMsg('set.ui.traductionAssisteeLibellesMultilingues')}</div>
                         </div>
                         <label class="st-sw">
                           <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                    pt:data-flag="useDeeplTranslation"
                                                    value="#{thesaurusPreferenceBean.preference.useDeeplTranslation}"
-                                                   title="Module de traduction DeepL"/>
+                                                   title="#{localeBean.getMsg('set.ui.moduleTraductionDeepl')}"/>
                       </label>
                       </div>
                       <div class="st-deepl-field">
                         <div class="st-row">
-                          <div class="st-row-l">Clé d'API DeepL</div>
+                          <div class="st-row-l">#{localeBean.getMsg('set.ui.cleApiDeepl')}</div>
                           <div class="st-row-c">
                             <h:inputSecret styleClass="st-input"
                                            value="#{thesaurusPreferenceBean.preference.newDeeplApiKey}"
@@ -482,19 +482,19 @@
                 </div>
                 </div>
                 <div class="st-sec" data-st-sec="servers">
-                <div class="st-group-head" id="stServers">Identifiants des serveurs</div>
+                <div class="st-group-head" id="stServers">#{localeBean.getMsg('home.settings.servers')}</div>
                 <h:panelGroup id="previewPrefServers" layout="block">
                 <div class="bo-card is-closed st-server st-ark-remote#{thesaurusIdentifierBean.preference.useArk ? ' st-server-h' : ''}">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Serveur Ark</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('concept.arkProgServer')}</span>
                     </button>
                     <label class="st-sw">
                       <h:selectBooleanCheckbox id="previewUseArk" styleClass="st-sw-input"
                                                pt:data-flag="useArk"
                                                value="#{thesaurusIdentifierBean.preference.useArk}"
-                                               title="Activer le serveur Ark">
+                                               title="#{localeBean.getMsg('set.ui.activerServeurArk')}">
                         <f:ajax execute="previewPrefServers" listener="#{thesaurusIdentifierBean.selectIdentifierServer}"
                                 render="previewPrefServers"/>
                       </h:selectBooleanCheckbox>
@@ -502,49 +502,49 @@
                   </div>
                   <div class="bo-card-b st-form st-server-body">
                     <div class="st-row">
-                      <div class="st-row-l">Serveur Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('concept.arkProgServer')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.serverArk}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">URI Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.uriArk')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.uriArk}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Votre Naan</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.votreNaan')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.idNaan}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Préfixe Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.prefixeArk')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.prefixArk}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Utilisateur Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.utilisateurArk')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.userArk}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Mot de passe Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.motPasseArk')}</div>
                       <div class="st-row-c">
                         <h:inputSecret id="previewPassArk" styleClass="st-input"
                                        value="#{thesaurusIdentifierBean.preference.newPassArk}"
                                        redisplay="true"/>
                         <h:panelGroup layout="block" styleClass="st-note"
                                       rendered="#{thesaurusIdentifierBean.preference.passArkPresent}">
-                          Un mot de passe est déjà enregistré. Laissez ce champ vide pour le conserver.
+                          #{localeBean.getMsg('set.ui.motPasseEstDejaEnregistre')}
                         </h:panelGroup>
                       </div>
                     </div>
@@ -554,13 +554,13 @@
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Serveur Ark local</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.serveurArkLocal')}</span>
                     </button>
                     <label class="st-sw">
                       <h:selectBooleanCheckbox id="previewUseArkLocal" styleClass="st-sw-input"
                                                pt:data-flag="useArkLocal"
                                                value="#{thesaurusIdentifierBean.preference.useArkLocal}"
-                                               title="Activer le serveur Ark local">
+                                               title="#{localeBean.getMsg('set.ui.activerServeurArkLocal')}">
                         <f:ajax execute="previewPrefServers" listener="#{thesaurusIdentifierBean.selectIdentifierServer}"
                                 render="previewPrefServers"/>
                       </h:selectBooleanCheckbox>
@@ -569,50 +569,50 @@
                   <div class="bo-card-b st-form st-server-body">
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Générer l'identifiant Ark en majuscules</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.genererIdentifiantArkMajuscules')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox id="previewUppercaseForArk" styleClass="st-sw-input"
                                                  pt:data-flag="uppercaseForArk"
                                                  value="#{thesaurusIdentifierBean.preference.uppercaseForArk}"
-                                                 title="Générer l'identifiant Ark en majuscules"/>
+                                                 title="#{localeBean.getMsg('set.ui.genererIdentifiantArkMajuscules')}"/>
                       </label>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Votre Naan</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.votreNaan')}</div>
                       <div class="st-row-c">
                         <h:inputText id="previewNaanArkLocal" styleClass="st-input"
                                      value="#{thesaurusIdentifierBean.preference.naanArkLocal}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Préfixe Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.prefixeArk')}</div>
                       <div class="st-row-c">
                         <h:inputText id="previewPrefixArkLocal" styleClass="st-input"
                                      value="#{thesaurusIdentifierBean.preference.prefixArkLocal}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Taille de l'identifiant Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.tailleIdentifiantArk')}</div>
                       <div class="st-row-c">
                         <h:inputText id="previewSizeIdArkLocal" styleClass="st-input"
                                      value="#{thesaurusIdentifierBean.preference.sizeIdArkLocal}"/>
                       </div>
                     </div>
-                    <div class="st-note">(*) La génération des identifiants ARK respecte l'algorithme de vérification NOID (NOID CHECK DIGIT ALGORITHM). Exemple : bLH-ZKKF563R-D</div>
+                    <div class="st-note">#{localeBean.getMsg('set.ui.generationIdentifiantsArkRespecteAlgorithme')}</div>
                   </div>
                 </div>
                 <div class="bo-card is-closed st-server#{thesaurusIdentifierBean.preference.useHandle ? ' st-server-h' : ''}">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Serveur Handle</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.serveurHandle')}</span>
                     </button>
                     <label class="st-sw">
                       <h:selectBooleanCheckbox id="previewUseHandle" styleClass="st-sw-input"
                                                pt:data-flag="useHandle"
                                                value="#{thesaurusIdentifierBean.preference.useHandle}"
-                                               title="Activer le serveur Handle">
+                                               title="#{localeBean.getMsg('set.ui.activerServeurHandle')}">
                         <f:ajax execute="previewPrefServers" listener="#{thesaurusIdentifierBean.selectIdentifierServer}"
                                 render="previewPrefServers"/>
                       </h:selectBooleanCheckbox>
@@ -621,25 +621,25 @@
                   <div class="bo-card-b st-form st-server-body">
                     <div class="st-toggle-row" data-handle-cert="">
                       <div class="st-toggle-main">
-                        <div class="st-toggle-l">Utiliser le serveur Handle avec certificat</div>
+                        <div class="st-toggle-l">#{localeBean.getMsg('set.ui.utiliserServeurHandleAvecCertificat')}</div>
                       </div>
                       <label class="st-sw">
                         <h:selectBooleanCheckbox styleClass="st-sw-input"
                                                  pt:data-flag="useHandleWithCertificat"
                                                  value="#{thesaurusIdentifierBean.preference.useHandleWithCertificat}"
-                                                 title="Utiliser le serveur Handle avec certificat"
+                                                 title="#{localeBean.getMsg('set.ui.utiliserServeurHandleAvecCertificat')}"
                                                  disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
                       </label>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Serveur Handle</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.serveurHandle')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.urlApiHandle}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Préfixe Handle</div>
+                      <div class="st-row-l">#{localeBean.getMsg('picker.import.handlePrefix')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.prefixIdHandle}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
@@ -647,14 +647,14 @@
                     </div>
                     <div class="st-handle-plain">
                       <div class="st-row">
-                        <div class="st-row-l">Index Handle</div>
+                        <div class="st-row-l">#{localeBean.getMsg('set.ui.indexHandle')}</div>
                         <div class="st-row-c">
                           <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.indexHandle}"
                                        disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
                         </div>
                       </div>
                       <div class="st-row">
-                        <div class="st-row-l">Admin Handle</div>
+                        <div class="st-row-l">#{localeBean.getMsg('set.ui.adminHandle')}</div>
                         <div class="st-row-c">
                           <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.adminHandle}"
                                        disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
@@ -662,14 +662,14 @@
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Préfixe privé</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.prefixePrive')}</div>
                       <div class="st-row-c">
                         <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.privatePrefixHandle}"
                                      disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Mot de passe Handle</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.motPasseHandle')}</div>
                       <div class="st-row-c">
                         <h:inputSecret styleClass="st-input"
                                        value="#{thesaurusIdentifierBean.preference.newPassHandle}"
@@ -679,14 +679,14 @@
                     </div>
                     <div class="st-handle-cert">
                       <div class="st-row">
-                        <div class="st-row-l">Chemin clé Handle</div>
+                        <div class="st-row-l">#{localeBean.getMsg('set.ui.cheminCleHandle')}</div>
                         <div class="st-row-c">
                           <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.pathKeyHandle}"
                                        disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
                         </div>
                       </div>
                       <div class="st-row">
-                        <div class="st-row-l">Chemin certificat Handle</div>
+                        <div class="st-row-l">#{localeBean.getMsg('set.ui.cheminCertificatHandle')}</div>
                         <div class="st-row-c">
                           <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.pathCertHandle}"
                                        disabled="#{not thesaurusIdentifierBean.preference.useHandle}"/>
@@ -699,13 +699,13 @@
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Serveur OpenArk</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.serveurOpenark')}</span>
                     </button>
                     <label class="st-sw">
                       <h:selectBooleanCheckbox id="previewUseOpenArk" styleClass="st-sw-input"
                                                pt:data-flag="useOpenArk"
                                                value="#{thesaurusIdentifierBean.preference.useOpenArk}"
-                                               title="Activer le serveur OpenArk">
+                                               title="#{localeBean.getMsg('set.ui.activerServeurOpenark')}">
                         <f:ajax execute="previewPrefServers" listener="#{thesaurusIdentifierBean.selectIdentifierServer}"
                                 render="previewPrefServers"/>
                       </h:selectBooleanCheckbox>
@@ -713,35 +713,35 @@
                   </div>
                   <div class="bo-card-b st-form st-server-body">
                     <div class="st-row">
-                      <div class="st-row-l">Serveur Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('concept.arkProgServer')}</div>
                       <div class="st-row-c">
                         <h:inputText id="previewServerOpenArk" styleClass="st-input"
                                      value="#{thesaurusIdentifierBean.preference.serverOpenArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Votre Naan</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.votreNaan')}</div>
                       <div class="st-row-c">
                         <h:inputText id="previewNaanOpenArk" styleClass="st-input"
                                      value="#{thesaurusIdentifierBean.preference.naanOpenArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Préfixe Ark</div>
+                      <div class="st-row-l">#{localeBean.getMsg('set.ui.prefixeArk')}</div>
                       <div class="st-row-c">
                         <h:inputText id="previewPrefixOpenArk" styleClass="st-input"
                                      value="#{thesaurusIdentifierBean.preference.prefixOpenArk}"/>
                       </div>
                     </div>
                     <div class="st-row">
-                      <div class="st-row-l">Clé d'API</div>
+                      <div class="st-row-l">#{localeBean.getMsg('profile.apiKey')}</div>
                       <div class="st-row-c">
                         <h:inputSecret id="previewApiKeyOpenArk" styleClass="st-input"
                                        value="#{thesaurusIdentifierBean.preference.newApiKeyOpenArk}"
                                        redisplay="true"/>
                         <h:panelGroup layout="block" styleClass="st-note"
                                       rendered="#{thesaurusIdentifierBean.preference.apiKeyOpenArkPresent}">
-                          Une clé est déjà enregistrée. Laissez ce champ vide pour la conserver.
+                          #{localeBean.getMsg('set.ui.cleEstDejaEnregistreeLaissez')}
                         </h:panelGroup>
                       </div>
                     </div>
@@ -760,26 +760,26 @@
                 </h:panelGroup>
                 </h:panelGroup>
                 <div class="st-sec" data-st-sec="corpus">
-                <div class="st-group-head" id="stCorpus">Corpus liés</div>
+                <div class="st-group-head" id="stCorpus">#{localeBean.getMsg('set.ui.corpusLies')}</div>
                 <h:panelGroup id="previewCorpusBox" layout="block">
                 <h:panelGroup id="previewCorpusCard" layout="block">
                 <div class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Corpus liés</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('set.ui.corpusLies')}</span>
                     </button>
                     <span class="right">
                       <button type="button" class="bo-btn ghost sm" data-act="preview-corpus-new"
-                              title="Ajouter un nouveau corpus, lien vers les données">
+                              title="#{localeBean.getMsg('set.ui.ajouterNouveauCorpusLienVers')}">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                        Nouveau corpus
+                        #{localeBean.getMsg('set.ui.nouveauCorpus')}
                       </button>
                     </span>
                   </div>
                   <div class="bo-card-b st-form">
                     <table class="st-table">
-                      <thead><tr><th>Libellé</th><th>URI pour le total</th><th>URI pour le lien</th><th>État</th><th></th></tr></thead>
+                      <thead><tr><th>#{localeBean.getMsg('rightbody.concept.preferred_term')}</th><th>#{localeBean.getMsg('set.ui.uriPourTotal')}</th><th>#{localeBean.getMsg('set.ui.uriPourLien')}</th><th>#{localeBean.getMsg('set.ui.etat')}</th><th></th></tr></thead>
                       <tbody>
                         <ui:repeat id="previewCorpusRows" value="#{thesaurusCorpusBean.pagedCorpusList}" var="corpus">
                           <tr>
@@ -793,18 +793,18 @@
                               <ui:fragment rendered="#{settingsAccess.canEdit}">
                                 <button type="button" class="st-sw#{corpus.active ? ' on' : ''}"
                                         data-act="preview-corpus-toggle" data-name="#{corpus.corpusName}"
-                                        title="#{corpus.active ? 'Désactiver ce corpus' : 'Activer ce corpus'}"></button>
+                                        title="#{localeBean.getMsg(corpus.active ? 'set.ui.disableCorpus' : 'set.ui.enableCorpus')}"></button>
                               </ui:fragment>
                               <h:panelGroup rendered="#{not settingsAccess.canEdit}"
                                             styleClass="st-sw#{corpus.active ? ' on' : ''} is-static"
-                                            title="#{corpus.active ? 'Actif' : 'Inactif'}"/>
+                                            title="#{localeBean.getMsg(corpus.active ? 'admin.users.status.active' : 'admin.users.status.inactive')}"/>
                             </td>
                             <td class="st-td-act">
                               <ui:fragment rendered="#{settingsAccess.canEdit}">
                                 <button type="button" class="st-icon" data-act="preview-corpus-edit"
-                                        data-name="#{corpus.corpusName}" title="Éditer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+                                        data-name="#{corpus.corpusName}" title="#{localeBean.getMsg('set.ui.editer')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
                                 <button type="button" class="st-icon del" data-act="preview-corpus-del"
-                                        data-name="#{corpus.corpusName}" title="Supprimer">
+                                        data-name="#{corpus.corpusName}" title="#{localeBean.getMsg('btnDelete')}">
                                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
                                 </button>
                               </ui:fragment>
@@ -813,13 +813,13 @@
                         </ui:repeat>
                         <ui:fragment rendered="#{empty thesaurusCorpusBean.corpusList}">
                           <tr>
-                            <td colspan="5" class="st-td-empty">Aucun corpus lié à ce thésaurus.</td>
+                            <td colspan="5" class="st-td-empty">#{localeBean.getMsg('set.ui.aucunCorpusLieCeThesaurus')}</td>
                           </tr>
                         </ui:fragment>
                       </tbody>
                     </table>
                     <div class="st-table-foot">
-                      <div class="st-count">Nombre total des corpus : #{thesaurusCorpusBean.corpusList.size()}
+                      <div class="st-count">#{localeBean.getMsg('set.ui.nombreTotalCorpus0', thesaurusCorpusBean.corpusList.size())}
                         <h:outputText value=" · #{thesaurusCorpusBean.corpusPageFrom}–#{thesaurusCorpusBean.corpusPageTo}"
                                       rendered="#{thesaurusCorpusBean.corpusPagerNeeded}"/>
                       </div>
@@ -846,15 +846,15 @@
                     <h:panelGroup id="previewCorpusFields" layout="block"
                                   styleClass="#{thesaurusCorpusBean.corpusFormDialog ? '' : 'is-off'}">
                       <div class="confirm-h" id="previewCorpusDlgTitle">
-                        <h:outputText value="Nouveau corpus" rendered="#{thesaurusCorpusBean.corpusCreateDialog}"/>
-                        <h:outputText value="Modifier le corpus" rendered="#{not thesaurusCorpusBean.corpusCreateDialog}"/>
+                        <h:outputText value="#{localeBean.getMsg('set.ui.nouveauCorpus')}" rendered="#{thesaurusCorpusBean.corpusCreateDialog}"/>
+                        <h:outputText value="#{localeBean.getMsg('set.ui.modifierCorpus')}" rendered="#{not thesaurusCorpusBean.corpusCreateDialog}"/>
                       </div>
                       <h:panelGroup layout="block" styleClass="st-corpus-msg is-error"
                                     rendered="#{thesaurusCorpusBean.corpusError and not empty thesaurusCorpusBean.corpusMessage}">
                         #{thesaurusCorpusBean.corpusMessage}
                       </h:panelGroup>
                       <div class="st-row">
-                        <div class="st-row-l">Libellé <span class="st-req">*</span></div>
+                        <div class="st-row-l">#{localeBean.getMsg('rightbody.concept.preferred_term')} <span class="st-req">*</span></div>
                         <div class="st-row-c">
                           <h:inputText id="previewCorpusName" styleClass="st-input"
                                        value="#{thesaurusCorpusBean.corpusEditor.corpusName}"/>
@@ -862,13 +862,13 @@
                       </div>
                       <div class="st-toggle-row">
                         <div class="st-toggle-main">
-                          <div class="st-toggle-l">Activer uniquement un lien vers le corpus sans compteur</div>
+                          <div class="st-toggle-l">#{localeBean.getMsg('set.ui.activerUniquementLienVersCorpus')}</div>
                         </div>
                         <label class="st-sw">
                           <h:selectBooleanCheckbox id="previewCorpusOnlyUri"
                                                    styleClass="st-sw-input"
                                                    value="#{thesaurusCorpusBean.corpusEditor.onlyUriLink}"
-                                                   title="Activer uniquement un lien vers le corpus sans compteur">
+                                                   title="#{localeBean.getMsg('set.ui.activerUniquementLienVersCorpus')}">
                             <f:ajax execute="@this" render="previewCorpusUriCount"/>
                           </h:selectBooleanCheckbox>
                         </label>
@@ -876,43 +876,43 @@
                       <h:panelGroup id="previewCorpusUriCount" layout="block"
                                     styleClass="#{thesaurusCorpusBean.corpusEditor.onlyUriLink ? 'is-off' : ''}">
                         <div class="st-row">
-                          <div class="st-row-l">URI pour le total <span class="st-req">*</span></div>
+                          <div class="st-row-l">#{localeBean.getMsg('set.ui.uriPourTotal')} <span class="st-req">*</span></div>
                           <div class="st-row-c">
                             <h:inputText id="previewCorpusUriCountInput" styleClass="st-input"
                                          value="#{thesaurusCorpusBean.corpusEditor.uriCount}"
-                                         title="Mettez (##id##) pour l'ID du concept ou (##value##) pour le label"/>
+                                         title="#{localeBean.getMsg('set.ui.mettezIdPourIdConcept')}"/>
                           </div>
                         </div>
-                        <p class="st-corpus-hint">Variables disponibles : (##id##, ##value##, ##arkid##)</p>
-                        <p class="st-corpus-ex">exemple : https://monserveur/_count?q=concept-number:##id##</p>
+                        <p class="st-corpus-hint">#{localeBean.getMsg('set.ui.variablesDisponiblesIdValueArkid')}</p>
+                        <p class="st-corpus-ex">#{localeBean.getMsg('set.ui.exempleHttpsMonserveurCountQ')}</p>
                       </h:panelGroup>
                       <div class="st-row">
-                        <div class="st-row-l">URI pour le lien <span class="st-req">*</span></div>
+                        <div class="st-row-l">#{localeBean.getMsg('set.ui.uriPourLien')} <span class="st-req">*</span></div>
                         <div class="st-row-c">
                           <h:inputText id="previewCorpusUriLink" styleClass="st-input"
                                        value="#{thesaurusCorpusBean.corpusEditor.uriLink}"
-                                       title="Mettez (##id##) pour l'ID du concept ou (##value##) pour le label"/>
+                                       title="#{localeBean.getMsg('set.ui.mettezIdPourIdConcept')}"/>
                         </div>
                       </div>
-                      <p class="st-corpus-ex">exemple : https://monserveur/_search?q=concept-number:##id##</p>
+                      <p class="st-corpus-ex">#{localeBean.getMsg('set.ui.exempleHttpsMonserveurSearchQ')}</p>
                       <div class="st-toggle-row">
                         <div class="st-toggle-main">
-                          <div class="st-toggle-l">Activer/désactiver ce corpus</div>
+                          <div class="st-toggle-l">#{localeBean.getMsg('set.ui.activerDesactiverCeCorpus')}</div>
                         </div>
                         <label class="st-sw">
                           <h:selectBooleanCheckbox id="previewCorpusActive" styleClass="st-sw-input"
                                                    value="#{thesaurusCorpusBean.corpusEditor.active}"
-                                                   title="Activer/désactiver ce corpus"/>
+                                                   title="#{localeBean.getMsg('set.ui.activerDesactiverCeCorpus')}"/>
                         </label>
                       </div>
                       <div class="st-toggle-row">
                         <div class="st-toggle-main">
-                          <div class="st-toggle-l">Est-ce que le corpus est un OmekaS ?</div>
+                          <div class="st-toggle-l">#{localeBean.getMsg('set.ui.estCeQueCorpusEst')}</div>
                         </div>
                         <label class="st-sw">
                           <h:selectBooleanCheckbox id="previewCorpusOmeka" styleClass="st-sw-input"
                                                    value="#{thesaurusCorpusBean.corpusEditor.omekaS}"
-                                                   title="Est-ce que le corpus est un OmekaS ?"/>
+                                                   title="#{localeBean.getMsg('set.ui.estCeQueCorpusEst')}"/>
                         </label>
                       </div>
                       <div class="confirm-actions st-corpus-actions">
@@ -921,12 +921,12 @@
                                        action="#{thesaurusCorpusBean.cancelCorpusDialog}">
                           <f:ajax execute="@this" render="previewCorpusBox"
                                   onevent="onPreviewCorpusDialog"/>
-                          <span>Annuler</span>
+                          <span>#{localeBean.getMsg('picker.create.cancel')}</span>
                         </h:commandLink>
                         <h:panelGroup rendered="#{thesaurusCorpusBean.corpusCreateDialog}">
                           <button type="button" class="st-corpus-foot st-corpus-foot-go" data-act="corpus-create-ask">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                            <span>Ajouter</span>
+                            <span>#{localeBean.getMsg('add')}</span>
                           </button>
                         </h:panelGroup>
                         <h:commandLink id="previewCorpusApply"
@@ -936,7 +936,7 @@
                           <f:ajax execute="previewCorpusFields" render="previewCorpusBox"
                                   onevent="onPreviewCorpusDialog"/>
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                          <span>Appliquer</span>
+                          <span>#{localeBean.getMsg('concept.wdApply')}</span>
                         </h:commandLink>
                       </div>
                     </h:panelGroup>
@@ -946,16 +946,15 @@
                      data-act="corpus-create-dismiss" role="presentation">
                   <div class="confirm-modal" role="dialog" aria-modal="true"
                        aria-labelledby="previewCorpusCreateTitle" data-act="corpus-create-modal">
-                    <div class="confirm-h" id="previewCorpusCreateTitle">Créer le corpus</div>
-                    <p class="confirm-p">Créer le corpus
+                    <div class="confirm-h" id="previewCorpusCreateTitle">#{localeBean.getMsg('set.ui.creerCorpus')}</div>
+                    <p class="confirm-p">#{localeBean.getMsg('set.ui.creerCorpus')}
                       <span class="cv-lang" id="previewCorpusCreateName"></span>
-                      et l'ajouter aux corpus liés de
-                      <span class="cv-lang">#{thesaurusViewBean.title}</span> ?
-                      L'ajout ne sera définitif qu'après Enregistrer.</p>
+                      #{localeBean.getMsg('set.ui.ajouterCorpusLies')}
+                      <span class="cv-lang">#{thesaurusViewBean.title}</span> #{localeBean.getMsg('set.ui.ajoutNeSeraDefinitifQu')}</p>
                     <div class="confirm-actions">
                       <button type="button" class="st-corpus-btn st-corpus-cancel confirm-cancel"
-                              data-act="corpus-create-dismiss">Annuler</button>
-                      <h:commandButton id="previewCorpusCreateOk" value="Créer"
+                              data-act="corpus-create-dismiss">#{localeBean.getMsg('picker.create.cancel')}</button>
+                      <h:commandButton id="previewCorpusCreateOk" value="#{localeBean.getMsg('picker.add.create')}"
                                        styleClass="st-corpus-btn st-corpus-add"
                                        action="#{thesaurusCorpusBean.createCorpus}">
                         <f:ajax execute="previewCorpusFields" render="previewCorpusBox"
@@ -967,22 +966,21 @@
                 <h:panelGroup id="previewCorpusDeleteConfirm" layout="block"
                               styleClass="block-overlay confirm-overlay st-corpus-overlay#{thesaurusCorpusBean.corpusDeleteDialog ? '' : ' is-off'}">
                   <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="previewCorpusDeleteTitle">
-                    <div class="confirm-h" id="previewCorpusDeleteTitle">Confirmer la suppression</div>
-                    <p class="confirm-p">Voulez-vous supprimer le lien vers ce corpus
-                      <span class="st-corpus-del-name">#{thesaurusCorpusBean.corpusEditor.corpusName}</span> ?
-                      La suppression ne sera définitive qu'après Enregistrer.</p>
+                    <div class="confirm-h" id="previewCorpusDeleteTitle">#{localeBean.getMsg('set.ui.confirmerSuppression')}</div>
+                    <p class="confirm-p">#{localeBean.getMsg('set.ui.voulezVousSupprimerLienVers')}
+                      <span class="st-corpus-del-name">#{thesaurusCorpusBean.corpusEditor.corpusName}</span> #{localeBean.getMsg('set.ui.suppressionNeSeraDefinitiveQu')}</p>
                     <h:panelGroup layout="block" styleClass="st-corpus-msg is-error"
                                   rendered="#{thesaurusCorpusBean.corpusError and not empty thesaurusCorpusBean.corpusMessage}">
                       #{thesaurusCorpusBean.corpusMessage}
                     </h:panelGroup>
                     <div class="confirm-actions">
-                      <h:commandButton id="previewCorpusCancelDel" value="Annuler" immediate="true"
+                      <h:commandButton id="previewCorpusCancelDel" value="#{localeBean.getMsg('picker.create.cancel')}" immediate="true"
                                        styleClass="st-corpus-btn st-corpus-cancel"
                                        action="#{thesaurusCorpusBean.cancelCorpusDialog}">
                         <f:ajax execute="@this" render="previewCorpusBox"
                                 onevent="onPreviewCorpusDialog"/>
                       </h:commandButton>
-                      <h:commandButton id="previewCorpusDelete" value="Supprimer"
+                      <h:commandButton id="previewCorpusDelete" value="#{localeBean.getMsg('btnDelete')}"
                                        styleClass="st-corpus-btn st-corpus-del"
                                        action="#{thesaurusCorpusBean.deleteCorpus}">
                         <f:ajax execute="@this" render="previewCorpusBox"
@@ -993,34 +991,34 @@
                 </h:panelGroup>
                 <div class="bo-toast above" id="previewCorpusToast" hidden="hidden">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span id="previewCorpusToastTxt">Corpus créé avec succès</span>
+                  <span id="previewCorpusToastTxt">#{localeBean.getMsg('set.ui.corpusCreeAvecSucces')}</span>
                 </div>
                 </h:panelGroup>
                 </div>
                 <div class="st-sec" data-st-sec="align">
-                <div class="st-group-head" id="stAlign">Sources d'alignement</div>
+                <div class="st-group-head" id="stAlign">#{localeBean.getMsg('home.settings.align')}</div>
                 <h:panelGroup id="previewAlignBox" layout="block">
                 <h:panelGroup id="previewAlignCard" layout="block">
                 <div class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">Sources d'alignement</span>
+                      <span class="bo-card-t">#{localeBean.getMsg('home.settings.align')}</span>
                     </button>
                     <span class="right">
                       <ui:fragment rendered="#{settingsAccess.canEdit}">
                         <button type="button" class="bo-btn ghost sm" data-act="preview-align-new"
-                                title="Ajouter une source Opentheso">
+                                title="#{localeBean.getMsg('set.ui.ajouterSourceOpentheso')}">
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                          Nouvelle source
+                          #{localeBean.getMsg('set.ui.nouvelleSource')}
                         </button>
                       </ui:fragment>
                     </span>
                   </div>
                   <div class="bo-card-b st-form">
-                    <div class="st-card-intro">Référentiels externes interrogés par l'alignement automatique (recherche &amp; comparaison) depuis la fiche d'un concept.</div>
+                    <div class="st-card-intro">#{localeBean.getMsg('set.ui.referentielsExternesInterrogesParAlignement')}</div>
                     <table class="st-table">
-                      <thead><tr><th>Source</th><th>Type</th><th>URL de base</th><th>État</th><th></th></tr></thead>
+                      <thead><tr><th>#{localeBean.getMsg('concept.alignment.source')}</th><th>#{localeBean.getMsg('suggest.kind')}</th><th>#{localeBean.getMsg('set.ui.urlBase')}</th><th>#{localeBean.getMsg('set.ui.etat')}</th><th></th></tr></thead>
                       <tbody>
                         <ui:repeat id="previewAlignRows" value="#{thesaurusAlignmentBean.pagedAlignmentSources}" var="alignSource">
                           <tr>
@@ -1037,18 +1035,18 @@
                               <ui:fragment rendered="#{settingsAccess.canEdit}">
                                 <button type="button" class="st-sw#{alignSource.selected ? ' on' : ''}"
                                         data-act="preview-align-toggle" data-id="#{alignSource.sourceId}"
-                                        title="#{alignSource.selected ? 'Désactiver pour ce thésaurus' : 'Activer pour ce thésaurus'}"></button>
+                                        title="#{localeBean.getMsg(alignSource.selected ? 'set.ui.disableForThesaurus' : 'set.ui.enableForThesaurus')}"></button>
                               </ui:fragment>
                               <h:panelGroup rendered="#{not settingsAccess.canEdit}"
                                             styleClass="st-sw#{alignSource.selected ? ' on' : ''} is-static"
-                                            title="#{alignSource.selected ? 'Activée pour ce thésaurus' : 'Non activée'}"/>
+                                            title="#{localeBean.getMsg(alignSource.selected ? 'set.ui.activeePourCeThesaurus' : 'set.ui.notEnabled')}"/>
                             </td>
                             <td class="st-td-act">
                               <ui:fragment rendered="#{thesaurusAlignmentBean.canManageAlignmentSource(alignSource)}">
                                 <button type="button" class="st-icon" data-act="preview-align-edit"
-                                        data-id="#{alignSource.sourceId}" title="Modifier la source"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+                                        data-id="#{alignSource.sourceId}" title="#{localeBean.getMsg('set.ui.modifierSource')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
                                 <button type="button" class="st-icon del" data-act="preview-align-del"
-                                        data-id="#{alignSource.sourceId}" title="Supprimer la source">
+                                        data-id="#{alignSource.sourceId}" title="#{localeBean.getMsg('set.ui.supprimerSource')}">
                                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
                                 </button>
                               </ui:fragment>
@@ -1057,13 +1055,13 @@
                         </ui:repeat>
                         <ui:fragment rendered="#{empty thesaurusAlignmentBean.alignmentSources}">
                           <tr>
-                            <td colspan="5" class="st-td-empty">Aucune source d'alignement disponible pour ce thésaurus.</td>
+                            <td colspan="5" class="st-td-empty">#{localeBean.getMsg('set.ui.aucuneSourceAlignementDisponiblePour')}</td>
                           </tr>
                         </ui:fragment>
                       </tbody>
                     </table>
                     <div class="st-table-foot">
-                      <div class="st-count">Nombre total de sources : #{thesaurusAlignmentBean.alignmentSources.size()}
+                      <div class="st-count">#{localeBean.getMsg('set.ui.nombreTotalSources0', thesaurusAlignmentBean.alignmentSources.size())}
                         <h:outputText value=" · #{thesaurusAlignmentBean.alignmentPageFrom}–#{thesaurusAlignmentBean.alignmentPageTo}"
                                       rendered="#{thesaurusAlignmentBean.alignmentPagerNeeded}"/>
                       </div>
@@ -1091,15 +1089,15 @@
                         </span>
                         <div class="th-create-txt">
                           <div class="confirm-h" id="previewAlignDlgTitle">
-                            <h:outputText value="Nouvelle source"
+                            <h:outputText value="#{localeBean.getMsg('set.ui.nouvelleSource')}"
                                           rendered="#{thesaurusAlignmentBean.alignmentCreateDialog}"/>
-                            <h:outputText value="Modifier la source"
+                            <h:outputText value="#{localeBean.getMsg('set.ui.modifierSource')}"
                                           rendered="#{thesaurusAlignmentBean.alignmentEditDialog}"/>
                           </div>
                           <p class="th-create-hint">
-                            <h:outputText value="Référentiel interrogé depuis la fiche d'un concept."
+                            <h:outputText value="#{localeBean.getMsg('set.ui.referentielInterrogeDepuisFicheConcept')}"
                                           rendered="#{thesaurusAlignmentBean.alignmentCreateDialog}"/>
-                            <h:outputText value="La modification ne sera conservée qu'après Enregistrer."
+                            <h:outputText value="#{localeBean.getMsg('set.ui.modificationNeSeraConserveeQu')}"
                                           rendered="#{thesaurusAlignmentBean.alignmentEditDialog}"/>
                           </p>
                         </div>
@@ -1110,22 +1108,22 @@
                       </h:panelGroup>
                       <div class="st-align-body">
                         <label class="cv-dlg-field">
-                          <span>Source <em class="st-req">*</em></span>
+                          <span>#{localeBean.getMsg('concept.alignment.source')} <em class="st-req">*</em></span>
                           <h:inputText id="previewAlignSourceName" styleClass="st-input"
                                        value="#{thesaurusAlignmentBean.newAlignmentSourceName}"
                                        pt:autocomplete="off" pt:placeholder="Nom affiché dans la liste"/>
                         </label>
                         <label class="cv-dlg-field">
-                          <span>Type</span>
+                          <span>#{localeBean.getMsg('suggest.kind')}</span>
                           <h:inputText id="previewAlignSourceType" styleClass="st-input"
                                        value="#{thesaurusAlignmentBean.newAlignmentSourceType}"
                                        pt:autocomplete="off" pt:placeholder="Opentheso">
                             <f:ajax event="blur" execute="@this" render="previewAlignFields"/>
                           </h:inputText>
-                          <p class="st-align-hint">Opentheso pour un autre thésaurus. Un autre type enregistre l'URL telle quelle.</p>
+                          <p class="st-align-hint">#{localeBean.getMsg('set.ui.openthesoPourAutreThesaurusAutre')}</p>
                         </label>
                         <label class="cv-dlg-field">
-                          <span>URL de base <em class="st-req">*</em></span>
+                          <span>#{localeBean.getMsg('set.ui.urlBase')} <em class="st-req">*</em></span>
                           <h:inputText id="previewAlignSourceUri" styleClass="st-input st-align-uri"
                                        value="#{thesaurusAlignmentBean.newAlignmentSourceUri}"
                                        pt:autocomplete="off" pt:placeholder="https://"/>
@@ -1133,29 +1131,29 @@
                         </label>
                         <h:panelGroup layout="block"
                                       styleClass="st-align-remote#{thesaurusAlignmentBean.alignmentRemoteThesaurusVisible ? '' : ' is-off'}">
-                          <p class="st-align-note">Le serveur est vérifié via /openapi/v1/ping. L'adresse de recherche s'affiche ensuite dans le tableau.</p>
+                          <p class="st-align-note">#{localeBean.getMsg('set.ui.serveurEstVerifieViaOpenapi')}</p>
                           <label class="cv-dlg-field">
-                            <span>Id. du thésaurus <em class="st-req">*</em></span>
+                            <span>#{localeBean.getMsg('set.ui.idThesaurus')} <em class="st-req">*</em></span>
                             <h:inputText id="previewAlignSourceThesoId" styleClass="st-input"
                                          value="#{thesaurusAlignmentBean.newAlignmentSourceThesaurusId}"
                                          pt:autocomplete="off" pt:placeholder="Identifiant du thésaurus distant"/>
                           </label>
                         </h:panelGroup>
                         <label class="cv-dlg-field">
-                          <span>Description</span>
+                          <span>#{localeBean.getMsg('suggest.message')}</span>
                           <h:inputText id="previewAlignSourceDescription" styleClass="st-input"
                                        value="#{thesaurusAlignmentBean.newAlignmentSourceDescription}"
                                        pt:autocomplete="off" pt:placeholder="Précision facultative"/>
                         </label>
                         <div class="st-toggle-row">
                           <div class="st-toggle-main">
-                            <div class="st-toggle-l">Activée pour ce thésaurus</div>
-                            <div class="st-toggle-d">Proposée dans l'alignement automatique.</div>
+                            <div class="st-toggle-l">#{localeBean.getMsg('set.ui.activeePourCeThesaurus')}</div>
+                            <div class="st-toggle-d">#{localeBean.getMsg('set.ui.proposeeDansAlignementAutomatique')}</div>
                           </div>
                           <label class="st-sw">
                             <h:selectBooleanCheckbox id="previewAlignSourceSelected" styleClass="st-sw-input"
                                                      value="#{thesaurusAlignmentBean.newAlignmentSourceSelected}"
-                                                     title="Activer pour ce thésaurus"/>
+                                                     title="#{localeBean.getMsg('set.ui.activerPourCeThesaurus')}"/>
                           </label>
                         </div>
                       </div>
@@ -1165,7 +1163,7 @@
                                        action="#{thesaurusAlignmentBean.cancelAlignmentSourceDialog}">
                           <f:ajax execute="@this" render="previewAlignBox"
                                   onevent="onPreviewAlignDialog"/>
-                          <span>Annuler</span>
+                          <span>#{localeBean.getMsg('picker.create.cancel')}</span>
                         </h:commandLink>
                         <h:commandLink id="previewAlignCreate"
                                        styleClass="st-align-btn st-align-go#{thesaurusAlignmentBean.alignmentCreateDialog ? '' : ' is-off'}"
@@ -1173,8 +1171,8 @@
                           <f:ajax execute="previewAlignFields" render="previewAlignBox"
                                   onevent="onPreviewAlignDialog"/>
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                          <span class="st-align-go-label">Ajouter</span>
-                          <span class="st-align-go-wait">Ajout…</span>
+                          <span class="st-align-go-label">#{localeBean.getMsg('add')}</span>
+                          <span class="st-align-go-wait">#{localeBean.getMsg('set.ui.ajout')}</span>
                         </h:commandLink>
                         <h:commandLink id="previewAlignApply"
                                        styleClass="st-align-btn st-align-go#{thesaurusAlignmentBean.alignmentEditDialog ? '' : ' is-off'}"
@@ -1182,7 +1180,7 @@
                           <f:ajax execute="previewAlignFields" render="previewAlignBox"
                                   onevent="onPreviewAlignDialog"/>
                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                          <span>Appliquer</span>
+                          <span>#{localeBean.getMsg('concept.wdApply')}</span>
                         </h:commandLink>
                       </div>
                     </h:panelGroup>
@@ -1191,18 +1189,17 @@
                 <h:panelGroup id="previewAlignDeleteConfirm" layout="block"
                               styleClass="block-overlay confirm-overlay st-corpus-overlay#{thesaurusAlignmentBean.alignmentDeleteDialog ? '' : ' is-off'}">
                   <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="previewAlignDeleteTitle">
-                    <div class="confirm-h" id="previewAlignDeleteTitle">Confirmer la suppression</div>
-                    <p class="confirm-p">Voulez-vous supprimer la source
-                      <span class="st-corpus-del-name">#{thesaurusAlignmentBean.newAlignmentSourceName}</span> ?
-                      La suppression ne sera définitive qu'après Enregistrer.</p>
+                    <div class="confirm-h" id="previewAlignDeleteTitle">#{localeBean.getMsg('set.ui.confirmerSuppression')}</div>
+                    <p class="confirm-p">#{localeBean.getMsg('set.ui.voulezVousSupprimerSource')}
+                      <span class="st-corpus-del-name">#{thesaurusAlignmentBean.newAlignmentSourceName}</span> #{localeBean.getMsg('set.ui.suppressionNeSeraDefinitiveQu')}</p>
                     <div class="confirm-actions">
-                      <h:commandButton id="previewAlignCancelDel" value="Annuler" immediate="true"
+                      <h:commandButton id="previewAlignCancelDel" value="#{localeBean.getMsg('picker.create.cancel')}" immediate="true"
                                        styleClass="st-corpus-btn st-corpus-cancel"
                                        action="#{thesaurusAlignmentBean.cancelAlignmentSourceDialog}">
                         <f:ajax execute="@this" render="previewAlignBox"
                                 onevent="onPreviewAlignDialog"/>
                       </h:commandButton>
-                      <h:commandButton id="previewAlignDelete" value="Supprimer"
+                      <h:commandButton id="previewAlignDelete" value="#{localeBean.getMsg('btnDelete')}"
                                        styleClass="st-corpus-btn st-corpus-del"
                                        action="#{thesaurusAlignmentBean.deleteAlignmentSource}">
                         <f:ajax execute="@this" render="previewAlignBox"
@@ -1213,19 +1210,19 @@
                 </h:panelGroup>
                 <div class="bo-toast above" id="previewAlignToast" hidden="hidden">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span id="previewAlignToastTxt">Source ajoutée avec succès</span>
+                  <span id="previewAlignToastTxt">#{localeBean.getMsg('set.ui.sourceAjouteeAvecSucces')}</span>
                 </div>
                 </h:panelGroup>
                 </div>
                 <div class="fsave">
                   <button type="button" class="fsave-btn" data-act="st-save-go">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                    Enregistrer
+                    #{localeBean.getMsg('picker.edit.save')}
                   </button>
                 </div>
                 <div class="bo-toast above" id="stSaveToast" hidden="hidden">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  Enregistré avec succès
+                  #{localeBean.getMsg('set.ui.enregistreAvecSucces')}
                 </div>
                 <input type="hidden" name="csrfToken" value="#{sessionScope.CSRF_TOKEN}"/>
                 </h:form>
@@ -1233,12 +1230,11 @@
                      data-act="st-leave-dismiss" role="presentation">
                   <div class="confirm-modal st-leave-modal" role="dialog" aria-modal="true"
                        aria-labelledby="stLeaveConfirmTitle" data-act="st-leave-modal">
-                    <div class="confirm-h" id="stLeaveConfirmTitle">Quitter sans enregistrer</div>
-                    <p class="confirm-p">Les modifications des paramètres, corpus et sources d'alignement seront perdues.
-                      Voulez-vous quitter la page sans enregistrer ?</p>
+                    <div class="confirm-h" id="stLeaveConfirmTitle">#{localeBean.getMsg('candidat.draft.leave.quit')}</div>
+                    <p class="confirm-p">#{localeBean.getMsg('set.ui.modificationsParametresCorpusSourcesAlignement')}</p>
                     <div class="confirm-actions st-leave-actions">
-                      <button type="button" class="bo-btn ghost confirm-cancel" data-act="st-leave-dismiss">Rester sur la page</button>
-                      <button type="button" class="bo-btn danger st-leave-go" data-act="st-leave-confirm">Quitter sans enregistrer</button>
+                      <button type="button" class="bo-btn ghost confirm-cancel" data-act="st-leave-dismiss">#{localeBean.getMsg('set.ui.resterSurPage')}</button>
+                      <button type="button" class="bo-btn danger st-leave-go" data-act="st-leave-confirm">#{localeBean.getMsg('candidat.draft.leave.quit')}</button>
                     </div>
                   </div>
                 </div>

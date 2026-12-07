@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.write.persistence;
 
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Concept;
 import fr.cnrs.opentheso.repositories.ConceptGroupConceptRepository;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
@@ -34,16 +35,16 @@ public class ConceptTransferWritePersistence {
     public MutationResult moveConceptToThesaurus(MoveConceptToThesaurusCommand command) {
         if (StringUtils.isAnyBlank(command.sourceThesaurusId(), command.targetThesaurusId(), command.headConceptId())
                 || CollectionUtils.isEmpty(command.branchConceptIds())) {
-            return MutationResult.validationError("Aucune sélection !");
+            return MutationResult.validationError(I18n.tr("java.svc.aucuneSelection2"));
         }
         if (Strings.CI.equals(command.sourceThesaurusId(), command.targetThesaurusId())) {
-            return MutationResult.validationError("Le thésaurus cible doit être différent du thésaurus source.");
+            return MutationResult.validationError(I18n.tr("java.svc.thesaurusCibleDoitEtreDifferentThesaurus"));
         }
 
         for (String conceptId : command.branchConceptIds()) {
             if (conceptRepository.existsByIdConceptAndIdThesaurus(conceptId, command.targetThesaurusId())) {
                 return MutationResult.duplicate(
-                        "Le concept " + conceptId + " existe déjà dans le thésaurus cible.");
+                        I18n.tr("java.svc.conceptExisteDejaDansThesaurusCible", conceptId));
             }
         }
 
@@ -89,7 +90,7 @@ public class ConceptTransferWritePersistence {
                     command.targetThesaurusId(), command.headConceptId(), true);
         }
 
-        return MutationResult.ok("Le déplacement a réussi");
+        return MutationResult.ok(I18n.tr("java.svc.deplacementReussi"));
     }
 
     public List<ConceptWriteThesaurusOption> listAdminThesauri(

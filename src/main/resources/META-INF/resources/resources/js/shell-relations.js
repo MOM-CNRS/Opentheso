@@ -691,8 +691,8 @@ function renderRelMenu(kind) {
   els.menu.classList.toggle("is-empty", hits.length === 0);
   if (els.empty) {
     els.empty.textContent = raw
-      ? ("Aucun concept pour « " + raw + " »")
-      : "Tapez pour rechercher un concept…";
+      ? (otT("js.aucunConceptPour2") + raw + " »")
+      : otT("js.tapezPourRechercherConcept");
   }
   if (els.count) els.count.textContent = String(hits.length);
   if (els.more) els.more.hidden = st.showAll || hits.length <= REL_AC_PAGE;
@@ -858,7 +858,7 @@ function syncCrelHidden() {
     const role = item.roleLabel || item.role || "";
     const text = role ? (role + " · " + (item.label || item.id)) : (item.label || item.id);
     return '<button type="button" class="coll-chip" data-act="crel-chip-remove" data-id="'
-      + escapeHtml(item.id) + '" title="Retirer">'
+      + escapeHtml(item.id) + '" title="' + otT("js.retirer") + '">'
       + escapeHtml(text)
       + '<span aria-hidden="true">×</span></button>';
   }).join("");
@@ -936,8 +936,8 @@ function renderCrelMenu() {
   const empty = $("#cvCrelEmpty");
   if (empty) {
     empty.textContent = raw
-      ? ("Aucun concept pour « " + raw + " »")
-      : "Tapez pour rechercher un concept…";
+      ? (otT("js.aucunConceptPour2") + raw + " »")
+      : otT("js.tapezPourRechercherConcept");
   }
   const count = $("#cvCrelCount");
   if (count) count.textContent = String(hits.length);
