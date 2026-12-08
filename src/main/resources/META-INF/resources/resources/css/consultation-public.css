@@ -239,17 +239,17 @@ body.is-public-view .pv-top{display:flex;flex-wrap:wrap;align-items:center;gap:8
 .pv-pane.is-on,.pv-pane.is-on:hover{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 /* Arbre en tiroir (≤ 900 px) : les boutons Arbre / Fiche de la barre passent dans le bandeau */
 @media (max-width:900px){
-  body.is-public-view .pv-panes{display:inline-flex}
+  /* Arbre / Fiche sur une 2e ligne, sur toute la largeur (téléphone et tablette) */
+  body.is-public-view .pv-panes{display:flex;order:5;flex:1 0 100%}
+  body.is-public-view .pv-pane{flex:1}
   /* Le tiroir de l'arbre s'ouvre sous le bandeau (hauteur mesurée par public-chrome.js) */
   body.is-public-view .sidebar,body.is-public-view .sb-scrim{top:var(--pv-top-h,0px)}
   /* Formulaire de connexion en feuille de bas d'écran, sur toute la largeur (comme en vue pro) */
   body.is-public-view #menu-login{width:auto;max-width:none}
 }
-/* Téléphone : 1re ligne logo, retour, langue, connexion ; 2e ligne Arbre / Fiche sur toute la largeur */
+/* Téléphone : la 1re ligne (logo, retour, langue, connexion) tient sur la largeur */
 @media (max-width:640px){
   body.is-public-view .pv-top{gap:8px}
-  body.is-public-view .pv-panes{order:5;flex:1 0 100%}
-  body.is-public-view .pv-pane{flex:1}
   body.is-public-view .pv-brand-n{display:none}
   /* Le retour prend la place libre et se raccourcit (…) plutôt que de pousser la connexion à la ligne */
   body.is-public-view .pv-sp{display:none}
