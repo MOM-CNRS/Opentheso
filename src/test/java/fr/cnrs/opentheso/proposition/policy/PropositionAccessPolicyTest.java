@@ -192,9 +192,7 @@ class PropositionAccessPolicyTest {
         return new ThesaurusPreferences(
                 "TH1", "fr", 2, "https://site/", "66666", "TH1", "https://site/",
                 ExportUriType.URI, IdentifierServerType.NONE,
-                false, null, null, null, null, null, null, null,
-                "https://ark.example.com/", false, "https://ark.example.com/",
-                "crt", "user", "pass", false, true, false, false, false,
+                false, null, null, null, null, null, null, null, false, true, false, false, false,
                 null, null, null, true, false, false, suggestion, false,
                 false, false, false, false, null, null, false, null,
                 true, false, false, null, null, null, null, false, false, false, false,

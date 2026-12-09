@@ -3,6 +3,7 @@ package fr.cnrs.opentheso.toolbox.service;
 import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.entites.ThesaurusDcTerm;
+import fr.cnrs.opentheso.shared.model.ThesaurusDomains;
 import fr.cnrs.opentheso.models.concept.DCMIResource;
 import fr.cnrs.opentheso.models.thesaurus.Thesaurus;
 import fr.cnrs.opentheso.repositories.TermRepository;
@@ -265,30 +266,53 @@ public class ModifyThesaurusService {
         toolboxThesaurusPersistence.addTranslation(thesaurus);
     }
 
+    /** Domaines du thésaurus, séparés par des virgules : lignes DC « subject », sinon l'ancien champ des libellés. */
     public String loadSubject(String thesaurusId, String sourceLang) {
+        List<String> domains = loadDomains(thesaurusId);
+        if (!domains.isEmpty()) {
+            return ThesaurusDomains.join(domains);
+        }
         return toolboxThesaurusPersistence.findSubject(thesaurusId, StringUtils.trimToEmpty(sourceLang));
     }
 
+    private List<String> loadDomains(String thesaurusId) {
+        return ThesaurusDomains.distinct(thesaurusDcTermRepository.findAllByIdThesaurus(thesaurusId).stream()
+                .filter(ModifyThesaurusService::isSubject)
+                .sorted(java.util.Comparator.comparing(ThesaurusDcTerm::getId))
+                .map(ThesaurusDcTerm::getValue)
+                .toList());
+    }
+
+    private static boolean isSubject(ThesaurusDcTerm term) {
+        return fr.cnrs.opentheso.models.concept.DCMIResource.SUBJECT.equalsIgnoreCase(StringUtils.trim(term.getName()));
+    }
+
+    /** Recopie les domaines (lignes DC « subject ») dans le champ subject des libellés, lu par les exports. */
+    private void syncLabelSubject(String thesaurusId) {
+        toolboxThesaurusPersistence.updateSubject(thesaurusId, ThesaurusDomains.join(loadDomains(thesaurusId)));
+    }
+
     /**
-     * Domaine du thésaurus (ex. Archéologie) : écrit comme à la création, sur les libellés et dans la métadonnée
-     * Dublin Core « subject », qui est remplacée (supprimée si le domaine est vidé).
+     * Domaines du thésaurus (ex. « Archéologie, Architecture ») : une ligne Dublin Core « subject » sans langue
+     * par domaine, qui remplacent les précédentes (toutes supprimées si le champ est vidé). Le domaine sert de
+     * catégorie de classement, identique dans toutes les langues ; il est aussi recopié sur les libellés.
      */
     @Transactional
     public void changeSubject(String thesaurusId, String subject, String sourceLang) {
-        String value = StringUtils.trimToEmpty(subject);
-        toolboxThesaurusPersistence.updateSubject(thesaurusId, value);
+        List<String> domains = ThesaurusDomains.split(subject);
         thesaurusDcTermRepository.findAllByIdThesaurus(thesaurusId).stream()
-                .filter(term -> fr.cnrs.opentheso.models.concept.DCMIResource.SUBJECT.equalsIgnoreCase(term.getName()))
+                .filter(ModifyThesaurusService::isSubject)
                 .forEach(term -> thesaurusDcTermRepository.deleteDcElementThesaurus(term.getId().intValue(), thesaurusId));
-        if (!value.isEmpty()) {
-            thesaurusDcTermRepository.save(fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder()
+        for (String domain : domains) {
+            thesaurusDcTermRepository.save(ThesaurusDcTerm.builder()
                     .idThesaurus(thesaurusId)
                     .name(fr.cnrs.opentheso.models.concept.DCMIResource.SUBJECT)
-                    .value(value)
-                    .language(StringUtils.trimToEmpty(sourceLang))
+                    .value(domain)
+                    .language(null)
                     .dataType("string")
                     .build());
         }
+        toolboxThesaurusPersistence.updateSubject(thesaurusId, ThesaurusDomains.join(domains));
     }
 
     @Transactional
@@ -430,6 +454,9 @@ public class ModifyThesaurusService {
             } catch (DataIntegrityViolationException e) {
                 log.debug("DC Term déjà existant, insertion ignorée : {} {} {}", thesaurusId, metadata.getName(), metadata.getValue());
             }
+            if (isSubjectName(metadata.getName())) {
+                syncLabelSubject(thesaurusId);
+            }
             return;
         }
         var existing = thesaurusDcTermRepository.findById(metadata.getId());
@@ -437,6 +464,7 @@ public class ModifyThesaurusService {
             throw new InvalidToolboxDataException(I18n.tr("java.svc.metadonneeIntrouvable"));
         }
         var entity = existing.get();
+        boolean touchesSubject = isSubject(entity) || isSubjectName(metadata.getName());
         entity.setName(metadata.getName());
         entity.setLanguage(metadata.getLanguage());
         entity.setValue(metadata.getValue());
@@ -446,11 +474,22 @@ public class ModifyThesaurusService {
         } catch (DataIntegrityViolationException e) {
             log.debug("DC Term déjà existant, mise à jour ignorée : {} {} {}", thesaurusId, metadata.getName(), metadata.getValue());
         }
+        if (touchesSubject) {
+            syncLabelSubject(thesaurusId);
+        }
+    }
+
+    private static boolean isSubjectName(String name) {
+        return fr.cnrs.opentheso.models.concept.DCMIResource.SUBJECT.equalsIgnoreCase(StringUtils.trim(name));
     }
 
     @Transactional
     public void deleteMetadata(String thesaurusId, int metadataId) {
+        boolean subject = thesaurusDcTermRepository.findById(metadataId).map(ModifyThesaurusService::isSubject).orElse(false);
         thesaurusDcTermRepository.deleteDcElementThesaurus(metadataId, thesaurusId);
+        if (subject) {
+            syncLabelSubject(thesaurusId);
+        }
     }
 
     @Transactional

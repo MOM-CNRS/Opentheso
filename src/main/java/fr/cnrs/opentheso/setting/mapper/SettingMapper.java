@@ -45,12 +45,6 @@ public final class SettingMapper {
                 entity.getUrlApiHandle(),
                 entity.getPrefixIdHandle(),
                 entity.getPrivatePrefixHandle(),
-                entity.getUriArk(),
-                entity.isUseArk(),
-                entity.getServerArk(),
-                entity.getPrefixArk(),
-                entity.getUserArk(),
-                entity.getPassArk(),
                 entity.isGenerateHandle(),
                 entity.isAutoExpandTree(),
                 entity.isSortByNotation(),
@@ -106,12 +100,6 @@ public final class SettingMapper {
         entity.setUrlApiHandle(preferences.urlApiHandle());
         entity.setPrefixIdHandle(preferences.prefixIdHandle());
         entity.setPrivatePrefixHandle(preferences.privatePrefixHandle());
-        entity.setUriArk(preferences.uriArk());
-        entity.setUseArk(preferences.useArk());
-        entity.setServerArk(preferences.serverArk());
-        entity.setPrefixArk(preferences.prefixArk());
-        entity.setUserArk(preferences.userArk());
-        entity.setPassArk(preferences.passArk());
         entity.setGenerateHandle(preferences.generateHandle());
         entity.setAutoExpandTree(preferences.autoExpandTree());
         entity.setSortByNotation(preferences.sortByNotation());
@@ -214,9 +202,6 @@ public final class SettingMapper {
         if (entity.isUseArkLocal()) {
             return IdentifierServerType.ARK_LOCAL;
         }
-        if (entity.isUseArk()) {
-            return IdentifierServerType.ARK;
-        }
         return IdentifierServerType.NONE;
     }
 
@@ -224,7 +209,6 @@ public final class SettingMapper {
         if (serverType == null) {
             return;
         }
-        entity.setUseArk(serverType == IdentifierServerType.ARK);
         entity.setUseArkLocal(serverType == IdentifierServerType.ARK_LOCAL);
         entity.setUseHandle(serverType == IdentifierServerType.HANDLE);
         entity.setUseOpenArk(serverType == IdentifierServerType.OPENARK);

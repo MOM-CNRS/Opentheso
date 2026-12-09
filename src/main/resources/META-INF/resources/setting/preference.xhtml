@@ -109,8 +109,15 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                       <span class="bo-card-t">#{localeBean.getMsg('set.ui.general')}</span>
                     </button>
+                    <ui:include src="/includes/help-toggle.xhtml">
+                      <ui:param name="helpId" value="stHelpGeneral"/>
+                    </ui:include>
                   </div>
                   <div class="bo-card-b st-form">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="stHelpGeneral"/>
+                      <ui:param name="helpKey" value="settings.general"/>
+                    </ui:include>
                     <div class="st-row">
                       <div class="st-row-l">#{localeBean.getMsg('set.ui.urlSiteLocal')}</div>
                       <div class="st-row-c">
@@ -199,8 +206,15 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                       <span class="bo-card-t">#{localeBean.getMsg('set.ui.affichageNavigation')}</span>
                     </button>
+                    <ui:include src="/includes/help-toggle.xhtml">
+                      <ui:param name="helpId" value="stHelpDisplay"/>
+                    </ui:include>
                   </div>
                   <div class="bo-card-b st-form">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="stHelpDisplay"/>
+                      <ui:param name="helpKey" value="settings.display"/>
+                    </ui:include>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
                         <div class="st-toggle-l">#{localeBean.getMsg('set.ui.deploiementAutomatiqueArbre')}</div>
@@ -285,8 +299,15 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                       <span class="bo-card-t">#{localeBean.getMsg('set.ui.collaborationSuivi')}</span>
                     </button>
+                    <ui:include src="/includes/help-toggle.xhtml">
+                      <ui:param name="helpId" value="stHelpCollab"/>
+                    </ui:include>
                   </div>
                   <div class="bo-card-b st-form">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="stHelpCollab"/>
+                      <ui:param name="helpKey" value="settings.collab"/>
+                    </ui:include>
                     <div class="st-toggle-row">
                       <div class="st-toggle-main">
                         <div class="st-toggle-l">#{localeBean.getMsg('set.ui.afficherNomContributeurs')}</div>
@@ -355,8 +376,15 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                       <span class="bo-card-t">#{localeBean.getMsg('set.ui.publicationPublic')}</span>
                     </button>
+                    <ui:include src="/includes/help-toggle.xhtml">
+                      <ui:param name="helpId" value="stHelpPublic"/>
+                    </ui:include>
                   </div>
                   <div class="bo-card-b st-form">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="stHelpPublic"/>
+                      <ui:param name="helpKey" value="settings.public"/>
+                    </ui:include>
                     <div class="st-row">
                       <div class="st-row-l">#{localeBean.getMsg('settings.publicView.mode')}</div>
                       <div class="st-row-c">
@@ -424,8 +452,15 @@
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                       <span class="bo-card-t">#{localeBean.getMsg('set.ui.integrations')}</span>
                     </button>
+                    <ui:include src="/includes/help-toggle.xhtml">
+                      <ui:param name="helpId" value="stHelpIntegrations"/>
+                    </ui:include>
                   </div>
                   <div class="bo-card-b st-form">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="stHelpIntegrations"/>
+                      <ui:param name="helpKey" value="settings.integrations"/>
+                    </ui:include>
                     <div class="st-integ#{thesaurusPreferenceBean.preference.webservices ? ' on' : ''}">
                       <div class="st-toggle-row">
                         <div class="st-toggle-main">
@@ -484,72 +519,6 @@
                 <div class="st-sec" data-st-sec="servers">
                 <div class="st-group-head" id="stServers">#{localeBean.getMsg('home.settings.servers')}</div>
                 <h:panelGroup id="previewPrefServers" layout="block">
-                <div class="bo-card is-closed st-server st-ark-remote#{thesaurusIdentifierBean.preference.useArk ? ' st-server-h' : ''}">
-                  <div class="bo-card-h">
-                    <button type="button" class="st-card-tog" aria-expanded="false">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-                      <span class="bo-card-t">#{localeBean.getMsg('concept.arkProgServer')}</span>
-                    </button>
-                    <label class="st-sw">
-                      <h:selectBooleanCheckbox id="previewUseArk" styleClass="st-sw-input"
-                                               pt:data-flag="useArk"
-                                               value="#{thesaurusIdentifierBean.preference.useArk}"
-                                               title="#{localeBean.getMsg('set.ui.activerServeurArk')}">
-                        <f:ajax execute="previewPrefServers" listener="#{thesaurusIdentifierBean.selectIdentifierServer}"
-                                render="previewPrefServers"/>
-                      </h:selectBooleanCheckbox>
-                      </label>
-                  </div>
-                  <div class="bo-card-b st-form st-server-body">
-                    <div class="st-row">
-                      <div class="st-row-l">#{localeBean.getMsg('concept.arkProgServer')}</div>
-                      <div class="st-row-c">
-                        <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.serverArk}"
-                                     disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
-                      </div>
-                    </div>
-                    <div class="st-row">
-                      <div class="st-row-l">#{localeBean.getMsg('set.ui.uriArk')}</div>
-                      <div class="st-row-c">
-                        <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.uriArk}"
-                                     disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
-                      </div>
-                    </div>
-                    <div class="st-row">
-                      <div class="st-row-l">#{localeBean.getMsg('set.ui.votreNaan')}</div>
-                      <div class="st-row-c">
-                        <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.idNaan}"
-                                     disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
-                      </div>
-                    </div>
-                    <div class="st-row">
-                      <div class="st-row-l">#{localeBean.getMsg('set.ui.prefixeArk')}</div>
-                      <div class="st-row-c">
-                        <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.prefixArk}"
-                                     disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
-                      </div>
-                    </div>
-                    <div class="st-row">
-                      <div class="st-row-l">#{localeBean.getMsg('set.ui.utilisateurArk')}</div>
-                      <div class="st-row-c">
-                        <h:inputText styleClass="st-input" value="#{thesaurusIdentifierBean.preference.userArk}"
-                                     disabled="#{not thesaurusIdentifierBean.preference.useArk}"/>
-                      </div>
-                    </div>
-                    <div class="st-row">
-                      <div class="st-row-l">#{localeBean.getMsg('set.ui.motPasseArk')}</div>
-                      <div class="st-row-c">
-                        <h:inputSecret id="previewPassArk" styleClass="st-input"
-                                       value="#{thesaurusIdentifierBean.preference.newPassArk}"
-                                       redisplay="true"/>
-                        <h:panelGroup layout="block" styleClass="st-note"
-                                      rendered="#{thesaurusIdentifierBean.preference.passArkPresent}">
-                          #{localeBean.getMsg('set.ui.motPasseEstDejaEnregistre')}
-                        </h:panelGroup>
-                      </div>
-                    </div>
-                  </div>
-                </div>
                 <div class="bo-card is-closed st-server st-ark-local#{thesaurusIdentifierBean.preference.useArkLocal ? ' st-server-h' : ''}">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
@@ -602,11 +571,15 @@
                     <div class="st-note">#{localeBean.getMsg('set.ui.generationIdentifiantsArkRespecteAlgorithme')}</div>
                   </div>
                 </div>
-                <div class="bo-card is-closed st-server#{thesaurusIdentifierBean.preference.useHandle ? ' st-server-h' : ''}">
+                <!-- Serveur Handle : service déprécié, plus maintenu. La carte n'apparaît que pour un thésaurus
+                     qui l'utilise encore, afin de pouvoir le désactiver. -->
+                <ui:fragment rendered="#{thesaurusIdentifierBean.preference.useHandle}">
+                <div class="bo-card is-closed st-server st-deprecated#{thesaurusIdentifierBean.preference.useHandle ? ' st-server-h' : ''}">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
                       <span class="bo-card-t">#{localeBean.getMsg('set.ui.serveurHandle')}</span>
+                      <span class="st-deprecated-tag" title="#{localeBean.getMsg('set.ui.handleDeprecated.help')}">#{localeBean.getMsg('set.ui.deprecated')}</span>
                     </button>
                     <label class="st-sw">
                       <h:selectBooleanCheckbox id="previewUseHandle" styleClass="st-sw-input"
@@ -695,6 +668,7 @@
                     </div>
                   </div>
                 </div>
+                </ui:fragment>
                 <div class="bo-card is-closed st-server st-open-ark#{thesaurusIdentifierBean.preference.useOpenArk ? ' st-server-h' : ''}">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">

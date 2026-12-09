@@ -14,7 +14,6 @@ import fr.cnrs.opentheso.repositories.ConceptRepository;
 import fr.cnrs.opentheso.repositories.UserRepository;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.utils.ToolsHelper;
-import fr.cnrs.opentheso.ws.ark.ArkHelper2;
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
@@ -50,39 +49,6 @@ public class ArkService {
         log.debug("Mise à jour de l'id ark (nouvelle valeur {}) du concept id {}", idArk, idConcept);
         conceptRepository.setIdArk(idArk, new Date(), idConcept, idThesaurus);
         log.debug("Mise à jou de l'id Ark dans le concept id {} est terminée", idConcept);
-        return true;
-    }
-
-    public boolean updateUriArk(String idThesaurus, List<String> idConcepts) {
-
-        log.debug("Regénération des ids Ark des concepts");
-        var preference = preferenceService.getThesaurusPreferences(idThesaurus);
-        if (preference == null || !preference.isUseArkLocal()) {
-            return false;
-        }
-
-        var arkHelper2 = new ArkHelper2(preference);
-        if (!arkHelper2.login()) {
-            log.error("Erreur de connexion avec le serveur Ark !");;
-            return false;
-        }
-
-        for (String idConcept : idConcepts) {
-            if (idConcept == null || idConcept.isEmpty()) {
-                continue;
-            }
-            // Mise à jour de l'URI
-            var concept = conceptRepository.findByIdConceptAndIdThesaurus(idConcept, idThesaurus);
-            if (concept.isEmpty() || StringUtils.isEmpty(concept.get().getIdArk())) {
-                continue;
-            }
-
-            var privateUri = "?idc=" + idConcept + "&idt=" + idThesaurus;
-            if (!arkHelper2.updateUriArk(concept.get().getIdArk(), privateUri)) {
-                log.error("Erreur pendant la mise à jour dans le serveur Ark : " + arkHelper2.getMessage() + "  idConcept = " + idConcept);
-                return false;
-            }
-        }
         return true;
     }
 

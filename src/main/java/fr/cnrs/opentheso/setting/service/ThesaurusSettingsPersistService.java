@@ -49,7 +49,6 @@ public class ThesaurusSettingsPersistService {
         ThesaurusPreferences saved = thesaurusPreferenceService.savePreferences(
                 thesaurusId,
                 editor.toModel(thesaurusId),
-                editor.getNewPassArk(),
                 editor.getNewPassHandle(),
                 editor.getNewDeeplApiKey(),
                 editor.getNewApiKeyOpenArk(),

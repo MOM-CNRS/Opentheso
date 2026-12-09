@@ -67,7 +67,8 @@ public final class ThesaurusSkosUriSupport {
         var uriBase = Strings.CS.removeEnd(baseUrl, "/");
         if (preferences.isOriginalUriIsArk()) {
             if (StringUtils.isNotBlank(group.getIdArk())) {
-                return preferences.getUriArk() + group.getIdArk();
+                // Même règle que les concepts : URI d'exportation + « / » + identifiant Ark.
+                return Strings.CS.removeEnd(preferences.getOriginalUri(), "/") + "/" + group.getIdArk();
             }
             return uriBase + SkosUriFragments.IDG_PATH + group.getIdGroup() + SkosUriFragments.IDT + group.getIdThesaurus();
         }

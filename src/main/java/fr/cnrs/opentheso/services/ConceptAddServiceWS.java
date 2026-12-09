@@ -15,6 +15,7 @@ import fr.cnrs.opentheso.services.utils.IdentifierService;
 import fr.cnrs.opentheso.ws.openapi.exception.ConceptAlreadyExistsException;
 import fr.cnrs.opentheso.ws.openapi.exception.LabelAlreadyExistsException;
 import fr.cnrs.opentheso.ws.openapi.exception.NotationAlreadyExistsException;
+import fr.cnrs.opentheso.ws.openapi.exception.RelatedConceptNotFoundException;
 import fr.cnrs.opentheso.ws.openapi.exception.ThesaurusNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -80,7 +81,8 @@ public class ConceptAddServiceWS {
         } else{
             saveListGps(identifier, idThesaurus, dto.getGpsPoints());
         }
-//        dto.setIdentifier(identifier);
+        // Identifiant réellement enregistré (généré par le serveur s'il n'était pas fourni)
+        dto.setIdentifier(identifier);
         return dto;
     }
 
@@ -321,6 +323,74 @@ public class ConceptAddServiceWS {
         if (dto.getPrefLabels() == null || dto.getPrefLabels().isEmpty()) {
             throw new RuntimeException(I18n.tr("java.svc.preflabelEstObligatoire2"));
         }
+        resolveRelationTargets(idThesaurus, dto);
+    }
+
+    /**
+     * Les relations entre concepts (broader, narrower, related…) sont enregistrées avec l'identifiant du concept
+     * cible. On accepte cet identifiant, l'URI Opentheso du concept (…/concept/13150, …?idc=13150&idt=th1) ou son ARK ;
+     * une cible introuvable dans le thésaurus est refusée avant toute écriture. Les alignements gardent leur URI.
+     */
+    private void resolveRelationTargets(String idThesaurus, SkosConceptDto dto) {
+        if (dto.getRelations() == null) {
+            return;
+        }
+        for (Map.Entry<String, List<String>> entry : dto.getRelations().entrySet()) {
+            if (SkosAlignmentMapper.toAlignmentProperty(entry.getKey()) != null
+                    || SkosRelationMapper.toDbRelation(entry.getKey()) == null
+                    || entry.getValue() == null) {
+                continue;
+            }
+            List<String> resolved = new ArrayList<>();
+            for (String target : entry.getValue()) {
+                if (StringUtils.isBlank(target)) {
+                    continue;
+                }
+                resolved.add(resolveConceptId(idThesaurus, entry.getKey(), target.trim()));
+            }
+            entry.setValue(resolved);
+        }
+    }
+
+    private String resolveConceptId(String idThesaurus, String relation, String target) {
+        for (String candidate : conceptIdCandidates(target)) {
+            if (conceptRepository.existsByIdConceptAndIdThesaurus(candidate, idThesaurus)) {
+                return candidate;
+            }
+        }
+        int ark = target.indexOf("ark:/");
+        if (ark >= 0) {
+            String arkId = StringUtils.substringBefore(StringUtils.substringBefore(target.substring(ark + 5), "?"), "#");
+            List<Object[]> rows = conceptRepository.findArkIds(Set.of(arkId, "ark:/" + arkId), idThesaurus);
+            if (!rows.isEmpty() && rows.get(0)[1] != null) {
+                return rows.get(0)[1].toString();
+            }
+        }
+        throw new RelatedConceptNotFoundException(relation, target, idThesaurus);
+    }
+
+    /** « 13150 », « …/concept/13150 », « …?idc=13150&idt=th1 » → candidats d'identifiant, dans cet ordre. */
+    static List<String> conceptIdCandidates(String target) {
+        Set<String> candidates = new LinkedHashSet<>();
+        candidates.add(target);
+        String query = StringUtils.substringAfter(target, "?");
+        for (String param : query.split("[&#]")) {
+            if (param.startsWith("idc=") && param.length() > 4) {
+                candidates.add(param.substring(4));
+            }
+        }
+        if (candidates.size() > 1) {
+            return List.copyOf(candidates);
+        }
+        String path = StringUtils.substringBefore(StringUtils.substringBefore(target, "?"), "#");
+        if (path.contains("://")) {
+            path = StringUtils.substringAfter(StringUtils.substringAfter(path, "://"), "/");
+        }
+        String last = StringUtils.substringAfterLast("/" + StringUtils.removeEnd(path, "/"), "/");
+        if (StringUtils.isNotBlank(last) && !last.equals(target)) {
+            candidates.add(last);
+        }
+        return List.copyOf(candidates);
     }
 
     private void saveImages(String idConcept, String idThesaurus, List<SkosConceptImageDto> images, Integer idUser) {

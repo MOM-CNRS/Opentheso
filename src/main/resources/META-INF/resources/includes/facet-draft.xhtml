@@ -20,17 +20,25 @@
       </h:commandButton>
       <div class="cv is-on is-draft is-facet" data-status="facet">
         <div class="cv-head">
-          <h1 class="cv-pref">
-            <h:inputText id="fctTitle" styleClass="cv-draft-input"
-                         value="#{facetDetailEditorBean.label}"
-                         pt:placeholder="#{localeBean.getMsg('facet.draft.namePlaceholder')}"
-                         pt:aria-label="#{localeBean.getMsg('facet.draft.namePlaceholder')}"
-                         pt:autocomplete="off"
-                         pt:oninput="if(window.syncFacetDraftPref)syncFacetDraftPref()"/>
-            <span class="cv-lang">#{facetDetailEditorBean.workLanguage}</span>
-            <span class="cv-status is-direct">#{localeBean.getMsg('facet.draft.status')}</span>
-          </h1>
+          <div class="df-title-row">
+            <h1 class="cv-pref">
+              <h:inputText id="fctTitle" styleClass="cv-draft-input"
+                           value="#{facetDetailEditorBean.label}"
+                           pt:placeholder="#{localeBean.getMsg('facet.draft.namePlaceholder')}"
+                           pt:aria-label="#{localeBean.getMsg('facet.draft.namePlaceholder')}"
+                           pt:autocomplete="off"
+                           pt:oninput="if(window.syncFacetDraftPref)syncFacetDraftPref()"/>
+              <span class="cv-lang">#{facetDetailEditorBean.workLanguage}</span>
+            </h1>
+            <ui:include src="/includes/help-toggle.xhtml">
+              <ui:param name="helpId" value="fctHelp"/>
+            </ui:include>
+          </div>
           <div class="df-err" id="fctTitleErr" hidden="hidden">#{localeBean.getMsg('facet.draft.nameRequired')}</div>
+          <ui:include src="/includes/help-panel.xhtml">
+            <ui:param name="helpId" value="fctHelp"/>
+            <ui:param name="helpKey" value="facet.draft"/>
+          </ui:include>
         </div>
 
         <div class="cv-blocks">

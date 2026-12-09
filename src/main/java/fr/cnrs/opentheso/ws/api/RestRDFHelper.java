@@ -52,6 +52,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.eclipse.rdf4j.rio.RDFFormat;
 import org.eclipse.rdf4j.rio.Rio;
 import org.springframework.stereotype.Service;
@@ -1697,7 +1698,8 @@ public class RestRDFHelper {
         if (nodePreference.isOriginalUriIsArk() && concept != null) {
             identifier = concept.getIdArk();
             if (identifier != null && !identifier.isEmpty()) {
-                uri = nodePreference.getUriArk() + identifier;
+                // Même règle que les autres exports : URI d'exportation + « / » + identifiant Ark.
+                uri = Strings.CS.removeEnd(nodePreference.getOriginalUri(), "/") + "/" + identifier;
                 return uri;
             }
         }

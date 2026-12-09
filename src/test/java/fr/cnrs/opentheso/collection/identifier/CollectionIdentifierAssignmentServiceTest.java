@@ -20,8 +20,6 @@ class CollectionIdentifierAssignmentServiceTest {
     @Mock
     private PreferencesRepository preferencesRepository;
     @Mock
-    private CollectionArkWriteService collectionArkWriteService;
-    @Mock
     private CollectionHandleWriteService collectionHandleWriteService;
 
     @InjectMocks
@@ -33,15 +31,13 @@ class CollectionIdentifierAssignmentServiceTest {
 
         service.assignOnCreation("TH1", "g1", "Label");
 
-        verify(collectionArkWriteService, never()).assignArkOnCreation("TH1", "g1", "Label");
         verify(collectionHandleWriteService, never()).assignHandleOnCreation("g1", "TH1");
     }
 
     @Test
-    void assignOnCreation_assignsArkAndHandle() {
+    void assignOnCreation_assignsHandle() {
         var preferences = Preferences.builder()
                 .idThesaurus("TH1")
-                .useArk(true)
                 .useHandle(true)
                 .generateHandle(false)
                 .build();
@@ -50,15 +46,13 @@ class CollectionIdentifierAssignmentServiceTest {
 
         service.assignOnCreation("TH1", "g1", "Label");
 
-        verify(collectionArkWriteService).assignArkOnCreation("TH1", "g1", "Label");
         verify(collectionHandleWriteService).assignHandleOnCreation("g1", "TH1");
     }
 
     @Test
-    void assignOnCreation_skipsHandleWhenGeneratedFromArk() {
+    void assignOnCreation_skipsHandleWhenGeneratedFromLegacyArk() {
         var preferences = Preferences.builder()
                 .idThesaurus("TH1")
-                .useArk(true)
                 .useHandle(true)
                 .generateHandle(true)
                 .build();
@@ -66,7 +60,6 @@ class CollectionIdentifierAssignmentServiceTest {
 
         service.assignOnCreation("TH1", "g1", "Label");
 
-        verify(collectionArkWriteService).assignArkOnCreation("TH1", "g1", "Label");
         verify(collectionHandleWriteService, never()).assignHandleOnCreation("g1", "TH1");
     }
 

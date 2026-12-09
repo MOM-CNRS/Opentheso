@@ -50,14 +50,6 @@ public class Preferences {
     private boolean originalUriIsArk;
     private boolean originalUriIsHandle;
 
-    // Paramètres Ark
-    private String uriArk;
-    private boolean useArk;
-    private String serverArk;
-    private String prefixArk;
-    private String userArk;
-    private String passArk;
-
     private boolean generateHandle;
     private boolean autoExpandTree;
     private boolean sortByNotation;

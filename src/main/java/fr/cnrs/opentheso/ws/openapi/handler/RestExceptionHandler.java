@@ -48,6 +48,17 @@ public class RestExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(RelatedConceptNotFoundException.class)
+    public ProblemDetail handleRelatedConceptNotFound(RelatedConceptNotFoundException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
+        problem.setTitle("Related Concept Not Found");
+        problem.setDetail(ex.getMessage());
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("timestamp", OffsetDateTime.now());
+        problem.setProperty("errorCode", "RELATED_CONCEPT_NOT_FOUND");
+        return problem;
+    }
+
     @ExceptionHandler(ConceptAlreadyExistsException.class)
     public ProblemDetail handleConceptNotFound(ConceptAlreadyExistsException ex, HttpServletRequest request) {
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.CONFLICT); // 404

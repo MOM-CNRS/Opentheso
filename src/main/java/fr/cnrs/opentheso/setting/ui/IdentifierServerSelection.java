@@ -13,7 +13,6 @@ public final class IdentifierServerSelection {
             return;
         }
         boolean enabled = switch (componentId) {
-            case "previewUseArk" -> editor.isUseArk();
             case "previewUseArkLocal" -> editor.isUseArkLocal();
             case "previewUseHandle" -> editor.isUseHandle();
             case "previewUseOpenArk" -> editor.isUseOpenArk();
@@ -23,7 +22,6 @@ public final class IdentifierServerSelection {
             syncType(editor);
             return;
         }
-        editor.setUseArk("previewUseArk".equals(componentId));
         editor.setUseArkLocal("previewUseArkLocal".equals(componentId));
         editor.setUseHandle("previewUseHandle".equals(componentId));
         editor.setUseOpenArk("previewUseOpenArk".equals(componentId));
@@ -40,8 +38,6 @@ public final class IdentifierServerSelection {
             editor.setIdentifierServerType(IdentifierServerType.HANDLE);
         } else if (editor.isUseArkLocal()) {
             editor.setIdentifierServerType(IdentifierServerType.ARK_LOCAL);
-        } else if (editor.isUseArk()) {
-            editor.setIdentifierServerType(IdentifierServerType.ARK);
         } else {
             editor.setIdentifierServerType(IdentifierServerType.NONE);
         }

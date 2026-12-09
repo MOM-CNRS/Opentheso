@@ -4,7 +4,6 @@ import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.*;
 import fr.cnrs.opentheso.models.concept.Concept;
 import fr.cnrs.opentheso.models.concept.DCMIResource;
-import fr.cnrs.opentheso.models.concept.NodeMetaData;
 import fr.cnrs.opentheso.models.nodes.DcElement;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
 import fr.cnrs.opentheso.models.terms.Term;
@@ -12,7 +11,6 @@ import fr.cnrs.opentheso.repositories.*;
 import fr.cnrs.opentheso.services.security.CryptoService;
 import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.utils.ToolsHelper;
-import fr.cnrs.opentheso.ws.ark.ArkHelper2;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -118,15 +116,6 @@ public class ConceptAddService {
                 }
             }
 
-            // Si on arrive ici, c'est que tout va bien
-            // alors c'est le moment de récupérer le code ARK
-            if (preferences.isUseArk()) {
-                var result = generateArkId(concept.getIdThesaurus(), List.of(idConcept), term.getLang(), preferences);
-                if (CollectionUtils.isEmpty(result)) {
-                    MessageUtils.showErrorMessage(I18n.tr("java.svc.creationArkLocalEchoue"));
-                    log.error("La création du Ark local a échoué");
-                }
-            }
             if (preferences.isUseArkLocal()) {
                 ArrayList<String> idConcepts = new ArrayList<>();
                 idConcepts.add(idConcept);
@@ -232,152 +221,6 @@ public class ConceptAddService {
             return new ArrayList<>();
         }
         return null;
-    }
-
-    public List<NodeIdValue> generateArkId(String idThesaurus, List<String> idConcepts, String idLang, Preferences preferences) {
-
-        log.debug("Génération d'identifiant Ark pour une liste des concepts");
-
-        List<NodeIdValue> nodeIdValues = new ArrayList<>();
-        if (preferences == null) {
-            preferences = preferenceService.getThesaurusPreferences(idThesaurus);
-        }
-
-        if (preferences == null) {
-            MessageUtils.showErrorMessage(I18n.tr("java.svc.erreurVeuillezParametrerPreferencesPourCe"));
-            log.error("Veuillez paramétrer les préférences pour ce thésaurus !!");
-            return nodeIdValues;
-        }
-
-        if (!preferences.isUseArk() && !preferences.isUseArkLocal()) {
-            MessageUtils.showErrorMessage(I18n.tr("java.svc.veuillezActiverArkDansPreferences"));
-            log.error("Il faut activer Ark pour le thésaurus id {}", idThesaurus);
-            return nodeIdValues;
-        }
-
-        if (preferences.isUseArkLocal()) {
-            arkService.generateArkIdLocal(idThesaurus, idConcepts);
-            return null;
-        }
-
-        var arkHelper2 = new ArkHelper2(preferences);
-        if (!arkHelper2.login()) {
-            log.error("Erreur pendant la connexion avec le serveur Ark");
-            return nodeIdValues;
-        }
-
-        for (String idConcept : idConcepts) {
-
-            var concept = conceptRepository.findByIdConceptAndIdThesaurus(idConcept, idThesaurus);
-            if (concept.isEmpty()) {
-                log.error("Aucun concept n'est trouvé avec l'id {} dans le thésaurus id {}", idConcept, idThesaurus);
-
-                NodeIdValue nodeIdValue = new NodeIdValue();
-                nodeIdValue.setId(idConcept);
-                nodeIdValue.setValue(I18n.tr("java.svc.erreurCeConceptNExistePas"));
-                nodeIdValues.add(nodeIdValue);
-                continue;
-            }
-
-            var contributor = userRepository.findById(concept.get().getContributor());
-            var creatorName = contributor.isPresent() ? contributor.get().getUsername() : "";
-
-            var nodeMetaData = new NodeMetaData();
-            nodeMetaData.setDcElementsList(new ArrayList<>());
-            nodeMetaData.setTitle(termService.getLexicalValueOfConcept(idConcept, idThesaurus, idLang));
-            nodeMetaData.setSource(preferences.getPreferredName());
-            nodeMetaData.setCreator(creatorName);
-
-            var privateUri = "?idc=" + idConcept + "&idt=" + idThesaurus;
-
-            /// test de tous les cas de figure pour la création d'un idArk
-            if (StringUtils.isEmpty(concept.get().getIdArk())) {
-                // cas où on a déja un identifiant Ark en local, donc on doit vérifier :
-                // - si l'idArk est présent sur le serveur, on applique une mise à jour de l'URL
-                // - si l'idArk n'est pas présent sur le serveur, il y a 2 cas :
-                //      - on vérifie si l'URL liée au Ark fourni existe sur le serveur, alors on retourne une erreur (il y a confusion)
-                //      - si l'URL n'existe pas sur le serveur, alors on procède à une création d'un identifiant Ark
-                //
-                if (!arkHelper2.addArk(privateUri, nodeMetaData)) {
-                    log.error("La création Ark a échoué ici : " + idConcept);
-                    NodeIdValue nodeIdValue = new NodeIdValue();
-                    nodeIdValue.setId(idConcept);
-                    nodeIdValue.setValue(I18n.tr("java.svc.erreurCreationArkEchoue", arkHelper2.getMessage()));
-                    nodeIdValues.add(nodeIdValue);
-                    continue;
-                }
-                if (!arkService.updateArkIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdArk())) {
-                    NodeIdValue nodeIdValue = new NodeIdValue();
-                    nodeIdValue.setId(idConcept);
-                    nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourConceptDansOpentheso"));
-                    nodeIdValues.add(nodeIdValue);
-                    continue;
-                }
-                if (preferences.isGenerateHandle()) {
-                    if (!handleConceptService.updateHandleIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdHandle())) {
-                        NodeIdValue nodeIdValue = new NodeIdValue();
-                        nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourHandleConceptDans"));
-                        nodeIdValues.add(nodeIdValue);
-                    }
-                }
-            } else {
-                // ark existe dans Opentheso, on vérifie si Ark est présent sur le serveur Ark
-                if (arkHelper2.isArkExistOnServer(concept.get().getIdArk())) {
-                    // ark existe sur le serveur, alors on applique une mise à jour
-                    // pour l'URL et les métadonnées
-
-                    if (!arkHelper2.updateArk(concept.get().getIdArk(), privateUri, nodeMetaData)) {
-                        log.error("Erreur de mise à jour de l'Ark avec l'erreur : " + arkHelper2.getMessage() + "  idConcept = " + idConcept);
-                        NodeIdValue nodeIdValue = new NodeIdValue();
-                        nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue(I18n.tr("java.svc.erreurArkExisteSurServeurOpenark", arkHelper2.getMessage()));
-                        nodeIdValues.add(nodeIdValue);
-                        continue;
-                    }
-                    if (preferences.isGenerateHandle()) {
-                        if (!handleConceptService.updateHandleIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdHandle())) {
-                            NodeIdValue nodeIdValue = new NodeIdValue();
-                            nodeIdValue.setId(idConcept);
-                            nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourHandleConceptDans"));
-                            nodeIdValues.add(nodeIdValue);
-                        }
-                    }
-                } else {
-                    // création d'un identifiant Ark avec en paramètre l'ID Ark existant sur Opentheso
-                    // + (création de l'ID Handle avec le serveur Ark de la MOM)
-                    if (!arkHelper2.addArkWithProvidedId(concept.get().getIdArk(), privateUri, nodeMetaData)) {
-                        log.error("Erreur de création d'un nouveau Ark avec l'erreur : " + arkHelper2.getMessage() + "  idConcept = " + idConcept);
-                        NodeIdValue nodeIdValue = new NodeIdValue();
-                        nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue(I18n.tr("java.svc.erreurArkNExistePasSur2", arkHelper2.getMessage()));
-                        nodeIdValues.add(nodeIdValue);
-                        continue;
-                    }
-                    if (arkService.updateArkIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdArk())) {
-                        NodeIdValue nodeIdValue = new NodeIdValue();
-                        nodeIdValue.setId(idConcept);
-                        nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourConceptDansOpentheso"));
-                        nodeIdValues.add(nodeIdValue);
-                        continue;
-                    }
-                    if (preferences.isGenerateHandle()) {
-                        if (!handleConceptService.updateHandleIdOfConcept(idConcept, idThesaurus, arkHelper2.getIdHandle())) {
-                            NodeIdValue nodeIdValue = new NodeIdValue();
-                            nodeIdValue.setId(idConcept);
-                            nodeIdValue.setValue(I18n.tr("java.svc.erreurMiseJourHandleConceptDans"));
-                            nodeIdValues.add(nodeIdValue);
-                        }
-                    }
-                }
-            }
-            NodeIdValue nodeIdValue = new NodeIdValue();
-            nodeIdValue.setId(idConcept);
-            nodeIdValue.setValue("OK");
-            nodeIdValues.add(nodeIdValue);
-        }
-
-        return nodeIdValues;
     }
 
     private String getAlphaNumericId() {

@@ -83,21 +83,21 @@ public class ConceptIdentifierEditorBean implements Serializable {
 
     /**
      * Aligné legacy filAariane :
-     * {@code useArk || useArkLocal || useOpenArk} + admin/superAdmin.
+     * {@code useArkLocal || useOpenArk} + admin/superAdmin.
      */
     public boolean isArkGenerationAvailable() {
         Preferences preferences = loadPreferences();
         return isIdentifierActionsAvailable()
                 && preferences != null
-                && (preferences.isUseArk() || preferences.isUseArkLocal() || preferences.isUseOpenArk());
+                && (preferences.isUseArkLocal() || preferences.isUseOpenArk());
     }
 
-    /** Aligné legacy : missing / all / branche ARK uniquement si useArk ou useArkLocal. */
+    /** Génération ARK par lot (manquants / tous / branche) : uniquement avec le serveur Ark local. */
     public boolean isArkBatchGenerationAvailable() {
         Preferences preferences = loadPreferences();
         return isIdentifierActionsAvailable()
                 && preferences != null
-                && (preferences.isUseArk() || preferences.isUseArkLocal());
+                && preferences.isUseArkLocal();
     }
 
     /**
@@ -516,9 +516,6 @@ public class ConceptIdentifierEditorBean implements Serializable {
         }
         if (preferences.isUseArkLocal()) {
             return "local";
-        }
-        if (preferences.isUseArk()) {
-            return "ark";
         }
         return "";
     }

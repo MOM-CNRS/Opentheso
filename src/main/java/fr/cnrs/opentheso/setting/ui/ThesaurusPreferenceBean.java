@@ -150,7 +150,6 @@ public class ThesaurusPreferenceBean implements Serializable {
                     alignmentBean.toPersistDraft()
             );
             preference = PreferenceEditor.from(saved);
-            preference.setNewPassArk(null);
             preference.setNewPassHandle(null);
             preference.setNewDeeplApiKey(null);
             preference.setNewApiKeyOpenArk(null);

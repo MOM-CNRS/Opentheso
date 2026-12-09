@@ -5,11 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 public record UpdateThesaurusIdentifierSettingsRequest(
         @Schema(description = "Serveur d'identifiants actif") IdentifierServerType identifierServerType,
-        String uriArk,
-        String serverArk,
-        String prefixArk,
-        String userArk,
-        @Schema(description = "Nouveau mot de passe Ark (laisser vide pour conserver)") String passArk,
         String naanArkLocal,
         String prefixArkLocal,
         Integer sizeIdArkLocal,

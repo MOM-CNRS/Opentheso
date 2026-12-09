@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.service;
 
+import fr.cnrs.opentheso.shared.model.ThesaurusDomains;
 import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.ThesaurusDcTerm;
 import fr.cnrs.opentheso.entites.UserGroupThesaurus;
@@ -77,7 +78,7 @@ public class NewThesaurusService {
         thesaurus.setTitle(request.title());
         thesaurus.setLanguage(request.language());
         thesaurus.setPublisher(StringUtils.defaultString(request.organization()));
-        thesaurus.setSubject(StringUtils.trimToEmpty(request.subject()));
+        thesaurus.setSubject(ThesaurusDomains.join(ThesaurusDomains.split(request.subject())));
         toolboxThesaurusPersistence.addTranslation(thesaurus);
         for (String language : possibleLanguages(request)) {
             if (language.equalsIgnoreCase(request.language())) {
@@ -90,7 +91,7 @@ public class NewThesaurusService {
             extra.setTitle(titleFor(request, language));
             extra.setLanguage(language);
             extra.setPublisher(StringUtils.defaultString(request.organization()));
-            extra.setSubject(StringUtils.trimToEmpty(request.subject()));
+            extra.setSubject(ThesaurusDomains.join(ThesaurusDomains.split(request.subject())));
             toolboxThesaurusPersistence.addTranslation(extra);
         }
 
@@ -119,14 +120,9 @@ public class NewThesaurusService {
                     DCMI_TYPE_STRING
             );
         }
-        if (StringUtils.isNotBlank(request.subject())) {
-            createAndSaveDcTerm(
-                    thesaurusId,
-                    DCMIResource.SUBJECT,
-                    request.subject().trim(),
-                    request.language(),
-                    DCMI_TYPE_STRING
-            );
+        // Domaines : une ligne « subject » sans langue par domaine (catégorie identique dans toutes les langues).
+        for (String domain : ThesaurusDomains.split(request.subject())) {
+            createAndSaveDcTerm(thesaurusId, DCMIResource.SUBJECT, domain, null, DCMI_TYPE_STRING);
         }
         createAndSaveDcTerm(
                 thesaurusId,

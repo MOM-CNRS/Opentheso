@@ -87,12 +87,11 @@ class ThesaurusSettingsControllerTest {
     void getIdentifiers_delegatesToService() {
         stubAuth(3);
         when(thesaurusPreferenceService.loadPreferences("TH1", "fr"))
-                .thenReturn(SettingTestFixtures.samplePreferences(IdentifierServerType.ARK, true));
+                .thenReturn(SettingTestFixtures.samplePreferences(IdentifierServerType.OPENARK));
 
         var response = controller.getIdentifiers("key", null, "TH1");
 
-        assertEquals(IdentifierServerType.ARK, response.identifierServerType());
-        assertTrue(response.hasPassArk());
+        assertEquals(IdentifierServerType.OPENARK, response.identifierServerType());
     }
 
     @Test
@@ -100,13 +99,12 @@ class ThesaurusSettingsControllerTest {
         stubAuth(3);
         when(thesaurusPreferenceService.loadPreferences("TH1", "fr")).thenReturn(SettingTestFixtures.samplePreferences());
         when(thesaurusPreferenceService.saveIdentifierSettings(eq("TH1"), any(), eq(null), eq("fr")))
-                .thenReturn(SettingTestFixtures.samplePreferences(IdentifierServerType.HANDLE, false));
+                .thenReturn(SettingTestFixtures.samplePreferences(IdentifierServerType.HANDLE));
 
         var response = controller.updateIdentifiers(
                 "key", null, "TH1",
                 new UpdateThesaurusIdentifierSettingsRequest(
                         IdentifierServerType.HANDLE,
-                        null, null, null, null, null,
                         null, null, null,
                         "user", null, null, null, null, null, null,
                         null, null, null, null,

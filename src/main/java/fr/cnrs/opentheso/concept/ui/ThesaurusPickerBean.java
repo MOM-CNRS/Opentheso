@@ -780,7 +780,7 @@ public class ThesaurusPickerBean implements Serializable {
             return;
         }
         var preferences = modifyThesaurusService.loadPreferences(editThesaurusId);
-        if (preferences == null || (!preferences.isUseArk() && !preferences.isUseArkLocal())) {
+        if (preferences == null || !preferences.isUseArkLocal()) {
             editError = localeBean.getMsg("picker.edit.ark.disabled");
             return;
         }

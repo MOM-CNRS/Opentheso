@@ -30,11 +30,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&amp;display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-shell.css?v=20261127-kindico"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-concept.css?v=20261130-geo"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-concept.css?v=20261208-nostatus"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-suggest.css?v=20261126-unread2"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-batch.css?v=20261130-foldall3"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-public.css?v=20261207-panes3"/>
-  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-home.css?v=20261127-stsec"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-public.css?v=20261208-carre"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/consultation-home.css?v=20261208-servers"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-shell.css?v=20261204-syngap"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-batch.css?v=20261120-sso"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/opentheso-editors.css?v=20261127-gotop2"/>
@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/instance-hub.css?v=20261207-analytics"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/instance-projects.css?v=20261118-split"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/instance-dashboard.css?v=20261126-scoped"/>
+  <link rel="stylesheet" href="#{request.contextPath}/resources/css/help-panel.css?v=20261208-prefs"/>
   <link rel="stylesheet" href="#{request.contextPath}/resources/css/theme.css?v=20261123-baralign"/>
 </h:head>
 <h:body styleClass="#{page eq 'consultation' and not userSession.loggedIn and conceptPublicViewBean.publicMode ? 'is-public-view' : ''}"
@@ -233,6 +234,7 @@
 })();
 </script>
 <script src="#{request.contextPath}/resources/js/core.js?v=20261204-tblf5"></script>
+<script src="#{request.contextPath}/resources/js/help-panel.js?v=20261208-prefs"></script>
 <script src="#{request.contextPath}/resources/js/settings.js?v=20261120-langfix"></script>
 <script src="#{request.contextPath}/resources/js/shell-ouverture.js?v=20261204-tbltitle"></script>
 <script src="#{request.contextPath}/resources/js/shell-collections.js?v=20261127-pickclose"></script>

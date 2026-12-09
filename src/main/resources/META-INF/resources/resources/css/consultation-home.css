@@ -448,11 +448,14 @@ a.fsave-btn{color:#fff;text-decoration:none}
 .st-server:not(:has(> .bo-card-h .st-sw-input:checked)) .st-server-body .st-sw{cursor:not-allowed}
 .st-server.st-ark-local:not(:has(> .bo-card-h .st-sw-input:checked)) .st-server-body .st-input,
 .st-server.st-ark-local:not(:has(> .bo-card-h .st-sw-input:checked)) .st-server-body .st-sw,
-.st-server.st-ark-remote:not(:has(> .bo-card-h .st-sw-input:checked)) .st-server-body .st-input,
-.st-server.st-ark-remote:not(:has(> .bo-card-h .st-sw-input:checked)) .st-server-body .st-sw,
 .st-server.st-open-ark:not(:has(> .bo-card-h .st-sw-input:checked)) .st-server-body .st-input,
 .st-server.st-open-ark:not(:has(> .bo-card-h .st-sw-input:checked)) .st-server-body .st-sw{pointer-events:none}
 .st-server-body .st-sw:has(input:disabled){cursor:not-allowed;pointer-events:none}
+/* Service déprécié (serveur Handle) : carte grisée, seul l'interrupteur reste actif pour le désactiver */
+.st-server.st-deprecated{border-left-color:var(--line)}
+.st-server.st-deprecated .bo-card-t{color:var(--ink-3)}
+.st-server.st-deprecated .st-server-body{opacity:.55}
+.st-deprecated-tag{flex:0 0 auto;margin-left:8px;padding:1px 7px;border:1px solid var(--line);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);background:var(--surface-2)}
 .st-input:disabled{background:var(--surface-2);color:var(--ink-3);cursor:not-allowed;pointer-events:none}
 .bo-card-h .st-sw{margin-top:0;margin-left:auto}
 .st-handle-cert{display:none}

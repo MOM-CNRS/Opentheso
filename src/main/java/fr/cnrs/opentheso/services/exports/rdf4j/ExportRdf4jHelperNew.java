@@ -40,6 +40,7 @@ import fr.cnrs.opentheso.services.ThesaurusService;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import java.text.SimpleDateFormat;
 import java.util.HashMap;
 import java.util.List;
@@ -831,7 +832,8 @@ public class ExportRdf4jHelperNew {
         // URI de type Ark
         if(nodePreference.isOriginalUriIsArk()) {
             if (nodeGroupLabel.getIdArk() != null && !nodeGroupLabel.getIdArk().trim().isEmpty()) {
-                uri = nodePreference.getUriArk() + nodeGroupLabel.getIdArk();
+                // Même règle que les concepts : URI d'exportation + « / » + identifiant Ark.
+                uri = Strings.CS.removeEnd(nodePreference.getOriginalUri(), "/") + "/" + nodeGroupLabel.getIdArk();
                 return uri;
             } else {
                 uri = uriBase + "/?idg=" + nodeGroupLabel.getIdGroup()

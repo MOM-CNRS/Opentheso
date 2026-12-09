@@ -83,18 +83,22 @@ public class AddConceptController {
 
   "rawColumns": {
 
+    // broader / narrower / related : identifiant du concept cible dans ce thésaurus
+    // (son URI Opentheso ou son ARK sont aussi acceptés ; une cible introuvable renvoie 400)
     "skos:broader": [
-      "https://opentheso.huma-num.fr/concept/C_001"
+      "C_001"
     ],
 
     "skos:narrower": [
-      "https://opentheso.huma-num.fr/concept/C_010",
+      "C_010",
       "https://opentheso.huma-num.fr/concept/C_011"
     ],
 
     "skos:related": [
-      "https://opentheso.huma-num.fr/concept/C_020"
+      "C_020"
     ],
+
+    // alignements : URI externe, gardée telle quelle
 
     "skos:exactMatch": [
       "http://id.loc.gov/authorities/subjects/sh85006580"

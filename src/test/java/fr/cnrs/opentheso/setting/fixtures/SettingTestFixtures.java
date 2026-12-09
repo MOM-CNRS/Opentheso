@@ -18,10 +18,10 @@ public final class SettingTestFixtures {
     }
 
     public static ThesaurusPreferences samplePreferences() {
-        return samplePreferences(IdentifierServerType.NONE, false);
+        return samplePreferences(IdentifierServerType.NONE);
     }
 
-    public static ThesaurusPreferences samplePreferences(IdentifierServerType serverType, boolean useArk) {
+    public static ThesaurusPreferences samplePreferences(IdentifierServerType serverType) {
         return new ThesaurusPreferences(
                 "TH1",
                 "fr",
@@ -40,12 +40,6 @@ public final class SettingTestFixtures {
                 null,
                 null,
                 null,
-                "https://ark.example.com/",
-                useArk,
-                "https://ark.example.com/",
-                "crt",
-                "user",
-                "pass",
                 false,
                 true,
                 false,
@@ -100,7 +94,6 @@ public final class SettingTestFixtures {
                 .idNaan("66666")
                 .preferredName("TH1")
                 .originalUri("https://site/")
-                .useArk(false)
                 .useArkLocal(false)
                 .useHandle(false)
                 .useOpenArk(false)

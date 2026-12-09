@@ -79,19 +79,14 @@ class SettingMapperTest {
         PreferencesEntity arkLocal = SettingTestFixtures.samplePreferencesEntity();
         arkLocal.setUseArkLocal(true);
         assertEquals(IdentifierServerType.ARK_LOCAL, SettingMapper.toIdentifierServerType(arkLocal));
-
-        PreferencesEntity ark = SettingTestFixtures.samplePreferencesEntity();
-        ark.setUseArk(true);
-        assertEquals(IdentifierServerType.ARK, SettingMapper.toIdentifierServerType(ark));
     }
 
     @Test
     void applyIdentifierServerType_setsExclusiveFlags() {
         PreferencesEntity entity = SettingTestFixtures.samplePreferencesEntity();
 
-        SettingMapper.applyIdentifierServerType(entity, IdentifierServerType.ARK);
-        assertTrue(entity.isUseArk());
-        assertFalse(entity.isUseArkLocal());
+        SettingMapper.applyIdentifierServerType(entity, IdentifierServerType.ARK_LOCAL);
+        assertTrue(entity.isUseArkLocal());
         assertFalse(entity.isUseHandle());
         assertFalse(entity.isUseOpenArk());
 

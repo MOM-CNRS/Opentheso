@@ -28,11 +28,10 @@ class SettingApiMapperTest {
 
     @Test
     void toIdentifierResponse_masksPasswordFlags() {
-        var preferences = SettingTestFixtures.samplePreferences(IdentifierServerType.ARK, true);
+        var preferences = SettingTestFixtures.samplePreferences(IdentifierServerType.OPENARK);
         var response = SettingApiMapper.toIdentifierResponse(preferences);
 
-        assertEquals(IdentifierServerType.ARK, response.identifierServerType());
-        assertTrue(response.hasPassArk());
+        assertEquals(IdentifierServerType.OPENARK, response.identifierServerType());
         assertEquals("66666", response.idNaan());
     }
 
@@ -60,7 +59,6 @@ class SettingApiMapperTest {
         var current = SettingTestFixtures.samplePreferences();
         var request = new UpdateThesaurusIdentifierSettingsRequest(
                 IdentifierServerType.HANDLE,
-                null, null, null, null, "new-pass",
                 null, null, null,
                 "handle-user", null, "/key", "/cert", "http://api", "pfx", "priv",
                 "admin", 3, true, true,
@@ -73,7 +71,6 @@ class SettingApiMapperTest {
         assertEquals(IdentifierServerType.HANDLE, merged.identifierServerType());
         assertTrue(merged.useHandle());
         assertEquals("handle-user", merged.userHandle());
-        assertEquals("new-pass", merged.passArk());
         assertEquals("77777", merged.idNaan());
         assertEquals(1, merged.identifierType());
     }
@@ -104,7 +101,6 @@ class SettingApiMapperTest {
                 "TH1", "fr", 2, "https://site/", "66666", "TH1", "https://site/",
                 ExportUriType.URI, IdentifierServerType.NONE,
                 false, null, null, null, null, null, null, null,
-                null, false, null, null, null, null,
                 false, true, false, false,
                 false, null, null, null,
                 true, false, false, false, false, false, false, false,

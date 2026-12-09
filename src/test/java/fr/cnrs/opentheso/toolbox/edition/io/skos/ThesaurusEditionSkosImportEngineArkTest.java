@@ -160,7 +160,6 @@ class ThesaurusEditionSkosImportEngineArkTest {
 
         verify(toolboxThesaurusPersistence).updateArkId("th9", "26678/TH_1");
         assertEquals("https://ark.frantiq.fr/ark:", preferences.getOriginalUri());
-        assertEquals("https://ark.frantiq.fr/ark:/", preferences.getUriArk());
         assertEquals("26678", preferences.getIdNaan());
         assertEquals("http://monsite/", preferences.getCheminSite());
         assertEquals(Set.of(ARK + "c1"), engine.getHasTopConcceptList());

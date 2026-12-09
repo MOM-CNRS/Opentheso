@@ -73,7 +73,6 @@ class ThesaurusIdentifierBeanTest {
         bean.selectIdentifierServer(ajaxEvent("previewUseArkLocal"));
 
         assertTrue(preference.isUseArkLocal());
-        assertFalse(preference.isUseArk());
         assertFalse(preference.isUseHandle());
         assertFalse(preference.isUseOpenArk());
     }
@@ -88,7 +87,6 @@ class ThesaurusIdentifierBeanTest {
         bean.selectIdentifierServer(ajaxEvent("previewUseHandle"));
 
         assertTrue(preference.isUseHandle());
-        assertFalse(preference.isUseArk());
         assertFalse(preference.isUseArkLocal());
         assertFalse(preference.isUseOpenArk());
     }

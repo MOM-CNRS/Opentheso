@@ -26,7 +26,6 @@ class PreferenceFlagSnapshotTest {
         assertTrue(editor.isWebservices());
         assertTrue(editor.isUseHandleWithCertificat());
         assertFalse(editor.isSuggestion());
-        assertTrue(editor.isUseArk());
         assertFalse(editor.isPortail());
     }
 

@@ -159,7 +159,7 @@ class ThesaurusPreferenceBeanTest {
         assertTrue(xhtml.contains("value=\"#{thesaurusPreferenceBean.preference.synchronisation}\""));
         assertTrue(xhtml.contains("home.workshop.sync"));
         assertTrue(xhtml.contains("class=\"bo-btn danger st-leave-go\""));
-        assertEquals(11, xhtml.split("class=\"st-card-tog\"", -1).length - 1);
+        assertEquals(10, xhtml.split("class=\"st-card-tog\"", -1).length - 1);
     }
 
     @Test

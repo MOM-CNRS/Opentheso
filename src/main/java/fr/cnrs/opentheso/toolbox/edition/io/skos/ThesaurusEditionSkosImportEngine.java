@@ -563,7 +563,6 @@ public class ThesaurusEditionSkosImportEngine {
         String originalUri = conceptUri.substring(0, markerIndex + ARK_MARKER.length() - 1);
         String idArk = getIdArkFromUri(conceptUri);
         nodePreference.setOriginalUri(originalUri);
-        nodePreference.setUriArk(originalUri + "/");
         String naan = StringUtils.substringBefore(idArk, "/");
         if (StringUtils.isNotBlank(naan)) {
             nodePreference.setIdNaan(naan);

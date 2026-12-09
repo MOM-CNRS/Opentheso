@@ -43,7 +43,6 @@ class ConceptIdentifierAssignmentServiceTest {
         var preferences = Preferences.builder()
                 .idThesaurus("TH1")
                 .useHandle(true)
-                .useArk(true)
                 .build();
         when(preferencesRepository.findByIdThesaurus("TH1")).thenReturn(Optional.of(preferences));
         when(conceptHandleWriteService.assignHandleOnCreation("C1", "TH1")).thenReturn(true);

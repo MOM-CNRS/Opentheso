@@ -7,7 +7,6 @@ import fr.cnrs.opentheso.entites.ConceptGroupLabelHistorique;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.entites.UserGroupThesaurus;
 import fr.cnrs.opentheso.models.concept.NodeAutoCompletion;
-import fr.cnrs.opentheso.models.concept.NodeMetaData;
 import fr.cnrs.opentheso.models.concept.NodeUri;
 import fr.cnrs.opentheso.models.group.NodeGroup;
 import fr.cnrs.opentheso.models.group.NodeGroupLabel;
@@ -20,7 +19,6 @@ import fr.cnrs.opentheso.repositories.ConceptGroupLabelRepository;
 import fr.cnrs.opentheso.repositories.ConceptGroupRepository;
 import fr.cnrs.opentheso.repositories.UserGroupThesaurusRepository;
 import fr.cnrs.opentheso.utils.ToolsHelper;
-import fr.cnrs.opentheso.ws.ark.ArkHelper2;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -274,16 +272,6 @@ public class GroupService {
 
         var thesaurusPreferences = preferenceService.getThesaurusPreferences(nodeConceptGroup.getConceptGroup().getIdThesaurus());
         if (thesaurusPreferences != null) {
-            if (thesaurusPreferences.isUseArk()) {
-
-                log.debug("Création de l'identifiant Ark pour le group {}", idGroup);
-                var nodeMetaData = new NodeMetaData();
-                nodeMetaData.setCreator("");
-                nodeMetaData.setTitle(nodeConceptGroup.getLexicalValue());
-                nodeMetaData.setDcElementsList(new ArrayList<>());
-                addIdArk__(idGroup, nodeConceptGroup.getConceptGroup().getIdThesaurus(), nodeMetaData, thesaurusPreferences);
-            }
-
             log.debug("Création de l'identifiant Handle pour le group {}", idGroup);
             if (thesaurusPreferences.isUseHandle()) {
                 addIdHandle(idGroup, nodeConceptGroup.getConceptGroup().getIdThesaurus(), thesaurusPreferences);
@@ -291,29 +279,6 @@ public class GroupService {
         }
 
         return idGroup;
-    }
-
-    private void addIdArk__(String idGroup, String idThesaurus, NodeMetaData nodeMetaData, Preferences thesaurusPreferences) {
-
-        log.debug("Début de la création de l'identifiant Ark pour le group {}", idGroup);
-        var arkHelper2 = new ArkHelper2(thesaurusPreferences);
-        if (!arkHelper2.login()) {
-            return;
-        }
-
-        var privateUri = "?idg=" + idGroup.toLowerCase() + "&idt=" + idThesaurus;
-        if (!arkHelper2.addArk(privateUri, nodeMetaData)) {
-            return;
-        }
-
-        var idHandle = StringUtils.isEmpty(arkHelper2.getIdHandle()) ? "" : arkHelper2.getIdHandle();
-        if (!updateArkIdOfGroup(idGroup, idThesaurus, arkHelper2.getIdArk())) {
-            return;
-        }
-
-        if (thesaurusPreferences.isGenerateHandle()) {
-            updateHandleIdOfGroup(idGroup.toLowerCase(), idThesaurus, idHandle);
-        }
     }
 
     private boolean updateArkIdOfGroup(String idGroup, String idThesaurus, String idArk) {

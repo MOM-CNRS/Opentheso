@@ -49,12 +49,6 @@ public class PreferencesEntity {
     private boolean originalUriIsArk;
     private boolean originalUriIsHandle;
 
-    private String uriArk;
-    private boolean useArk;
-    private String serverArk;
-    private String prefixArk;
-    private String userArk;
-    private String passArk;
 
     private boolean generateHandle;
     private boolean autoExpandTree;

@@ -161,7 +161,7 @@ public class ConsultationCatalogQueryRepository {
                         COALESCE(t."private", false) AS is_private,
                         t.created,
                         COALESCE(p.source_lang, CAST(:lang AS text)) AS source_lang,
-                        COALESCE(tl_sub.subject, '') AS domain,
+                        COALESCE(NULLIF(dc_sub.domains, ''), tl_sub.subject, '') AS domain,
                         COALESCE(tl_sub.publisher, '') AS organization,
                         COALESCE(tl_sub.coverage, '') AS chronology,
                         COALESCE(p.is_master, false) AS is_master
@@ -181,6 +181,18 @@ public class ConsultationCatalogQueryRepository {
                           END
                         LIMIT 1
                     ) tl_sub ON true
+                    -- Domaines : lignes Dublin Core « subject » (sans tenir compte de la langue), dans l'ordre de saisie.
+                    LEFT JOIN LATERAL (
+                        SELECT string_agg(d.domain, ', ' ORDER BY d.first_id) AS domains
+                        FROM (
+                            SELECT BTRIM(dc.value) AS domain, MIN(dc.id) AS first_id
+                            FROM thesaurus_dcterms dc
+                            WHERE dc.id_thesaurus = t.id_thesaurus
+                              AND LOWER(BTRIM(dc.name)) = 'subject'
+                              AND BTRIM(dc.value) <> ''
+                            GROUP BY BTRIM(dc.value)
+                        ) d
+                    ) dc_sub ON true
                 ),
                 member_roles AS (
                     SELECT

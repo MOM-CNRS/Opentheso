@@ -85,7 +85,7 @@ public class ThesaurusPreferenceService {
     @Transactional
     @CacheEvict(cacheNames = CacheConfig.THESAURUS_PREFERENCES_CACHE, allEntries = true)
     public ThesaurusPreferences savePreferences(String thesaurusId, ThesaurusPreferences preferences, String workLang) {
-        return persistPreferences(thesaurusId, preferences, null, null, null, null, workLang);
+        return persistPreferences(thesaurusId, preferences, null, null, null, workLang);
     }
 
     /**
@@ -106,27 +106,24 @@ public class ThesaurusPreferenceService {
     public ThesaurusPreferences savePreferences(
             String thesaurusId,
             ThesaurusPreferences preferences,
-            String newPassArk,
             String newPassHandle,
             String newDeeplApiKey,
             String newApiKeyOpenArk,
             String workLang
     ) {
         return persistPreferences(
-                thesaurusId, preferences, newPassArk, newPassHandle, newDeeplApiKey, newApiKeyOpenArk, workLang);
+                thesaurusId, preferences, newPassHandle, newDeeplApiKey, newApiKeyOpenArk, workLang);
     }
 
     private ThesaurusPreferences persistPreferences(
             String thesaurusId,
             ThesaurusPreferences preferences,
-            String newPassArk,
             String newPassHandle,
             String newDeeplApiKey,
             String newApiKeyOpenArk,
             String workLang
     ) {
         PreferencesEntity entity = requirePreferences(thesaurusId);
-        String existingPassArk = entity.getPassArk();
         String existingPassHandle = entity.getPassHandle();
         String existingDeeplApiKey = entity.getDeeplApiKey();
         String existingApiKeyOpenArk = entity.getApiKeyOpenArk();
@@ -134,7 +131,6 @@ public class ThesaurusPreferenceService {
         SettingMapper.applyPreferences(entity, preferences);
 
         // Comme le legacy : ne pas écraser les secrets si aucun nouveau n'est saisi.
-        entity.setPassArk(StringUtils.isNotBlank(newPassArk) ? newPassArk : existingPassArk);
         entity.setPassHandle(StringUtils.isNotBlank(newPassHandle) ? newPassHandle : existingPassHandle);
         entity.setDeeplApiKey(StringUtils.isNotBlank(newDeeplApiKey) ? newDeeplApiKey : existingDeeplApiKey);
         if (StringUtils.isNotBlank(newApiKeyOpenArk)) {
@@ -203,10 +199,6 @@ public class ThesaurusPreferenceService {
         if (StringUtils.isNotEmpty(entity.getCheminSite())
                 && !entity.getCheminSite().endsWith("/")) {
             entity.setCheminSite(entity.getCheminSite() + "/");
-        }
-        if (StringUtils.isNotEmpty(entity.getServerArk())
-                && !entity.getServerArk().endsWith("/")) {
-            entity.setServerArk(entity.getServerArk() + "/");
         }
     }
 }

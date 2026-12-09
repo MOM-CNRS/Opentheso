@@ -9,9 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-
 public interface PreferencesRepository extends JpaRepository<Preferences, Integer> {
-
 
     @Modifying
     @Transactional
@@ -83,11 +81,6 @@ public interface PreferencesRepository extends JpaRepository<Preferences, Intege
     @Transactional
     @Query("UPDATE Preferences t SET t.idThesaurus = :newIdThesaurus WHERE t.idThesaurus = :oldIdThesaurus")
     void updateThesaurusId(@Param("newIdThesaurus") String newIdThesaurus, @Param("oldIdThesaurus") String oldIdThesaurus);
-
-    @Modifying
-    @Transactional
-    @Query("UPDATE Preferences t SET t.userArk = :userArk WHERE t.idThesaurus = :idThesaurus")
-    void updateUserArk(@Param("idThesaurus") String idThesaurus, @Param("userArk") String userArk);
 
     @Modifying
     @Transactional

@@ -58,7 +58,7 @@ class ThesaurusSettingsPersistServiceTest {
         PreferenceEditor editor = PreferenceEditor.from(SettingTestFixtures.samplePreferences());
         ThesaurusPreferences saved = SettingTestFixtures.samplePreferences();
         when(thesaurusPreferenceService.savePreferences(
-                eq("th17"), any(), nullable(String.class), nullable(String.class),
+                eq("th17"), any(), nullable(String.class),
                 nullable(String.class), nullable(String.class), eq("fr")
         )).thenReturn(saved);
         ThesaurusCorpus current = new ThesaurusCorpus(
@@ -89,7 +89,7 @@ class ThesaurusSettingsPersistServiceTest {
     void saveAll_stopsAndPropagatesWhenAlignmentCreateFails() {
         PreferenceEditor editor = PreferenceEditor.from(SettingTestFixtures.samplePreferences());
         when(thesaurusPreferenceService.savePreferences(
-                eq("th17"), any(), nullable(String.class), nullable(String.class),
+                eq("th17"), any(), nullable(String.class),
                 nullable(String.class), nullable(String.class), eq("fr")
         )).thenReturn(SettingTestFixtures.samplePreferences());
         ThesaurusCorpus created = new ThesaurusCorpus("New", "http://link", null, true, true, false, null);

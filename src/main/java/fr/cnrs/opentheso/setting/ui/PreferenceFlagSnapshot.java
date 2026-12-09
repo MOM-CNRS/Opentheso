@@ -43,7 +43,6 @@ public final class PreferenceFlagSnapshot {
                 case "webservices" -> editor.setWebservices(value);
                 case "kohaLink" -> editor.setKohaLink(value);
                 case "useDeeplTranslation" -> editor.setUseDeeplTranslation(value);
-                case "useArk" -> editor.setUseArk(value);
                 case "uppercaseForArk" -> editor.setUppercaseForArk(value);
                 case "useArkLocal" -> editor.setUseArkLocal(value);
                 case "useHandle" -> editor.setUseHandle(value);

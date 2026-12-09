@@ -37,9 +37,7 @@ public class PreferenceService {
                 .idNaan("66666")
                 .prefixIdHandle("66.666.66666")
                 .privatePrefixHandle("crt")
-                .prefixArk("crt")
                 .urlApiHandle("https://handle.mom.fr:8000/api/handles/")
-                .uriArk("https://ark.mom.fr/ark:/")
                 .cheminSite("http://mondomaine.fr/")
                 .originalUri("http://mondomaine.fr")
                 .preferredName(preferredName)
@@ -72,12 +70,6 @@ public class PreferenceService {
                 preference.setCheminSite(preference.getCheminSite() + "/");
             }
         }
-        if (StringUtils.isNotEmpty(preference.getServerArk())) {
-            log.debug("Formatage de la valeur du serveur Ark {}", preference.getServerArk());
-            if (!preference.getServerArk().substring(preference.getServerArk().length() - 1).equalsIgnoreCase("/")) {
-                preference.setServerArk(preference.getServerArk() + "/");
-            }
-        }
 
         return preference;
     }
@@ -94,23 +86,6 @@ public class PreferenceService {
 
         log.debug("Paramètres trouvés pour le thésaurus id {}", idThesaurus);
         return preference.get();
-    }
-
-    public void setIdentifierFlags(String idThesaurus, boolean useArk, boolean useArkLocal, boolean useHandle, boolean useOpenArk) {
-
-        log.debug("Mise à jour des flags d'identifier du thésaurus {}", idThesaurus);
-        var preference = preferencesRepository.findByIdThesaurus(idThesaurus);
-
-        if (preference.isEmpty()) {
-            log.error("Aucun paramètre n'est trouvé pour le thésaurus id {}", idThesaurus);
-            return;
-        }
-
-        preference.get().setUseArk(useArk);
-        preference.get().setUseArkLocal(useArkLocal);
-        preference.get().setUseHandle(useHandle);
-        preference.get().setUseOpenArk(useOpenArk);
-        preferencesRepository.save(preference.get());
     }
 
     public String getWorkLanguageOfThesaurus(String idThesaurus) {

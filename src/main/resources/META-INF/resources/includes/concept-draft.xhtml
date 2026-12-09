@@ -35,6 +35,9 @@
                            pt:autocomplete="off"
                            pt:oninput="if(window.syncConceptDraftPref)syncConceptDraftPref()"/>
             </h1>
+            <ui:include src="/includes/help-toggle.xhtml">
+              <ui:param name="helpId" value="cptHelp"/>
+            </ui:include>
           </div>
           <div class="df-err" id="cptTitleErr" hidden="hidden">#{localeBean.getMsg('concept.draft.nameRequired')}</div>
           <div class="df-meta">
@@ -44,9 +47,12 @@
               <span class="df-lang-name">#{thesaurusViewBean.languageLabel(conceptLifecycleEditorBean.workLanguage)}</span>
               <span class="df-lang-code">#{conceptLifecycleEditorBean.workLanguage}</span>
             </span>
-            <span class="df-chip cv-status">#{localeBean.getMsg('concept.draft.status')}</span>
             <p class="cv-draft-loc" id="cptLoc">#{localeBean.getMsg('concept.draft.loc.root')}</p>
           </div>
+          <ui:include src="/includes/help-panel.xhtml">
+            <ui:param name="helpId" value="cptHelp"/>
+            <ui:param name="helpKey" value="concept.draft"/>
+          </ui:include>
         </div>
 
         <div class="cv-blocks">

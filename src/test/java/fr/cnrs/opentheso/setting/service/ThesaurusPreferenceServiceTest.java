@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -80,7 +81,6 @@ class ThesaurusPreferenceServiceTest {
     void savePreferences_normalizesPaths() {
         PreferencesEntity entity = SettingTestFixtures.samplePreferencesEntity();
         entity.setCheminSite("http://example.com");
-        entity.setServerArk("https://ark.example.com");
         stubReload(entity);
 
         thesaurusPreferenceService.savePreferences("TH1", SettingTestFixtures.samplePreferences(), "fr");
@@ -88,7 +88,6 @@ class ThesaurusPreferenceServiceTest {
         ArgumentCaptor<PreferencesEntity> captor = ArgumentCaptor.forClass(PreferencesEntity.class);
         verify(preferencesJpaRepository).save(captor.capture());
         assertTrue(captor.getValue().getCheminSite().endsWith("/"));
-        assertTrue(captor.getValue().getServerArk().endsWith("/"));
     }
 
     @Test
@@ -99,7 +98,6 @@ class ThesaurusPreferenceServiceTest {
         thesaurusPreferenceService.savePreferences(
                 "TH1",
                 SettingTestFixtures.samplePreferences(),
-                "ark-pass",
                 "handle-pass",
                 "deepl-key",
                 "openark-key",
@@ -108,7 +106,6 @@ class ThesaurusPreferenceServiceTest {
 
         ArgumentCaptor<PreferencesEntity> captor = ArgumentCaptor.forClass(PreferencesEntity.class);
         verify(preferencesJpaRepository).save(captor.capture());
-        assertEquals("ark-pass", captor.getValue().getPassArk());
         assertEquals("handle-pass", captor.getValue().getPassHandle());
         assertEquals("deepl-key", captor.getValue().getDeeplApiKey());
         assertTrue(captor.getValue().getApiKeyOpenArk().length() > "openark-key".length());
@@ -119,12 +116,12 @@ class ThesaurusPreferenceServiceTest {
         PreferencesEntity entity = SettingTestFixtures.samplePreferencesEntity();
         stubReload(entity);
 
-        var updated = thesaurusPreferenceService.updateIdentifierServer("TH1", IdentifierServerType.ARK, "fr");
+        var updated = thesaurusPreferenceService.updateIdentifierServer("TH1", IdentifierServerType.ARK_LOCAL, "fr");
 
         ArgumentCaptor<PreferencesEntity> captor = ArgumentCaptor.forClass(PreferencesEntity.class);
         verify(preferencesJpaRepository).save(captor.capture());
-        assertTrue(captor.getValue().isUseArk());
-        assertEquals(IdentifierServerType.ARK, updated.identifierServerType());
+        assertTrue(captor.getValue().isUseArkLocal());
+        assertEquals(IdentifierServerType.ARK_LOCAL, updated.identifierServerType());
     }
 
     @Test

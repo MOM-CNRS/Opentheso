@@ -486,23 +486,22 @@ a.ari-add svg,button.ari-add svg{width:13px;height:13px;stroke:currentColor;fill
   display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;
   margin:10px 0 0 24px;
 }
-#viewDraft .df-chip{
+#viewDraft .df-chip,#viewConceptDraft .df-chip{
   display:inline-flex;align-items:center;gap:6px;height:28px;
   padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--line);
   background:var(--surface);line-height:1;
 }
-#viewDraft .df-lang{color:var(--ink-2)}
-#viewDraft .df-lang .tr-flag{font-size:15px;line-height:1}
-#viewDraft .df-lang-name{font-size:13.5px;font-weight:600;color:var(--ink)}
-#viewDraft .df-lang-code{
+#viewDraft .df-lang,#viewConceptDraft .df-lang{color:var(--ink-2)}
+#viewDraft .df-lang .tr-flag,#viewConceptDraft .df-lang .tr-flag{font-size:15px;line-height:1}
+#viewDraft .df-lang-name,#viewConceptDraft .df-lang-name{font-size:13.5px;font-weight:600;color:var(--ink)}
+#viewDraft .df-lang-code,#viewConceptDraft .df-lang-code{
   font-family:var(--mono);font-size:11px;font-weight:700;
   letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);
 }
-#viewDraft .df-chip.cv-status{
-  font-size:12.5px;font-weight:650;letter-spacing:.01em;text-transform:none;
-  color:var(--candidat-ink-2);background:var(--candidat-bg);border-color:var(--candidat-border);
-}
-#viewDraft .cv-draft-loc{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink-3)}
+/* Concept : même ligne de méta que le candidat, sans le décalage de la pastille de statut (pas de point) */
+#viewConceptDraft .df-err{margin:8px 0 0}
+#viewConceptDraft .df-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:12px 0 0}
+#viewDraft .cv-draft-loc,#viewConceptDraft .cv-draft-loc{margin:0;font-size:13.5px;line-height:1.4;color:var(--ink-3)}
 #viewDraft .media-edit-card{margin-bottom:10px}
 #viewDraft .media-edit-card:last-child{margin-bottom:8px}
 #viewDraft .note-add-btn, #viewFacetDraft .note-add-btn{margin-top:4px;font-size:14px}
@@ -632,7 +631,6 @@ a.ari-add svg,button.ari-add svg{width:13px;height:13px;stroke:currentColor;fill
   flex:1 1 220px;min-width:180px;width:auto;padding:4px 2px 7px
 }
 #viewFacetDraft .cv-lang{align-self:center}
-#viewFacetDraft .cv-status.is-direct{color:#155943;background:var(--accent-soft)}
 #viewFacetDraft .df-err{margin:8px 0 0}
 #viewFacetDraft .cblock-head{font-size:12px;letter-spacing:.04em}
 #viewFacetDraft .crow{align-items:flex-start}

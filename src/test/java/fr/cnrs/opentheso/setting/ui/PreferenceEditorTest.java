@@ -20,8 +20,6 @@ class PreferenceEditorTest {
 
         assertEquals("https://site/", editor.getCheminSite());
         assertEquals("", editor.getPassHandle());
-        assertEquals("", editor.getPassArk());
-        assertTrue(editor.isPassArkPresent());
         assertEquals("", editor.getDeeplApiKey());
         assertEquals("", editor.getApiKeyOpenArk());
         assertFalse(editor.isApiKeyOpenArkPresent());
@@ -32,14 +30,12 @@ class PreferenceEditorTest {
     void toModel_roundTripsCoreFields() {
         PreferenceEditor editor = PreferenceEditor.from(SettingTestFixtures.samplePreferences());
         editor.setCheminSite("http://changed/");
-        editor.setPassArk("secret");
         editor.setUriType("ark");
 
         var model = editor.toModel("TH1");
 
         assertEquals("TH1", model.thesaurusId());
         assertEquals("http://changed/", model.cheminSite());
-        assertEquals("secret", model.passArk());
         assertEquals(ExportUriType.ARK, model.exportUriType());
         assertFalse(model.generateHandle());
     }
@@ -71,17 +67,14 @@ class PreferenceEditorTest {
     @Test
     void clearNewPasswordsFields_areIndependentFromModel() {
         PreferenceEditor editor = PreferenceEditor.from(SettingTestFixtures.samplePreferences());
-        editor.setNewPassArk("a");
         editor.setNewPassHandle("b");
         editor.setNewDeeplApiKey("c");
         editor.setNewApiKeyOpenArk("d");
 
-        editor.setNewPassArk(null);
         editor.setNewPassHandle(null);
         editor.setNewDeeplApiKey(null);
         editor.setNewApiKeyOpenArk(null);
 
-        assertNull(editor.getNewPassArk());
         assertNull(editor.getNewPassHandle());
         assertNull(editor.getNewDeeplApiKey());
         assertNull(editor.getNewApiKeyOpenArk());

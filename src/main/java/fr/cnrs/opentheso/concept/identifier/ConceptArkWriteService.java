@@ -7,14 +7,12 @@ import fr.cnrs.opentheso.entites.Concept;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.entites.User;
 import fr.cnrs.opentheso.models.nodes.NodeIdValue;
-import fr.cnrs.opentheso.models.concept.NodeMetaData;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
 import fr.cnrs.opentheso.repositories.UserRepository;
 import fr.cnrs.opentheso.utils.SimpleCrypto;
 import fr.cnrs.opentheso.utils.ToolsHelper;
 import fr.cnrs.opentheso.concept.write.persistence.ConceptLexicalWriteRepository;
-import fr.cnrs.opentheso.ws.ark.ArkHelper2;
 import fr.cnrs.opentheso.ws.dto.ArkRequest;
 import fr.cnrs.opentheso.ws.dto.ArkResponse;
 import fr.cnrs.opentheso.ws.dto.DeleteArkRequest;
@@ -72,14 +70,6 @@ public class ConceptArkWriteService {
             }
             generateOpenArkIds(thesaurusId, List.of(conceptId), lang, preferences);
         }
-        if (preferences.isUseArk()) {
-            List<NodeIdValue> result = generateRemoteArkIds(thesaurusId, List.of(conceptId), lang, preferences);
-            if (result != null && !result.isEmpty()) {
-                throw new IllegalStateException(StringUtils.defaultIfBlank(
-                        result.get(0).getValue(),
-                        I18n.tr("java.svc.creationArkEchoue")));
-            }
-        }
         if (preferences.isUseArkLocal() && !generateLocalArkIds(thesaurusId, List.of(conceptId))) {
             throw new IllegalStateException(I18n.tr("java.svc.creationArkLocalEchouee"));
         }
@@ -97,7 +87,7 @@ public class ConceptArkWriteService {
             }
             return generateOpenArkIds(thesaurusId, conceptIds, lang, preferences);
         }
-        return generateRemoteArkIds(thesaurusId, conceptIds, lang, preferences);
+        return generateLocalArkResult(thesaurusId, conceptIds, preferences);
     }
 
     public boolean deleteOpenArkIds(String thesaurusId, List<String> conceptIds) {
@@ -281,118 +271,18 @@ public class ConceptArkWriteService {
         return value.startsWith("http://") || value.startsWith("https://");
     }
 
-    private List<NodeIdValue> generateRemoteArkIds(
+    private List<NodeIdValue> generateLocalArkResult(
             String thesaurusId,
             List<String> conceptIds,
-            String lang,
             Preferences preferences
     ) {
-        List<NodeIdValue> nodeIdValues = new ArrayList<>();
-        if (!preferences.isUseArk() && !preferences.isUseArkLocal()) {
-            return nodeIdValues;
-        }
-        if (preferences.isUseArkLocal()) {
-            if (!generateLocalArkIds(thesaurusId, conceptIds)) {
-                nodeIdValues.add(errorValue("", I18n.tr("java.svc.creationArkLocalEchoue")));
-                return nodeIdValues;
-            }
+        if (!preferences.isUseArkLocal()) {
             return List.of();
         }
-
-        ArkHelper2 arkHelper2 = new ArkHelper2(preferences);
-        if (!arkHelper2.login()) {
-            String loginMessage = StringUtils.defaultIfBlank(
-                    arkHelper2.getMessage(),
-                    I18n.tr("java.svc.erreurPendantConnexionAvecServeurArk"));
-            log.error(loginMessage);
-            nodeIdValues.add(errorValue("", loginMessage));
-            return nodeIdValues;
+        if (!generateLocalArkIds(thesaurusId, conceptIds)) {
+            return List.of(errorValue("", I18n.tr("java.svc.creationArkLocalEchoue")));
         }
-
-        for (String conceptId : conceptIds) {
-            addRemoteArkForConcept(conceptId, thesaurusId, lang, preferences, arkHelper2, nodeIdValues);
-        }
-        return nodeIdValues;
-    }
-
-    private void addRemoteArkForConcept(
-            String conceptId,
-            String thesaurusId,
-            String lang,
-            Preferences preferences,
-            ArkHelper2 arkHelper2,
-            List<NodeIdValue> nodeIdValues
-    ) {
-        var conceptOpt = conceptRepository.findByIdConceptAndIdThesaurus(conceptId, thesaurusId);
-        if (conceptOpt.isEmpty()) {
-            nodeIdValues.add(errorValue(conceptId, I18n.tr("java.svc.erreurCeConceptNExistePas")));
-            return;
-        }
-        Concept concept = conceptOpt.get();
-        NodeMetaData nodeMetaData = new NodeMetaData();
-        nodeMetaData.setDcElementsList(new ArrayList<>());
-        nodeMetaData.setTitle(resolvePreferredLabel(conceptId, thesaurusId, lang));
-        nodeMetaData.setSource(preferences.getPreferredName());
-        nodeMetaData.setCreator(resolveCreatorName(concept));
-
-        String privateUri = "?idc=" + conceptId + "&idt=" + thesaurusId;
-        if (StringUtils.isBlank(concept.getIdArk())) {
-            createBlankRemoteArk(conceptId, thesaurusId, privateUri, nodeMetaData, arkHelper2, nodeIdValues);
-            return;
-        }
-        if (arkHelper2.isArkExistOnServer(concept.getIdArk())) {
-            updateExistingRemoteArk(conceptId, concept.getIdArk(), privateUri, nodeMetaData, arkHelper2, nodeIdValues);
-            return;
-        }
-        pushProvidedRemoteArk(conceptId, thesaurusId, concept.getIdArk(), privateUri, nodeMetaData, arkHelper2, nodeIdValues);
-    }
-
-    private void createBlankRemoteArk(
-            String conceptId,
-            String thesaurusId,
-            String privateUri,
-            NodeMetaData nodeMetaData,
-            ArkHelper2 arkHelper2,
-            List<NodeIdValue> nodeIdValues
-    ) {
-        if (!arkHelper2.addArk(privateUri, nodeMetaData)) {
-            nodeIdValues.add(errorValue(conceptId, I18n.tr("java.svc.erreurCreationArkEchoue", arkHelper2.getMessage())));
-            return;
-        }
-        updateArkId(conceptId, thesaurusId, arkHelper2.getIdArk());
-    }
-
-    private void updateExistingRemoteArk(
-            String conceptId,
-            String idArk,
-            String privateUri,
-            NodeMetaData nodeMetaData,
-            ArkHelper2 arkHelper2,
-            List<NodeIdValue> nodeIdValues
-    ) {
-        if (!arkHelper2.updateArk(idArk, privateUri, nodeMetaData)) {
-            nodeIdValues.add(errorValue(conceptId,
-                    I18n.tr("java.svc.erreurArkExisteSurServeurMais", arkHelper2.getMessage())));
-        }
-    }
-
-    private void pushProvidedRemoteArk(
-            String conceptId,
-            String thesaurusId,
-            String idArk,
-            String privateUri,
-            NodeMetaData nodeMetaData,
-            ArkHelper2 arkHelper2,
-            List<NodeIdValue> nodeIdValues
-    ) {
-        if (!arkHelper2.addArkWithProvidedId(idArk, privateUri, nodeMetaData)) {
-            nodeIdValues.add(errorValue(conceptId,
-                    I18n.tr("java.svc.erreurArkNExistePasSur", arkHelper2.getMessage())));
-            return;
-        }
-        if (StringUtils.isNotBlank(arkHelper2.getIdArk())) {
-            updateArkId(conceptId, thesaurusId, arkHelper2.getIdArk());
-        }
+        return List.of();
     }
 
     private boolean generateLocalArkIds(String thesaurusId, List<String> conceptIds) {

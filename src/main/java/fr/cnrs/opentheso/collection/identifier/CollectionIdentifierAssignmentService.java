@@ -11,16 +11,12 @@ import org.springframework.stereotype.Service;
 public class CollectionIdentifierAssignmentService {
 
     private final PreferencesRepository preferencesRepository;
-    private final CollectionArkWriteService collectionArkWriteService;
     private final CollectionHandleWriteService collectionHandleWriteService;
 
     public void assignOnCreation(String thesaurusId, String collectionId, String label) {
         var preferences = preferencesRepository.findByIdThesaurus(thesaurusId).orElse(null);
         if (preferences == null) {
             return;
-        }
-        if (preferences.isUseArk()) {
-            collectionArkWriteService.assignArkOnCreation(thesaurusId, collectionId, label);
         }
         if (preferences.isUseHandle() && !preferences.isGenerateHandle()
                 && !collectionHandleWriteService.assignHandleOnCreation(collectionId, thesaurusId)) {

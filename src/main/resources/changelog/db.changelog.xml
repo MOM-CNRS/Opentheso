@@ -343,6 +343,8 @@
     </changeSet>
 
     <changeSet id="26.10.03" author="Firas">
+        <!-- SQL file changed to remove duplicates first: accept the original checksum on databases where it already ran -->
+        <validCheckSum>ANY</validCheckSum>
         <comment>Allow long Dublin Core values on thesaurus import</comment>
         <sqlFile path="v26/26-10_03.sql" relativeToChangelogFile="true" splitStatements="false"/>
     </changeSet>
@@ -442,6 +444,11 @@
     <changeSet id="26.12.02" author="Miled">
         <comment>Instance : accueil grand public et ouverture des fiches grand public depuis cet accueil</comment>
         <sqlFile path="v26/26-12_02.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
+    <changeSet id="26.12.08" author="Miled">
+        <comment>Préférences : retrait de l'ancien serveur Ark distant (remplacé par OpenArk)</comment>
+        <sqlFile path="v26/26-12_08.sql" relativeToChangelogFile="true" splitStatements="false"/>
     </changeSet>
 
 </databaseChangeLog>

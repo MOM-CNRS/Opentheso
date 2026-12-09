@@ -19,7 +19,14 @@
               : localeBean.getMsg('rightbody.conceptdialog.add_specific_concept')}</div>
           <p class="th-create-hint">#{localeBean.getMsg('concept.addHint')}</p>
         </div>
+        <ui:include src="/includes/help-toggle.xhtml">
+          <ui:param name="helpId" value="cvHelpAddNt"/>
+        </ui:include>
       </div>
+      <ui:include src="/includes/help-panel.xhtml">
+        <ui:param name="helpId" value="cvHelpAddNt"/>
+        <ui:param name="helpKey" value="concept.create"/>
+      </ui:include>
       <div class="cv-dlg-body">
         <h:panelGroup id="cvAddNtLive" layout="block" styleClass="cv-add-nt-live">
           <span hidden="hidden"

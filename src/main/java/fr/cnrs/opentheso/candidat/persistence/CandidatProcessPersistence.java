@@ -7,7 +7,6 @@ import fr.cnrs.opentheso.repositories.ConceptRepository;
 import fr.cnrs.opentheso.repositories.UserRepository;
 import fr.cnrs.opentheso.candidat.export.ProcessedCandidatesCsvWriter;
 import fr.cnrs.opentheso.candidat.model.CandidateProcessOutcome;
-import fr.cnrs.opentheso.concept.identifier.ConceptArkWriteService;
 import fr.cnrs.opentheso.concept.identifier.ConceptHandleWriteService;
 import fr.cnrs.opentheso.shared.mail.SystemMailSender;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +26,6 @@ public class CandidatProcessPersistence {
     private final ConceptRepository conceptRepository;
     private final UserRepository userRepository;
     private final ConceptHandleWriteService conceptHandleWriteService;
-    private final ConceptArkWriteService conceptArkWriteService;
     private final SystemMailSender systemMailSender;
 
     public byte[] exportProcessedCandidatesCsv(List<CandidatDto> candidates) {
@@ -71,7 +69,6 @@ public class CandidatProcessPersistence {
             return;
         }
         String thesaurusId = candidates.get(0).getIdThesaurus();
-        String lang = candidates.get(0).getLang();
         List<String> conceptIds = candidates.stream()
                 .map(CandidatDto::getIdConcepte)
                 .filter(id -> id != null && !id.isBlank())
@@ -90,16 +87,6 @@ public class CandidatProcessPersistence {
                 }
             } catch (RuntimeException ex) {
                 log.error("La création Handle a échoué pour le lot ({} concepts)", conceptIds.size(), ex);
-            }
-        }
-        if (preferences.isUseArk()) {
-            try {
-                var result = conceptArkWriteService.generateArkIds(thesaurusId, conceptIds, lang);
-                if (result != null && !result.isEmpty()) {
-                    log.error("La création Ark a échoué pour le lot ({} concepts)", conceptIds.size());
-                }
-            } catch (RuntimeException ex) {
-                log.error("La création Ark a échoué pour le lot ({} concepts)", conceptIds.size(), ex);
             }
         }
         if (preferences.isUseArkLocal()) {

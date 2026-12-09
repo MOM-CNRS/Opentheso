@@ -99,6 +99,43 @@ class ModifyThesaurusServiceTest {
     }
 
     @Test
+    void changeSubject_savesOneLanguageFreeSubjectPerDomain() {
+        when(thesaurusDcTermRepository.findAllByIdThesaurus("th3")).thenReturn(java.util.List.of());
+
+        service.changeSubject("th3", "Archéologie ; Architecture, archéologie,  ", "ar");
+
+        org.mockito.Mockito.verify(toolboxThesaurusPersistence).updateSubject("th3", "Archéologie, Architecture");
+        var saved = org.mockito.ArgumentCaptor.forClass(fr.cnrs.opentheso.entites.ThesaurusDcTerm.class);
+        org.mockito.Mockito.verify(thesaurusDcTermRepository, times(2)).save(saved.capture());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("Archéologie", "Architecture"),
+                saved.getAllValues().stream().map(fr.cnrs.opentheso.entites.ThesaurusDcTerm::getValue).toList());
+        org.junit.jupiter.api.Assertions.assertTrue(saved.getAllValues().stream().allMatch(term -> term.getLanguage() == null));
+    }
+
+    @Test
+    void loadSubject_joinsTheDublinCoreSubjectsInInputOrder() {
+        when(thesaurusDcTermRepository.findAllByIdThesaurus("th3")).thenReturn(java.util.List.of(
+                fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder().id(9L).idThesaurus("th3").name("subject").value("Architecture").language("fr").build(),
+                fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder().id(4L).idThesaurus("th3").name("subject").value("Archéologie").build(),
+                fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder().id(5L).idThesaurus("th3").name("creator").value("admin").build()));
+
+        org.junit.jupiter.api.Assertions.assertEquals("Archéologie, Architecture", service.loadSubject("th3", "fr"));
+        org.mockito.Mockito.verify(toolboxThesaurusPersistence, never()).findSubject(any(), any());
+    }
+
+    @Test
+    void deleteMetadata_ofASubjectResyncsTheLabels() {
+        var subject = fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder().id(4L).idThesaurus("th3").name("subject").value("Archéologie").build();
+        when(thesaurusDcTermRepository.findById(4)).thenReturn(java.util.Optional.of(subject));
+        when(thesaurusDcTermRepository.findAllByIdThesaurus("th3")).thenReturn(java.util.List.of());
+
+        service.deleteMetadata("th3", 4);
+
+        org.mockito.Mockito.verify(thesaurusDcTermRepository).deleteDcElementThesaurus(4, "th3");
+        org.mockito.Mockito.verify(toolboxThesaurusPersistence).updateSubject("th3", "");
+    }
+
+    @Test
     void changeSubject_emptiedDomainRemovesTheDublinCoreSubject() {
         when(thesaurusDcTermRepository.findAllByIdThesaurus("th3")).thenReturn(java.util.List.of(
                 fr.cnrs.opentheso.entites.ThesaurusDcTerm.builder().id(7L).idThesaurus("th3").name("subject").value("Archéo").build()));

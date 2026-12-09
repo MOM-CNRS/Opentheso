@@ -34,13 +34,6 @@ public class PreferenceEditor implements Serializable {
     private String prefixIdHandle;
     private String privatePrefixHandle;
 
-    private String uriArk;
-    private boolean useArk;
-    private String serverArk;
-    private String prefixArk;
-    private String userArk;
-    private String passArk;
-    private boolean passArkPresent;
     private boolean generateHandle;
 
     private boolean useArkLocal;
@@ -80,7 +73,6 @@ public class PreferenceEditor implements Serializable {
     private String publicViewMode = ThesaurusPreferences.VIEW_PRO;
     private boolean allowViewSwitch = true;
 
-    private String newPassArk;
     private String newPassHandle;
     private String newDeeplApiKey;
     private String newApiKeyOpenArk;
@@ -114,14 +106,6 @@ public class PreferenceEditor implements Serializable {
         editor.setUrlApiHandle(preferences.urlApiHandle());
         editor.setPrefixIdHandle(preferences.prefixIdHandle());
         editor.setPrivatePrefixHandle(preferences.privatePrefixHandle());
-        editor.setUriArk(preferences.uriArk());
-        editor.setUseArk(preferences.useArk());
-        editor.setServerArk(preferences.serverArk());
-        editor.setPrefixArk(preferences.prefixArk());
-        editor.setUserArk(preferences.userArk());
-        String storedPassArk = preferences.passArk();
-        editor.setPassArkPresent(storedPassArk != null && !storedPassArk.isBlank());
-        editor.setPassArk("");
         editor.setGenerateHandle(preferences.generateHandle());
         editor.setUseArkLocal(preferences.useArkLocal());
         editor.setNaanArkLocal(preferences.naanArkLocal());
@@ -182,12 +166,6 @@ public class PreferenceEditor implements Serializable {
                 urlApiHandle,
                 prefixIdHandle,
                 privatePrefixHandle,
-                uriArk,
-                useArk,
-                serverArk,
-                prefixArk,
-                userArk,
-                passArk,
                 generateHandle,
                 autoExpandTree,
                 sortByNotation,
