@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Panneau d'aide d'une fenêtre d'action, ouvert par le bouton de includes/help-toggle.xhtml.
+  Paramètres : helpKey (ex. concept.create → clés help.concept.create.* des fichiers de langue)
+               helpId  (identifiant HTML unique du panneau, repris par le bouton).
+  Ouvert ou fermé : mémorisé dans le navigateur par help-panel.js (clé ot.help.<helpKey>).
+-->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+  <section class="ot-help" id="#{helpId}" data-help-key="#{helpKey}" hidden="hidden"
+           aria-labelledby="#{helpId}Title">
+    <div class="ot-help-head">
+      <h2 class="ot-help-title" id="#{helpId}Title">#{helpBean.title(helpKey)}</h2>
+    </div>
+    <ol class="ot-help-steps">
+      <ui:repeat value="#{helpBean.steps(helpKey)}" var="step">
+        <li>#{step}</li>
+      </ui:repeat>
+    </ol>
+    <ui:fragment rendered="#{not empty helpBean.tips(helpKey)}">
+      <div class="ot-help-tips">
+        <p class="ot-help-tips-h">#{localeBean.getMsg('help.tipsTitle')}</p>
+        <ul>
+          <ui:repeat value="#{helpBean.tips(helpKey)}" var="tip">
+            <li>#{tip}</li>
+          </ui:repeat>
+        </ul>
+      </div>
+    </ui:fragment>
+  </section>
+</ui:composition>

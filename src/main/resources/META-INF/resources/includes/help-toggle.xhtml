@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Bouton « ? » d'une fenêtre d'action : ouvre / ferme le panneau includes/help-panel.xhtml (paramètre helpId). -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+  <button type="button" class="ot-help-btn" data-help-toggle="#{helpId}"
+          aria-controls="#{helpId}" aria-expanded="false"
+          title="#{localeBean.getMsg('help.show')}"
+          data-label-show="#{localeBean.getMsg('help.show')}"
+          data-label-hide="#{localeBean.getMsg('help.hide')}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4"/><path d="M12 17h.01"/></svg>
+    <span class="ot-help-btn-t">#{localeBean.getMsg('help.button')}</span>
+  </button>
+</ui:composition>

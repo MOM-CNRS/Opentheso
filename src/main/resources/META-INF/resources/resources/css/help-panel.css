@@ -1,0 +1,21 @@
+/* Aide contextuelle des fenêtres d'action (includes/help-toggle.xhtml, includes/help-panel.xhtml, js/help-panel.js) */
+.ot-help-btn{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+  border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink-2);
+  font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.ot-help-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ot-help-btn:hover{border-color:var(--accent-line);color:var(--accent)}
+.ot-help-btn.is-on{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+.ot-help{flex:0 0 auto;max-height:38vh;overflow:auto;margin:12px 0 0;padding:12px 14px;
+  border:1px solid var(--accent-line);border-left:3px solid var(--accent);border-radius:var(--r);
+  background:var(--accent-soft);color:var(--ink-2);font-size:13.5px;line-height:1.5}
+.ot-help[hidden]{display:none}
+.ot-help-title{margin:0 0 6px;font-size:13.5px;font-weight:650;color:var(--ink)}
+.ot-help-steps{margin:0;padding-left:1.3em}
+.ot-help-steps li{margin:3px 0}
+.ot-help-tips{margin-top:8px;padding-top:8px;border-top:1px solid var(--accent-line)}
+.ot-help-tips-h{margin:0 0 4px;font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.ot-help-tips ul{margin:0;padding-left:1.2em}
+.ot-help-tips li{margin:2px 0}
+@media (max-width:520px){.ot-help-btn-t{display:none}.ot-help-btn{padding:0 7px}}
+/* Aide en tête d'une carte de réglages (page Préférences) : pas de hauteur limitée, écart avant les champs */
+.bo-card-b > .ot-help{max-height:none;margin:0 0 14px}
