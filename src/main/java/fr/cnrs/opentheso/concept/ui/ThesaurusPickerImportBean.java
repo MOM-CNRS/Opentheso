@@ -27,13 +27,16 @@ import jakarta.servlet.http.Part;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Serializable;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -46,6 +49,7 @@ import java.util.List;
  * Réutilise les services toolbox edition existants, sans PrimeFaces.
  * Le fichier uploadé est stocké sur disque (temp) pour éviter de retenir un gros {@code byte[]} en ViewScoped.
  */
+@Slf4j
 @Getter
 @Setter
 @ViewScoped
@@ -184,7 +188,7 @@ public class ThesaurusPickerImportBean implements Serializable {
             parseUploadedFile();
         } catch (Exception ex) {
             clearLoadedFile();
-            error = StringUtils.defaultIfBlank(ex.getMessage(), localeBean.getMsg("picker.import.loadError"));
+            error = describeError(ex, "picker.import.loadError");
         } finally {
             upload = null;
         }
@@ -217,7 +221,7 @@ public class ThesaurusPickerImportBean implements Serializable {
             clearParsedResult();
             importProgressTracker.clearReport(resolveProgressKey());
             reportReady = false;
-            error = StringUtils.defaultIfBlank(ex.getMessage(), localeBean.getMsg("picker.import.loadError"));
+            error = describeError(ex, "picker.import.loadError");
         } finally {
             upload = null;
         }
@@ -233,9 +237,7 @@ public class ThesaurusPickerImportBean implements Serializable {
             return false;
         }
 
-        Path dir = Path.of(System.getProperty("java.io.tmpdir"), UPLOAD_TEMP_DIR);
-        Files.createDirectories(dir);
-        Path temp = Files.createTempFile(dir, UPLOAD_TEMP_PREFIX, null);
+        Path temp = Files.createTempFile(resolveUploadDir(), UPLOAD_TEMP_PREFIX, null);
         boolean keep = false;
         try {
             long written = 0L;
@@ -272,6 +274,43 @@ public class ThesaurusPickerImportBean implements Serializable {
                 }
             }
         }
+    }
+
+    /**
+     * Dossier des fichiers d'import. {@code <tmp>/opentheso-import} est partagé entre toutes les
+     * instances du serveur : s'il a été créé par un autre compte système (autre instance Opentheso,
+     * lancement manuel en root…), le compte du serveur ne peut pas y écrire. On se replie alors sur
+     * un dossier propre à ce compte, puis sur le dossier temporaire lui-même.
+     */
+    static Path resolveUploadDir() {
+        Path tmp = Path.of(System.getProperty("java.io.tmpdir"));
+        String account = StringUtils.defaultIfBlank(System.getProperty("user.name"), "app")
+                .replaceAll("[^A-Za-z0-9._-]", "_");
+        for (Path candidate : List.of(tmp.resolve(UPLOAD_TEMP_DIR), tmp.resolve(UPLOAD_TEMP_DIR + "-" + account))) {
+            try {
+                Files.createDirectories(candidate);
+                if (Files.isDirectory(candidate) && Files.isWritable(candidate)) {
+                    return candidate;
+                }
+                log.warn("Dossier d'import non accessible en écriture : {}", candidate);
+            } catch (IOException ex) {
+                log.warn("Dossier d'import inutilisable : {} ({})", candidate, ex.toString());
+            }
+        }
+        return tmp;
+    }
+
+    /**
+     * Message d'erreur montré à l'utilisateur. Les erreurs de fichier (droits, dossier absent…)
+     * n'ont pour message que le chemin du fichier : on affiche un texte clair et on journalise le détail.
+     */
+    private String describeError(Exception ex, String fallbackKey) {
+        if (ex instanceof FileSystemException || ex instanceof FileNotFoundException) {
+            log.error("Import de thésaurus : fichier temporaire inaccessible ({})", ex.toString(), ex);
+            return localeBean.getMsg("picker.import.tempFileError");
+        }
+        log.warn("Import de thésaurus : {}", ex.toString(), ex);
+        return StringUtils.defaultIfBlank(ex.getMessage(), localeBean.getMsg(fallbackKey));
     }
 
     private void rejectUpload(String message) {
@@ -366,7 +405,7 @@ public class ThesaurusPickerImportBean implements Serializable {
             importProgressTracker.cancel(progressKey, info);
             return;
         } catch (Exception ex) {
-            error = StringUtils.defaultIfBlank(ex.getMessage(), localeBean.getMsg("picker.import.failed"));
+            error = describeError(ex, "picker.import.failed");
             publishReport(localeBean.getMsg("picker.import.report.status.failed"), null);
             importProgressTracker.fail(progressKey, error);
             return;
@@ -469,7 +508,7 @@ public class ThesaurusPickerImportBean implements Serializable {
             try {
                 parseUploadedFile();
             } catch (Exception ex) {
-                error = StringUtils.defaultIfBlank(ex.getMessage(), localeBean.getMsg("picker.import.loadError"));
+                error = describeError(ex, "picker.import.loadError");
                 return false;
             }
         }

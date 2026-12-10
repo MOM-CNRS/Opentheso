@@ -108,6 +108,24 @@
               <div class="vo-pop" id="voPop">
                 <div class="vo-pop-h">#{localeBean.getMsg('view.options')} · <span id="voPopView">#{localeBean.getMsg('view.tree')}</span></div>
                 <ui:fragment rendered="#{userSession.loggedIn}">
+                <div class="vo-pop-stk vo-tblf" id="voTableFilters" hidden="hidden">
+                  <div class="stk-title">#{localeBean.getMsg('view.table.filters')}</div>
+                  <div class="cf-fld">
+                    <label class="cf-l" for="tfDateField">#{localeBean.getMsg('view.table.period')}</label>
+                    <select class="cf-in" id="tfDateField" data-tbl-filter="dateField">
+                      <option value="created">#{localeBean.getMsg('view.table.period.created')}</option>
+                      <option value="modified">#{localeBean.getMsg('view.table.period.modified')}</option>
+                    </select>
+                  </div>
+                  <div class="cf-range">
+                    <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.from')}</span><input type="date" class="cf-in" id="tfDateFrom" data-tbl-filter="dateFrom"/></label>
+                    <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.to')}</span><input type="date" class="cf-in" id="tfDateTo" data-tbl-filter="dateTo"/></label>
+                  </div>
+                  <div class="cf-fld">
+                    <label class="cf-l" for="tfCollection">#{localeBean.getMsg('view.table.col.collection')}</label>
+                    <select class="cf-in" id="tfCollection" data-tbl-filter="collection"><option value="">#{localeBean.getMsg('view.table.filter.allCollections')}</option></select>
+                  </div>
+                </div>
                 <div class="vo-pop-stk" id="voStatusOpts">
                   <div class="stk">
                     <div class="stk-title">#{localeBean.getMsg('view.options.status')}</div>
@@ -158,12 +176,11 @@
                           </div>
                         </div>
                       </div>
-                      <div class="cf-fld">
+                      <div class="cf-fld" id="cfDates">
                         <span class="cf-l">#{localeBean.getMsg('view.cand.between')}</span>
                         <div class="cf-range">
-                          <input type="date" class="cf-in" id="cfFrom"/>
-                          <span class="cf-arrow">→</span>
-                          <input type="date" class="cf-in" id="cfTo"/>
+                          <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.from')}</span><input type="date" class="cf-in" id="cfFrom"/></label>
+                          <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.to')}</span><input type="date" class="cf-in" id="cfTo"/></label>
                         </div>
                       </div>
                       <button type="button" class="cf-clear" id="cfClear" hidden="hidden" data-act="cf-clear">#{localeBean.getMsg('view.cand.clear')}</button>
@@ -281,6 +298,7 @@
                       <label class="tbl-colrow is-locked on"><span class="tbl-colbox">✓</span><span>#{localeBean.getMsg('view.table.col.concept')}</span><span class="tbl-lock">#{localeBean.getMsg('view.table.col.locked')}</span></label>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('status') ? ' on' : ''}" data-act="tbl-col" data-col="status" aria-pressed="#{tableColBean.selected('status') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('status') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.status')}</span></button>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('id') ? ' on' : ''}" data-act="tbl-col" data-col="id" aria-pressed="#{tableColBean.selected('id') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('id') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.id')}</span></button>
+                      <button type="button" class="tbl-colrow#{tableColBean.selected('collection') ? ' on' : ''}" data-act="tbl-col" data-col="collection" aria-pressed="#{tableColBean.selected('collection') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('collection') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.collection')}</span></button>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('modified') ? ' on' : ''}" data-act="tbl-col" data-col="modified" aria-pressed="#{tableColBean.selected('modified') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('modified') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.modified')}</span></button>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('translations') ? ' on' : ''}" data-act="tbl-col" data-col="translations" aria-pressed="#{tableColBean.selected('translations') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('translations') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.translations')}</span></button>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('altlabels') ? ' on' : ''}" data-act="tbl-col" data-col="altlabels" aria-pressed="#{tableColBean.selected('altlabels') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('altlabels') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.altlabels')}</span></button>
@@ -292,6 +310,11 @@
                       <button type="button" class="tbl-colrow#{tableColBean.selected('created') ? ' on' : ''}" data-act="tbl-col" data-col="created" aria-pressed="#{tableColBean.selected('created') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('created') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.created')}</span></button>
                       <button type="button" class="tbl-colrow#{tableColBean.selected('ark') ? ' on' : ''}" data-act="tbl-col" data-col="ark" aria-pressed="#{tableColBean.selected('ark') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('ark') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.ark')}</span></button>
                     </div>
+                  </div>
+                  <div class="topt">
+                    <div class="topt-h">#{localeBean.getMsg('view.table.export')}</div>
+                    <button type="button" class="topt-export" data-act="tbl-export-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>#{localeBean.getMsg('view.table.export.button')}</span></button>
+                    <p class="topt-hint">#{localeBean.getMsg('view.table.export.hint')}</p>
                   </div>
                 </div>
               </div>
@@ -412,6 +435,7 @@
                data-msg-hidden-of="#{localeBean.getMsg('view.table.label.hiddenOf')}"
                data-msg-hidden="#{localeBean.getMsg('view.table.hidden')}">
             <span class="flat-fbar-l" id="panelTableFbarL"></span>
+            <span class="flat-chips" id="panelTableChips"></span>
             <button type="button" class="flat-fbar-go" data-act="tbl-search-all">#{localeBean.getMsg('view.table.filter.searchAll')} →</button>
             <button type="button" class="flat-fbar-x" data-act="tbl-filter-clear">#{localeBean.getMsg('view.table.filter.clear')}</button>
           </div>
@@ -425,6 +449,7 @@
                     <th class="flat-th is-sorted" data-act="tbl-sort" data-col="concept"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.concept')}</span><span class="flat-th-s">▲</span></th>
                     <th class="flat-th col-status" data-act="tbl-sort" data-col="status"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.status')}</span><span class="flat-th-s">↕</span></th>
                     <th class="flat-th col-id" data-act="tbl-sort" data-col="id"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.id')}</span><span class="flat-th-s">↕</span></th>
+                    <th class="flat-th col-collection" data-act="tbl-sort" data-col="collection"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.collection')}</span><span class="flat-th-s">↕</span></th>
                     <th class="flat-th col-modified" data-act="tbl-sort" data-col="modified"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.modified')}</span><span class="flat-th-s">↕</span></th>
                     <th class="flat-th col-translations" data-act="tbl-sort" data-col="translations"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.translations')}</span><span class="flat-th-s">↕</span></th>
                     <th class="flat-th col-altlabels" data-act="tbl-sort" data-col="altlabels"><span class="flat-th-l">#{localeBean.getMsg('view.table.col.altlabels')}</span><span class="flat-th-s">↕</span></th>
@@ -443,6 +468,7 @@
                     <th><input type="search" class="flat-f" data-tbl-filter="concept" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.concept')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
                     <th class="col-status"><select class="flat-f" data-tbl-filter="status" aria-label="#{localeBean.getMsg('view.table.col.status')}"><option value="">#{localeBean.getMsg('view.table.filter.all')}</option></select></th>
                     <th class="col-id"><input type="search" class="flat-f" data-tbl-filter="id" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
+                    <th class="col-collection"><select class="flat-f" data-tbl-filter="collection" aria-label="#{localeBean.getMsg('view.table.col.collection')}"><option value="">#{localeBean.getMsg('view.table.filter.allCollections')}</option></select></th>
                     <th class="col-modified"><input type="search" class="flat-f" data-tbl-filter="modified" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
                     <th class="col-translations"><input type="search" class="flat-f" data-tbl-filter="translations" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.missing')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
                     <th class="col-altlabels"><input type="search" class="flat-f" data-tbl-filter="altlabels" autocomplete="off" spellcheck="false" placeholder="#{localeBean.getMsg('view.table.filter.placeholder')}" title="#{localeBean.getMsg('view.table.filter.help')}"/></th>
@@ -457,13 +483,14 @@
                 </thead>
               <tbody>
                 <tr class="flat-empty-row" data-empty="1">
-                  <td colspan="#{consultationShellBean.adminOnCurrentThesaurus ? 14 : 13}">#{localeBean.getMsg('inc.ui.aucunConceptAfficher')}</td>
+                  <td colspan="#{consultationShellBean.adminOnCurrentThesaurus ? 15 : 14}">#{localeBean.getMsg('inc.ui.aucunConceptAfficher')}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="flat-foot">
             <div class="flat-count"></div>
+            <button type="button" class="flat-export" data-act="tbl-export-view" title="#{localeBean.getMsg('view.table.export.button')}" aria-label="#{localeBean.getMsg('view.table.export.button')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
             <label class="flat-pagesz" title="#{localeBean.getMsg('inc.ui.nombreLignesParPage')}">
               <select id="panelTablePageSize" aria-label="#{localeBean.getMsg('inc.ui.lignesParPage')}">
                 <option value="25">25</option>

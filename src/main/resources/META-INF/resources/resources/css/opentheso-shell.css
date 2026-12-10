@@ -871,6 +871,14 @@ body.hide-path .rl-dup .path{display:block}
 .flat-fbar[hidden]{display:none!important}
 .flat-fbar-l{flex:1 1 100%;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .flat-fbar-l:empty{display:none}
+.flat-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;min-width:0}
+.flat-chips:empty{display:none}
+.flat-chip{display:inline-flex;align-items:center;max-width:100%;min-height:26px;background:var(--surface);
+  border:1px solid var(--accent-line);border-radius:var(--r-sm);color:var(--ink);font-weight:600}
+.flat-chip-l{padding:3px 2px 3px 8px;min-width:0;overflow-wrap:anywhere}
+.flat-chip-x{flex:0 0 auto;width:26px;min-height:26px;border:none;background:transparent;color:var(--ink-3);font-size:15px;
+  line-height:1;cursor:pointer;border-radius:var(--r-sm)}
+.flat-chip-x:hover,.flat-chip-x:focus-visible{color:var(--accent);background:var(--accent-soft)}
 .flat-fbar-go,.flat-fbar-x{border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;cursor:pointer;
   padding:2px 4px;border-radius:var(--r-sm)}
 .flat-fbar-go{color:var(--accent)}
@@ -887,6 +895,23 @@ body.hide-path .rl-dup .path{display:block}
 .flat .flat-sub{font-size:11px;color:var(--ink-4);font-weight:400}
 .flat .flat-sub.is-missing{color:var(--candidat-ink, #b45309)}
 .flat .flat-nil{color:var(--ink-4)}
+/* Toutes les collections du concept restent lisibles : la cellule passe à la ligne. */
+.flat td.col-collection{white-space:normal;min-width:160px;max-width:320px}
+.flat-coll{display:inline-block;margin:1px 2px 1px 0;padding:1px 7px;border-radius:var(--r-sm);background:var(--surface-2);
+  border:1px solid var(--line);font-size:11.5px}
+#panelTable th.col-collection .flat-f{max-width:220px}
+.vo-tblf{display:flex;flex-direction:column;gap:8px;padding-bottom:12px;margin-bottom:6px;border-bottom:1px solid var(--line-2)}
+.vo-tblf .cf-in.is-set{border-color:var(--accent-line);background:var(--accent-soft)}
+.cf-fld[hidden]{display:none}
+/* Export de la vue : pied du tableau et options */
+#panelTable .flat-foot{flex-wrap:wrap}
+#panelTable .flat-foot .flat-count{flex:1 1 180px}
+.flat-export{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line);
+  border-radius:var(--r-sm);background:var(--surface-2);color:var(--ink-2);cursor:pointer}
+.flat-export:hover,.flat-export:focus-visible{border-color:var(--accent-line);color:var(--accent)}
+.flat-export svg,.topt-export svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button.topt-export{border:none;font-family:inherit;cursor:pointer;margin-top:4px}
+.topt-hint{margin:7px 2px 4px;font-size:11.5px;line-height:1.45;color:var(--ink-3)}
 .flat td.flat-date{font-variant-numeric:tabular-nums}
 .flat td.flat-num{text-align:right;font-variant-numeric:tabular-nums}
 .flat td.flat-def{max-width:340px;overflow:hidden;text-overflow:ellipsis;color:var(--ink-3)}

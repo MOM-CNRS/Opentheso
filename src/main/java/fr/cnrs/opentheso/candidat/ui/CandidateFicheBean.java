@@ -1,6 +1,9 @@
 package fr.cnrs.opentheso.candidat.ui;
 
 import fr.cnrs.opentheso.shared.ui.I18n;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import fr.cnrs.opentheso.candidat.persistence.CandidatMutationPersistence;
 import fr.cnrs.opentheso.models.candidats.CandidatDto;
 import fr.cnrs.opentheso.models.candidats.MessageDto;
 import fr.cnrs.opentheso.models.candidats.enumeration.VoteType;
@@ -347,10 +350,18 @@ public class CandidateFicheBean implements Serializable {
             return;
         }
         int userId = requireUserId();
+        String text = message.trim();
         candidatMutationService.sendDiscussionMessage(
-                candidat.getIdConcepte(), candidat.getIdThesaurus(), message.trim(), userId);
-        candidatMutationService.notifyDiscussionParticipants(
-                candidat.getIdConcepte(), candidat.getIdThesaurus(), candidat.getNomPref());
+                candidat.getIdConcepte(), candidat.getIdThesaurus(), text, userId);
+        candidatMutationService.notifyDiscussionParticipants(new CandidatMutationPersistence.DiscussionNotification(
+                candidat.getIdConcepte(),
+                candidat.getIdThesaurus(),
+                candidat.getNomPref(),
+                resolveThesaurusTitle(),
+                userId,
+                text,
+                candidateUrl(resolveAppBaseUrl(), candidat.getIdThesaurus(), candidat.getIdConcepte()),
+                localeBean.getIdLangue()));
         candidat.setMessages(candidatMutationService.loadDiscussionMessages(
                 candidat.getIdConcepte(), candidat.getIdThesaurus(), userId));
         candidat.setNbrParticipant(Math.max(candidat.getNbrParticipant(), getMessageCount()));
@@ -540,10 +551,23 @@ public class CandidateFicheBean implements Serializable {
         }
         var ext = faces.getExternalContext();
         String origin = ext.getRequestHeaderMap().get("origin");
-        if (origin == null) {
-            origin = "";
+        if (StringUtils.isBlank(origin) || "null".equals(origin)) {
+            int port = ext.getRequestServerPort();
+            String scheme = ext.getRequestScheme();
+            boolean defaultPort = ("http".equals(scheme) && port == 80) || ("https".equals(scheme) && port == 443);
+            origin = scheme + "://" + ext.getRequestServerName() + (defaultPort || port <= 0 ? "" : ":" + port);
         }
         return origin + ext.getRequestContextPath();
+    }
+
+    /** Adresse qui ouvre la fiche du candidat (même forme que le lien du mail d'acceptation). */
+    static String candidateUrl(String baseUrl, String thesaurusId, String conceptId) {
+        if (StringUtils.isBlank(conceptId) || StringUtils.isBlank(thesaurusId)) {
+            return "";
+        }
+        return StringUtils.removeEnd(StringUtils.defaultString(baseUrl), "/")
+                + "/?idc=" + URLEncoder.encode(conceptId, StandardCharsets.UTF_8)
+                + "&idt=" + URLEncoder.encode(thesaurusId, StandardCharsets.UTF_8);
     }
 
     private void ensureLoaded() {

@@ -70,11 +70,20 @@ class UserSessionTest {
 
         when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
         when(authenticatedUserSource.getUserId()).thenReturn(Optional.of(1));
-        when(sessionUserService.load(1)).thenReturn(new SessionUser(1, "admin", "a@b.c", true, true, true, true));
+        when(sessionUserService.load(1)).thenReturn(new SessionUser(1, "admin", "a@b.c", false, true, true, true));
         when(projectAdminService.canAccessProjectAdminPage(1)).thenReturn(false);
         assertFalse(userSession.canAccessProjectAdminScreen());
 
         when(projectAdminService.canAccessProjectAdminPage(1)).thenReturn(true);
+        assertTrue(userSession.canAccessProjectAdminScreen());
+    }
+
+    @Test
+    void canAccessProjectAdminScreen_isOpenToSuperAdmins() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
+        when(authenticatedUserSource.getUserId()).thenReturn(Optional.of(1));
+        when(sessionUserService.load(1)).thenReturn(new SessionUser(1, "admin", "a@b.c", true, false, false, false));
+
         assertTrue(userSession.canAccessProjectAdminScreen());
     }
 

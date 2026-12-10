@@ -363,62 +363,95 @@ class MyProjectsBeanTest {
     }
 
     @Test
-    void prepareEditLimitedRole_populatesFieldsFromMember() {
-        var limited = new LimitedProjectMember(7, "bob", true, 3, "Manager", "TH1", "Thésaurus 1");
+    void applyRequestedProject_selectsProjectAndMembersTab() {
+        myProjectsBean.applyRequestedProject(java.util.Map.of("project", "4", "tab", "members"));
 
-        myProjectsBean.prepareEditLimitedRole(limited);
-
-        assertEquals(7, myProjectsBean.getEditLimitedUserId());
-        assertEquals(3, myProjectsBean.getEditLimitedOldRoleId());
-        assertEquals(3, myProjectsBean.getEditLimitedNewRoleId());
-        assertEquals("TH1", myProjectsBean.getEditLimitedThesaurusId());
-        assertTrue(myProjectsBean.isEditLimitedKeepRestricted());
+        assertEquals(4, myProjectsBean.getSelectedProjectId());
+        assertEquals(1, myProjectsBean.getActiveSectionIndex());
     }
 
     @Test
-    void submitUpdateLimitedRole_success_callsService() {
-        when(userSession.getCurrentUserId()).thenReturn(5);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        myProjectsBean.setSelectedProjectId(3);
-        myProjectsBean.prepareEditLimitedRole(new LimitedProjectMember(7, "bob", true, 3, "Manager", "TH1", "Thésaurus 1"));
-        when(projectAdminService.loadDashboard(5, 3, "fr")).thenReturn(buildDashboard());
+    void applyRequestedProject_ignoresMissingOrInvalidProject() {
+        myProjectsBean.applyRequestedProject(java.util.Map.of("project", "abc"));
+        assertNull(myProjectsBean.getSelectedProjectId());
 
-        try (MockedStatic<MessageUtils> messages = mockStatic(MessageUtils.class);
-             MockedStatic<PrimeFaces> primeFaces = mockPrimeFaces()) {
-            myProjectsBean.submitUpdateLimitedRole();
-            messages.verify(() -> MessageUtils.showInformationMessage("project.limitedRoleUpdatedSuccess"));
-        }
-
-        verify(projectMemberService).updateLimitedMemberRole(new ProjectMemberService.UpdateLimitedMemberRoleRequest(
-                5, false, 3, 7, 3, 3, "TH1", true));
+        myProjectsBean.applyRequestedProject(java.util.Map.of());
+        assertNull(myProjectsBean.getSelectedProjectId());
     }
 
     @Test
-    void prepareRemoveLimitedRole_populatesTargetFields() {
-        var limited = new LimitedProjectMember(7, "bob", true, 3, "Manager", "TH1", "Thésaurus 1");
+    void buildMemberRows_projectRoleIsInheritedOnEveryThesaurus() {
+        var board = new ProjectDashboard(3, "Projet X", true, 2,
+                List.of(new ProjectThesaurus("TH1", "Un", false), new ProjectThesaurus("TH2", "Deux", false)),
+                List.of(new ProjectMember(7, "bob", true, 2, "admin")),
+                List.of(), List.of());
 
-        myProjectsBean.prepareRemoveLimitedRole(limited);
+        var rows = MyProjectsBean.buildMemberRows(board);
 
-        assertEquals(7, myProjectsBean.getLimitedRoleToRemoveUserId());
-        assertEquals(3, myProjectsBean.getLimitedRoleToRemoveRoleId());
-        assertEquals("TH1", myProjectsBean.getLimitedRoleToRemoveThesaurusId());
+        assertEquals(1, rows.size());
+        var row = rows.get(0);
+        assertFalse(row.limited());
+        assertEquals(2, row.projectCell().roleId());
+        assertFalse(row.projectCell().inherited());
+        assertEquals(2, row.thesaurusCells().size());
+        assertTrue(row.thesaurusCells().stream().allMatch(c -> c.inherited() && c.roleId() == 2));
+        assertEquals(2, row.editRoleId());
     }
 
     @Test
-    void submitRemoveLimitedRole_success_callsService() {
-        when(userSession.getCurrentUserId()).thenReturn(5);
-        when(userSession.isSuperAdmin()).thenReturn(false);
-        myProjectsBean.setSelectedProjectId(3);
-        myProjectsBean.prepareRemoveLimitedRole(new LimitedProjectMember(7, "bob", true, 3, "Manager", "TH1", "Thésaurus 1"));
-        when(projectAdminService.loadDashboard(5, 3, "fr")).thenReturn(buildDashboard());
+    void buildMemberRows_limitedRolesFillOnlyTheirThesauri() {
+        var board = new ProjectDashboard(3, "Projet X", true, 2,
+                List.of(new ProjectThesaurus("TH1", "Un", false), new ProjectThesaurus("TH2", "Deux", false),
+                        new ProjectThesaurus("TH3", "Trois", false)),
+                List.of(new ProjectMember(8, "zoe", true, 4, "contributor")),
+                List.of(new LimitedProjectMember(7, "Bob", true, 3, "manager", "TH1", "Un"),
+                        new LimitedProjectMember(7, "Bob", true, 3, "manager", "TH3", "Trois")),
+                List.of());
 
-        try (MockedStatic<MessageUtils> messages = mockStatic(MessageUtils.class);
-             MockedStatic<PrimeFaces> primeFaces = mockPrimeFaces()) {
-            myProjectsBean.submitRemoveLimitedRole();
-            messages.verify(() -> MessageUtils.showInformationMessage("project.limitedRoleRemovedSuccess"));
-        }
+        var rows = MyProjectsBean.buildMemberRows(board);
 
-        verify(projectMemberService).removeLimitedRole(5, false, 3, 7, 3, "TH1");
+        assertEquals(List.of("Bob", "zoe"), rows.stream().map(r -> r.username()).toList());
+        var bob = rows.get(0);
+        assertTrue(bob.limited());
+        assertTrue(bob.projectCell().isEmpty());
+        assertEquals(3, bob.thesaurusCells().get(0).roleId());
+        assertTrue(bob.thesaurusCells().get(1).isEmpty());
+        assertEquals(3, bob.thesaurusCells().get(2).roleId());
+        assertFalse(bob.thesaurusCells().get(0).inherited());
+        assertEquals(List.of("TH1", "TH3"), bob.limitedThesaurusIds());
+        assertFalse(bob.mixedLimitedRoles());
+    }
+
+    @Test
+    void openEditMemberRowPanel_prefillsLimitedScopeAndFlagsMixedRoles() {
+        var board = new ProjectDashboard(3, "Projet X", true, 2,
+                List.of(new ProjectThesaurus("TH1", "Un", false), new ProjectThesaurus("TH2", "Deux", false)),
+                List.of(),
+                List.of(new LimitedProjectMember(7, "bob", true, 3, "manager", "TH1", "Un"),
+                        new LimitedProjectMember(7, "bob", true, 4, "contributor", "TH2", "Deux")),
+                List.of());
+        var row = MyProjectsBean.buildMemberRows(board).get(0);
+
+        myProjectsBean.openEditMemberRowPanel(row);
+
+        assertEquals(7, myProjectsBean.getEditMemberUserId());
+        assertEquals(3, myProjectsBean.getEditMemberRoleId());
+        assertTrue(myProjectsBean.isEditMemberLimitOnThesaurus());
+        assertEquals(List.of("TH1", "TH2"), myProjectsBean.getEditMemberThesaurusIds());
+        assertTrue(myProjectsBean.isEditMemberMixedRoles());
+        assertEquals("editMemberRole", myProjectsBean.getActivePanel());
+    }
+
+    @Test
+    void openRemoveMemberRowPanel_targetsTheMember() {
+        var row = MyProjectsBean.buildMemberRows(new ProjectDashboard(3, "Projet X", true, 2, List.of(),
+                List.of(new ProjectMember(7, "bob", true, 3, "manager")), List.of(), List.of())).get(0);
+
+        myProjectsBean.openRemoveMemberRowPanel(row);
+
+        assertEquals(7, myProjectsBean.getMemberToRemoveId());
+        assertEquals("bob", myProjectsBean.getMemberToRemoveName());
+        assertEquals("removeMember", myProjectsBean.getActivePanel());
     }
 
     @Test

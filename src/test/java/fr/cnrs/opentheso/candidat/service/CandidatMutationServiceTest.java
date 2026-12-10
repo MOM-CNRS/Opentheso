@@ -180,9 +180,11 @@ class CandidatMutationServiceTest {
 
     @Test
     void notifyDiscussionParticipants_delegatesToPersistence() {
-        service.notifyDiscussionParticipants("C1", "TH1", "Concept 1");
+        var notification = new CandidatMutationPersistence.DiscussionNotification(
+                "C1", "TH1", "Concept 1", "Pactols", 7, "hello", "https://x/?idc=C1&idt=TH1", "fr");
+        service.notifyDiscussionParticipants(notification);
 
-        verify(candidatMutationPersistence).notifyDiscussionParticipants("C1", "TH1", "Concept 1");
+        verify(candidatMutationPersistence).notifyDiscussionParticipants(notification);
     }
 
     @Test

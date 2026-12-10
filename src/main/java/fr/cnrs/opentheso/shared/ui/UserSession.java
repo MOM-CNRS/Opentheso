@@ -65,7 +65,7 @@ public class UserSession implements Serializable {
 
     public boolean canAccessProjectAdminScreen() {
         Integer userId = getCurrentUserId();
-        return userId != null && projectAdminService.canAccessProjectAdminPage(userId);
+        return userId != null && (isSuperAdmin() || projectAdminService.canAccessProjectAdminPage(userId));
     }
 
     public boolean canAccessSuperAdminScreen() {

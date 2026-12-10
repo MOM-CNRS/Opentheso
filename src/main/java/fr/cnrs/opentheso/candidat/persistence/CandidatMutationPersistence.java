@@ -69,6 +69,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Component
@@ -695,16 +696,100 @@ public class CandidatMutationPersistence {
                 .toList();
     }
 
-    public void notifyDiscussionParticipants(String conceptId, String thesaurusId, String conceptLabel) {
-        var subject = "Nouveau message module candidat";
-        var body = "Vous avez participé à la discussion pour ce candidat " + conceptLabel
-                + ", id= " + conceptId + ". Sachez qu'un nouveau message a été posté.";
-        loadDiscussionParticipants(conceptId, thesaurusId).forEach(participant ->
-                userRepository.findById(participant.getIdUser())
-                        .filter(user -> Boolean.TRUE.equals(user.getAlertMail()))
-                        .map(User::getMail)
-                        .filter(StringUtils::isNotBlank)
-                        .ifPresent(mail -> sendMailAsync(mail, subject, body)));
+    /**
+     * Données du mail envoyé aux participants quand un message est posté sur un candidat.
+     * {@code lang} : langue du mail (celle de l'interface de l'auteur ; repli français).
+     */
+    public record DiscussionNotification(
+            String conceptId,
+            String thesaurusId,
+            String conceptLabel,
+            String thesaurusTitle,
+            int authorId,
+            String message,
+            String candidateUrl,
+            String lang
+    ) {
+    }
+
+    private static final String MAIL_KEY = "mail.candidat.discussion.";
+
+    public void notifyDiscussionParticipants(DiscussionNotification notification) {
+        if (notification == null) {
+            return;
+        }
+        String authorName = userRepository.findById(notification.authorId())
+                .map(User::getUsername)
+                .orElse("");
+        String subject = discussionMailSubject(notification);
+        String body = discussionMailBody(notification, authorName);
+        discussionRecipients(notification.conceptId(), notification.thesaurusId(), notification.authorId())
+                .forEach(mail -> sendMailAsync(mail, subject, body));
+    }
+
+    /**
+     * Adresses des participants à la discussion qui ont activé les alertes mail,
+     * sans l'auteur du message (il n'a pas à être prévenu de son propre message).
+     */
+    List<String> discussionRecipients(String conceptId, String thesaurusId, int authorId) {
+        return loadDiscussionParticipants(conceptId, thesaurusId).stream()
+                .map(NodeUser::getIdUser)
+                .filter(idUser -> idUser != authorId)
+                .map(userRepository::findById)
+                .flatMap(Optional::stream)
+                .filter(user -> Boolean.TRUE.equals(user.getAlertMail()))
+                .map(User::getMail)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .toList();
+    }
+
+    static String discussionMailSubject(DiscussionNotification notification) {
+        String label = StringUtils.defaultIfBlank(notification.conceptLabel(), notification.conceptId());
+        String prefix = StringUtils.isBlank(notification.thesaurusTitle())
+                ? "" : "[" + notification.thesaurusTitle() + "] ";
+        return prefix + I18n.trIn(notification.lang(), MAIL_KEY + "subject", label);
+    }
+
+    static String discussionMailBody(DiscussionNotification notification, String authorName) {
+        String lang = notification.lang();
+        String label = escape(StringUtils.defaultIfBlank(notification.conceptLabel(), notification.conceptId()));
+        String thesaurus = escape(StringUtils.defaultIfBlank(notification.thesaurusTitle(), notification.thesaurusId()));
+        String author = StringUtils.isBlank(authorName)
+                ? escape(I18n.trIn(lang, MAIL_KEY + "someone"))
+                : "<b>" + escape(authorName) + "</b>";
+        String url = escape(StringUtils.defaultString(notification.candidateUrl()));
+        boolean rtl = "ar".equalsIgnoreCase(lang);
+        StringBuilder html = new StringBuilder()
+                .append("<html").append(rtl ? " dir=\"rtl\" lang=\"ar\"" : "").append(">")
+                .append("<body style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222;line-height:1.5\">")
+                .append("<p>").append(escape(I18n.trIn(lang, MAIL_KEY + "hello"))).append("</p>")
+                .append("<p>").append(I18n.trIn(lang, MAIL_KEY + "intro",
+                        author, "<b>" + label + "</b>", escape(notification.conceptId()), "<b>" + thesaurus + "</b>"))
+                .append("</p>");
+        if (StringUtils.isNotBlank(notification.message())) {
+            html.append("<blockquote style=\"margin:12px 0;padding:10px 14px;")
+                    .append(rtl ? "border-right" : "border-left")
+                    .append(":3px solid #1f5c3a;background:#f4f6f4;white-space:pre-wrap\">")
+                    .append(escape(notification.message().trim()))
+                    .append("</blockquote>");
+        }
+        if (StringUtils.isNotBlank(url)) {
+            html.append("<p><a href=\"").append(url)
+                    .append("\" style=\"display:inline-block;padding:9px 16px;background:#1f5c3a;color:#fff;text-decoration:none;border-radius:4px\">")
+                    .append(escape(I18n.trIn(lang, MAIL_KEY + "button"))).append("</a></p>")
+                    .append("<p style=\"font-size:12px;color:#666\">")
+                    .append(escape(I18n.trIn(lang, MAIL_KEY + "copyLink"))).append("<br/>")
+                    .append("<span dir=\"ltr\">").append(url).append("</span></p>");
+        }
+        html.append("<p style=\"font-size:12px;color:#666\">")
+                .append(escape(I18n.trIn(lang, MAIL_KEY + "footer"))).append("</p>")
+                .append("</body></html>");
+        return html.toString();
+    }
+
+    private static String escape(String value) {
+        return StringEscapeUtils.escapeHtml4(StringUtils.defaultString(value));
     }
 
     public boolean sendMailInvitation(String email) {

@@ -9,6 +9,7 @@ import fr.cnrs.opentheso.project.model.AssignableRole;
 import fr.cnrs.opentheso.project.model.LimitedProjectMember;
 import fr.cnrs.opentheso.project.model.ProjectDashboard;
 import fr.cnrs.opentheso.project.model.ProjectMember;
+import fr.cnrs.opentheso.project.model.ProjectMemberRow;
 import fr.cnrs.opentheso.project.model.ProjectSummary;
 import fr.cnrs.opentheso.project.model.ProjectThesaurus;
 import fr.cnrs.opentheso.project.model.UserSearchResult;
@@ -27,7 +28,11 @@ import lombok.Setter;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -71,6 +76,9 @@ public class MyProjectsBean implements Serializable {
     private Integer editMemberRoleId;
     private boolean editMemberLimitOnThesaurus;
     private List<String> editMemberThesaurusIds;
+    private boolean editMemberMixedRoles;
+    private List<ProjectMemberRow> memberRows;
+    private ProjectDashboard memberRowsSource;
 
     private int memberToRemoveId;
     private String memberToRemoveName;
@@ -87,20 +95,6 @@ public class MyProjectsBean implements Serializable {
     private String memberResetPassword1;
     private String memberResetPassword2;
 
-    private int editLimitedUserId;
-    private String editLimitedUsername;
-    private int editLimitedOldRoleId;
-    private Integer editLimitedNewRoleId;
-    private String editLimitedThesaurusId;
-    private String editLimitedThesaurusName;
-    private boolean editLimitedKeepRestricted = true;
-
-    private int limitedRoleToRemoveUserId;
-    private String limitedRoleToRemoveUsername;
-    private int limitedRoleToRemoveRoleId;
-    private String limitedRoleToRemoveThesaurusId;
-    private String limitedRoleToRemoveThesaurusName;
-
     private String thesaurusToMoveId;
     private String thesaurusToMoveTitle;
     private Integer moveTargetProjectId;
@@ -108,7 +102,7 @@ public class MyProjectsBean implements Serializable {
     private String thesaurusToRemoveId;
     private String thesaurusToRemoveTitle;
 
-    /** V2 panel: null | create | rename | delete | createMember | addExisting | editMemberRole | removeMember | editLimited | removeLimited | removeThesaurus | moveThesaurus */
+    /** V2 panel: null | create | rename | delete | createMember | addExisting | editMemberRole | removeMember | removeThesaurus | moveThesaurus */
     private String activePanel;
     private String existingUserQuery = "";
     private List<UserSearchResult> existingUserHits = Collections.emptyList();
@@ -133,8 +127,6 @@ public class MyProjectsBean implements Serializable {
     private static final String PANEL_EDIT_MEMBER_ROLE = "editMemberRole";
     private static final String PANEL_MOVE_THESAURUS = "moveThesaurus";
     private static final String PANEL_REMOVE_MEMBER = "removeMember";
-    private static final String PANEL_EDIT_LIMITED = "editLimited";
-    private static final String PANEL_REMOVE_LIMITED = "removeLimited";
     private static final String PANEL_REMOVE_THESAURUS = "removeThesaurus";
 
     public MyProjectsBean(
@@ -162,7 +154,29 @@ public class MyProjectsBean implements Serializable {
         if (faces != null && (faces.isPostback() || faces.getPartialViewContext().isAjaxRequest())) {
             return;
         }
+        applyRequestedProject(faces != null
+                ? faces.getExternalContext().getRequestParameterMap()
+                : Map.of());
         load();
+    }
+
+    /**
+     * Ouverture directe d'un projet depuis l'administration de l'instance :
+     * {@code ?project=ID} sélectionne le projet, {@code &tab=members} ouvre la
+     * matrice des droits. L'accès au projet reste contrôlé au chargement.
+     */
+    void applyRequestedProject(Map<String, String> params) {
+        String project = params.get("project");
+        if (project == null || project.isBlank()) {
+            return;
+        }
+        try {
+            selectedProjectId = Integer.parseInt(project.trim());
+        } catch (NumberFormatException e) {
+            return;
+        }
+        activeSectionIndex = "members".equals(params.get("tab")) ? 1 : 0;
+        closeActivePanel();
     }
 
     public void load() {
@@ -195,10 +209,6 @@ public class MyProjectsBean implements Serializable {
 
     public void showMembers() {
         activeSectionIndex = 1;
-    }
-
-    public void showLimitedRoles() {
-        activeSectionIndex = 2;
     }
 
     public void selectProject(int projectId) {
@@ -340,21 +350,92 @@ public class MyProjectsBean implements Serializable {
         panelError = null;
     }
 
-    public void openRemoveMemberPanel(ProjectMember member) {
-        prepareRemoveMember(member);
+    public void openEditMemberRowPanel(ProjectMemberRow row) {
+        editMemberUserId = row.userId();
+        editMemberUsername = row.username();
+        editMemberRoleId = row.editRoleId();
+        editMemberLimitOnThesaurus = row.limited();
+        editMemberThesaurusIds = new ArrayList<>(row.limitedThesaurusIds());
+        editMemberMixedRoles = row.mixedLimitedRoles();
+        activePanel = PANEL_EDIT_MEMBER_ROLE;
+        panelError = null;
+    }
+
+    public void openRemoveMemberRowPanel(ProjectMemberRow row) {
+        memberToRemoveId = row.userId();
+        memberToRemoveName = row.username();
         activePanel = PANEL_REMOVE_MEMBER;
         panelError = null;
     }
 
-    public void openEditLimitedPanel(LimitedProjectMember member) {
-        prepareEditLimitedRole(member);
-        activePanel = PANEL_EDIT_LIMITED;
-        panelError = null;
+    /**
+     * Matrice des droits : une ligne par membre (rôle sur tout le projet ou rôles
+     * limités), une cellule par thésaurus. Recalculée quand le tableau de bord change.
+     */
+    public List<ProjectMemberRow> getMemberRows() {
+        if (dashboard == null) {
+            return Collections.emptyList();
+        }
+        if (memberRows == null || memberRowsSource != dashboard) {
+            memberRows = buildMemberRows(dashboard);
+            memberRowsSource = dashboard;
+        }
+        return memberRows;
     }
 
-    public void openRemoveLimitedPanel(LimitedProjectMember member) {
-        prepareRemoveLimitedRole(member);
-        activePanel = PANEL_REMOVE_LIMITED;
+    static List<ProjectMemberRow> buildMemberRows(ProjectDashboard board) {
+        List<ProjectThesaurus> thesauri = board.thesauri() != null ? board.thesauri() : List.of();
+        List<ProjectMemberRow> rows = new ArrayList<>();
+        if (board.members() != null) {
+            for (ProjectMember member : board.members()) {
+                var inherited = new ProjectMemberRow.Cell(member.roleId(), member.roleName(), true);
+                rows.add(new ProjectMemberRow(
+                        member.userId(),
+                        member.username(),
+                        member.active(),
+                        new ProjectMemberRow.Cell(member.roleId(), member.roleName(), false),
+                        thesauri.stream().map(th -> inherited).toList(),
+                        false,
+                        List.of(),
+                        false
+                ));
+            }
+        }
+        Map<Integer, List<LimitedProjectMember>> limitedByUser = new LinkedHashMap<>();
+        if (board.limitedMembers() != null) {
+            for (var limited : board.limitedMembers()) {
+                limitedByUser.computeIfAbsent(limited.userId(), id -> new ArrayList<>()).add(limited);
+            }
+        }
+        for (var entry : limitedByUser.values()) {
+            var first = entry.get(0);
+            List<ProjectMemberRow.Cell> cells = new ArrayList<>();
+            for (ProjectThesaurus thesaurus : thesauri) {
+                cells.add(entry.stream()
+                        .filter(limited -> thesaurus.id().equals(limited.thesaurusId()))
+                        .findFirst()
+                        .map(limited -> new ProjectMemberRow.Cell(limited.roleId(), limited.roleName(), false))
+                        .orElse(ProjectMemberRow.Cell.EMPTY));
+            }
+            boolean mixed = entry.stream().map(LimitedProjectMember::roleId).distinct().count() > 1;
+            rows.add(new ProjectMemberRow(
+                    first.userId(),
+                    first.username(),
+                    first.active(),
+                    ProjectMemberRow.Cell.EMPTY,
+                    cells,
+                    true,
+                    entry.stream().map(LimitedProjectMember::thesaurusId).distinct().toList(),
+                    mixed
+            ));
+        }
+        rows.sort(Comparator.comparing(row -> row.username() == null ? "" : row.username().toLowerCase(Locale.ROOT)));
+        return rows;
+    }
+
+    public void openRemoveMemberPanel(ProjectMember member) {
+        prepareRemoveMember(member);
+        activePanel = PANEL_REMOVE_MEMBER;
         panelError = null;
     }
 
@@ -622,6 +703,7 @@ public class MyProjectsBean implements Serializable {
         editMemberRoleId = member.roleId();
         editMemberLimitOnThesaurus = false;
         editMemberThesaurusIds = new ArrayList<>();
+        editMemberMixedRoles = false;
     }
 
     public void submitUpdateMemberRole() {
@@ -663,74 +745,6 @@ public class MyProjectsBean implements Serializable {
         try {
             projectMemberService.removeMember(userId, userSession.isSuperAdmin(), selectedProjectId, memberToRemoveId);
             MessageUtils.showInformationMessage(localeBean.getMsg("project.memberRemovedSuccess"));
-            reloadDashboard(userId);
-            closeActivePanel();
-            refreshPage();
-        } catch (InvalidProjectDataException | ProjectAccessDeniedException e) {
-            panelError = e.getMessage();
-            MessageUtils.showErrorMessage(e.getMessage());
-        }
-    }
-
-    public void prepareEditLimitedRole(LimitedProjectMember member) {
-        editLimitedUserId = member.userId();
-        editLimitedUsername = member.username();
-        editLimitedOldRoleId = member.roleId();
-        editLimitedNewRoleId = member.roleId();
-        editLimitedThesaurusId = member.thesaurusId();
-        editLimitedThesaurusName = member.thesaurusName();
-        editLimitedKeepRestricted = true;
-    }
-
-    public void submitUpdateLimitedRole() {
-        Integer userId = requireConnectedUserId();
-        if (userId == null || selectedProjectId == null || editLimitedNewRoleId == null) {
-            return;
-        }
-        try {
-            projectMemberService.updateLimitedMemberRole(new ProjectMemberService.UpdateLimitedMemberRoleRequest(
-                    userId,
-                    userSession.isSuperAdmin(),
-                    selectedProjectId,
-                    editLimitedUserId,
-                    editLimitedOldRoleId,
-                    editLimitedNewRoleId,
-                    editLimitedThesaurusId,
-                    editLimitedKeepRestricted
-            ));
-            MessageUtils.showInformationMessage(localeBean.getMsg("project.limitedRoleUpdatedSuccess"));
-            reloadDashboard(userId);
-            closeActivePanel();
-            refreshPage();
-        } catch (InvalidProjectDataException | ProjectAccessDeniedException e) {
-            panelError = e.getMessage();
-            MessageUtils.showErrorMessage(e.getMessage());
-        }
-    }
-
-    public void prepareRemoveLimitedRole(LimitedProjectMember member) {
-        limitedRoleToRemoveUserId = member.userId();
-        limitedRoleToRemoveUsername = member.username();
-        limitedRoleToRemoveRoleId = member.roleId();
-        limitedRoleToRemoveThesaurusId = member.thesaurusId();
-        limitedRoleToRemoveThesaurusName = member.thesaurusName();
-    }
-
-    public void submitRemoveLimitedRole() {
-        Integer userId = requireConnectedUserId();
-        if (userId == null || selectedProjectId == null) {
-            return;
-        }
-        try {
-            projectMemberService.removeLimitedRole(
-                    userId,
-                    userSession.isSuperAdmin(),
-                    selectedProjectId,
-                    limitedRoleToRemoveUserId,
-                    limitedRoleToRemoveRoleId,
-                    limitedRoleToRemoveThesaurusId
-            );
-            MessageUtils.showInformationMessage(localeBean.getMsg("project.limitedRoleRemovedSuccess"));
             reloadDashboard(userId);
             closeActivePanel();
             refreshPage();

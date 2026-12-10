@@ -622,6 +622,9 @@ function paintViewPick() {
     tbl.hidden = state.view !== "tableau";
     if (state.view === "tableau") applyTableCols();
   }
+  const tblFilters = $("#voTableFilters");
+  if (tblFilters) tblFilters.hidden = state.view !== "tableau";
+  if (typeof syncCandFilterUi === "function") syncCandFilterUi();
   const stk = $("#voStatusOpts");
   if (stk) stk.hidden = !(state.view === "arbo" || state.view === "tableau" || state.view === "hyper");
   if (typeof syncTableSearchMode === "function") syncTableSearchMode();

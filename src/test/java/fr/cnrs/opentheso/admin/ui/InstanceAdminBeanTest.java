@@ -208,6 +208,13 @@ class InstanceAdminBeanTest {
     }
 
     @Test
+    void projectMembersUrl_opensTheRightsMatrixOfTheProject() {
+        assertTrue(bean.projectMembersUrl(5).endsWith("/project/projets?project=5&tab=members"));
+        assertTrue(bean.projectMembersUrl(-1).endsWith("/project/projets"));
+        assertTrue(bean.getProjectsListUrl().endsWith("/project/projets"));
+    }
+
+    @Test
     void addExistingThesaurus_movesSelectedThesaurusIntoOpenProject() {
         when(userSession.canAccessSuperAdminScreen()).thenReturn(true);
         when(userSession.isSuperAdmin()).thenReturn(true);
@@ -649,11 +656,44 @@ class InstanceAdminBeanTest {
     }
 
     @Test
+    void appRoleKeyOf_usesTheHighestProjectRoleFromTheDatabase() {
+        assertEquals("super_admin", InstanceAdminAccount.appRoleKeyOf(true, ProjectAccessPolicy.ROLE_CONTRIBUTOR));
+        assertEquals("admin", InstanceAdminAccount.appRoleKeyOf(false, ProjectAccessPolicy.ROLE_ADMIN));
+        assertEquals("manager", InstanceAdminAccount.appRoleKeyOf(false, ProjectAccessPolicy.ROLE_MANAGER));
+        assertEquals("contributor", InstanceAdminAccount.appRoleKeyOf(false, ProjectAccessPolicy.ROLE_CONTRIBUTOR));
+        assertEquals("none", InstanceAdminAccount.appRoleKeyOf(false, null));
+    }
+
+    @Test
+    void appRoleLabel_showsTheRealRoleInsteadOfAGenericUser() {
+        when(localeBean.getMsg("admin.users.role.manager")).thenReturn("Manager");
+        when(localeBean.getMsg("admin.users.role.none")).thenReturn("Aucun rôle");
+
+        assertEquals("Manager", bean.appRoleLabel(account(2, "bob", true, "manager")));
+        assertEquals("Aucun rôle", bean.appRoleLabel(account(3, "carol", true, "none")));
+    }
+
+    @Test
+    void filteredAccounts_sortByRoleFromHighestToLowest() {
+        bean.setAccounts(List.of(
+                account(1, "a", true, "none"),
+                account(2, "b", true, "contributor"),
+                account(3, "c", true, "super_admin"),
+                account(4, "d", true, "admin"),
+                account(5, "e", true, "manager")
+        ));
+        bean.toggleUsersSort("role");
+
+        assertEquals(List.of("c", "d", "e", "b", "a"),
+                bean.getFilteredAccounts().stream().map(InstanceAdminAccount::username).toList());
+    }
+
+    @Test
     void filteredAccounts_applyQueryRoleAndStatusFilters() {
         bean.setAccounts(List.of(
                 account(1, "alice", true, "super_admin"),
-                account(2, "bob", false, "user"),
-                account(3, "carol", true, "user")
+                account(2, "bob", false, "manager"),
+                account(3, "carol", true, "none")
         ));
 
         bean.setUserQuery("bob");

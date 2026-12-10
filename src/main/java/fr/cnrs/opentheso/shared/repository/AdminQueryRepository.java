@@ -84,7 +84,14 @@ public class AdminQueryRepository {
      */
     @SuppressWarnings("unchecked")
     public List<InstanceAdminAccount> findInstanceAccounts() {
+        // Rôles réels de chaque compte : rôle sur tout le projet (user_role_group)
+        // et rôles limités à des thésaurus (user_role_only_on).
         String sql = """
+                WITH user_project_roles AS (
+                    SELECT id_user, id_group, id_role FROM user_role_group
+                    UNION ALL
+                    SELECT id_user, id_group, id_role FROM user_role_only_on
+                )
                 SELECT
                     u.id_user,
                     u.username,
@@ -93,13 +100,16 @@ public class AdminQueryRepository {
                     u.last_login,
                     COALESCE(u.issuperadmin, false) AS is_super_admin,
                     COALESCE(u.active, true) AS active,
-                    (SELECT COUNT(*)::int
-                     FROM user_role_group urg
-                     WHERE urg.id_user = u.id_user) AS project_count,
+                    (SELECT COUNT(DISTINCT r.id_group)::int
+                     FROM user_project_roles r
+                     WHERE r.id_user = u.id_user) AS project_count,
                     (SELECT string_agg(ugl.label_group, ', ' ORDER BY LOWER(ugl.label_group))
-                     FROM user_role_group urg
-                     JOIN user_group_label ugl ON ugl.id_group = urg.id_group
-                     WHERE urg.id_user = u.id_user) AS projects_summary
+                     FROM user_group_label ugl
+                     WHERE ugl.id_group IN (SELECT r.id_group FROM user_project_roles r
+                                            WHERE r.id_user = u.id_user)) AS projects_summary,
+                    (SELECT MIN(r.id_role)
+                     FROM user_project_roles r
+                     WHERE r.id_user = u.id_user) AS best_role_id
                 FROM users u
                 ORDER BY LOWER(u.username)
                 """;
@@ -158,7 +168,8 @@ public class AdminQueryRepository {
         boolean superAdmin = row[5] instanceof Boolean bool ? bool : Boolean.parseBoolean(String.valueOf(row[5]));
         boolean active = row[6] instanceof Boolean bool ? bool : Boolean.parseBoolean(String.valueOf(row[6]));
         int projectCount = row[7] instanceof Number number ? number.intValue() : 0;
-        String roleKey = superAdmin ? "super_admin" : "user";
+        Integer bestRoleId = row.length > 9 && row[9] instanceof Number number ? number.intValue() : null;
+        String roleKey = InstanceAdminAccount.appRoleKeyOf(superAdmin, bestRoleId);
         return new InstanceAdminAccount(
                 ((Number) row[0]).intValue(),
                 StringUtils.defaultString((String) row[1]),

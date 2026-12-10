@@ -420,6 +420,12 @@ window.appHandleLaterAct = function (e, t, act) {
   } else if (act === "tbl-filter-clear") {
     e.stopPropagation();
     clearTableFilter();
+  } else if (act === "tbl-chip-clear") {
+    e.stopPropagation();
+    clearTableChip(t.getAttribute("data-key"));
+  } else if (act === "tbl-export-view") {
+    e.stopPropagation();
+    exportTableView();
   } else if (act === "tbl-col") {
     e.preventDefault();
     const col = t.getAttribute("data-col");

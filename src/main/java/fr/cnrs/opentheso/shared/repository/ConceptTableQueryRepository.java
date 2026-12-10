@@ -205,4 +205,16 @@ public class ConceptTableQueryRepository {
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
                 .getResultList();
     }
+
+    /** Collections dont chaque concept est membre direct : {@code [id_concept, id_group]}. */
+    @SuppressWarnings("unchecked")
+    public List<Object[]> findConceptCollections(String thesaurusId) {
+        return em.createNativeQuery("""
+            SELECT idconcept, idgroup
+            FROM concept_group_concept
+            WHERE idthesaurus = :thesaurusId
+            """)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .getResultList();
+    }
 }

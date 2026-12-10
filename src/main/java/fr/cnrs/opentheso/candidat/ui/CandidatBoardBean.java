@@ -119,17 +119,26 @@ public class CandidatBoardBean implements Serializable {
     public void load() {
         loaded = false;
         ensureLoaded();
-        badgeCount = pendingTotal;
+        badgeCount = badgeFor(pendingTotal);
     }
 
     /**
-     * Bouton du rail : thésaurus ouvert, et super-administrateur ou administrateur
-     * du projet auquel ce thésaurus est rattaché.
+     * Bouton du rail et accès à la vue : thésaurus ouvert, et administrateur du projet
+     * ou membre qui peut contribuer (manager, contributeur), en lecture seule pour ces derniers.
      */
     public boolean isBoardLinkVisible() {
-        String thesaurusId = currentThesaurusId();
+        return canViewBoard(currentThesaurusId());
+    }
+
+    private boolean canViewBoard(String thesaurusId) {
         return StringUtils.isNotBlank(thesaurusId)
-                && rightsService.isAdminOfThesaurusProject(userSession, thesaurusId);
+                && (rightsService.isAdminOfThesaurusProject(userSession, thesaurusId)
+                    || candidatAccessPolicy.canViewBoard(userSession, thesaurusId));
+    }
+
+    /** Le compteur du bouton signale les candidats à traiter : seulement pour ceux qui les traitent. */
+    private int badgeFor(int pending) {
+        return isCanProcess() ? pending : 0;
     }
 
     /**
@@ -160,11 +169,15 @@ public class CandidatBoardBean implements Serializable {
      */
     public void refreshBadgeCount() {
         if (loaded) {
-            badgeCount = pendingTotal;
+            badgeCount = badgeFor(pendingTotal);
             return;
         }
         String thesaurusId = currentThesaurusId();
         if (!isBoardLinkVisible()) {
+            badgeCount = 0;
+            return;
+        }
+        if (!isCanProcess()) {
             badgeCount = 0;
             return;
         }
@@ -245,7 +258,7 @@ public class CandidatBoardBean implements Serializable {
         loaded = false;
         reload(thesaurusId, thesaurusViewBean.getSelectedLang());
         loaded = true;
-        badgeCount = pendingTotal;
+        badgeCount = badgeFor(pendingTotal);
         consumeBoardNotice();
     }
 
@@ -512,8 +525,7 @@ public class CandidatBoardBean implements Serializable {
         pendingPage = 0;
         acceptedPage = 0;
         rejectedPage = 0;
-        if (StringUtils.isBlank(thesaurusId)
-                || !rightsService.isAdminOfThesaurusProject(userSession, thesaurusId)) {
+        if (!canViewBoard(thesaurusId)) {
             pending = Collections.emptyList();
             accepted = Collections.emptyList();
             rejected = Collections.emptyList();

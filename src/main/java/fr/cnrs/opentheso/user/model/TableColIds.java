@@ -12,6 +12,7 @@ public final class TableColIds {
     public static final String PATH = "path";
     public static final String ALT_LABELS = "altlabels";
     public static final String ID = "id";
+    public static final String COLLECTION = "collection";
     public static final String MODIFIED = "modified";
     public static final String TRANSLATIONS = "translations";
     public static final String DEFINITION = "definition";
@@ -21,7 +22,7 @@ public final class TableColIds {
 
     /** Ordre d'affichage des colonnes (après « Concept », toujours visible). */
     public static final List<String> ALL = List.of(
-            STATUS, ID, MODIFIED, TRANSLATIONS, ALT_LABELS, DEFINITION, ALIGNMENTS,
+            STATUS, ID, COLLECTION, MODIFIED, TRANSLATIONS, ALT_LABELS, DEFINITION, ALIGNMENTS,
             PATH, NOTATION, TYPE, CREATED, ARK);
 
     /** Colonnes utiles au suivi du thésaurus ; les autres restent disponibles dans les options. */
