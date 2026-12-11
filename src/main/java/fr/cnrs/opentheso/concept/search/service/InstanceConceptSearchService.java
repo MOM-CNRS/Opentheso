@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +39,7 @@ public class InstanceConceptSearchService {
 
     public static final int MIN_QUERY = 2;
     public static final int MAX_QUERY = 200;
+    static final int MIN_DEFINITION_WORD = 3;
     public static final int DEFAULT_PER_THESAURUS = 5;
     public static final int MAX_PER_THESAURUS = 20;
 
@@ -55,6 +57,15 @@ public class InstanceConceptSearchService {
     }
 
     public InstanceSearchResponse search(String query, String lang, String uiLang, int perThesaurus) {
+        return search(query, lang, uiLang, perThesaurus, false);
+    }
+
+    /**
+     * @param withDefinitions cherche aussi dans les définitions, après les libellés, quand le texte ne porte aucun
+     *                        code et qu'un de ses mots a au moins {@link #MIN_DEFINITION_WORD} lettres
+     */
+    public InstanceSearchResponse search(String query, String lang, String uiLang, int perThesaurus,
+                                         boolean withDefinitions) {
         List<ThesaurusPickerRow> publics = publicThesauri(uiLang);
         ThesaurusFilter filter = extractFilters(query,
                 publics.stream().map(ThesaurusPickerRow::domain).toList(),
@@ -69,16 +80,24 @@ public class InstanceConceptSearchService {
         }
         int size = perThesaurus > 0 ? Math.min(perThesaurus, MAX_PER_THESAURUS) : DEFAULT_PER_THESAURUS;
         // Seuls les thésaurus où la recherche peut trouver quelque chose sont interrogés un par un
-        Set<String> candidates = instanceSearchPrefilter.candidates(trimmed,
-                thesauri.stream().map(ThesaurusPickerRow::id).toList());
+        List<String> ids = thesauri.stream().map(ThesaurusPickerRow::id).toList();
+        Set<String> candidates = instanceSearchPrefilter.candidates(trimmed, ids);
+        boolean definitions = withDefinitions && searchableInDefinitions(trimmed);
+        Set<String> definitionCandidates = definitions
+                ? instanceSearchPrefilter.definitionCandidates(trimmed, ids) : Set.of();
         List<InstanceSearchGroup> groups = new ArrayList<>();
         int total = 0;
         for (ThesaurusPickerRow thesaurus : thesauri) {
-            if (candidates != null && !candidates.contains(thesaurus.id())) {
+            boolean inLabels = candidates == null || candidates.contains(thesaurus.id());
+            boolean inDefinitions = definitions
+                    && (definitionCandidates == null || definitionCandidates.contains(thesaurus.id()));
+            if (!inLabels && !inDefinitions) {
                 continue;
             }
-            ThesaurusBarSearchResponse response = thesaurusBarSearchService.preview(
-                    thesaurus.id(), langFor(thesaurus, lang), trimmed, size);
+            String searchLang = langFor(thesaurus, lang);
+            ThesaurusBarSearchResponse response = inDefinitions
+                    ? thesaurusBarSearchService.previewWithDefinitions(thesaurus.id(), searchLang, trimmed, size, inLabels)
+                    : thesaurusBarSearchService.preview(thesaurus.id(), searchLang, trimmed, size);
             if (response.total() > 0) {
                 groups.add(new InstanceSearchGroup(thesaurus.id(), thesaurus.name(),
                         StringUtils.defaultString(thesaurus.domain()), StringUtils.defaultString(thesaurus.projects()),
@@ -89,6 +108,12 @@ public class InstanceConceptSearchService {
         groups.sort(Comparator.comparingInt(InstanceSearchGroup::total).reversed()
                 .thenComparing(InstanceSearchGroup::name, String.CASE_INSENSITIVE_ORDER));
         return new InstanceSearchResponse(trimmed, filter.domain(), filter.project(), total, thesauri.size(), groups);
+    }
+
+    /** Texte sans code dont un mot est assez long : un mot de deux lettres relirait presque toutes les définitions. */
+    private static boolean searchableInDefinitions(String text) {
+        return !SearchQueryParser.parse(text).hasOperators()
+                && Arrays.stream(text.split("[^\\p{L}\\p{N}]+")).anyMatch(word -> word.length() >= MIN_DEFINITION_WORD);
     }
 
     /** Filtres sans liste de domaines ni de projets connus : un mot, ou des guillemets. */

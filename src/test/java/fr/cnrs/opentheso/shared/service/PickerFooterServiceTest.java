@@ -1,6 +1,7 @@
 package fr.cnrs.opentheso.shared.service;
 
 import fr.cnrs.opentheso.shared.model.PickerFooterLink;
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerFooterSettings;
 import fr.cnrs.opentheso.shared.repository.PickerFooterRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -154,7 +155,18 @@ class PickerFooterServiceTest {
                 "legifrance.gouv.fr\thttps%3A%2F%2Fwww.legifrance.gouv.fr\n"
                         + "info.gouv.fr\thttps%3A%2F%2Fwww.info.gouv.fr\r\n"
                         + "service-public.fr\thttps%3A%2F%2Fwww.service-public.fr"));
-        assertEquals(PickerFooterService.DEFAULT_MARK_PATH, PickerFooterService.markPath(false, 0));
-        assertTrue(PickerFooterService.markPath(true, 4L).contains("picker-footer/mark?v=4"));
+        assertEquals(InstanceMark.MINISTERE.path(), PickerFooterService.markPath(false, 0, InstanceMark.MINISTERE));
+        assertTrue(PickerFooterService.markPath(true, 4L, InstanceMark.MINISTERE).contains("picker-footer/mark?v=4"));
+    }
+
+    @Test
+    void removingTheImage_comesBackToTheOriginalLogoOfTheInstance() {
+        when(repository.findSettings()).thenReturn(Optional.of(new PickerFooterSettings(
+                "Opentheso", "https://example.org", true, 3L, List.of(), InstanceMark.OPENTHESO)));
+
+        service.save("Opentheso", "https://example.org", "", null, true);
+
+        assertFalse(service.load().customImage());
+        assertEquals("/resources/img/Opentheso.png", PickerFooterService.markPath(service.load()));
     }
 }

@@ -277,3 +277,40 @@ html,body{margin:0}
 @media (max-width:340px){
   .ph-brand-t{display:none}
 }
+
+/* Aide à la recherche (includes/help-toggle.xhtml, includes/help-panel.xhtml) : icône dans la barre, avant « Rechercher ».
+   Le libellé reste lu par les lecteurs d'écran */
+.ph-search .ot-help-btn{flex:0 0 44px;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:0;
+  border-radius:50%;background:transparent;color:var(--ph-ink-3)}
+.ph-search .ot-help-btn svg{width:24px;height:24px;margin:0;color:inherit}
+.ph-search .ot-help-btn-t{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ph-search .ot-help-btn:hover,.ph-search .ot-help-btn.is-on{background:var(--a-100);color:var(--ph-accent)}
+.ph-search .ot-help-btn:focus-visible{outline:2px solid var(--ph-accent);outline-offset:1px}
+.ph-hero .ot-help{max-height:none;margin:0;padding:18px 22px;border-radius:var(--ph-r-card);font-size:15px;line-height:1.55;text-align:start}
+.ph-hero .ot-help-title{font-size:17px;margin-bottom:8px}
+.ph-hero .ot-help-steps li{margin:6px 0}
+.ph-hero .ot-help-tips{margin-top:12px;padding-top:12px}
+.ph-hero .ot-help-tips li{margin:4px 0}
+[dir="rtl"] .ph-hero .ot-help{border-left:1px solid var(--ph-accent-line);border-right:3px solid var(--ph-accent)}
+[dir="rtl"] .ph-hero .ot-help-steps,[dir="rtl"] .ph-hero .ot-help-tips ul{padding-left:0;padding-right:1.4em}
+@media (max-width:700px){.ph-hero .ot-help{padding:14px 16px}}
+/* Téléphone : « Rechercher » devient une loupe, pour laisser la place au texte tapé */
+.ph-search-go svg{display:none}
+@media (max-width:520px){
+  .ph-search{gap:2px}
+  .ph-search > svg{display:none}
+  .ph-body .ph-search input[type="search"]{padding:0 4px 0 12px!important}
+  [dir="rtl"] .ph-body .ph-search input[type="search"]{padding:0 12px 0 4px!important}
+  .ph-search-go{display:inline-flex;align-items:center;justify-content:center;flex:0 0 52px;width:52px;padding:0}
+  .ph-search-go svg{display:block;margin:0;color:inherit}
+  .ph-search-go-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+
+/* Roue crantée des super-administrateurs, au bout des bandeaux (includes/instance-gear.xhtml) */
+.inst-gear{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border-radius:50%;color:var(--ph-ink-3)}
+.inst-gear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inst-gear:hover{color:var(--ph-accent);background:var(--a-100)}
+.gv:not(:has(.gv-links)) .inst-gear{margin-inline-start:auto}
+@media (max-width:820px){.gv .inst-gear{margin-inline-start:auto}}
+/* Téléphone : à droite du logo, quelle que soit la disposition du pied de page */
+@media (max-width:560px){.gv{position:relative}.gv .inst-gear{position:absolute;top:16px;inset-inline-end:0}}

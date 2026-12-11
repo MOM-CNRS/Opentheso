@@ -12,6 +12,7 @@ import fr.cnrs.opentheso.toolbox.edition.io.pdf.ThesaurusPdfWriter;
 import fr.cnrs.opentheso.toolbox.edition.persistence.ThesaurusEditionCsvStructuredExportPersistence;
 import fr.cnrs.opentheso.toolbox.edition.persistence.ThesaurusSkosDocumentBuilder;
 import fr.cnrs.opentheso.toolbox.edition.service.ThesaurusEditionZipExportService;
+import fr.cnrs.opentheso.toolbox.exception.MissingExportUriException;
 import fr.cnrs.opentheso.toolbox.persistence.ToolboxPreferencePersistence;
 import fr.cnrs.opentheso.toolbox.persistence.ToolboxThesaurusPersistence;
 import fr.cnrs.opentheso.shared.time.Dates;
@@ -29,6 +30,7 @@ import java.util.function.BiConsumer;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -124,6 +126,28 @@ class SelectionExportServiceTest {
 
         assertEquals("error", job.getStatus());
         assertEquals("Thésaurus manquant", job.getError());
+    }
+
+    @Test
+    void export_flagsMissingUriOnlyWhenSettingsAreAllowed() throws Exception {
+        when(thesaurusSkosDocumentBuilder.buildDocument(eq("TH1"), any(), any()))
+                .thenThrow(new MissingExportUriException("Veuillez ajouter une URI"));
+        var request = SelectionExportRequest.of("TH1", List.of(), "rdf", false, true);
+
+        service.export(request, job);
+
+        assertEquals("error", job.getStatus());
+        assertEquals("Veuillez ajouter une URI", job.getError());
+        assertFalse(job.toStatus().openUriSettings());
+
+        job.reset();
+        job.allowSettings(true);
+        service.export(request, job);
+
+        assertTrue(job.toStatus().openUriSettings());
+
+        job.start(1, "Nouvel export");
+        assertFalse(job.toStatus().openUriSettings());
     }
 
     @Test

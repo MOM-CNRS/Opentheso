@@ -40,7 +40,7 @@
               <h:commandButton id="previewAccountSaveGo" value="save" styleClass="st-jsf-go"
                                action="#{myAccountBean.saveIdentity}">
                 <f:ajax execute="@form"
-                        render="previewAccountHead previewAccountBanner previewAccountIdentity previewAccountSecurity previewAccountSaveFeedback"
+                        render="previewAccountBanner previewAccountIdentity previewAccountSecurity previewAccountSaveFeedback"
                         onevent="onPreviewAccountSave"/>
               </h:commandButton>
               <h:commandButton id="previewAccountApiGo" value="api" styleClass="st-jsf-go"
@@ -48,11 +48,8 @@
                 <f:ajax execute="@this" render="previewAccountSecurity previewAccountSaveFeedback"
                         onevent="onPreviewAccountSave"/>
               </h:commandButton>
-              <h:panelGroup id="previewAccountHead" layout="block" styleClass="bo-head">
-                <div>
-                  <h1 class="bo-title">#{localeBean.getMsg('profile.identity.title')}</h1>
-                </div>
-              </h:panelGroup>
+              <!-- Titre réservé aux lecteurs d'écran : le fil d'Ariane l'affiche déjà. -->
+              <h1 class="ia-sr-only">#{localeBean.getMsg('profile.identity.title')}</h1>
               <div class="bo-full st-scope">
                 <h:panelGroup id="previewAccountBanner" layout="block">
                   <div class="pf-id">

@@ -100,11 +100,14 @@ public class ConceptSearchEngine {
         if (parsed.isBlank()) {
             return Collections.emptyList();
         }
-        LinkedHashSet<String> allowed = intersectIds(parsed.clauses(), thesaurusId, lang, anonymous);
-        if (allowed.isEmpty()) {
+        SearchClause lead = leadClause(parsed.clauses());
+        // « def: » seul : rien à croiser. Deux lectures limitées à 50 lignes ne gardaient pas les mêmes concepts.
+        boolean definitionsOnly = parsed.clauses().size() == 1 && lead.mode() == ConceptSearchMode.NOTE;
+        LinkedHashSet<String> allowed = definitionsOnly
+                ? null : intersectIds(parsed.clauses(), thesaurusId, lang, anonymous);
+        if (allowed != null && allowed.isEmpty()) {
             return Collections.emptyList();
         }
-        SearchClause lead = leadClause(parsed.clauses());
         List<ConceptSearchSuggestion> ranked = autocompleteClause(lead, thesaurusId, lang, anonymous);
         List<ConceptSearchSuggestion> filtered = new ArrayList<>();
         LinkedHashSet<String> seen = new LinkedHashSet<>();
@@ -113,7 +116,7 @@ public class ConceptSearchEngine {
                 continue;
             }
             String id = suggestion.conceptId();
-            if (allowed.contains(id) && seen.add(id)) {
+            if ((allowed == null || allowed.contains(id)) && seen.add(id)) {
                 filtered.add(suggestion);
             }
         }

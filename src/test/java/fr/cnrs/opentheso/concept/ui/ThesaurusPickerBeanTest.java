@@ -4,6 +4,7 @@ import fr.cnrs.opentheso.utils.MessageUtils;
 import fr.cnrs.opentheso.concept.model.ThesaurusPickerRow;
 import fr.cnrs.opentheso.concept.service.ConsultationCatalogService;
 import fr.cnrs.opentheso.setting.service.ThesaurusAccessService;
+import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.shared.ui.UserSession;
 import fr.cnrs.opentheso.shared.ui.LocaleBean;
 import fr.cnrs.opentheso.shared.ui.NavigationBean;
@@ -120,6 +121,27 @@ class ThesaurusPickerBeanTest {
         assertTrue(bean.isSortedBy("created"));
         assertEquals(List.of("th-b", "th-a", "th-c"),
                 bean.getFilteredRows().stream().map(ThesaurusPickerRow::id).toList());
+    }
+
+    @Test
+    void generateEditArk_offersTheSettingsWhenLocalArkIsDisabled() {
+        bean.setEditMode(true);
+        bean.setEditThesaurusId("th-a");
+        when(thesaurusAccessService.canManageThesaurus(1, false, "th-a")).thenReturn(true);
+        when(modifyThesaurusService.loadPreferences("th-a"))
+                .thenReturn(Preferences.builder().useArkLocal(false).build())
+                .thenReturn(Preferences.builder().useArkLocal(true).build());
+        when(modifyThesaurusService.generateArkId("th-a")).thenReturn("66666/abc");
+
+        bean.generateEditArk();
+
+        assertEquals("picker.edit.ark.disabled", bean.getEditError());
+        assertTrue(bean.isEditArkDisabled());
+
+        bean.generateEditArk();
+
+        assertFalse(bean.isEditArkDisabled());
+        assertEquals("66666/abc", bean.getEditArkId());
     }
 
     @Test

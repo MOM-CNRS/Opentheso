@@ -451,4 +451,19 @@
         <sqlFile path="v26/26-12_08.sql" relativeToChangelogFile="true" splitStatements="false"/>
     </changeSet>
 
+    <changeSet id="26.12.11" author="Miled">
+        <comment>Préférences : forme unique de l'URL du site local et de l'URI d'exportation (« / » final)</comment>
+        <sqlFile path="v26/26-12_11.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
+    <changeSet id="26.12.13" author="Miled">
+        <comment>Bandeaux haut et bas : logo d'origine choisi par instance (ministère ou Opentheso)</comment>
+        <sqlFile path="v26/26-12_13.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
+    <changeSet id="26.12.15" author="Miled">
+        <comment>Toutes les instances : accueil grand public affiché, bandeau du haut masqué, logo Opentheso</comment>
+        <sqlFile path="v26/26-12_15.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
 </databaseChangeLog>

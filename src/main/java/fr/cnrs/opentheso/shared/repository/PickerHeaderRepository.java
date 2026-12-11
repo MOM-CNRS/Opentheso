@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.shared.repository;
 
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerHeaderImage;
 import fr.cnrs.opentheso.shared.model.PickerHeaderSettings;
 import jakarta.persistence.EntityManager;
@@ -20,7 +21,7 @@ public class PickerHeaderRepository {
         List<Object[]> rows = entityManager.createNativeQuery("""
                         SELECT visible, link_label, link_url,
                                CASE WHEN image IS NULL THEN false ELSE true END,
-                               image_version
+                               image_version, default_mark
                         FROM picker_header
                         WHERE id = 1
                         """)
@@ -34,7 +35,8 @@ public class PickerHeaderRepository {
                 row[1] == null ? "" : String.valueOf(row[1]),
                 row[2] == null ? "" : String.valueOf(row[2]),
                 asBoolean(row[3]),
-                asLong(row[4])
+                asLong(row[4]),
+                InstanceMark.of(row[5])
         ));
     }
 

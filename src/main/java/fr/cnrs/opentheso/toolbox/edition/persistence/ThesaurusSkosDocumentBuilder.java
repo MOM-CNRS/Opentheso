@@ -1,5 +1,7 @@
 package fr.cnrs.opentheso.toolbox.edition.persistence;
 
+import fr.cnrs.opentheso.shared.uri.BaseUrls;
+import fr.cnrs.opentheso.toolbox.exception.MissingExportUriException;
 import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.time.Dates;
 import fr.cnrs.opentheso.entites.ConceptFacet;
@@ -111,7 +113,7 @@ public class ThesaurusSkosDocumentBuilder {
             throw new IllegalStateException(I18n.tr("java.svc.preferencesThesaurusIntrouvables"));
         }
         if (StringUtils.isEmpty(preferences.getOriginalUri())) {
-            throw new IllegalStateException(I18n.tr("java.svc.veuillezAjouterUriValideDansPreferences"));
+            throw new MissingExportUriException(I18n.tr("java.svc.veuillezAjouterUriValideDansPreferences"));
         }
 
         var resolvedOptions = options == null ? ThesaurusEditionExportOptions.full() : options;
@@ -209,7 +211,7 @@ public class ThesaurusSkosDocumentBuilder {
 
     public List<SKOSResource> getAllFacettes(String idThesaurus, String baseUrl, String originalUri, Preferences nodePreference) {
 
-        var projections = exportRepository.getAllFacettes(idThesaurus, baseUrl);
+        var projections = exportRepository.getAllFacettes(idThesaurus, BaseUrls.withoutTrailingSlash(baseUrl));
         List<SKOSResource> result = new ArrayList<>();
         Map<String, SKOSResource> byUri = new HashMap<>();
 
@@ -290,8 +292,8 @@ public class ThesaurusSkosDocumentBuilder {
                                              java.util.function.BiConsumer<Integer, Integer> progress) throws Exception {
 
         List<SkosConceptProjection> projections = StringUtils.isEmpty(idGroup)
-                ? exportRepository.getAllConcepts(idThesaurus, baseUrl)
-                : exportRepository.getAllConceptsByGroup(idThesaurus, baseUrl, idGroup);
+                ? exportRepository.getAllConcepts(idThesaurus, BaseUrls.withoutTrailingSlash(baseUrl))
+                : exportRepository.getAllConceptsByGroup(idThesaurus, BaseUrls.withoutTrailingSlash(baseUrl), idGroup);
 
         return buildConceptsFromProjections(
                 projections, idThesaurus, originalUri, nodePreference, filterHtmlCharacter, progress
@@ -378,8 +380,8 @@ public class ThesaurusSkosDocumentBuilder {
             progress.accept(0, wanted.size());
         }
         List<SkosConceptProjection> projections = wanted.size() >= 1000
-                ? exportRepository.getAllConcepts(thesaurusId, baseUrl)
-                : exportRepository.getConceptsByIds(thesaurusId, baseUrl, wanted);
+                ? exportRepository.getAllConcepts(thesaurusId, BaseUrls.withoutTrailingSlash(baseUrl))
+                : exportRepository.getConceptsByIds(thesaurusId, BaseUrls.withoutTrailingSlash(baseUrl), wanted);
         Map<String, SkosConceptProjection> byId = new HashMap<>();
         for (SkosConceptProjection projection : projections) {
             String identifier = projection.getIdentifier();

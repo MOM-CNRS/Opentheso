@@ -178,4 +178,37 @@ class InstanceConceptSearchServiceTest {
         assertThat(project.project()).isEqualTo("Projet MOM");
         assertThat(project.query()).isEqualTo("amphore");
     }
+
+    @Test
+    void withDefinitions_asksEachThesaurusOnlyForWhatItCanGive() {
+        when(catalog.listPickerThesauri(isNull(), eq(false), any())).thenReturn(List.of(
+                row("th1", "Libellés", false, List.of("fr")),
+                row("th2", "Les deux", false, List.of("fr")),
+                row("th3", "Définitions", false, List.of("fr")),
+                row("th4", "Rien", false, List.of("fr"))));
+        List<String> ids = List.of("th1", "th2", "th3", "th4");
+        when(prefilter.candidates("art", ids)).thenReturn(java.util.Set.of("th1", "th2"));
+        when(prefilter.definitionCandidates("art", ids)).thenReturn(java.util.Set.of("th2", "th3"));
+        when(bar.preview(eq("th1"), any(), eq("art"), eq(5))).thenReturn(found(1, "art"));
+        when(bar.previewWithDefinitions(eq("th2"), any(), eq("art"), eq(5), eq(true))).thenReturn(found(3, "art"));
+        when(bar.previewWithDefinitions(eq("th3"), any(), eq("art"), eq(5), eq(false))).thenReturn(found(2, "musée"));
+
+        InstanceSearchResponse response = service.search("art", "fr", "fr", 5, true);
+
+        assertThat(response.groups()).extracting("thesaurusId").containsExactly("th2", "th3", "th1");
+        assertThat(response.total()).isEqualTo(6);
+    }
+
+    @Test
+    void withDefinitions_isIgnoredForTwoLettersOrWithACode() {
+        when(catalog.listPickerThesauri(isNull(), eq(false), any())).thenReturn(List.of(
+                row("th1", "Seul", false, List.of("fr"))));
+        when(bar.preview(eq("th1"), any(), anyString(), eq(5))).thenReturn(found(1, "or"));
+
+        service.search("or", "fr", "fr", 5, true);
+        service.search("pref:art", "fr", "fr", 5, true);
+
+        verify(prefilter, never()).definitionCandidates(any(), any());
+        verify(bar, never()).previewWithDefinitions(anyString(), any(), anyString(), anyInt(), org.mockito.ArgumentMatchers.anyBoolean());
+    }
 }

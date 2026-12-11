@@ -4,6 +4,7 @@ import fr.cnrs.opentheso.setting.fixtures.SettingTestFixtures;
 import fr.cnrs.opentheso.shared.repository.projection.ThesaurusLanguageRow;
 import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
 import fr.cnrs.opentheso.setting.model.IdentifierServerType;
+import fr.cnrs.opentheso.setting.ui.PreferenceEditor;
 import fr.cnrs.opentheso.shared.persistence.PreferencesEntity;
 import fr.cnrs.opentheso.shared.repository.PreferencesJpaRepository;
 import fr.cnrs.opentheso.shared.repository.ThesaurusSettingsQueryRepository;
@@ -24,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -159,6 +161,36 @@ class ThesaurusPreferenceServiceTest {
 
         assertNotNull(result);
         assertEquals("TH1", result.thesaurusId());
+    }
+
+    @Test
+    void savePreferences_rejectsNewInvalidAddressWithoutSaving() {
+        PreferencesEntity entity = SettingTestFixtures.samplePreferencesEntity();
+        when(preferencesJpaRepository.findByIdThesaurus("TH1")).thenReturn(Optional.of(entity));
+        var editor = PreferenceEditor.from(SettingTestFixtures.samplePreferences());
+        editor.setOriginalUri("localhost:8099");
+
+        var error = assertThrows(InvalidSettingDataException.class,
+                () -> thesaurusPreferenceService.savePreferences("TH1", editor.toModel("TH1"), "fr"));
+
+        assertTrue(error.getMessage().contains("URI d'exportation"), error.getMessage());
+        assertEquals("https://site", entity.getOriginalUri());
+        verify(preferencesJpaRepository, never()).save(any());
+    }
+
+    @Test
+    void savePreferences_keepsUnchangedLegacyAddress() {
+        PreferencesEntity entity = SettingTestFixtures.samplePreferencesEntity();
+        entity.setOriginalUri("ancienne-valeur");
+        stubReload(entity);
+        var editor = PreferenceEditor.from(SettingTestFixtures.samplePreferences());
+        editor.setOriginalUri("ancienne-valeur");
+        editor.setCheminSite(" https://opentheso.fr ");
+
+        var saved = thesaurusPreferenceService.savePreferences("TH1", editor.toModel("TH1"), "fr");
+
+        assertEquals("ancienne-valeur", saved.originalUri());
+        assertEquals("https://opentheso.fr/", saved.cheminSite());
     }
 
     private void stubReload(PreferencesEntity entity) {

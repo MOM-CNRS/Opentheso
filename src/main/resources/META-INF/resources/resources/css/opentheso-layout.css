@@ -149,12 +149,13 @@ body:is([data-page="accueil"],[data-page="consultation"]){overflow:hidden}
     justify-content:flex-start;align-items:center;gap:12px;padding:8px 10px
   }
   .thesaurus.is-mobile-open .thesaurus-label{display:inline;font-size:14px;font-weight:600;color:var(--ink)}
+  .thesaurus.is-mobile-open .thesaurus-btn.is-avatar .thesaurus-label{color:inherit}
   .thesaurus.is-mobile-open .thesaurus-out{margin-top:4px;padding-top:12px;border-top:1px solid var(--line);border-radius:0}
   .thesaurus.is-mobile-open .thesaurus-ver{display:block;margin-top:10px;text-align:center}
   .thesaurus-btn{min-width:44px;min-height:44px}
   .sb-scrim{inset:57px 0 0 0}
   .sidebar{top:57px;left:0;right:0;bottom:0;width:100%}
-  /* Popovers du rail → feuilles bas d'écran (maquette) */
+  /* Popovers du rail → feuilles bas d'écran (maquette), sauf dans le menu ouvert (règle plus bas) */
   .menu-pop{
     position:fixed!important;left:0!important;right:0!important;top:auto!important;
     bottom:0!important;width:auto;max-width:none;
@@ -168,6 +169,11 @@ body:is([data-page="accueil"],[data-page="consultation"]){overflow:hidden}
   #menu-account:not(.is-open){display:none !important}
   #menu-login.is-open,
   #menu-account.is-open{display:block !important}
+  /* Menu ouvert : connexion, compte, langue et API se déplient sous leur bouton, pas en bas de l'écran. */
+  .thesaurus.is-mobile-open .menu-pop{
+    position:static!important;max-height:none;overflow:visible;
+    margin:4px 0 8px!important;padding:14px;border-radius:var(--r);box-shadow:none
+  }
   #viewDraft .fsave,#viewConceptDraft .fsave,#viewFacetDraft .fsave{left:0}
   /* Bouton retour fixe : sous la barre du haut (57 px), pas dessous. */
   .bo-back{left:14px;top:69px}

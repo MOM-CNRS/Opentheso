@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
  * <p>
  * Les filtres de l'interface se traduisent en codes de la recherche existante :
  * « Nom du terme » → {@code pref:}, « Synonymes » → {@code alt:}, « Définitions » → {@code def:},
- * domaine → {@code domaine:"…"}. Un visiteur peut aussi taper ces codes lui-même.
+ * domaine → {@code domaine:"…"}. « Partout » cherche dans les noms et les synonymes, puis dans les définitions
+ * (à partir de trois lettres). Un visiteur peut aussi taper ces codes lui-même.
  */
 @Slf4j
 @Service
@@ -59,7 +60,8 @@ public class PublicHomeSearchService {
                                        Collection<String> thesauri, String domain, int perThesaurus) {
         String composed = compose(query, scope, domain);
         int limit = perThesaurus > 0 ? perThesaurus : DEFAULT_PER_THESAURUS;
-        InstanceSearchResponse response = instanceConceptSearchService.search(composed, lang, uiLang, limit);
+        InstanceSearchResponse response = instanceConceptSearchService.search(composed, lang, uiLang, limit,
+                searchesEverywhere(scope));
         if (response.groups().isEmpty()) {
             return PublicSearchResponse.empty(response.query(), response.searchedCount());
         }
@@ -118,6 +120,12 @@ public class PublicHomeSearchService {
     }
 
     private record Ranked(PublicSearchHit hit, int rank, int group, int order) {
+    }
+
+    /** « Partout » : tout ce qui n'est pas un des trois filtres. */
+    private static boolean searchesEverywhere(String scope) {
+        return !Set.of("pref", "alt", "def")
+                .contains(StringUtils.defaultString(scope).trim().toLowerCase(Locale.ROOT));
     }
 
     /** Texte cherché + code du filtre « Chercher dans » + domaine. */

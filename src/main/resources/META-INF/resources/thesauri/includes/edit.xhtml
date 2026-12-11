@@ -3,6 +3,7 @@
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:comp="http://xmlns.jcp.org/jsf/composite/ui"
                 xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
         <ui:fragment rendered="#{thesaurusPickerBean.editMode}">
           <button type="button"
@@ -17,11 +18,20 @@
               <h1 class="tp-title">#{localeBean.getMsg('picker.edit.title')}</h1>
               <p class="tp-sub">#{localeBean.getMsg('picker.edit.subtitle')}</p>
             </div>
+            <comp:settingsLink thesaurusId="#{thesaurusPickerBean.editThesaurusId}"
+                               icon="true" newTab="true" styleClass="tp-head-gear"
+                               label="#{localeBean.getMsg('home.settings')}"/>
           </div>
           <div class="tp-form">
             <h:panelGroup id="tpEditAlerts" layout="block">
               <ui:fragment rendered="#{not empty thesaurusPickerBean.editError}">
-                <div class="tp-alert is-err" role="alert">#{thesaurusPickerBean.editError}</div>
+                <div class="tp-alert is-err" role="alert">#{thesaurusPickerBean.editError}
+                  <ui:fragment rendered="#{thesaurusPickerBean.editArkDisabled}">
+                    <comp:settingsLink thesaurusId="#{thesaurusPickerBean.editThesaurusId}"
+                                       section="servers" target="stArkLocal" newTab="true"
+                                       label="#{localeBean.getMsg('picker.edit.ark.openSettings')}"/>
+                  </ui:fragment>
+                </div>
               </ui:fragment>
               <ui:fragment rendered="#{empty thesaurusPickerBean.editError and not empty thesaurusPickerBean.editNotice}">
                 <div class="tp-alert is-ok" role="status">#{thesaurusPickerBean.editNotice}</div>

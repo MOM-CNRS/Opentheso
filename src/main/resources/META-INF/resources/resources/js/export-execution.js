@@ -165,7 +165,7 @@ function onSelectionExportStatus(data) {
       startExportPoll();
       return;
     }
-    showExportError(readableExportError(msg));
+    showExportError(readableExportError(msg), data.openUriSettings ? exportUriSettingsLink() : null);
     return;
   }
   if (data.status === "cancelled") {

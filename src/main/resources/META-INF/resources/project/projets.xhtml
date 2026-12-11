@@ -868,6 +868,49 @@
           if (none) { none.hidden = shown !== 0; }
         });
       })();
+      // Membres, mobile et tablette : 4 thésaurus visibles par membre, les suivants en défilant dans la carte.
+      (function () {
+        if (window.__mpMatrixScroll) { return; }
+        window.__mpMatrixScroll = true;
+        var VISIBLE = 4;
+        var small = window.matchMedia("(max-width:1024px),(max-width:1366px) and (pointer:coarse)");
+        var pending = false;
+        function height(el) { return el ? el.getBoundingClientRect().height : 0; }
+        function markMore(row) {
+          row.classList.toggle("is-more", row.scrollTop + row.clientHeight < row.scrollHeight - 2);
+        }
+        function fit() {
+          pending = false;
+          document.querySelectorAll(".mp-matrix tbody tr").forEach(function (row) {
+            var cells = row.querySelectorAll("td.mp-mx-col:not(.mp-mx-all)");
+            var scroll = small.matches && cells.length > VISIBLE;
+            row.classList.toggle("is-scroll", scroll);
+            if (!scroll || row.hidden) { return; }
+            var user = height(row.querySelector("td.mp-mx-user"));
+            var total = user + height(row.querySelector("td.mp-mx-all")) + height(row.querySelector("td.st-td-act"));
+            for (var i = 0; i < VISIBLE; i++) { total += height(cells[i]); }
+            row.style.setProperty("--mx-user-h", user + "px");
+            row.style.setProperty("--mx-card-h", Math.ceil(total + 1) + "px");
+            markMore(row);
+          });
+        }
+        function schedule() {
+          if (!pending) { pending = true; window.requestAnimationFrame(fit); }
+        }
+        document.addEventListener("scroll", function (event) {
+          var row = event.target;
+          if (row.classList && row.classList.contains("is-scroll")) { markMore(row); }
+        }, true);
+        // Après la recherche d'un membre, les cartes réaffichées sont mesurées à leur tour.
+        document.addEventListener("input", function (event) {
+          if (event.target.classList && event.target.classList.contains("mp-mx-filter")) { schedule(); }
+        });
+        window.addEventListener("resize", schedule);
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(schedule); }
+        // La liste est remplacée par les mises à jour JSF (onglet, projet, rôle).
+        new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+        schedule();
+      })();
       //]]>
     </script>
   </ui:define>

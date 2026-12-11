@@ -91,4 +91,13 @@ class InstanceSearchPrefilterTest {
 
         assertThat(prefilter.candidates("l’amphore", IDS)).containsExactly("th1");
     }
+
+    @Test
+    void definitionCandidates_looksOnlyAtDefinitions_andSearchesEverywhereOnError() {
+        when(repository.withDefinitions(IDS, "art")).thenReturn(Set.of("th2"));
+        when(repository.withDefinitions(IDS, "eau")).thenThrow(new DataAccessResourceFailureException("down"));
+
+        assertThat(prefilter.definitionCandidates("art", IDS)).containsExactly("th2");
+        assertThat(prefilter.definitionCandidates("eau", IDS)).isNull();
+    }
 }

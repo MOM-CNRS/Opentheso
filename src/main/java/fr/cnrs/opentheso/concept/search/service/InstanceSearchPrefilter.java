@@ -45,6 +45,21 @@ public class InstanceSearchPrefilter {
         }
     }
 
+    /**
+     * Thésaurus ayant une définition qui répond au texte (sans code), ou {@code null} si on ne peut pas trier.
+     */
+    public Set<String> definitionCandidates(String text, Collection<String> thesaurusIds) {
+        if (thesaurusIds == null || thesaurusIds.isEmpty() || StringUtils.isBlank(text)) {
+            return null;
+        }
+        try {
+            return repository.withDefinitions(thesaurusIds, normalize(text));
+        } catch (DataAccessException e) {
+            log.warn("Pré-filtre des définitions indisponible, tous les thésaurus sont cherchés : {}", e.getMessage());
+            return null;
+        }
+    }
+
     private Set<String> find(String query, Collection<String> thesaurusIds) {
         ParsedSearchQuery parsed = SearchQueryParser.parse(query);
         if (!parsed.hasOperators()) {

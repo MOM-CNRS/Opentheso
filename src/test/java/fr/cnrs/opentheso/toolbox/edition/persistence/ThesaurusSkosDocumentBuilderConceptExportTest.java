@@ -95,7 +95,8 @@ class ThesaurusSkosDocumentBuilderConceptExportTest {
         );
 
         assertEquals(2, resources.size());
-        verify(exportRepository, times(1)).getConceptsByIds(eq("TH1"), any(), any());
+        // Les fonctions SQL ajoutent « /?idc= » : la base est passée sans « / » final.
+        verify(exportRepository, times(1)).getConceptsByIds(eq("TH1"), eq("https://example.com"), any());
         verify(exportRepository, never()).getAllConcepts(any(), any());
     }
 

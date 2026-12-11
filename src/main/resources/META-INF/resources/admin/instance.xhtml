@@ -1511,8 +1511,15 @@
               <h:panelGroup id="iaPrefs" layout="block" styleClass="bo-card">
                 <div class="bo-card-h">
                   <span class="bo-card-t">#{localeBean.getMsg('admin.section.prefs')}</span>
+                  <ui:include src="/includes/help-toggle.xhtml">
+                    <ui:param name="helpId" value="iaPrefsHelp"/>
+                  </ui:include>
                 </div>
                 <div class="ia-prefs-body">
+                  <ui:include src="/includes/help-panel.xhtml">
+                    <ui:param name="helpId" value="iaPrefsHelp"/>
+                    <ui:param name="helpKey" value="settings.instance"/>
+                  </ui:include>
                   <ui:fragment rendered="#{not instanceSettingsBean.mailConfigured}">
                     <p class="ia-prefs-note">#{localeBean.getMsg('admin.prefs.mailMissing')}</p>
                   </ui:fragment>

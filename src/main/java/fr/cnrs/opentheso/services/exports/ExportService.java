@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.services.exports;
 
+import fr.cnrs.opentheso.shared.uri.BaseUrls;
 import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.models.SkosConceptProjection;
@@ -78,9 +79,12 @@ public class ExportService {
     private int posX = 0;
 
 
-    public List<SKOSResource> getAllFacettes(String idThesaurus, String baseUrl, String originalUri, Preferences nodePreference) throws Exception {
+    public List<SKOSResource> getAllFacettes(String idThesaurus, String baseUrl, String exportUri, Preferences nodePreference) throws Exception {
 
-        var projections = exportRepository.getAllFacettes(idThesaurus, baseUrl);
+        // Sans URI d'exportation, les URI partent de l'URL du site, comme dans les fonctions SQL.
+        final String originalUri = StringUtils.defaultIfBlank(exportUri, BaseUrls.withoutTrailingSlash(baseUrl));
+
+        var projections = exportRepository.getAllFacettes(idThesaurus, BaseUrls.withoutTrailingSlash(baseUrl));
         List<SKOSResource> result = new ArrayList<>();
 
         for (SkosFacetProjection p : projections) {
@@ -125,12 +129,15 @@ public class ExportService {
         return result;
     }
 
-    public List<SKOSResource> getAllConcepts(String idThesaurus, String baseUrl, String idGroup, String originalUri,
+    public List<SKOSResource> getAllConcepts(String idThesaurus, String baseUrl, String idGroup, String exportUri,
                                              Preferences nodePreference, boolean filterHtmlCharacter) throws Exception {
 
+        // Sans URI d'exportation, les URI partent de l'URL du site, comme dans les fonctions SQL.
+        final String originalUri = StringUtils.defaultIfBlank(exportUri, BaseUrls.withoutTrailingSlash(baseUrl));
+
         List<SkosConceptProjection> projections = StringUtils.isEmpty(idGroup)
-                ? exportRepository.getAllConcepts(idThesaurus, baseUrl)
-                : exportRepository.getAllConceptsByGroup(idThesaurus, baseUrl, idGroup);
+                ? exportRepository.getAllConcepts(idThesaurus, BaseUrls.withoutTrailingSlash(baseUrl))
+                : exportRepository.getAllConceptsByGroup(idThesaurus, BaseUrls.withoutTrailingSlash(baseUrl), idGroup);
 
         List<SKOSResource> result = new ArrayList<>();
 

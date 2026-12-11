@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.entites;
 
+import fr.cnrs.opentheso.shared.uri.BaseUrls;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -165,4 +166,22 @@ public class Preferences {
 
     @Column(name = "portal_last_sync_at")
     private java.time.LocalDateTime portalLastSyncAt;
+
+    /** Toujours un seul « / » final : voir {@link BaseUrls}. */
+    public String getCheminSite() {
+        return BaseUrls.siteUrl(cheminSite);
+    }
+
+    public void setCheminSite(String cheminSite) {
+        this.cheminSite = BaseUrls.siteUrl(cheminSite);
+    }
+
+    /** Jamais de « / » final : voir {@link BaseUrls}. */
+    public String getOriginalUri() {
+        return BaseUrls.withoutTrailingSlash(originalUri);
+    }
+
+    public void setOriginalUri(String originalUri) {
+        this.originalUri = BaseUrls.withoutTrailingSlash(originalUri);
+    }
 }

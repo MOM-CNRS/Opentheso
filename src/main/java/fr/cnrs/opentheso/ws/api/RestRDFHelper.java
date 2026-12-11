@@ -1528,7 +1528,7 @@ public class RestRDFHelper {
         var skosXmlDocument = new SKOSXmlDocument();
         skosXmlDocument.setConceptScheme(exportRdf4jHelperNew.exportThesoV2(idTheso, nodePreference));
         
-        String baseUrl = "https" + "://" + nodePreference.getCheminSite();
+        String baseUrl = nodePreference.getCheminSite();
         
         var groups = exportRdf4jHelperNew.exportCollectionsV2(idTheso);
         for (SKOSResource group : groups) {

@@ -566,6 +566,10 @@ a.st-pager-btn,a.st-pager-n,button.st-pager-btn,button.st-pager-n{color:inherit;
 .bo-card.is-closed .bo-card-h{border-bottom:0}
 .st-scope .bo-card.is-closed > .bo-card-b{display:none}
 .st-scope .st-group-head{scroll-margin-top:64px}
+/* Bloc visé par un lien direct (#stArkLocal…) : repère bref à l'arrivée */
+.st-scope .bo-card.is-target{animation:st-target 2.4s ease-out 1}
+@keyframes st-target{0%,55%{box-shadow:0 0 0 3px var(--accent-line)}100%{box-shadow:0 0 0 3px transparent}}
+@media (prefers-reduced-motion:reduce){.st-scope .bo-card.is-target{animation:none;box-shadow:0 0 0 3px var(--accent-line)}}
 .bo-card-b{padding:15px}
 .bo-fmt{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
 .bo-fmt th{background:var(--surface-2);text-align:left;padding:8px 11px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--line);border-right:1px solid var(--line-2);white-space:nowrap}

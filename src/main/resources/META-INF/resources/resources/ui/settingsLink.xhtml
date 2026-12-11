@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Lien direct vers les paramètres d'un thésaurus, ouverts sur un bloc précis.
+  section : prefs, servers, corpus, align ; absent = tous les paramètres
+  target  : stGeneral, stDisplay, stCollab, stPublic, stIntegrations (prefs) ; stArkLocal, stOpenArk (servers)
+  icon    : true = roue crantée seule, label devient l'infobulle (style : styleClass)
+  newTab  : à utiliser depuis un formulaire en cours de saisie, pour ne rien perdre
+-->
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="http://xmlns.jcp.org/jsf/composite"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+  <cc:interface>
+    <cc:attribute name="thesaurusId" required="true"/>
+    <cc:attribute name="section"/>
+    <cc:attribute name="target"/>
+    <cc:attribute name="label" required="true"/>
+    <cc:attribute name="icon" default="false"/>
+    <cc:attribute name="styleClass"/>
+    <cc:attribute name="newTab" default="false"/>
+  </cc:interface>
+  <cc:implementation>
+    <h:link outcome="/setting/preference.xhtml"
+            fragment="#{cc.attrs.target}"
+            target="#{cc.attrs.newTab ? '_blank' : '_self'}"
+            rel="noopener"
+            styleClass="#{cc.attrs.styleClass}"
+            title="#{cc.attrs.icon ? cc.attrs.label : null}"
+            pt:aria-label="#{cc.attrs.label}">
+      <f:param name="idt" value="#{cc.attrs.thesaurusId}"/>
+      <f:param name="section" value="#{cc.attrs.section}" disable="#{empty cc.attrs.section}"/>
+      <ui:fragment rendered="#{cc.attrs.icon}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></ui:fragment>
+      <h:outputText value="#{cc.attrs.label}" rendered="#{not cc.attrs.icon}"/>
+    </h:link>
+  </cc:implementation>
+</html>

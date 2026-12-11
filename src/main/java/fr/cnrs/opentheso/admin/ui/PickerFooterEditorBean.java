@@ -1,6 +1,7 @@
 package fr.cnrs.opentheso.admin.ui;
 
 import fr.cnrs.opentheso.shared.model.PickerFooterLink;
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerFooterSettings;
 import fr.cnrs.opentheso.shared.service.PickerFooterService;
 import fr.cnrs.opentheso.shared.ui.LocaleBean;
@@ -37,6 +38,7 @@ public class PickerFooterEditorBean implements Serializable {
     private boolean useDefaultImage;
     private boolean customImage;
     private long imageVersion;
+    private InstanceMark defaultMark = InstanceMark.MINISTERE;
     private List<PickerFooterLink> links = new ArrayList<>();
     private String linksPayload = "";
     private transient Part imageUpload;
@@ -96,7 +98,7 @@ public class PickerFooterEditorBean implements Serializable {
     }
 
     public String getPreviewUrl() {
-        return contextPath() + PickerFooterService.markPath(customImage, imageVersion);
+        return contextPath() + PickerFooterService.markPath(customImage, imageVersion, defaultMark);
     }
 
     private void apply(PickerFooterSettings settings) {
@@ -104,6 +106,7 @@ public class PickerFooterEditorBean implements Serializable {
         brandUrl = settings.brandUrl();
         customImage = settings.customImage();
         imageVersion = settings.imageVersion();
+        defaultMark = settings.defaultMark();
         links = new ArrayList<>(settings.links());
         linksPayload = PickerFooterService.encode(links);
         useDefaultImage = false;

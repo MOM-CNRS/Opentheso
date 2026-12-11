@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.shared.service;
 
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerFooterImage;
 import fr.cnrs.opentheso.shared.model.PickerFooterLink;
 import fr.cnrs.opentheso.shared.model.PickerFooterSettings;
@@ -23,7 +24,6 @@ public class PickerFooterService {
 
     public static final String DEFAULT_BRAND_LABEL = "Ministère de la Culture";
     public static final String DEFAULT_BRAND_URL = "https://www.culture.gouv.fr";
-    public static final String DEFAULT_MARK_PATH = "/resources/img/minist%C3%A8re%20de%20la%20culture.png";
     public static final int LABEL_MAX = 120;
     public static final int URL_MAX = 500;
     public static final int MAX_LINKS = 30;
@@ -62,7 +62,8 @@ public class PickerFooterService {
                         settings.brandUrl(),
                         settings.customImage(),
                         settings.imageVersion(),
-                        List.copyOf(pickerFooterRepository.findLinks())
+                        List.copyOf(pickerFooterRepository.findLinks()),
+                        settings.defaultMark()
                 ))
                 .orElse(DEFAULT);
     }
@@ -99,6 +100,7 @@ public class PickerFooterService {
         List<PickerFooterLink> cleanLinks = links.stream()
                 .map(link -> new PickerFooterLink(StringUtils.normalizeSpace(link.label()), link.url().trim()))
                 .toList();
+        PickerFooterSettings previous = load();
         boolean customImage;
         long imageVersion;
         if (image != null && image.length > 0) {
@@ -114,13 +116,13 @@ public class PickerFooterService {
             customImage = false;
             imageVersion = 0L;
         } else {
-            PickerFooterSettings previous = load();
             pickerFooterRepository.updateBrand(cleanLabel, cleanUrl);
             customImage = previous.customImage();
             imageVersion = previous.imageVersion();
         }
         pickerFooterRepository.replaceLinks(cleanLinks);
-        cached = new PickerFooterSettings(cleanLabel, cleanUrl, customImage, imageVersion, List.copyOf(cleanLinks));
+        cached = new PickerFooterSettings(cleanLabel, cleanUrl, customImage, imageVersion, List.copyOf(cleanLinks),
+                previous.defaultMark());
         return SaveResult.SAVED;
     }
 
@@ -158,11 +160,15 @@ public class PickerFooterService {
         return List.copyOf(links);
     }
 
-    public static String markPath(boolean customImage, long imageVersion) {
+    public static String markPath(PickerFooterSettings settings) {
+        return markPath(settings.customImage(), settings.imageVersion(), settings.defaultMark());
+    }
+
+    public static String markPath(boolean customImage, long imageVersion, InstanceMark defaultMark) {
         if (customImage) {
             return "/api/instance/picker-footer/mark?v=" + imageVersion;
         }
-        return DEFAULT_MARK_PATH;
+        return defaultMark.path();
     }
 
     static String imageType(byte[] bytes) {

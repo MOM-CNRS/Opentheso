@@ -480,6 +480,9 @@ document.addEventListener("click", (e) => {
           pop.hidden = false;
         }
       }
+      // Mobile et tablette : le menu se déplie sous son bouton ; on le fait défiler jusqu'à le voir en entier
+      const item = t.closest(".thesaurus.is-mobile-open .thesaurus-item");
+      if (item) item.scrollIntoView({ block: "nearest" });
     }
   } else if (act === "login-forgot") {
     e.preventDefault();

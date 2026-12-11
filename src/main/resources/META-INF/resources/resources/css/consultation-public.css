@@ -245,8 +245,11 @@ body.is-public-view .pv-top{display:flex;flex-wrap:wrap;align-items:center;gap:8
   body.is-public-view .pv-pane{flex:1}
   /* Le tiroir de l'arbre s'ouvre sous le bandeau (hauteur mesurée par public-chrome.js) */
   body.is-public-view .sidebar,body.is-public-view .sb-scrim{top:var(--pv-top-h,0px)}
-  /* Formulaire de connexion en feuille de bas d'écran, sur toute la largeur (comme en vue pro) */
-  body.is-public-view #menu-login{width:auto;max-width:none}
+  /* Formulaire de connexion en haut, sous le bandeau, sur toute la largeur (pas en bas d'écran comme les autres menus) */
+  body.is-public-view #menu-login{
+    width:auto;max-width:none;top:var(--pv-top-h,0px)!important;bottom:auto!important;
+    border-radius:0;padding-bottom:14px;box-shadow:0 12px 24px rgba(16,24,20,.14)
+  }
 }
 /* Téléphone : la 1re ligne (logo, retour, langue, connexion) tient sur la largeur */
 @media (max-width:640px){
