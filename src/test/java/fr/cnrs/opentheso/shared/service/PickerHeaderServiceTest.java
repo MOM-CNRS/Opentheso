@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.shared.service;
 
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerHeaderSettings;
 import fr.cnrs.opentheso.shared.repository.PickerHeaderRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +63,7 @@ class PickerHeaderServiceTest {
         assertEquals(PickerHeaderService.DEFAULT_LABEL, settings.label());
         assertEquals(PickerHeaderService.DEFAULT_URL, settings.url());
         assertFalse(settings.customImage());
-        assertEquals(PickerHeaderService.DEFAULT_MARK_PATH, PickerHeaderService.markPath(false, 0));
+        assertEquals(InstanceMark.MINISTERE.path(), PickerHeaderService.markPath(false, 0, InstanceMark.MINISTERE));
     }
 
     @Test
@@ -100,5 +101,22 @@ class PickerHeaderServiceTest {
         assertEquals(PickerHeaderService.SaveResult.SAVED,
                 service.save(true, "culture.gouv.fr", "https://www.culture.gouv.fr", null, true));
         verify(repository).clearImage(true, "culture.gouv.fr", "https://www.culture.gouv.fr");
+    }
+
+    @Test
+    void removingTheImage_comesBackToTheOriginalLogoOfTheInstance() {
+        when(repository.findSettings()).thenReturn(Optional.of(new PickerHeaderSettings(
+                true, "Opentheso", "https://example.org", true, 3L, InstanceMark.OPENTHESO)));
+
+        service.save(true, "Opentheso", "https://example.org", null, true);
+
+        assertFalse(service.load().customImage());
+        assertEquals("/resources/img/Opentheso.png", PickerHeaderService.markPath(service.load()));
+    }
+
+    @Test
+    void unknownMark_isTheMinistry() {
+        assertEquals(InstanceMark.OPENTHESO, InstanceMark.of("opentheso"));
+        assertEquals(InstanceMark.MINISTERE, InstanceMark.of(null));
     }
 }

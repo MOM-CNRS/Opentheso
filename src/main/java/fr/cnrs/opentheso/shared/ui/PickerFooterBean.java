@@ -30,8 +30,7 @@ public class PickerFooterBean implements Serializable {
     }
 
     public String getMarkUrl() {
-        PickerFooterSettings current = current();
-        return contextPath() + PickerFooterService.markPath(current.customImage(), current.imageVersion());
+        return contextPath() + PickerFooterService.markPath(current());
     }
 
     public List<PickerFooterLink> getLinks() {

@@ -32,8 +32,7 @@ public class PickerHeaderBean implements Serializable {
     }
 
     public String getMarkUrl() {
-        PickerHeaderSettings current = current();
-        return contextPath() + PickerHeaderService.markPath(current.customImage(), current.imageVersion());
+        return contextPath() + PickerHeaderService.markPath(current());
     }
 
     private PickerHeaderSettings current() {

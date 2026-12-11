@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.export.service;
 
+import fr.cnrs.opentheso.toolbox.exception.MissingExportUriException;
 import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.models.skosapi.SKOSResource;
@@ -141,10 +142,10 @@ public class ConceptSkosExportService {
             throw new IllegalStateException(I18n.tr("java.svc.absencePreferences"));
         }
         if (StringUtils.isEmpty(preferences.getCheminSite())) {
-            throw new IllegalStateException(I18n.tr("java.svc.manqueUrlSiteVeuillezParametrerPreferences"));
+            throw new MissingExportUriException(I18n.tr("java.svc.manqueUrlSiteVeuillezParametrerPreferences"));
         }
         if (StringUtils.isEmpty(preferences.getOriginalUri())) {
-            throw new IllegalStateException(I18n.tr("java.svc.manqueUrlSiteVeuillezParametrerPreferences"));
+            throw new MissingExportUriException(I18n.tr("java.svc.manqueUrlSiteVeuillezParametrerPreferences"));
         }
     }
 }

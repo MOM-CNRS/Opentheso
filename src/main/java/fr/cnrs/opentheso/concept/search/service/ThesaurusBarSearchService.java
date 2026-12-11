@@ -15,10 +15,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -157,6 +159,51 @@ public class ThesaurusBarSearchService {
         return page(thesaurusId, lang, query, ConceptSearchMode.FULL_TEXT, 0, limit, true, true);
     }
 
+    /**
+     * Comme {@link #preview}, avec ensuite les concepts trouvés seulement dans leur définition
+     * ({@code via = "note"}). Un concept déjà trouvé par son nom ou un synonyme n'est pas répété.
+     *
+     * @param labels cherche aussi dans les libellés ({@code false} : on sait qu'ils ne donneraient rien)
+     */
+    @Transactional(readOnly = true)
+    public ThesaurusBarSearchResponse previewWithDefinitions(
+            String thesaurusId, String lang, String query, int limit, boolean labels) {
+        String trimmed = StringUtils.trimToEmpty(query);
+        String resolved = resolveLang(lang);
+        List<ConceptSearchSuggestion> all = labels
+                ? distinctConcepts(conceptSearchService.autocomplete(
+                        trimmed, ConceptSearchMode.FULL_TEXT, thesaurusId, resolved, true))
+                : new ArrayList<>();
+        Set<String> known = new HashSet<>();
+        all.stream().filter(item -> !item.isGroup() && !item.isFacet())
+                .forEach(item -> known.add(item.conceptId()));
+        int firstDefinition = all.size();
+        for (ConceptSearchSuggestion suggestion : conceptSearchService.autocomplete(
+                trimmed, ConceptSearchMode.NOTE, thesaurusId, resolved, true)) {
+            if (known.add(suggestion.conceptId())) {
+                all.add(suggestion);
+            }
+        }
+        List<ConceptSearchSuggestion> window = all.subList(0, Math.min(all.size(), clamp(limit, DEFAULT_PAGE)));
+        Map<String, ConceptSearchResult> hydrated = hydrate(window, thesaurusId, resolved);
+        List<ThesaurusBarSearchHit> hits = new ArrayList<>(window.size());
+        for (int i = 0; i < window.size(); i++) {
+            ConceptSearchSuggestion suggestion = window.get(i);
+            hits.add(fromSuggestion(suggestion, hydrated.get(suggestion.conceptId()), i >= firstDefinition));
+        }
+        return new ThesaurusBarSearchResponse(trimmed, ConceptSearchMode.FULL_TEXT.name(), "", all.size(), hits);
+    }
+
+    /** Toutes langues : un concept trouvé dans plusieurs langues ne compte qu'une fois. */
+    private static List<ConceptSearchSuggestion> distinctConcepts(List<ConceptSearchSuggestion> suggestions) {
+        Map<String, ConceptSearchSuggestion> byConcept = new LinkedHashMap<>();
+        for (ConceptSearchSuggestion suggestion : suggestions) {
+            String key = StringUtils.defaultIfBlank(suggestion.conceptId(), String.valueOf(byConcept.size()));
+            byConcept.putIfAbsent(key, suggestion);
+        }
+        return new ArrayList<>(byConcept.values());
+    }
+
     private ThesaurusBarSearchResponse page(
             String thesaurusId,
             String lang,
@@ -195,13 +242,7 @@ public class ThesaurusBarSearchService {
                 anonymous
         );
         if (distinctConcepts) {
-            // Toutes langues : un concept trouvé dans plusieurs langues ne compte qu'une fois.
-            Map<String, ConceptSearchSuggestion> byConcept = new LinkedHashMap<>();
-            for (ConceptSearchSuggestion suggestion : all) {
-                String key = StringUtils.defaultIfBlank(suggestion.conceptId(), String.valueOf(byConcept.size()));
-                byConcept.putIfAbsent(key, suggestion);
-            }
-            all = new ArrayList<>(byConcept.values());
+            all = distinctConcepts(all);
         }
         int from = Math.max(0, offset);
         int size = clamp(limit, DEFAULT_PAGE);

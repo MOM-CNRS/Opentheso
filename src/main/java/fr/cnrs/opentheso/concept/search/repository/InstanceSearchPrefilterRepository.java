@@ -76,7 +76,7 @@ public class InstanceSearchPrefilterRepository {
         return thesauri(sql, new MapSqlParameterSource().addValue("ids", thesaurusIds).addValue("value", value));
     }
 
-    /** Thésaurus ayant une définition qui contient tous les mots ({@link ConceptSearchQueryRepository#searchNotes}). */
+    /** Thésaurus ayant une définition où chaque mot commence un mot ({@link ConceptSearchQueryRepository#searchNotes}). */
     public Set<String> withDefinitions(Collection<String> thesaurusIds, String value) {
         List<String> words = ConceptSearchQueryRepository.definitionWords(value);
         if (thesaurusIds == null || thesaurusIds.isEmpty() || words.isEmpty()) {
@@ -88,9 +88,8 @@ public class InstanceSearchPrefilterRepository {
                   AND n.id_thesaurus IN (:ids)
                 """);
         MapSqlParameterSource params = new MapSqlParameterSource().addValue("ids", thesaurusIds);
+        sql.append(ConceptSearchQueryRepository.definitionConditions(words));
         for (int i = 0; i < words.size(); i++) {
-            sql.append("  AND f_unaccent(lower(n.lexicalvalue)) LIKE '%' || f_unaccent(lower(:word")
-                    .append(i).append(")) || '%'\n");
             params.addValue("word" + i, words.get(i));
         }
         return thesauri(sql.toString(), params);

@@ -4,40 +4,52 @@ import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.Preferences;
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
 import fr.cnrs.opentheso.candidat.model.CandidatStatusCode;
+import fr.cnrs.opentheso.concept.model.ConceptTableCollection;
 import fr.cnrs.opentheso.concept.model.ConceptTableRow;
 import fr.cnrs.opentheso.concept.model.ConceptTableRowsResponse;
 import fr.cnrs.opentheso.concept.policy.ConceptStatusPolicy;
+import fr.cnrs.opentheso.shared.repository.CollectionTreeQueryRepository;
 import fr.cnrs.opentheso.shared.repository.ConceptTableQueryRepository;
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import fr.cnrs.opentheso.concept.model.ConceptTreeNodeKinds;
 
 @Service
 public class ConceptTableConsultationService {
 
-    static final int MAX_ROWS = 15_000;
+    /**
+     * Garde-fou : le tableau filtre, trie et exporte dans le navigateur, il lui faut donc tout le thésaurus.
+     */
+    static final int MAX_ROWS = 100_000;
     static final int PATH_DEPTH_CAP = 32;
     static final String ALT_SEPARATOR = " · ";
 
     private final ConceptTableQueryRepository conceptTableQueryRepository;
+    private final CollectionTreeQueryRepository collectionTreeQueryRepository;
     private final AuthenticatedUserSource authenticatedUserSource;
     private final PreferencesRepository preferencesRepository;
 
     public ConceptTableConsultationService(
             ConceptTableQueryRepository conceptTableQueryRepository,
+            CollectionTreeQueryRepository collectionTreeQueryRepository,
             AuthenticatedUserSource authenticatedUserSource,
             PreferencesRepository preferencesRepository
     ) {
         this.conceptTableQueryRepository = conceptTableQueryRepository;
+        this.collectionTreeQueryRepository = collectionTreeQueryRepository;
         this.authenticatedUserSource = authenticatedUserSource;
         this.preferencesRepository = preferencesRepository;
     }
@@ -76,6 +88,9 @@ public class ConceptTableConsultationService {
             alignmentsOf.put(str(a, 0), toInt(a, 1));
         }
         List<String> thesaurusLangs = conceptTableQueryRepository.findThesaurusLangs(thesaurusId);
+        List<ConceptTableCollection> collections = sortedCollections(thesaurusId, lang, loggedIn);
+        Map<String, List<String>> collectionsOf = collectionsByConcept(thesaurusId, collections);
+        Set<String> usedCollections = new HashSet<>();
         List<ConceptTableRow> rows = new ArrayList<>(raw.size());
         for (Object[] row : raw) {
             String id = str(row, 0);
@@ -89,6 +104,8 @@ public class ConceptTableConsultationService {
             String typeLabel = typeLabel(str(row, 5), typeCode);
             int candidatStatus = toInt(row, 6);
             String uiStatus = uiStatus(dbStatus, candidatStatus);
+            List<String> conceptCollections = collectionsOf.getOrDefault(id, List.of());
+            usedCollections.addAll(conceptCollections);
             rows.add(new ConceptTableRow(
                     id,
                     label,
@@ -108,10 +125,47 @@ public class ConceptTableConsultationService {
                     translations(prefLangsOf.get(id), thesaurusLangs),
                     missingLangs(prefLangsOf.get(id), thesaurusLangs),
                     definitionOf.getOrDefault(id, ""),
-                    alignmentsOf.getOrDefault(id, 0)
+                    alignmentsOf.getOrDefault(id, 0),
+                    conceptCollections
             ));
         }
-        return new ConceptTableRowsResponse(List.copyOf(rows), truncated);
+        return new ConceptTableRowsResponse(List.copyOf(rows), truncated,
+                collections.stream().filter(c -> usedCollections.contains(c.id())).toList());
+    }
+
+    /** Collections visibles du thésaurus, triées par libellé ; les privées seulement pour un utilisateur connecté. */
+    private List<ConceptTableCollection> sortedCollections(String thesaurusId, String lang, boolean includePrivate) {
+        Collator collator = Collator.getInstance(Locale.forLanguageTag(lang));
+        return collectionTreeQueryRepository.findAllGroups(thesaurusId, lang, includePrivate).stream()
+                .map(g -> new ConceptTableCollection(str(g, 0), StringUtils.firstNonBlank(str(g, 1), str(g, 0))))
+                .sorted(Comparator.comparing(ConceptTableCollection::label, collator)
+                        .thenComparing(ConceptTableCollection::id))
+                .toList();
+    }
+
+    /**
+     * Identifiants des collections de chaque concept, dans l'ordre des libellés et sans doublon.
+     * La casse des identifiants diffère parfois entre {@code concept_group} et {@code concept_group_concept}.
+     */
+    private Map<String, List<String>> collectionsByConcept(String thesaurusId,
+                                                           List<ConceptTableCollection> collections) {
+        if (collections.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, Integer> rankOf = new HashMap<>();
+        for (int i = 0; i < collections.size(); i++) {
+            rankOf.putIfAbsent(collections.get(i).id().toLowerCase(Locale.ROOT), i);
+        }
+        Map<String, Set<Integer>> ranks = new HashMap<>();
+        for (Object[] link : conceptTableQueryRepository.findConceptCollections(thesaurusId)) {
+            Integer rank = rankOf.get(str(link, 1).toLowerCase(Locale.ROOT));
+            if (rank != null) {
+                ranks.computeIfAbsent(str(link, 0), k -> new TreeSet<>()).add(rank);
+            }
+        }
+        Map<String, List<String>> out = new HashMap<>();
+        ranks.forEach((conceptId, set) -> out.put(conceptId, set.stream().map(i -> collections.get(i).id()).toList()));
+        return out;
     }
 
     /**

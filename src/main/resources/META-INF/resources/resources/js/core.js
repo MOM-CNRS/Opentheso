@@ -34,7 +34,7 @@ var GROUPS = {
 var TREE_STATUS_ALL = ["valide", "insere", "candidat", "rejete", "deprecie"];
 var TREE_STATUS_DEFAULT = ["valide", "insere", "candidat", "deprecie"];
 var TREE_STATUS_GUEST_DEFAULT = ["valide", "insere", "deprecie"];
-var TABLE_COL_ALL = ["status", "id", "modified", "translations", "altlabels", "definition", "alignments", "path", "notation", "type", "created", "ark"];
+var TABLE_COL_ALL = ["status", "id", "collection", "modified", "translations", "altlabels", "definition", "alignments", "path", "notation", "type", "created", "ark"];
 var TABLE_COL_DEFAULT = ["status", "id", "modified", "translations"];
 
 function isTreeLoggedIn() {

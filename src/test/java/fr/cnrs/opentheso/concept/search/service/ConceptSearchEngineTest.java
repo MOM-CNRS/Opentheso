@@ -173,11 +173,12 @@ class ConceptSearchEngineTest {
     void autocomplete_noteOperatorAlone_searchesNotes() {
         when(conceptSearchQueryRepository.searchNotes("assiette", "fr", "TH1"))
                 .thenReturn(rows(new Object[] {"C9", "assiette"}));
-        when(conceptSearchQueryRepository.findConceptIdsFromNotes("TH1", "fr", "assiette"))
-                .thenReturn(List.of("C9"));
 
         assertEquals("C9", engine.autocomplete("note:assiette", ConceptSearchMode.FULL_TEXT, "TH1", "fr", false)
                 .get(0).conceptId());
+        // Une seule lecture : deux listes limitées à 50 lignes ne contiendraient pas les mêmes concepts
+        org.mockito.Mockito.verify(conceptSearchQueryRepository, org.mockito.Mockito.never())
+                .findConceptIdsFromNotes("TH1", "fr", "assiette");
     }
 
     private static List<Object[]> rows(Object[]... values) {

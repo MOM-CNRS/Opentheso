@@ -12,6 +12,10 @@
           <a class="tp-gov-lk" href="#{pickerHeaderBean.linkUrl}" target="_blank" rel="noreferrer">
             #{pickerHeaderBean.linkLabel}<span class="gv-ext" aria-hidden="true">↗</span>
           </a>
+          <ui:include src="/includes/instance-gear.xhtml">
+            <ui:param name="gearPage" value="bandeau"/>
+            <ui:param name="gearLabel" value="#{localeBean.getMsg('admin.banner.edit')}"/>
+          </ui:include>
         </div>
         </ui:fragment>
 

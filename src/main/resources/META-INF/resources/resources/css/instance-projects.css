@@ -622,3 +622,69 @@ body:is([data-page="admin-instance"],[data-page="projets"]) .bo-back.is-leaving,
   .spl-ico{width:38px;height:38px;border-radius:var(--r)}
 }
 
+
+/* Matrice des droits d'un projet : une ligne par membre, une colonne par thésaurus */
+.mp-matrix th.mp-mx-col,.mp-matrix td.mp-mx-col{text-align:center;white-space:nowrap}
+.mp-matrix th.mp-mx-col{max-width:11rem;overflow:hidden;text-overflow:ellipsis}
+.mp-matrix .mp-mx-all{border-right:1px solid var(--line,rgba(0,0,0,.1))}
+.mp-matrix .mp-mx-user{white-space:nowrap}
+.mp-mx-none{color:var(--ink-3,#8a8a8a)}
+.mp-role{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;line-height:1.5;border:1px solid transparent;white-space:nowrap}
+.mp-role.is-admin{background:#FAECE7;color:#712B13}
+.mp-role.is-manager{background:#EEEDFE;color:#3C3489}
+.mp-role.is-contributor{background:#E1F5EE;color:#085041}
+.mp-role.is-other{background:rgba(0,0,0,.05);color:inherit}
+.mp-role.is-inherited{background:transparent;border:1px dashed currentColor;font-weight:400;opacity:.8}
+.mp-mx-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;padding:0 16px 18px;font-size:12px;color:var(--ink-3,#6b6b6b)}
+.mp-mx-legend .mp-role.is-inherited{color:var(--ink-2,#444)}
+/* Mobile et tablette : une carte par membre. Au-delà de 4 thésaurus, la carte défile entre son nom et ses boutons, qui restent fixes
+   (hauteurs --mx-* et classes is-scroll / is-more posées par le script de projets.xhtml ; même condition que son matchMedia). */
+@media (max-width:1024px),(max-width:1366px) and (pointer:coarse){
+  .mp-matrix thead{display:none}
+  .mp-matrix,.mp-matrix tbody,.mp-matrix tr{display:block;width:100%}
+  .mp-matrix tbody tr{padding:0 16px;border-bottom:1px solid var(--line-2)}
+  .mp-matrix tbody tr:last-child{border-bottom:0}
+  .mp-matrix tbody tr:hover{background:none}
+  .mp-matrix tbody td{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    width:100%;padding:5px 0;border:0;text-align:left;white-space:normal;background:var(--surface)
+  }
+  .mp-matrix td.mp-mx-col{text-align:left;white-space:normal}
+  .mp-matrix td.mp-mx-col::before{
+    content:attr(data-label);flex:1 1 auto;min-width:0;max-width:none;
+    font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-4)
+  }
+  .mp-matrix tbody td.mp-mx-user{padding:14px 0 6px;font-size:15px}
+  .mp-matrix td.mp-mx-user::before{display:none}
+  .mp-matrix tbody td.mp-mx-all{border-right:0;padding-bottom:9px;border-bottom:1px dashed var(--line-2)}
+  .mp-matrix tbody td.st-td-act{justify-content:flex-end;padding:10px 0 14px;overflow:visible}
+  .mp-matrix tbody tr.is-scroll{max-height:var(--mx-card-h);overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .mp-matrix tr.is-scroll td.mp-mx-user,
+  .mp-matrix tr.is-scroll td.mp-mx-all,
+  .mp-matrix tr.is-scroll td.st-td-act{position:sticky;z-index:1}
+  .mp-matrix tr.is-scroll td.mp-mx-user{top:0}
+  .mp-matrix tr.is-scroll td.mp-mx-all{top:var(--mx-user-h)}
+  .mp-matrix tr.is-scroll td.st-td-act{bottom:0;border-top:1px solid var(--line-2)}
+  .mp-matrix tr.is-scroll td.st-td-act::before{
+    content:"";display:block;position:absolute;left:0;right:0;bottom:100%;max-width:none;height:18px;padding:0;
+    background:linear-gradient(to top,rgba(0,0,0,.1),transparent);opacity:0;transition:opacity .15s ease;pointer-events:none
+  }
+  .mp-matrix tr.is-scroll.is-more td.st-td-act::before{opacity:1}
+  .mp-mx-legend{padding:12px 16px 18px}
+}
+.mp-mx-search{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.mp-mx-search .mp-mx-filter{flex:1 1 auto;max-width:22rem}
+.mp-mx-count{font-size:12px;color:var(--ink-3,#6b6b6b)}
+.mp-mx-nomatch{margin:4px 16px 12px;font-size:13px;color:var(--ink-3,#6b6b6b)}
+.mp-matrix tbody tr[hidden]{display:none}
+.bo-card-b.ia-scroll > .ot-help{margin:12px 16px 4px}
+/* Rôle application réel (liste des utilisateurs de l'instance) : mêmes couleurs que la matrice des droits */
+.ia-role--admin{color:#712B13;background:#FAECE7;border-color:#F0C9BA}
+.ia-role--manager{color:#3C3489;background:#EEEDFE;border-color:#CFCCF6}
+.ia-role--contributor{color:#085041;background:#E1F5EE;border-color:#B5E3D2}
+.ia-role--none{color:var(--ink-3);background:transparent;border-color:var(--line);border-style:dashed}
+/* Recherche dans la liste des projets */
+.mp-pl-search{padding:0 0 12px}
+.mp-pl-search + .mp-mx-nomatch{margin:0 0 12px}
+.spl-row[hidden]{display:none !important}
+.mp-th tbody tr[hidden]{display:none}

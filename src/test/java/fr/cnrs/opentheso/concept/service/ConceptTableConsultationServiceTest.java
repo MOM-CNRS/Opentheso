@@ -2,9 +2,12 @@ package fr.cnrs.opentheso.concept.service;
 
 import fr.cnrs.opentheso.repositories.PreferencesRepository;
 import fr.cnrs.opentheso.candidat.model.CandidatStatusCode;
+import fr.cnrs.opentheso.concept.model.ConceptTableCollection;
 import fr.cnrs.opentheso.concept.model.ConceptTableRow;
+import fr.cnrs.opentheso.shared.repository.CollectionTreeQueryRepository;
 import fr.cnrs.opentheso.shared.repository.ConceptTableQueryRepository;
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +35,8 @@ class ConceptTableConsultationServiceTest {
     @Mock
     private ConceptTableQueryRepository conceptTableQueryRepository;
     @Mock
+    private CollectionTreeQueryRepository collectionTreeQueryRepository;
+    @Mock
     private AuthenticatedUserSource authenticatedUserSource;
     @Mock
     private PreferencesRepository preferencesRepository;
@@ -41,14 +46,14 @@ class ConceptTableConsultationServiceTest {
     @BeforeEach
     void setUp() {
         service = new ConceptTableConsultationService(
-                conceptTableQueryRepository, authenticatedUserSource, preferencesRepository);
+                conceptTableQueryRepository, collectionTreeQueryRepository, authenticatedUserSource, preferencesRepository);
         lenient().when(preferencesRepository.findByIdThesaurus(any())).thenReturn(Optional.empty());
     }
 
     @Test
     void loadRows_mapsConceptAndBroaderPath() {
         when(authenticatedUserSource.isLoggedIn()).thenReturn(false);
-        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", false, 15001)).thenReturn(List.<Object[]>of(
+        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", false, ConceptTableConsultationService.MAX_ROWS + 1)).thenReturn(List.<Object[]>of(
                 new Object[]{"C2", "Adobe miniature", "GEN-2", "C", "concept", "Concept", 0, "", ""},
                 new Object[]{"C1", "Adobe", "GEN-1", "C", "concept", "", 0, "", ""}
         ));
@@ -74,7 +79,7 @@ class ConceptTableConsultationServiceTest {
     @Test
     void loadRows_includesCandidatesWhenLoggedIn() {
         when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
-        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", true, 15001)).thenReturn(List.<Object[]>of(
+        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", true, ConceptTableConsultationService.MAX_ROWS + 1)).thenReturn(List.<Object[]>of(
                 new Object[]{"CA1", "Aiguille", "", "CA", "concept", "Concept", CandidatStatusCode.PENDING, "c.roussel", "2026-06-30"}
         ));
         when(conceptTableQueryRepository.findBroaderEdges("TH1", "fr")).thenReturn(List.of());
@@ -85,7 +90,7 @@ class ConceptTableConsultationServiceTest {
         assertEquals("Candidat", row.statusLabel());
         assertEquals("c.roussel", row.candidateBy());
         assertEquals("2026-06-30", row.candidateOn());
-        verify(conceptTableQueryRepository).findTableConceptRows("TH1", "fr", true, 15001);
+        verify(conceptTableQueryRepository).findTableConceptRows("TH1", "fr", true, ConceptTableConsultationService.MAX_ROWS + 1);
     }
 
     @Test
@@ -130,7 +135,7 @@ class ConceptTableConsultationServiceTest {
     @Test
     void loadRows_addsTrackingColumnsAndSplitsHiddenSynonyms() {
         when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
-        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", true, 15001)).thenReturn(List.<Object[]>of(
+        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", true, ConceptTableConsultationService.MAX_ROWS + 1)).thenReturn(List.<Object[]>of(
                 new Object[]{"C1", "Adobe", "", "C", "concept", "", 0, "", "",
                         "ark:/1/c1", "2020-01-02", "2024-03-15", "jdupont"}
         ));
@@ -164,5 +169,51 @@ class ConceptTableConsultationServiceTest {
         assertEquals("", ConceptTableConsultationService.missingLangs("fr", List.of()));
         assertEquals("0/2", ConceptTableConsultationService.translations(null, List.of("en", "fr")));
         assertEquals("en, fr", ConceptTableConsultationService.missingLangs(null, List.of("en", "fr")));
+    }
+
+    @Test
+    void loadRows_listsEveryCollectionOnASingleRow() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(true);
+        when(conceptTableQueryRepository.findTableConceptRows("TH1", "fr", true, ConceptTableConsultationService.MAX_ROWS + 1)).thenReturn(List.<Object[]>of(
+                new Object[]{"C1", "Adobe", "", "C", "concept", "", 0, "", ""},
+                new Object[]{"C2", "Brique", "", "C", "concept", "", 0, "", ""}
+        ));
+        when(collectionTreeQueryRepository.findAllGroups("TH1", "fr", true)).thenReturn(List.<Object[]>of(
+                new Object[]{"G1", "Techniques", ""},
+                new Object[]{"G2", "Élevage", ""},
+                new Object[]{"G3", "Inutilisée", ""}
+        ));
+        // Casse différente et lien en double, comme dans certaines bases
+        when(conceptTableQueryRepository.findConceptCollections("TH1")).thenReturn(List.<Object[]>of(
+                new Object[]{"C1", "g1"}, new Object[]{"C1", "G2"}, new Object[]{"C1", "G1"},
+                new Object[]{"C1", "supprimee"}
+        ));
+
+        var response = service.loadRows("TH1", "fr");
+
+        assertEquals(2, response.rows().size());
+        assertEquals(List.of("G2", "G1"), response.rows().get(0).collections());
+        assertEquals(List.of(), response.rows().get(1).collections());
+        assertEquals(List.of(new ConceptTableCollection("G2", "Élevage"), new ConceptTableCollection("G1", "Techniques")),
+                response.collections());
+    }
+
+    @Test
+    void loadRows_hidesPrivateCollectionsFromGuests() {
+        when(authenticatedUserSource.isLoggedIn()).thenReturn(false);
+
+        service.loadRows("TH1", "fr");
+
+        verify(collectionTreeQueryRepository).findAllGroups("TH1", "fr", false);
+    }
+
+    @Test
+    void row_jsonOmitsEmptyFields() throws Exception {
+        String json = new ObjectMapper().writeValueAsString(
+                new ConceptTableRow("C1", "Adobe", "valide", "Normal", "Concept", "", "", "", ""));
+
+        assertFalse(json.contains("notation"), json);
+        assertFalse(json.contains("collections"), json);
+        assertTrue(json.contains("\"label\":\"Adobe\""), json);
     }
 }

@@ -717,13 +717,16 @@ html.is-tree-dnd #panelTree .tn-label{cursor:grabbing}
 .cf-opt:hover{background:var(--surface-2)}
 .cf-opt.on{background:var(--accent-soft);color:var(--accent)}
 .cf-empty{padding:8px 9px;font-size:12px;color:var(--ink-4)}
-.cf-range{display:flex;align-items:center;gap:6px}
+/* Un champ par ligne : côte à côte, l'icône du calendrier recouvrait la date choisie. */
+.cf-range{display:flex;flex-direction:column;gap:6px}
 .cf-range .cf-in{flex:1}
+.cf-range-row{display:flex;align-items:center;gap:8px}
+.cf-range-row .cf-l{flex:0 0 auto;min-width:24px}
 .cf-range input[type="date"].cf-in{
   accent-color:var(--accent);
   color-scheme:light;
   color:var(--ink);
-  padding-right:26px;
+  padding-right:8px;
   cursor:text;
 }
 .cf-range input[type="date"].cf-in:hover{border-color:var(--accent-line)}
@@ -743,7 +746,6 @@ html.is-tree-dnd #panelTree .tn-label{cursor:grabbing}
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E") center / 14px 14px no-repeat
 }
 .cf-range input[type="date"].cf-in::-webkit-calendar-picker-indicator:hover{opacity:1}
-.cf-arrow{color:var(--ink-4);font-size:12px;flex:0 0 auto}
 .cf-clear{align-self:flex-start;font-size:11px;font-weight:600;color:var(--ink-3);padding:3px 8px;border-radius:var(--r-sm);border:1px solid var(--line-2)}
 .cf-clear:hover{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
 .stk-item{display:flex;align-items:center;gap:9px;padding:6px 7px;border-radius:var(--r-sm);cursor:pointer;position:relative}

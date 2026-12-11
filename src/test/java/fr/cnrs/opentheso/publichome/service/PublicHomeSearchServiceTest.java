@@ -48,7 +48,7 @@ class PublicHomeSearchServiceTest {
 
     @Test
     void flattensAndRanks_exactFirst_thenNameSynonymDefinition_deprecatedLast() {
-        when(instanceSearch.search("amphore", "fr", "fr", 10)).thenReturn(response());
+        when(instanceSearch.search("amphore", "fr", "fr", 10, true)).thenReturn(response());
         when(enrichment.definitions(eq("TH1"), anyCollection(), eq("fr"))).thenReturn(Map.of("C1", "<p>Grand <b>vase</b> à deux anses</p>"));
         when(enrichment.firstImages(eq("TH1"), anyCollection())).thenReturn(Map.of("C1", "https://img/1.jpg"));
         when(enrichment.definitions(eq("TH2"), anyCollection(), eq("fr"))).thenReturn(Map.of());
@@ -72,7 +72,7 @@ class PublicHomeSearchServiceTest {
 
     @Test
     void thesaurusFilter_keepsCountsOfAllThesauri_butOnlySelectedHits() {
-        when(instanceSearch.search("amphore", "all", "fr", 10)).thenReturn(response());
+        when(instanceSearch.search("amphore", "all", "fr", 10, true)).thenReturn(response());
         when(enrichment.definitions(eq("TH2"), anyCollection(), eq(null))).thenReturn(Map.of());
         when(enrichment.firstImages(eq("TH2"), anyCollection())).thenReturn(Map.of());
 
@@ -112,10 +112,18 @@ class PublicHomeSearchServiceTest {
 
     @Test
     void noGroups_emptyResponse() {
-        when(instanceSearch.search("zz", null, "fr", 10))
+        when(instanceSearch.search("zz", null, "fr", 10, true))
                 .thenReturn(InstanceSearchResponse.empty("zz", "", "", 3));
         PublicSearchResponse result = service().search("zz", "all", null, "fr", null, null, 10);
         assertTrue(result.hits().isEmpty());
         assertEquals(3, result.searchedCount());
+    }
+
+    @Test
+    void definitionsAreAddedOnlyWhenSearchingEverywhere() {
+        when(instanceSearch.search("pref:art", "fr", "fr", 10, false))
+                .thenReturn(InstanceSearchResponse.empty("pref:art", "", "", 3));
+        service().search("art", "pref", "fr", "fr", null, null, 10);
+        verify(instanceSearch).search("pref:art", "fr", "fr", 10, false);
     }
 }

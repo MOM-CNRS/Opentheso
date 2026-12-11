@@ -358,8 +358,17 @@ public class InstanceAdminBean implements Serializable {
         return contextPath() + "/admin/instance";
     }
 
+    /** Gestion des projets : même écran que « Mes projets » (matrice des droits). */
     public String getProjectsListUrl() {
-        return contextPath() + "/admin/projets";
+        return contextPath() + "/project/projets";
+    }
+
+    /** Onglet Membres (matrice des droits) d'un projet, ou liste des projets. */
+    public String projectMembersUrl(int projectId) {
+        if (projectId <= 0) {
+            return getProjectsListUrl();
+        }
+        return getProjectsListUrl() + "?project=" + projectId + "&tab=members";
     }
 
     public String sectionUrl(String key) {
@@ -646,10 +655,13 @@ public class InstanceAdminBean implements Serializable {
         if (account == null) {
             return "";
         }
-        if ("super_admin".equals(account.appRoleKey())) {
-            return localeBean.getMsg("admin.users.role.superAdmin");
-        }
-        return localeBean.getMsg("admin.users.role.user");
+        return switch (StringUtils.defaultString(account.appRoleKey())) {
+            case InstanceAdminAccount.ROLE_SUPER_ADMIN -> localeBean.getMsg("admin.users.role.superAdmin");
+            case InstanceAdminAccount.ROLE_ADMIN -> localeBean.getMsg("admin.users.role.admin");
+            case InstanceAdminAccount.ROLE_MANAGER -> localeBean.getMsg("admin.users.role.manager");
+            case InstanceAdminAccount.ROLE_CONTRIBUTOR -> localeBean.getMsg("admin.users.role.contributor");
+            default -> localeBean.getMsg("admin.users.role.none");
+        };
     }
 
     public void runPendingUserAction() {
@@ -1171,7 +1183,8 @@ public class InstanceAdminBean implements Serializable {
         Comparator<InstanceAdminAccount> base = switch (StringUtils.defaultString(usersSortColumn)) {
             case "email" -> Comparator.comparing(a -> normalize(a.email()));
             case "org" -> Comparator.comparing(a -> normalize(a.organization()));
-            case "role" -> Comparator.comparing(a -> normalize(a.appRoleKey()));
+            case "role" -> Comparator.<InstanceAdminAccount>comparingInt(a -> InstanceAdminAccount.appRoleRank(a.appRoleKey()))
+                    .thenComparing(a -> normalize(a.username()));
             case "projects" -> Comparator.comparingInt(InstanceAdminAccount::projectCount)
                     .thenComparing(a -> normalize(a.projectsSummary()));
             case "status" -> Comparator.comparing(InstanceAdminAccount::active).reversed();

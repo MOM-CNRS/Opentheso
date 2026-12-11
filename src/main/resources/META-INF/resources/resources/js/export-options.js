@@ -837,12 +837,26 @@ function setExportActions(mode) {
   if (mode === "idle") syncExportRun();
 }
 
-function showExportError(msg) {
+/** Lien vers les préférences du thésaurus exporté, bloc « Général » (URL du site, URI d'exportation). */
+function exportUriSettingsLink() {
+  const id = thesaurusId();
+  if (!id) return null;
+  const a = document.createElement("a");
+  a.href = (document.body.getAttribute("data-ctx") || "")
+    + "/setting/preference.xhtml?idt=" + encodeURIComponent(id) + "&section=prefs#stGeneral";
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = otT("js.ouvrirPreferencesThesaurus");
+  return a;
+}
+
+function showExportError(msg, link) {
   const err = $("#bulkExportErr");
   if (!err) return;
   if (msg) {
     err.hidden = false;
     err.textContent = msg;
+    if (link) err.append(" ", link);
     toast(msg);
     requestAnimationFrame(() => {
       err.scrollIntoView({ block: "nearest", behavior: "smooth" });

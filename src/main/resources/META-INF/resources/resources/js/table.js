@@ -51,11 +51,12 @@ const TABLE_STATUS = { valide: 1, candidat: 1, insere: 1, rejete: 1, deprecie: 1
 const TABLE_PAGE_SIZES = [25, 50, 100, 200];
 const TABLE_SORT_KEY = {
   concept: "label", status: "status", type: "type", notation: "notation", path: "path", altlabels: "altLabels",
-  id: "id", modified: "modified", translations: "translations", definition: "definition",
+  id: "id", collection: "collectionLabels", modified: "modified", translations: "translations", definition: "definition",
   alignments: "_align", created: "created", ark: "ark"
 };
 let tableRowsState = { key: "", loading: false };
 var tableRowsCache = [];
+let tableCollections = [];
 let tableTruncated = false;
 
 function tablePageSize() {
@@ -86,18 +87,15 @@ function tableRowMatchesFilter(row) {
   const st = (row && TABLE_STATUS[row.status]) ? row.status : "valide";
   if (!state.statusSet.has(st)) return false;
   if (st !== "candidat") return true;
-  const by = row.candidateBy || "";
-  const on = row.candidateOn || "";
-  if (state.candBy && by !== state.candBy) return false;
-  if (state.candFrom && (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on < state.candFrom)) return false;
-  if (state.candTo && (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > state.candTo)) return false;
-  return true;
+  /* « Proposés entre » ne vaut que pour l'arborescence : ici, la période du tableau couvre tous les statuts. */
+  return !state.candBy || (row.candidateBy || "") === state.candBy;
 }
 
 /* ---------- Filtres du tableau ----------
  * Champ du haut (en vue Tableau) : filtre rapide sur libellé, synonymes et ID.
  * Ligne de filtres sous les en-têtes : un filtre par colonne, cumulés entre eux et avec le filtre rapide.
  * Syntaxe : « texte » contient · « ^texte » commence par · « =texte » égal à · « vide » cellule vide.
+ * Options de la vue : période (création ou modification) et collection, pour tous les statuts.
  * Casse, accents et espaces multiples ignorés. Filtres conservés (sessionStorage) par thésaurus. */
 /* Colonnes filtrées en texte : valeur comparée pour chaque ligne. */
 const TABLE_TEXT_VALUE = {
@@ -111,7 +109,10 @@ const TABLE_TEXT_VALUE = {
   created: r => r.created,
   ark: r => r.ark
 };
-const TABLE_FILTER_KEYS = ["q", "concept", "status", "type", "altlabels"].concat(Object.keys(TABLE_TEXT_VALUE));
+const TABLE_FILTER_KEYS = ["q", "concept", "status", "type", "altlabels", "dateFrom", "dateTo", "collection"]
+  .concat(Object.keys(TABLE_TEXT_VALUE));
+const TABLE_NO_COLLECTION = "__none__";
+const TABLE_FILTER_FIELDS = "#panelTableFilters [data-tbl-filter], #voTableFilters [data-tbl-filter]";
 const TABLE_EMPTY_WORDS = { vide: 1, empty: 1, leer: 1, vacio: 1, "فارغ": 1 };
 const TABLE_ALT_SEP = " · ";
 let tableFilterTimer = 0;
@@ -123,7 +124,35 @@ let tableSearchHandoff = false;
 function emptyTableFilter() {
   const f = {};
   TABLE_FILTER_KEYS.forEach(k => { f[k] = ""; });
+  /* Date visée par la période ; seule, elle ne filtre rien. */
+  f.dateField = "created";
   return f;
+}
+
+/* Pendant la saisie au clavier, le champ date passe par des années incomplètes (0002, 0020…) : ignorées. */
+function tableDay(value) {
+  return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value || "") ? value : "";
+}
+
+/** Période choisie, bornes comprises et remises dans l'ordre ; null sans date. */
+function tablePeriod(f) {
+  let from = tableDay(f && f.dateFrom);
+  let to = tableDay(f && f.dateTo);
+  if (!from && !to) return null;
+  if (from && to && from > to) [from, to] = [to, from];
+  return { field: f.dateField === "modified" ? "modified" : "created", from: from, to: to };
+}
+
+function tableRowInPeriod(row, period) {
+  if (!period) return true;
+  const day = tableDay(row[period.field]);
+  return !!day && (!period.from || day >= period.from) && (!period.to || day <= period.to);
+}
+
+function tableRowInCollection(row, id) {
+  const ids = row.collections || [];
+  if (!id) return true;
+  return id === TABLE_NO_COLLECTION ? !ids.length : ids.includes(id);
 }
 
 function tnorm(s) {
@@ -138,7 +167,7 @@ function loadTableFilter() {
   const f = emptyTableFilter();
   try {
     const raw = JSON.parse(sessionStorage.getItem(tableFilterStoreKey()) || "null");
-    if (raw) TABLE_FILTER_KEYS.forEach(k => { if (typeof raw[k] === "string") f[k] = raw[k]; });
+    if (raw) TABLE_FILTER_KEYS.concat("dateField").forEach(k => { if (typeof raw[k] === "string") f[k] = raw[k]; });
   } catch (ex) {}
   return f;
 }
@@ -230,7 +259,9 @@ function compiledTableFilter() {
     concept: parseTableNeedle(f.concept, false),
     altlabels: parseTableNeedle(f.altlabels, true),
     status: f.status || "",
-    type: f.type || ""
+    type: f.type || "",
+    period: tablePeriod(f),
+    collection: f.collection || ""
   };
   Object.keys(TABLE_TEXT_VALUE).forEach(k => { c[k] = parseTableNeedle(f[k], true); });
   return c;
@@ -245,6 +276,7 @@ function altHit(needle, n, row) {
 }
 
 function tableRowMatchesColumns(row, c) {
+  if (!tableRowInPeriod(row, c.period) || !tableRowInCollection(row, c.collection)) return false;
   const n = tableRowNorm(row);
   let via = null;
   if (c.status && row.status !== c.status) return false;
@@ -377,7 +409,7 @@ function tableMsg(attr, fallback) {
 
 function syncTableFilterInputs() {
   const f = state.tblFilter || emptyTableFilter();
-  $$("#panelTableFilters [data-tbl-filter]").forEach(el => {
+  $$(TABLE_FILTER_FIELDS).forEach(el => {
     const k = el.getAttribute("data-tbl-filter");
     if (el.value !== (f[k] || "")) el.value = f[k] || "";
   });
@@ -408,6 +440,59 @@ function fillTableFilterSelects() {
   });
   fill(status, Array.from(statuses.entries()).sort((a, b) => a[1].localeCompare(b[1], "fr")), f.status);
   fill(type, Array.from(types).sort((a, b) => a.localeCompare(b, "fr")).map(t => [t, t]), f.type);
+  const collections = tableCollections.map(col => [col.id, col.label]);
+  if (tableRowsCache.some(r => !(r.collections || []).length)) {
+    collections.unshift([TABLE_NO_COLLECTION, otT("js.table.noCollection")]);
+  }
+  /* Collection retenue puis supprimée ou vidée : le filtre ne doit pas rester actif sans être visible. */
+  if (f.collection && !collections.some(([v]) => v === f.collection)) f.collection = "";
+  $$('select[data-tbl-filter="collection"]').forEach(sel => fill(sel, collections, f.collection));
+}
+
+function tableCollectionLabel(id) {
+  if (id === TABLE_NO_COLLECTION) return otT("js.table.noCollection");
+  const col = tableCollections.find(x => x.id === id);
+  return col ? col.label : id;
+}
+
+function tableDayText(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  try {
+    return new Date(y, m - 1, d).toLocaleDateString(document.documentElement.lang || "fr",
+      { day: "2-digit", month: "2-digit", year: "numeric" });
+  } catch (ex) {
+    return day;
+  }
+}
+
+/** Période et collection actives, toujours lisibles au-dessus du tableau même quand les options sont fermées. */
+function tableFilterChips(f) {
+  const chips = [];
+  const p = tablePeriod(f);
+  if (p) {
+    const key = "js.table.period." + p.field;
+    const text = p.from && p.to ? otT(key + "FromTo", tableDayText(p.from), tableDayText(p.to))
+      : p.from ? otT(key + "From", tableDayText(p.from)) : otT(key + "To", tableDayText(p.to));
+    chips.push({ key: "period", text: text });
+  }
+  if (f.collection) {
+    chips.push({
+      key: "collection",
+      text: f.collection === TABLE_NO_COLLECTION ? otT("js.table.noCollection")
+        : otT("js.table.inCollection", tableCollectionLabel(f.collection))
+    });
+  }
+  return chips;
+}
+
+function clearTableChip(key) {
+  ensureTableFilterState();
+  const f = state.tblFilter;
+  if (key === "period") f.dateFrom = f.dateTo = "";
+  else if (key === "collection") f.collection = "";
+  /* Une date incomplète n'est pas dans l'état : vider aussi les champs. */
+  syncTableFilterInputs();
+  applyTableFilter(true);
 }
 
 function paintTableFilterBar() {
@@ -420,8 +505,15 @@ function paintTableFilterBar() {
   if (lbl) lbl.textContent = q ? tableMsg("data-msg-filtered", "Filtré par « {0} »").replace("{0}", q) : "";
   const go = bar.querySelector('[data-act="tbl-search-all"]');
   if (go) go.hidden = !q;
-  $$("#panelTableFilters [data-tbl-filter]").forEach(el => {
-    el.classList.toggle("is-set", !!(el.value || "").trim());
+  const chips = $("#panelTableChips");
+  if (chips) {
+    const remove = escapeHtml(otT("js.table.removeFilter"));
+    chips.innerHTML = tableFilterChips(f).map(chip => '<span class="flat-chip"><span class="flat-chip-l">'
+      + escapeHtml(chip.text) + '</span><button type="button" class="flat-chip-x" data-act="tbl-chip-clear" data-key="'
+      + chip.key + '" title="' + remove + '" aria-label="' + remove + " : " + escapeHtml(chip.text) + '">×</button></span>').join("");
+  }
+  $$(TABLE_FILTER_FIELDS).forEach(el => {
+    el.classList.toggle("is-set", el.getAttribute("data-tbl-filter") !== "dateField" && !!(el.value || "").trim());
   });
 }
 
@@ -441,13 +533,19 @@ function applyTableFilter(now) {
 
 function setTableFilter(key, value, now) {
   ensureTableFilterState();
-  if (TABLE_FILTER_KEYS.indexOf(key) < 0) return;
-  state.tblFilter[key] = value || "";
+  if (key !== "dateField" && TABLE_FILTER_KEYS.indexOf(key) < 0) return;
+  const next = key === "dateFrom" || key === "dateTo" ? tableDay(value) : (value || "");
+  if (state.tblFilter[key] === next) return;
+  state.tblFilter[key] = next;
+  /* La collection se choisit dans l'en-tête ou dans les options : les deux listes restent identiques. */
+  if (key === "collection") syncTableFilterInputs();
   applyTableFilter(now);
 }
 
 function clearTableFilter() {
+  const dateField = state.tblFilter && state.tblFilter.dateField;
   state.tblFilter = emptyTableFilter();
+  if (dateField) state.tblFilter.dateField = dateField;
   syncTableFilterInputs();
   const input = $("#searchInput");
   if (input && state.view === "tableau") {
@@ -502,7 +600,11 @@ function searchAllFromTable() {
 }
 
 function bindTableFilters() {
-  const row = $("#panelTableFilters");
+  bindTableFilterFields($("#panelTableFilters"));
+  bindTableFilterFields($("#voTableFilters"));
+}
+
+function bindTableFilterFields(row) {
   if (!row || row._bound) return;
   row._bound = true;
   row.addEventListener("input", e => {
@@ -525,7 +627,7 @@ function bindTableFilters() {
       applyTableFilter(true);
     }
   });
-  row.addEventListener("click", e => e.stopPropagation());
+  if (row.id === "panelTableFilters") row.addEventListener("click", e => e.stopPropagation());
 }
 
 /* Résultat filtré et trié, réutilisé tant que lignes, filtres, statuts et tri sont inchangés :
@@ -537,7 +639,7 @@ let tableFilteredCache = { key: null, rows: null, via: null };
 function tableFilteredKey() {
   return JSON.stringify([
     tableRowsVersion, tableRowsMode(), state.tblSort, state.tblDir, state.tblFilter,
-    Array.from(state.statusSet || []).sort(), state.candBy || "", state.candFrom || "", state.candTo || ""
+    Array.from(state.statusSet || []).sort(), state.candBy || ""
   ]);
 }
 
@@ -705,6 +807,8 @@ function tableRowHtml(row) {
     + '<td class="col-status"><span class="st-pill st-' + status + '"><span class="st-dot st-'
     + status + '"></span>' + statusLabel + "</span></td>"
     + cell("id", hl("id", rawId), "flat-mono")
+    + cell("collection", (row.collections || []).map(x => '<span class="flat-coll">' + escapeHtml(tableCollectionLabel(x))
+      + "</span>").join(" "))
     + cell("modified", modified, "flat-date")
     + cell("translations", translations)
     + cell("altlabels", alts.join(" "))
@@ -741,6 +845,76 @@ function renderTablePage() {
   updateTableCount(filtered.length, tableDisplayRows().length);
   paintTablePager(filtered.length);
   paintTableFilterBar();
+}
+
+/* ---------- Export de la vue ----------
+ * Toutes les lignes filtrées (pas seulement la page), dans l'ordre du tri, avec les colonnes affichées.
+ * Distinct des exports SKOS / CSV du thésaurus, qui seuls peuvent être réimportés. */
+const TABLE_EXPORT_VALUE = {
+  concept: r => {
+    const label = r.label || r.id || "";
+    if (!r._form) return label;
+    const of = r._form === "hidden" ? tableMsg("data-msg-hidden-of", "caché · synonyme de") : tableMsg("data-msg-alt-of", "synonyme de");
+    return label + " (" + of + " " + (r._pref || "") + ")";
+  },
+  status: r => r.statusLabel || "Normal",
+  id: r => r.id,
+  collection: r => r.collectionLabels,
+  modified: r => (r.modified ? r.modified + (r.modifiedBy ? " " + r.modifiedBy : "") : ""),
+  translations: r => {
+    if (!r.translations) return "";
+    const detail = r.missingLangs ? tableMsg("data-msg-missing", "manque : {0}").replace("{0}", r.missingLangs)
+      : tableMsg("data-msg-complete", "complet");
+    return r.translations + " (" + detail + ")";
+  },
+  altlabels: r => [r.altLabels, r.hiddenLabels ? tableMsg("data-msg-hidden", "caché") + " : " + r.hiddenLabels : ""]
+    .filter(Boolean).join(TABLE_ALT_SEP),
+  definition: r => r.definition,
+  alignments: r => r.alignments || "",
+  path: r => r.path,
+  notation: r => r.notation,
+  type: r => r.type || "Concept",
+  created: r => r.created,
+  ark: r => r.ark
+};
+
+function tableCsvCell(value) {
+  let t = String(value == null ? "" : value);
+  if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // pas de formule interprétée par le tableur
+  return /[;"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+
+/** Colonnes affichées, dans l'ordre de l'en-tête : {@code [{ col, label }]}. */
+function tableVisibleCols() {
+  return $$("#panelTable .flat-th").map(th => {
+    const label = th.querySelector(".flat-th-l");
+    return { col: th.getAttribute("data-col"), label: label ? label.textContent.trim() : "" };
+  }).filter(c => c.col === "concept" || state.tblCols.has(c.col));
+}
+
+/** CSV lisible par un tableur : BOM UTF-8, « ; », fins de ligne Windows. */
+function tableCsv(cols, rows) {
+  const lines = [cols.map(c => tableCsvCell(c.label)).join(";")];
+  rows.forEach(r => lines.push(cols.map(c => tableCsvCell(TABLE_EXPORT_VALUE[c.col](r))).join(";")));
+  return "\uFEFF" + lines.join("\r\n") + "\r\n";
+}
+
+function exportTableView() {
+  const rows = tableRowsCache.length ? filteredSortedTableRows() : [];
+  if (!rows.length) {
+    toast(otT("js.table.exportEmpty"), { error: true });
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([tableCsv(tableVisibleCols(), rows)], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "tableau-" + thesaurusId() + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const count = rows.length.toLocaleString(document.documentElement.lang || "fr");
+  toast(otT(tableTruncated ? "js.table.exportTruncated" : "js.table.exportDone", count), { error: tableTruncated });
 }
 
 function goToTablePage(page) {
@@ -793,9 +967,14 @@ function setTableMessage(msg) {
   updateTableCount(0, 0);
 }
 
-function renderTableRows(rows) {
+function renderTableRows(rows, collections) {
   setTableLoading(false);
   tableRowsCache = Array.isArray(rows) ? rows.slice() : [];
+  tableCollections = Array.isArray(collections) ? collections : [];
+  const labelOf = new Map(tableCollections.map(c => [c.id, c.label]));
+  tableRowsCache.forEach(r => {
+    r.collectionLabels = (r.collections || []).map(id => labelOf.get(id) || id).join(TABLE_ALT_SEP);
+  });
   tableRowsVersion++;
   tableLabelRows = null;
   state.tblPage = 1;
@@ -855,7 +1034,7 @@ function loadTableRows() {
     tableRowsState.key = key;
     tableTruncated = !!(data && data.truncated);
     const rows = data && Array.isArray(data.rows) ? data.rows : [];
-    renderTableRows(rows);
+    renderTableRows(rows, data && data.collections);
   }).catch(() => {
     if (tableCacheKey() !== key) return;
     tableRowsState = { key: "", loading: false };

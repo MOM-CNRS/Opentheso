@@ -103,7 +103,7 @@
                 <h:inputHidden id="previewPrefFlags" value="#{thesaurusPreferenceBean.preferenceFlags}"/>
                 <div class="st-sec" data-st-sec="prefs">
                 <div class="st-group-head" id="stPrefs">#{localeBean.getMsg('home.settings.prefs')}</div>
-                <div class="bo-card is-closed">
+                <div id="stGeneral" class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -200,7 +200,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="bo-card is-closed">
+                <div id="stDisplay" class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -293,7 +293,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="bo-card is-closed">
+                <div id="stCollab" class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -370,7 +370,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="bo-card is-closed">
+                <div id="stPublic" class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -446,7 +446,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="bo-card is-closed">
+                <div id="stIntegrations" class="bo-card is-closed">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -519,7 +519,7 @@
                 <div class="st-sec" data-st-sec="servers">
                 <div class="st-group-head" id="stServers">#{localeBean.getMsg('home.settings.servers')}</div>
                 <h:panelGroup id="previewPrefServers" layout="block">
-                <div class="bo-card is-closed st-server st-ark-local#{thesaurusIdentifierBean.preference.useArkLocal ? ' st-server-h' : ''}">
+                <div id="stArkLocal" class="bo-card is-closed st-server st-ark-local#{thesaurusIdentifierBean.preference.useArkLocal ? ' st-server-h' : ''}">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -669,7 +669,7 @@
                   </div>
                 </div>
                 </ui:fragment>
-                <div class="bo-card is-closed st-server st-open-ark#{thesaurusIdentifierBean.preference.useOpenArk ? ' st-server-h' : ''}">
+                <div id="stOpenArk" class="bo-card is-closed st-server st-open-ark#{thesaurusIdentifierBean.preference.useOpenArk ? ' st-server-h' : ''}">
                   <div class="bo-card-h">
                     <button type="button" class="st-card-tog" aria-expanded="false">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>

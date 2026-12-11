@@ -15,11 +15,13 @@ public record SelectionExportStatus(
         int phaseCount,
         long bytes,
         boolean downloadable,
-        long startedAt
+        long startedAt,
+        /* URI manquante, et l'utilisateur peut la renseigner dans les paramètres. */
+        boolean openUriSettings
 ) {
     public static SelectionExportStatus idle() {
         return new SelectionExportStatus(
-                "idle", 0, 0, 0, "", null, null, "resolve", I18n.tr("picker.export.progress.step.prepare"), 0, 4, 0, false, 0
+                "idle", 0, 0, 0, "", null, null, "resolve", I18n.tr("picker.export.progress.step.prepare"), 0, 4, 0, false, 0, false
         );
     }
 }

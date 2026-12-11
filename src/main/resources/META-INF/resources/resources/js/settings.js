@@ -232,8 +232,12 @@ function applySettingsSectionFromHash() {
   if (SCREEN !== "preference") return false;
   const id = (location.hash || "").replace(/^#/, "");
   const head = id && document.getElementById(id);
-  if (!head || !head.classList.contains("st-group-head")) return false;
-  const openCards = settingsSectionCards(head);
+  if (!head) return false;
+  // Ancre de section (#stServers) ou d'un bloc précis (#stArkLocal, #stOpenArk, #stGeneral…)
+  const single = head.classList.contains("bo-card");
+  if (!single && !head.classList.contains("st-group-head")) return false;
+  const openCards = single ? [head] : settingsSectionCards(head);
+  if (single) head.classList.add("is-target");
   $$(".st-scope .bo-card").forEach((card) => {
     const open = openCards.indexOf(card) >= 0;
     applySettingsCardOpen(card, open);

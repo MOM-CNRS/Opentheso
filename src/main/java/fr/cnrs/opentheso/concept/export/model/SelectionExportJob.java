@@ -26,6 +26,8 @@ public class SelectionExportJob {
     private volatile String filename;
     private volatile String contentType;
     private volatile String error;
+    private volatile boolean uriMissing;
+    private volatile boolean settingsAllowed;
     private byte[] content;
     private Path file;
     private volatile long bytes;
@@ -47,6 +49,8 @@ public class SelectionExportJob {
         filename = null;
         contentType = null;
         error = null;
+        uriMissing = false;
+        settingsAllowed = false;
         content = null;
         bytes = 0;
         startedAt = 0;
@@ -60,6 +64,7 @@ public class SelectionExportJob {
         deleteFileQuietly();
         this.status = STATUS_RUNNING;
         this.error = null;
+        this.uriMissing = false;
         this.content = null;
         this.filename = null;
         this.bytes = 0;
@@ -133,6 +138,20 @@ public class SelectionExportJob {
         this.status = "error";
         this.error = error;
         this.message = error;
+    }
+
+    /** Échec dû à l'URI absente des préférences : l'interface peut proposer de les ouvrir. */
+    public synchronized void failMissingUri(String error) {
+        if ("done".equals(status)) {
+            return;
+        }
+        fail(error);
+        uriMissing = true;
+    }
+
+    /** À indiquer après {@link #reset()} : l'utilisateur peut-il modifier les paramètres du thésaurus ? */
+    public synchronized void allowSettings(boolean allowed) {
+        this.settingsAllowed = allowed;
     }
 
     public synchronized void cancel() {
@@ -242,7 +261,8 @@ public class SelectionExportJob {
                 PHASE_COUNT,
                 bytes,
                 "done".equals(status) && (content != null || file != null),
-                startedAt
+                startedAt,
+                uriMissing && settingsAllowed
         );
     }
 

@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.shared.repository;
 
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerFooterImage;
 import fr.cnrs.opentheso.shared.model.PickerFooterLink;
 import fr.cnrs.opentheso.shared.model.PickerFooterSettings;
@@ -22,7 +23,7 @@ public class PickerFooterRepository {
         List<Object[]> rows = entityManager.createNativeQuery("""
                         SELECT brand_label, brand_url,
                                CASE WHEN image IS NULL THEN false ELSE true END,
-                               image_version
+                               image_version, default_mark
                         FROM picker_footer
                         WHERE id = 1
                         """)
@@ -36,7 +37,8 @@ public class PickerFooterRepository {
                 row[1] == null ? "" : String.valueOf(row[1]),
                 asBoolean(row[2]),
                 asLong(row[3]),
-                List.of()
+                List.of(),
+                InstanceMark.of(row[4])
         ));
     }
 

@@ -359,6 +359,8 @@
           </button>
         </div>
       </section>
+      <!-- Téléchargements servis par l'API : masqués si elle est fermée (instance ou thésaurus), comme sur la fiche pro -->
+      <ui:fragment rendered="#{instanceFeatureBean.thesaurusApiOpen(thesaurusViewBean.id)}">
       <section class="cvp-card" aria-labelledby="cvpDataT">
         <h2 id="cvpDataT" class="cvp-h2">#{localeBean.getMsg('concept.public.reuse')}</h2>
         <p class="cvp-lead">#{localeBean.getMsg('concept.public.reuseLead')}</p>
@@ -375,6 +377,7 @@
           </details>
         </ui:fragment>
       </section>
+      </ui:fragment>
     </div>
 
     <footer class="cvp-foot">

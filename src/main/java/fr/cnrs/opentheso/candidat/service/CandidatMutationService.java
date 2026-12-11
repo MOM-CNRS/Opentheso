@@ -229,8 +229,8 @@ public class CandidatMutationService {
         return candidatMutationPersistence.loadDiscussionMessages(conceptId, thesaurusId, currentUserId);
     }
 
-    public void notifyDiscussionParticipants(String conceptId, String thesaurusId, String conceptLabel) {
-        candidatMutationPersistence.notifyDiscussionParticipants(conceptId, thesaurusId, conceptLabel);
+    public void notifyDiscussionParticipants(CandidatMutationPersistence.DiscussionNotification notification) {
+        candidatMutationPersistence.notifyDiscussionParticipants(notification);
     }
 
     public void sendMailInvitation(String email) {

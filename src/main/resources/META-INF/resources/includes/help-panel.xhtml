@@ -8,6 +8,7 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
   <section class="ot-help" id="#{helpId}" data-help-key="#{helpKey}" hidden="hidden"
+           dir="#{localeBean.idLangue.equalsIgnoreCase('ar') ? 'rtl' : 'ltr'}"
            aria-labelledby="#{helpId}Title">
     <div class="ot-help-head">
       <h2 class="ot-help-title" id="#{helpId}Title">#{helpBean.title(helpKey)}</h2>

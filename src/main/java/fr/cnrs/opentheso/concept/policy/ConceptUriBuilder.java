@@ -2,6 +2,7 @@ package fr.cnrs.opentheso.concept.policy;
 
 import fr.cnrs.opentheso.setting.model.ExportUriType;
 import fr.cnrs.opentheso.setting.model.ThesaurusPreferences;
+import fr.cnrs.opentheso.shared.uri.BaseUrls;
 import fr.cnrs.opentheso.shared.uri.SkosUriFragments;
 import org.apache.commons.lang3.StringUtils;
 
@@ -19,12 +20,12 @@ public final class ConceptUriBuilder {
             String handleId,
             String doiId
     ) {
-        String sitePath = normalizePath(StringUtils.defaultIfBlank(
+        String sitePath = BaseUrls.siteUrl(StringUtils.defaultIfBlank(
                 preferences != null ? preferences.cheminSite() : "",
                 applicationBaseUrl
         ));
         ExportUriType exportType = preferences != null ? preferences.exportUriType() : ExportUriType.URI;
-        String originalUri = preferences != null ? StringUtils.defaultString(preferences.originalUri()) : "";
+        String originalUri = preferences != null ? StringUtils.defaultString(BaseUrls.withoutTrailingSlash(preferences.originalUri())) : "";
 
         return switch (exportType) {
             case ARK -> buildArkUri(originalUri, sitePath, conceptId, thesaurusId, arkId);
@@ -92,12 +93,12 @@ public final class ConceptUriBuilder {
             String groupArkId,
             String groupHandleId
     ) {
-        String sitePath = normalizePath(StringUtils.defaultIfBlank(
+        String sitePath = BaseUrls.siteUrl(StringUtils.defaultIfBlank(
                 preferences != null ? preferences.cheminSite() : "",
                 applicationBaseUrl
         ));
         ExportUriType exportType = preferences != null ? preferences.exportUriType() : ExportUriType.URI;
-        String originalUri = preferences != null ? StringUtils.defaultString(preferences.originalUri()) : "";
+        String originalUri = preferences != null ? StringUtils.defaultString(BaseUrls.withoutTrailingSlash(preferences.originalUri())) : "";
 
         if (exportType == ExportUriType.ARK && StringUtils.isNotBlank(groupArkId)) {
             return originalUri + "/" + groupArkId;
@@ -112,12 +113,5 @@ public final class ConceptUriBuilder {
             return originalUri + SkosUriFragments.IDG_PATH + groupId + SkosUriFragments.IDT + thesaurusId;
         }
         return sitePath + SkosUriFragments.IDC_QUERY + groupId + SkosUriFragments.IDT + thesaurusId;
-    }
-
-    private static String normalizePath(String path) {
-        if (StringUtils.isBlank(path)) {
-            return "";
-        }
-        return path.endsWith("/") ? path : path + "/";
     }
 }

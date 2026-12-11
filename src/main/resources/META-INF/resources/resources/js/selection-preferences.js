@@ -142,7 +142,11 @@ function syncStatusUi() {
 }
 
 function syncCandFilterUi() {
-  const active = !!(state.candBy || state.candFrom || state.candTo);
+  /* Vue Tableau : la période, commune à tous les statuts, remplace « Proposés entre ». */
+  const inTable = state.view === "tableau";
+  const dates = $("#cfDates");
+  if (dates) dates.hidden = inTable;
+  const active = !!(state.candBy || (!inTable && (state.candFrom || state.candTo)));
   const clear = $("#cfClear");
   if (clear) clear.hidden = !active;
 }

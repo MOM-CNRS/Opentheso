@@ -209,4 +209,33 @@ class ThesaurusBarSearchServiceTest {
         assertEquals("B", response.hits().get(0).id());
         assertEquals("deprecated", response.title());
     }
+
+    @Test
+    void previewWithDefinitions_addsDefinitionsLast_withoutRepeatingAConcept() {
+        when(conceptSearchService.autocomplete("art", ConceptSearchMode.FULL_TEXT, "TH1", null, true)).thenReturn(List.of(
+                new ConceptSearchSuggestion("C1", "Art", "", ConceptSearchKind.CONCEPT, false),
+                new ConceptSearchSuggestion("C1", "Art (en)", "", ConceptSearchKind.CONCEPT, false),
+                new ConceptSearchSuggestion("C2", "Beaux-arts", "arts", ConceptSearchKind.ALT_LABEL, false)));
+        when(conceptSearchService.autocomplete("art", ConceptSearchMode.NOTE, "TH1", null, true)).thenReturn(List.of(
+                new ConceptSearchSuggestion("C2", "Beaux-arts", "", ConceptSearchKind.CONCEPT, false),
+                new ConceptSearchSuggestion("C3", "Musée", "", ConceptSearchKind.CONCEPT, false),
+                new ConceptSearchSuggestion("C3", "Museum", "", ConceptSearchKind.CONCEPT, false)));
+
+        var response = service.previewWithDefinitions("TH1", "all", " art ", 10, true);
+
+        assertEquals(3, response.total());
+        assertEquals(List.of("C1", "C2", "C3"), response.hits().stream().map(h -> h.id()).toList());
+        assertEquals(List.of("", "arts", "note"), response.hits().stream().map(h -> h.via()).toList());
+    }
+
+    @Test
+    void previewWithDefinitions_skipsLabelsThatWouldGiveNothing() {
+        when(conceptSearchService.autocomplete("art", ConceptSearchMode.NOTE, "TH1", null, true)).thenReturn(List.of(
+                new ConceptSearchSuggestion("C3", "Musée", "", ConceptSearchKind.CONCEPT, false)));
+
+        var response = service.previewWithDefinitions("TH1", null, "art", 10, false);
+
+        assertEquals(1, response.total());
+        verify(conceptSearchService, never()).autocomplete("art", ConceptSearchMode.FULL_TEXT, "TH1", null, true);
+    }
 }

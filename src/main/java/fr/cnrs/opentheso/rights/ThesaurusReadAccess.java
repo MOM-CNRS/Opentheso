@@ -42,6 +42,16 @@ public class ThesaurusReadAccess {
                 || rightsService.roleOnThesaurus(userId, id).isPresent();
     }
 
+    /** Peut modifier les paramètres du thésaurus : même règle que la page Paramètres. */
+    public boolean canManage(String thesaurusId) {
+        if (StringUtils.isBlank(thesaurusId)) {
+            return false;
+        }
+        Integer userId = authenticatedUserSource.getUserId().orElse(null);
+        return userId != null
+                && rightsService.canOnThesaurus(userId, Permission.MANAGE_THESAURUS, thesaurusId.trim());
+    }
+
     /** Sans identifiant, rien n'est vérifié : la route renvoie alors son résultat vide habituel. */
     public void require(String thesaurusId) {
         if (StringUtils.isNotBlank(thesaurusId) && !canRead(thesaurusId)) {

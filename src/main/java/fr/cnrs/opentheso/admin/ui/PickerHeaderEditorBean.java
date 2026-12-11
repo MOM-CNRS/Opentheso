@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.admin.ui;
 
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerHeaderSettings;
 import fr.cnrs.opentheso.shared.service.PickerHeaderService;
 import fr.cnrs.opentheso.shared.ui.LocaleBean;
@@ -38,6 +39,7 @@ public class PickerHeaderEditorBean implements Serializable {
     private boolean useDefaultImage;
     private boolean customImage;
     private long imageVersion;
+    private InstanceMark defaultMark = InstanceMark.MINISTERE;
     private transient Part imageUpload;
     private String message = "";
     private boolean error;
@@ -91,7 +93,7 @@ public class PickerHeaderEditorBean implements Serializable {
     }
 
     public String getPreviewUrl() {
-        return contextPath() + PickerHeaderService.markPath(customImage, imageVersion);
+        return contextPath() + PickerHeaderService.markPath(customImage, imageVersion, defaultMark);
     }
 
     private void apply(PickerHeaderSettings settings) {
@@ -103,6 +105,7 @@ public class PickerHeaderEditorBean implements Serializable {
         publishedUrl = settings.url();
         customImage = settings.customImage();
         imageVersion = settings.imageVersion();
+        defaultMark = settings.defaultMark();
         useDefaultImage = false;
     }
 

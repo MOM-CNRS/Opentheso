@@ -32,6 +32,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -112,7 +113,7 @@ class CandidatBoardBeanTest {
         assertEquals(13, bean.getAcceptedTotal());
         assertTrue(bean.isCapped("attente"));
         assertFalse(bean.isCapped("rejete"));
-        verify(thesaurusViewBean).getId();
+        verify(thesaurusViewBean, atLeastOnce()).getId();
     }
 
     @Test
@@ -123,6 +124,27 @@ class CandidatBoardBeanTest {
 
         when(rightsService.isAdminOfThesaurusProject(userSession, "TH1")).thenReturn(false);
         assertFalse(bean.isBoardLinkVisible());
+    }
+
+    @Test
+    void boardLinkVisible_forContributorsAndManagersInReadOnly() {
+        when(rightsService.isAdminOfThesaurusProject(userSession, "TH1")).thenReturn(false);
+        when(candidatAccessPolicy.canViewBoard(userSession, "TH1")).thenReturn(true);
+
+        assertTrue(bean.isBoardLinkVisible());
+        assertFalse(bean.isCanProcess());
+        assertFalse(bean.isCanExport());
+    }
+
+    @Test
+    void refreshBadgeCount_isEmptyForMembersWhoCannotProcess() {
+        when(rightsService.isAdminOfThesaurusProject(userSession, "TH1")).thenReturn(false);
+        when(candidatAccessPolicy.canViewBoard(userSession, "TH1")).thenReturn(true);
+
+        bean.refreshBadgeCount();
+
+        assertEquals(0, bean.getBadgeCount());
+        verify(candidatReadService, never()).countByStatus(any(), anyInt());
     }
 
     @Test
@@ -140,6 +162,7 @@ class CandidatBoardBeanTest {
     @Test
     void refreshBadgeCount_countsPendingCandidatesOnly() {
         when(rightsService.isAdminOfThesaurusProject(userSession, "TH1")).thenReturn(true);
+        when(candidatAccessPolicy.canProcess(userSession, "TH1")).thenReturn(true);
         when(candidatReadService.countByStatus("TH1", CandidatStatusCode.PENDING)).thenReturn(3);
 
         bean.refreshBadgeCount();

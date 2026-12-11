@@ -11,6 +11,7 @@ import fr.cnrs.opentheso.setting.model.ThesaurusPreferences;
 import fr.cnrs.opentheso.shared.persistence.PreferencesEntity;
 import fr.cnrs.opentheso.shared.repository.PreferencesJpaRepository;
 import fr.cnrs.opentheso.shared.repository.ThesaurusSettingsQueryRepository;
+import fr.cnrs.opentheso.shared.uri.BaseUrls;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -128,7 +129,7 @@ public class ThesaurusPreferenceService {
         String existingDeeplApiKey = entity.getDeeplApiKey();
         String existingApiKeyOpenArk = entity.getApiKeyOpenArk();
 
-        SettingMapper.applyPreferences(entity, preferences);
+        applyCheckedPreferences(entity, preferences);
 
         // Comme le legacy : ne pas écraser les secrets si aucun nouveau n'est saisi.
         entity.setPassHandle(StringUtils.isNotBlank(newPassHandle) ? newPassHandle : existingPassHandle);
@@ -138,7 +139,6 @@ public class ThesaurusPreferenceService {
         } else {
             entity.setApiKeyOpenArk(existingApiKeyOpenArk);
         }
-        normalizePaths(entity);
         preferencesJpaRepository.save(entity);
         log.info("Préférences enregistrées pour le thésaurus {}", thesaurusId);
         return toPreferences(thesaurusId, workLang);
@@ -167,8 +167,7 @@ public class ThesaurusPreferenceService {
             String workLang
     ) {
         PreferencesEntity entity = requirePreferences(thesaurusId);
-        SettingMapper.applyPreferences(entity, preferences);
-        normalizePaths(entity);
+        applyCheckedPreferences(entity, preferences);
         if (StringUtils.isNotBlank(newApiKeyOpenArk)) {
             entity.setApiKeyOpenArk(crypto.encrypt(newApiKeyOpenArk));
         }
@@ -195,10 +194,20 @@ public class ThesaurusPreferenceService {
                 ));
     }
 
-    private void normalizePaths(PreferencesEntity entity) {
-        if (StringUtils.isNotEmpty(entity.getCheminSite())
-                && !entity.getCheminSite().endsWith("/")) {
-            entity.setCheminSite(entity.getCheminSite() + "/");
+    /**
+     * Les deux adresses de base servent à construire tous les liens : une nouvelle valeur doit être
+     * une adresse http(s) complète. Une valeur déjà enregistrée et inchangée ne bloque pas
+     * l'enregistrement des autres paramètres. La mise en forme (« / » final) est faite par l'entité.
+     */
+    private void applyCheckedPreferences(PreferencesEntity entity, ThesaurusPreferences preferences) {
+        requireValidUrl(BaseUrls.siteUrl(preferences.cheminSite()), entity.getCheminSite(), "set.ui.urlSiteLocal");
+        requireValidUrl(BaseUrls.withoutTrailingSlash(preferences.originalUri()), entity.getOriginalUri(), "set.ui.uriExportation");
+        SettingMapper.applyPreferences(entity, preferences);
+    }
+
+    private static void requireValidUrl(String value, String current, String labelKey) {
+        if (StringUtils.isNotEmpty(value) && !value.equals(current) && !BaseUrls.isValid(value)) {
+            throw new InvalidSettingDataException(I18n.tr("java.svc.adresseBaseInvalide", I18n.tr(labelKey)));
         }
     }
 }

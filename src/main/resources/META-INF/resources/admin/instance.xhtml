@@ -238,8 +238,14 @@
                                           itemLabel="#{localeBean.getMsg('admin.users.filter.role.all')}"/>
                             <f:selectItem itemValue="super_admin"
                                           itemLabel="#{localeBean.getMsg('admin.users.role.superAdmin')}"/>
-                            <f:selectItem itemValue="user"
-                                          itemLabel="#{localeBean.getMsg('admin.users.role.user')}"/>
+                            <f:selectItem itemValue="admin"
+                                          itemLabel="#{localeBean.getMsg('admin.users.role.admin')}"/>
+                            <f:selectItem itemValue="manager"
+                                          itemLabel="#{localeBean.getMsg('admin.users.role.manager')}"/>
+                            <f:selectItem itemValue="contributor"
+                                          itemLabel="#{localeBean.getMsg('admin.users.role.contributor')}"/>
+                            <f:selectItem itemValue="none"
+                                          itemLabel="#{localeBean.getMsg('admin.users.role.none')}"/>
                             <f:ajax event="valueChange" execute="@this"
                                     render="iaUsersTable"
                                     onevent="iaUsersListAjaxGate"/>
@@ -867,7 +873,7 @@
                                 <td data-label="#{localeBean.getMsg('admin.users.col.email')}" class="is-mono ia-mail">#{empty u.email ? '—' : u.email}</td>
                                 <td data-label="#{localeBean.getMsg('admin.users.col.org')}">#{empty u.organization ? '—' : u.organization}</td>
                                 <td data-label="#{localeBean.getMsg('admin.users.col.role')}">
-                                  <span class="ia-role#{u.appRoleKey eq 'super_admin' ? ' ia-role--super' : ' ia-role--user'}">#{instanceAdminBean.appRoleLabel(u)}</span>
+                                  <span class="ia-role ia-role--#{u.appRoleKey eq 'super_admin' ? 'super' : u.appRoleKey}" title="#{u.appRoleKey eq 'super_admin' or u.appRoleKey eq 'none' ? '' : localeBean.getMsg('admin.users.role.highestHint')}">#{instanceAdminBean.appRoleLabel(u)}</span>
                                 </td>
                                 <td data-label="#{localeBean.getMsg('admin.users.col.projects')}" class="ia-proj-sum">
                                   <ui:fragment rendered="#{u.projectCount gt 0}">
@@ -1015,7 +1021,7 @@
                                   </td>
                                   <td class="st-td-act ia-th-act" data-label="">
                                     <a class="bo-btn ghost sm"
-                                       href="#{instanceAdminBean.thesaurusMembersUrl(t.id, t.projectId)}">
+                                       href="#{t.projectId gt 0 ? instanceAdminBean.projectMembersUrl(t.projectId) : instanceAdminBean.thesaurusMembersUrl(t.id, t.projectId)}">
                                       #{localeBean.getMsg('admin.projects.thesauri.members')}
                                     </a>
                                   </td>
@@ -1505,8 +1511,15 @@
               <h:panelGroup id="iaPrefs" layout="block" styleClass="bo-card">
                 <div class="bo-card-h">
                   <span class="bo-card-t">#{localeBean.getMsg('admin.section.prefs')}</span>
+                  <ui:include src="/includes/help-toggle.xhtml">
+                    <ui:param name="helpId" value="iaPrefsHelp"/>
+                  </ui:include>
                 </div>
                 <div class="ia-prefs-body">
+                  <ui:include src="/includes/help-panel.xhtml">
+                    <ui:param name="helpId" value="iaPrefsHelp"/>
+                    <ui:param name="helpKey" value="settings.instance"/>
+                  </ui:include>
                   <ui:fragment rendered="#{not instanceSettingsBean.mailConfigured}">
                     <p class="ia-prefs-note">#{localeBean.getMsg('admin.prefs.mailMissing')}</p>
                   </ui:fragment>

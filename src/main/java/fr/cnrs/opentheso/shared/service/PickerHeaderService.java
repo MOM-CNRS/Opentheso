@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.shared.service;
 
+import fr.cnrs.opentheso.shared.model.InstanceMark;
 import fr.cnrs.opentheso.shared.model.PickerHeaderImage;
 import fr.cnrs.opentheso.shared.model.PickerHeaderSettings;
 import fr.cnrs.opentheso.shared.repository.PickerHeaderRepository;
@@ -17,7 +18,6 @@ public class PickerHeaderService {
 
     public static final String DEFAULT_LABEL = "culture.gouv.fr";
     public static final String DEFAULT_URL = "https://www.culture.gouv.fr";
-    public static final String DEFAULT_MARK_PATH = "/resources/img/minist%C3%A8re%20de%20la%20culture.png";
     public static final int LABEL_MAX = 120;
     public static final int URL_MAX = 500;
     public static final int MAX_IMAGE_BYTES = 2 * 1024 * 1024;
@@ -63,6 +63,7 @@ public class PickerHeaderService {
         if (!isHttpUrl(cleanUrl)) {
             return SaveResult.INVALID_URL;
         }
+        PickerHeaderSettings previous = load();
         if (image != null && image.length > 0) {
             String type = imageType(image);
             if (type == null) {
@@ -70,25 +71,29 @@ public class PickerHeaderService {
             }
             long version = System.currentTimeMillis();
             pickerHeaderRepository.replaceImage(visible, cleanLabel, cleanUrl, image, type, version);
-            cached = new PickerHeaderSettings(visible, cleanLabel, cleanUrl, true, version);
+            cached = new PickerHeaderSettings(visible, cleanLabel, cleanUrl, true, version, previous.defaultMark());
             return SaveResult.SAVED;
         }
         if (clearImage) {
             pickerHeaderRepository.clearImage(visible, cleanLabel, cleanUrl);
-            cached = new PickerHeaderSettings(visible, cleanLabel, cleanUrl, false, 0L);
+            cached = new PickerHeaderSettings(visible, cleanLabel, cleanUrl, false, 0L, previous.defaultMark());
             return SaveResult.SAVED;
         }
-        PickerHeaderSettings previous = load();
         pickerHeaderRepository.updateText(visible, cleanLabel, cleanUrl);
-        cached = new PickerHeaderSettings(visible, cleanLabel, cleanUrl, previous.customImage(), previous.imageVersion());
+        cached = new PickerHeaderSettings(visible, cleanLabel, cleanUrl, previous.customImage(), previous.imageVersion(),
+                previous.defaultMark());
         return SaveResult.SAVED;
     }
 
-    public static String markPath(boolean customImage, long imageVersion) {
+    public static String markPath(PickerHeaderSettings settings) {
+        return markPath(settings.customImage(), settings.imageVersion(), settings.defaultMark());
+    }
+
+    public static String markPath(boolean customImage, long imageVersion, InstanceMark defaultMark) {
         if (customImage) {
             return "/api/instance/picker-header/mark?v=" + imageVersion;
         }
-        return DEFAULT_MARK_PATH;
+        return defaultMark.path();
     }
 
     static String imageType(byte[] bytes) {

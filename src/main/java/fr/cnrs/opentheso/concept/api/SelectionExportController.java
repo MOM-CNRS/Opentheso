@@ -113,6 +113,7 @@ public class SelectionExportController {
                 return job.toStatus();
             }
             job.reset();
+            job.allowSettings(thesaurusReadAccess.canManage(request.thesaurusId()));
             job.start(1, I18n.tr("java.svc.demarrageExport"));
             try {
                 Future<?> worker = selectionExportExecutor.submit(() -> {

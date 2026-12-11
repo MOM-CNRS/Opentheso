@@ -18,8 +18,10 @@ import fr.cnrs.opentheso.toolbox.edition.service.ThesaurusEditionZipExportServic
 import fr.cnrs.opentheso.toolbox.edition.support.CsvDelimiterSupport;
 import fr.cnrs.opentheso.toolbox.persistence.ToolboxPreferencePersistence;
 import fr.cnrs.opentheso.toolbox.persistence.ToolboxThesaurusPersistence;
+import fr.cnrs.opentheso.toolbox.exception.MissingExportUriException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.primefaces.model.StreamedContent;
 import org.springframework.stereotype.Service;
 
@@ -92,6 +94,11 @@ public class SelectionExportService {
         } catch (Exception ex) {
             if (job.isCancelRequested() || Thread.currentThread().isInterrupted()) {
                 job.cancel();
+                return;
+            }
+            MissingExportUriException missingUri = ExceptionUtils.throwableOfType(ex, MissingExportUriException.class);
+            if (missingUri != null) {
+                job.failMissingUri(missingUri.getMessage());
                 return;
             }
             job.fail(publicError(ex));

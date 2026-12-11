@@ -18,6 +18,9 @@ import java.util.Optional;
 @Transactional(readOnly = true)
 public class ConceptSearchQueryRepository {
 
+    /** Longueur minimale d'un mot pour que l'index trigramme serve à quelque chose. */
+    private static final int TRIGRAM = 3;
+
     @PersistenceContext
     private EntityManager em;
 
@@ -141,8 +144,9 @@ public class ConceptSearchQueryRepository {
             WHERE n.notetypecode = 'definition'
               AND (CAST(:lang AS text) IS NULL OR n.lang = :lang)
               AND c.id_thesaurus = :thesaurusId
+              AND c.status != 'CA'
             """);
-        appendWordFilters(sql, words.size());
+        sql.append(definitionConditions(words));
         sql.append(" LIMIT 50");
         var query = em.createNativeQuery(sql.toString())
                 .setParameter("lang", lang)
@@ -151,24 +155,36 @@ public class ConceptSearchQueryRepository {
         return query.getResultList();
     }
 
+    /** Mots cherchés dans les définitions, découpés comme pour les libellés ; six au plus. */
     static List<String> definitionWords(String value) {
-        if (StringUtils.isBlank(value)) {
-            return Collections.emptyList();
-        }
-        List<String> words = new ArrayList<>();
-        for (String word : value.trim().split("\\s+")) {
-            if (!word.isBlank() && words.size() < 6) {
-                words.add(word);
-            }
-        }
-        return words;
+        return searchWords(value).stream().limit(6).toList();
     }
 
-    private static void appendWordFilters(StringBuilder sql, int count) {
-        for (int i = 0; i < count; i++) {
-            sql.append(" AND f_unaccent(lower(n.lexicalvalue)) LIKE '%' || f_unaccent(lower(:word")
-                    .append(i).append(")) || '%'");
+    /**
+     * Chaque mot doit commencer un mot de la définition, comme pour les libellés : « art » trouve « art » et
+     * « l'artisan », pas « part » ni « partie ».
+     */
+    static String definitionConditions(List<String> words) {
+        StringBuilder sql = new StringBuilder();
+        for (int i = 0; i < words.size(); i++) {
+            sql.append(wordStart("f_unaccent(lower(n.lexicalvalue))", "f_unaccent(lower(:word" + i + "))", words.get(i)));
         }
+        return sql.toString();
+    }
+
+    /**
+     * Condition « {@code column} contient un mot commençant par {@code word} », dans un thésaurus.
+     * <p>
+     * À partir de trois lettres, {@code LIKE} est servi par l'index trigramme. En dessous, cet index ne peut rien
+     * trier et PostgreSQL le relirait en entier, pour toute la base et à chaque thésaurus : {@code || ''} l'écarte,
+     * seuls les textes du thésaurus sont lus.
+     */
+    static String wordStart(String column, String parameter, String word) {
+        if (word.length() < TRIGRAM) {
+            return "  AND (" + column + " || '') ~ ('\\m' || " + parameter + ")\n";
+        }
+        return "  AND " + column + " LIKE '%' || " + parameter + " || '%'\n"
+                + "  AND " + column + " ~ ('\\m' || " + parameter + ")\n";
     }
 
     private static void bindWords(jakarta.persistence.Query query, List<String> words) {
@@ -263,7 +279,7 @@ public class ConceptSearchQueryRepository {
     }
 
     /**
-     * Pour chaque mot : {@code LIKE '%mot%'} (servi par l'index trigramme) puis {@code \m} (début de mot).
+     * Chaque mot doit commencer un mot du libellé ({@link #wordStart}).
      * Sans mot exploitable, retombe sur « contient » la saisie entière.
      */
     private static String wordStartConditions(String column, List<String> words) {
@@ -272,9 +288,7 @@ public class ConceptSearchQueryRepository {
         }
         StringBuilder sql = new StringBuilder();
         for (int i = 0; i < words.size(); i++) {
-            String w = "unaccent(lower(:w" + i + "))";
-            sql.append("  AND ").append(column).append(" LIKE '%' || ").append(w).append(" || '%'\n")
-               .append("  AND ").append(column).append(" ~ ('\\m' || ").append(w).append(")\n");
+            sql.append(wordStart(column, "unaccent(lower(:w" + i + "))", words.get(i)));
         }
         return sql.toString();
     }
@@ -548,7 +562,7 @@ public class ConceptSearchQueryRepository {
               AND (CAST(:lang AS text) IS NULL OR n.lang = :lang)
               AND c.status != 'CA'
             """);
-        appendWordFilters(sql, words.size());
+        sql.append(definitionConditions(words));
         sql.append(" LIMIT 50");
         var query = em.createNativeQuery(sql.toString())
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)

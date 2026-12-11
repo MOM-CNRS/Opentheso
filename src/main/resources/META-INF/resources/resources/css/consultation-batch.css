@@ -248,6 +248,8 @@
   .thesaurus,.content,.resizer,.sidebar-head,.sidebar-body{transition:none}
   .xexp-pane,.xexp-fold.is-off{transform:none}
 }
+.xerr a,.xerr a:visited{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+.xerr a:hover{text-decoration-thickness:2px}
 .xerr{margin:0;font-size:12px;font-weight:600;color:var(--danger,#b5341f);line-height:1.35}
 #bulkExport.is-busy .bulksel-back{opacity:.4;pointer-events:none}
 #bulkExport.is-busy .xprog.is-on{

@@ -120,6 +120,8 @@ public class ThesaurusPickerBean implements Serializable {
     private List<EditLanguageTitle> editLanguageTitleRows = List.of();
     private boolean editPrivateThesaurus;
     private String editError;
+    /** ARK local désactivé : le message d'erreur propose d'ouvrir les paramètres. */
+    private boolean editArkDisabled;
 
     private String deleteThesaurusId;
     private String deleteThesaurusTitle;
@@ -718,6 +720,7 @@ public class ThesaurusPickerBean implements Serializable {
 
     public void openEditThesaurus(String thesaurusId) {
         editError = null;
+        editArkDisabled = false;
         if (StringUtils.isBlank(thesaurusId) || !assertCanManage(thesaurusId)) {
             MessageUtils.showErrorMessage(localeBean.getMsg("picker.edit.denied"));
             return;
@@ -770,10 +773,12 @@ public class ThesaurusPickerBean implements Serializable {
         editLanguageTitleRows = List.of();
         editPrivateThesaurus = false;
         editError = null;
+        editArkDisabled = false;
     }
 
     public void generateEditArk() {
         editError = null;
+        editArkDisabled = false;
         editNotice = null;
         if (!editMode || StringUtils.isBlank(editThesaurusId) || !assertCanManage(editThesaurusId)) {
             editError = localeBean.getMsg("picker.edit.denied");
@@ -782,6 +787,7 @@ public class ThesaurusPickerBean implements Serializable {
         var preferences = modifyThesaurusService.loadPreferences(editThesaurusId);
         if (preferences == null || !preferences.isUseArkLocal()) {
             editError = localeBean.getMsg("picker.edit.ark.disabled");
+            editArkDisabled = true;
             return;
         }
         boolean alreadyAssigned = StringUtils.isNotBlank(editArkId);
@@ -802,6 +808,7 @@ public class ThesaurusPickerBean implements Serializable {
 
     public void submitEditThesaurus() {
         editError = null;
+        editArkDisabled = false;
         editNotice = null;
         applyPostedEditLanguages();
         if (!editMode || StringUtils.isBlank(editThesaurusId) || !assertCanManage(editThesaurusId)) {

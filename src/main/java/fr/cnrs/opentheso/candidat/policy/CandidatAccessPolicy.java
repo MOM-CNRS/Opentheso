@@ -45,8 +45,17 @@ public class CandidatAccessPolicy {
         return isLoggedIn(userSession) && canContribute(userSession, thesaurusId);
     }
 
+    /** Export CSV des candidats : réservé aux administrateurs du thésaurus. */
     public boolean canExport(UserSession userSession, String thesaurusId) {
-        return canAccessModule(userSession, thesaurusId);
+        return isThesaurusAdmin(userSession, thesaurusId);
+    }
+
+    /**
+     * Vue « Candidats » en lecture : tout membre connecté qui peut contribuer sur le thésaurus
+     * (manager, contributeur). Les actions de traitement restent soumises à {@link #canProcess}.
+     */
+    public boolean canViewBoard(UserSession userSession, String thesaurusId) {
+        return isLoggedIn(userSession) && StringUtils.isNotBlank(thesaurusId) && canContribute(userSession, thesaurusId);
     }
 
     public boolean canImport(UserSession userSession, String thesaurusId) {

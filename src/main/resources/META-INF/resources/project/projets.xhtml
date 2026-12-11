@@ -152,8 +152,12 @@
 
               <ui:fragment rendered="#{myProjectsBean.activePanel eq 'createMember'}">
                 <div class="bo-card ia-create">
-                  <div class="bo-card-h"><span class="bo-card-t">#{localeBean.getMsg('projects.invite')}</span></div>
+                  <div class="bo-card-h"><span class="bo-card-t">#{localeBean.getMsg('projects.invite')}</span><ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="mpHelpInvite"/></ui:include></div>
                   <div class="bo-card-b">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="mpHelpInvite"/>
+                      <ui:param name="helpKey" value="projects.invite"/>
+                    </ui:include>
                     <ui:fragment rendered="#{not empty myProjectsBean.panelError}">
                       <div class="ia-create-err" role="alert">#{myProjectsBean.panelError}</div>
                     </ui:fragment>
@@ -295,8 +299,12 @@
 
               <ui:fragment rendered="#{myProjectsBean.activePanel eq 'addExisting'}">
                 <div class="bo-card ia-create">
-                  <div class="bo-card-h"><span class="bo-card-t">#{localeBean.getMsg('projects.addMember')}</span></div>
+                  <div class="bo-card-h"><span class="bo-card-t">#{localeBean.getMsg('projects.addMember')}</span><ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="mpHelpAddMember"/></ui:include></div>
                   <div class="bo-card-b">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="mpHelpAddMember"/>
+                      <ui:param name="helpKey" value="projects.addMember"/>
+                    </ui:include>
                     <h:panelGroup id="mpExistingUserError" layout="block">
                       <ui:fragment rendered="#{not empty myProjectsBean.panelError}">
                         <div class="ia-create-err" role="alert">#{myProjectsBean.panelError}</div>
@@ -445,8 +453,13 @@
                 <div class="bo-card ia-create">
                   <div class="bo-card-h">
                     <span class="bo-card-t">#{localeBean.getMsg('projects.editRole')} — #{myProjectsBean.editMemberUsername}</span>
+                    <ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="mpHelpEditRole"/></ui:include>
                   </div>
                   <div class="bo-card-b">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="mpHelpEditRole"/>
+                      <ui:param name="helpKey" value="projects.editRole"/>
+                    </ui:include>
                     <ui:fragment rendered="#{not empty myProjectsBean.panelError}">
                       <div class="ia-create-err" role="alert">#{myProjectsBean.panelError}</div>
                     </ui:fragment>
@@ -458,6 +471,9 @@
                         <f:ajax event="valueChange" execute="@this" render="mpEditLimitBlock"/>
                       </h:selectOneMenu>
                     </label>
+                    <ui:fragment rendered="#{myProjectsBean.editMemberMixedRoles}">
+                      <p class="ia-create-hint" role="note">#{localeBean.getMsg('projects.matrix.mixedRoles')}</p>
+                    </ui:fragment>
                     <h:panelGroup id="mpEditLimitBlock" layout="block">
                       <ui:fragment rendered="#{myProjectsBean.editMemberLimitSectionVisible}">
                         <label class="ia-check" style="margin-top:12px"
@@ -512,39 +528,6 @@
                                        value="#{localeBean.getMsg('projects.removeSubmit')}"
                                        action="#{myProjectsBean.submitRemoveMember}">
                         <f:ajax execute="@this" render="mpShell"/>
-                      </h:commandLink>
-                    </div>
-                  </div>
-                </div>
-              </ui:fragment>
-
-              <ui:fragment rendered="#{myProjectsBean.activePanel eq 'editLimited'}">
-                <div class="bo-card ia-create">
-                  <div class="bo-card-h">
-                    <span class="bo-card-t">#{localeBean.getMsg('projects.editLimited')} — #{myProjectsBean.editLimitedUsername}</span>
-                  </div>
-                  <div class="bo-card-b">
-                    <p class="bo-sub">#{myProjectsBean.editLimitedThesaurusName}</p>
-                    <ui:fragment rendered="#{not empty myProjectsBean.panelError}">
-                      <div class="ia-create-err" role="alert">#{myProjectsBean.panelError}</div>
-                    </ui:fragment>
-                    <label class="ia-field" style="max-width:240px">
-                      <span class="ia-field-l">#{localeBean.getMsg('projects.role')}</span>
-                      <h:selectOneMenu id="mpEditLimitedRole" value="#{myProjectsBean.editLimitedNewRoleId}" styleClass="st-input ia-select">
-                        <f:selectItems value="#{myProjectsBean.assignableRoles}" var="r"
-                                       itemValue="#{r.id}" itemLabel="#{r.name}"/>
-                      </h:selectOneMenu>
-                    </label>
-                    <div class="ia-create-actions">
-                      <h:commandLink id="mpAct19" styleClass="bo-btn ghost"
-                                       value="#{localeBean.getMsg('projects.cancel')}"
-                                       action="#{myProjectsBean.closeActivePanel}">
-                        <f:ajax execute="@this" render="mpShell"/>
-                      </h:commandLink>
-                      <h:commandLink id="mpAct20" styleClass="bo-btn primary"
-                                       value="#{localeBean.getMsg('projects.save')}"
-                                       action="#{myProjectsBean.submitUpdateLimitedRole}">
-                        <f:ajax execute="mpEditLimitedRole @this" render="mpShell"/>
                       </h:commandLink>
                     </div>
                   </div>
@@ -612,31 +595,6 @@
                 </div>
               </ui:fragment>
 
-              <ui:fragment rendered="#{myProjectsBean.activePanel eq 'removeLimited'}">
-                <div class="bo-card ia-create">
-                  <div class="bo-card-h"><span class="bo-card-t">#{localeBean.getMsg('projects.removeLimited')}</span></div>
-                  <div class="bo-card-b">
-                    <p>
-                      #{localeBean.getMsg('projects.removeLimitedConfirm')}
-                      <b>#{myProjectsBean.limitedRoleToRemoveUsername}</b>
-                      (#{myProjectsBean.limitedRoleToRemoveThesaurusName})
-                    </p>
-                    <div class="ia-create-actions">
-                      <h:commandLink id="mpAct25" styleClass="bo-btn ghost"
-                                       value="#{localeBean.getMsg('projects.cancel')}"
-                                       action="#{myProjectsBean.closeActivePanel}">
-                        <f:ajax execute="@this" render="mpShell"/>
-                      </h:commandLink>
-                      <h:commandLink id="mpAct26" styleClass="bo-btn primary danger"
-                                       value="#{localeBean.getMsg('projects.removeSubmit')}"
-                                       action="#{myProjectsBean.submitRemoveLimitedRole}">
-                        <f:ajax execute="@this" render="mpShell"/>
-                      </h:commandLink>
-                    </div>
-                  </div>
-                </div>
-              </ui:fragment>
-
               <ui:fragment rendered="#{myProjectsBean.listView and myProjectsBean.activePanel eq null}">
                 <ui:fragment rendered="#{empty myProjectsBean.projects}">
                   <div class="ia-empty">
@@ -644,9 +602,21 @@
                     <div class="ia-empty-d">#{localeBean.getMsg('projects.empty.sub')}</div>
                   </div>
                 </ui:fragment>
+                <div data-filter-scope="projects">
+                <ui:fragment rendered="#{not empty myProjectsBean.projects}">
+                  <div class="mp-mx-search mp-pl-search">
+                    <input type="search" class="st-input mp-mx-filter" autocomplete="off"
+                           data-filter-rows=".spl-row"
+                           placeholder="#{localeBean.getMsg('projects.list.filter')}"
+                           aria-label="#{localeBean.getMsg('projects.list.filter')}"/>
+                    <span class="mp-mx-count" aria-live="polite"></span>
+                  </div>
+                  <p class="mp-mx-nomatch" hidden="hidden">#{localeBean.getMsg('projects.list.noMatch')}</p>
+                </ui:fragment>
                 <div class="spl">
                   <ui:repeat id="mpProjectList" value="#{myProjectsBean.projects}" var="p">
                     <h:commandLink id="mpOpen" styleClass="spl-row"
+                                   pt:data-name="#{p.name}"
                                    action="#{myProjectsBean.selectProject(p.id)}">
                       <f:ajax execute="@this" render="mpShell"/>
                       <span class="spl-ico" aria-hidden="true">
@@ -656,6 +626,7 @@
                       <span class="spl-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
                     </h:commandLink>
                   </ui:repeat>
+                </div>
                 </div>
               </ui:fragment>
 
@@ -700,14 +671,8 @@
                   </h:commandLink>
                   <h:commandLink id="mpTabMembers"
                                 styleClass="ia-mode-opt#{myProjectsBean.activeSectionIndex eq 1 ? ' is-on' : ''}"
-                                value="#{localeBean.getMsg('projects.tab.members')} (#{myProjectsBean.dashboard.members().size()})"
+                                value="#{localeBean.getMsg('projects.tab.members')} (#{myProjectsBean.memberRows.size()})"
                                 action="#{myProjectsBean.showMembers}">
-                    <f:ajax execute="@this" render="mpShell"/>
-                  </h:commandLink>
-                  <h:commandLink id="mpTabLimited"
-                                styleClass="ia-mode-opt#{myProjectsBean.activeSectionIndex eq 2 ? ' is-on' : ''}"
-                                value="#{localeBean.getMsg('projects.tab.limited')} (#{myProjectsBean.dashboard.limitedMembers().size()})"
-                                action="#{myProjectsBean.showLimitedRoles}">
                     <f:ajax execute="@this" render="mpShell"/>
                   </h:commandLink>
                 </div>
@@ -715,16 +680,30 @@
                 <div class="bo-card">
                   <div class="bo-card-h">
                     <span class="bo-card-t">
-                      #{myProjectsBean.activeSectionIndex eq 0 ? localeBean.getMsg('projects.tab.thesauri') : (myProjectsBean.activeSectionIndex eq 1 ? localeBean.getMsg('projects.tab.members') : localeBean.getMsg('projects.tab.limited'))}
+                      #{myProjectsBean.activeSectionIndex eq 0 ? localeBean.getMsg('projects.tab.thesauri') : localeBean.getMsg('projects.tab.members')}
                     </span>
+                    <ui:fragment rendered="#{myProjectsBean.activeSectionIndex eq 0}"><ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="mpHelpThesauri"/></ui:include></ui:fragment>
+                    <ui:fragment rendered="#{myProjectsBean.activeSectionIndex eq 1}"><ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="mpHelpMembers"/></ui:include></ui:fragment>
                   </div>
                   <div class="bo-card-b ia-scroll">
                 <ui:fragment rendered="#{myProjectsBean.activeSectionIndex eq 0}">
+                  <ui:include src="/includes/help-panel.xhtml">
+                    <ui:param name="helpId" value="mpHelpThesauri"/>
+                    <ui:param name="helpKey" value="projects.thesauri"/>
+                  </ui:include>
                       <ui:fragment rendered="#{empty myProjectsBean.dashboard.thesauri()}">
                         <div class="ia-empty"><div class="ia-empty-d">#{localeBean.getMsg('projects.thesauri.empty')}</div></div>
                       </ui:fragment>
                       <ui:fragment rendered="#{not empty myProjectsBean.dashboard.thesauri()}">
-                        <table class="st-table ia-tab">
+                        <div class="mp-mx-search">
+                          <input type="search" class="st-input mp-mx-filter" autocomplete="off"
+                                 data-filter-rows=".mp-th tbody tr"
+                                 placeholder="#{localeBean.getMsg('projects.thesauri.filter')}"
+                                 aria-label="#{localeBean.getMsg('projects.thesauri.filter')}"/>
+                          <span class="mp-mx-count" aria-live="polite"></span>
+                        </div>
+                        <p class="mp-mx-nomatch" hidden="hidden">#{localeBean.getMsg('projects.thesauri.noMatch')}</p>
+                        <table class="st-table ia-tab mp-th">
                           <thead>
                             <tr>
                               <th>Id</th>
@@ -734,9 +713,9 @@
                           </thead>
                           <tbody>
                             <ui:repeat id="mpThesauri" value="#{myProjectsBean.dashboard.thesauri()}" var="th">
-                              <tr>
-                                <td><code>#{th.id()}</code></td>
-                                <td>
+                              <tr data-name="#{th.id()} #{th.title()}">
+                                <td data-label="Id"><code>#{th.id()}</code></td>
+                                <td data-label="#{localeBean.getMsg('projects.col.thesaurus')}">
                                   <b class="#{th.privateThesaurus() ? 'ia-private' : ''}">#{th.title()}</b>
                                 </td>
                                 <td class="st-td-act">
@@ -765,35 +744,58 @@
                 </ui:fragment>
 
                 <ui:fragment rendered="#{myProjectsBean.activeSectionIndex eq 1}">
-                      <ui:fragment rendered="#{empty myProjectsBean.dashboard.members()}">
+                  <ui:include src="/includes/help-panel.xhtml">
+                    <ui:param name="helpId" value="mpHelpMembers"/>
+                    <ui:param name="helpKey" value="projects.members"/>
+                  </ui:include>
+                      <ui:fragment rendered="#{empty myProjectsBean.memberRows}">
                         <div class="ia-empty"><div class="ia-empty-d">#{localeBean.getMsg('projects.members.empty')}</div></div>
                       </ui:fragment>
-                      <ui:fragment rendered="#{not empty myProjectsBean.dashboard.members()}">
-                        <table class="st-table ia-tab">
+                      <ui:fragment rendered="#{not empty myProjectsBean.memberRows}">
+                        <div class="mp-mx-search">
+                          <input type="search" class="st-input mp-mx-filter" autocomplete="off"
+                                 placeholder="#{localeBean.getMsg('projects.matrix.filter')}"
+                                 aria-label="#{localeBean.getMsg('projects.matrix.filter')}"/>
+                          <span class="mp-mx-count" aria-live="polite"></span>
+                        </div>
+                        <p class="mp-mx-nomatch" hidden="hidden">#{localeBean.getMsg('projects.matrix.noMatch')}</p>
+                        <table class="st-table ia-tab mp-matrix">
                           <thead>
                             <tr>
-                              <th>#{localeBean.getMsg('projects.col.user')}</th>
-                              <th>#{localeBean.getMsg('projects.role')}</th>
+                              <th class="mp-mx-user">#{localeBean.getMsg('projects.col.user')}</th>
+                              <th class="mp-mx-col mp-mx-all">#{localeBean.getMsg('projects.matrix.allProject')}</th>
+                              <ui:repeat value="#{myProjectsBean.projectThesauri}" var="th">
+                                <th class="mp-mx-col" title="#{th.id()}">#{th.title()}</th>
+                              </ui:repeat>
                               <th></th>
                             </tr>
                           </thead>
                           <tbody>
-                            <ui:repeat id="mpMembers" value="#{myProjectsBean.dashboard.members()}" var="m">
-                              <tr class="#{m.active() ? '' : 'ia-row-inactive'}">
-                                <td><b>#{m.username()}</b></td>
-                                <td>#{m.roleName()}</td>
+                            <ui:repeat id="mpMembers" value="#{myProjectsBean.memberRows}" var="m">
+                              <tr class="#{m.active() ? '' : 'ia-row-inactive'}" data-name="#{m.username()}">
+                                <td class="mp-mx-user"><b>#{m.username()}</b></td>
+                                <td class="mp-mx-col mp-mx-all" data-label="#{localeBean.getMsg('projects.matrix.allProject')}">
+                                  <ui:fragment rendered="#{m.projectCell().isEmpty()}"><span class="mp-mx-none" title="#{localeBean.getMsg('projects.matrix.limitedHint')}">—</span></ui:fragment>
+                                  <ui:fragment rendered="#{not m.projectCell().isEmpty()}"><span class="mp-role #{m.projectCell().getRoleClass()}">#{m.projectCell().getRoleKey() ne null ? localeBean.getMsg('admin.users.role.'.concat(m.projectCell().getRoleKey())) : m.projectCell().roleName()}</span></ui:fragment>
+                                </td>
+                                <ui:repeat value="#{m.thesaurusCells()}" var="c" varStatus="cs">
+                                  <td class="mp-mx-col" data-label="#{myProjectsBean.projectThesauri[cs.index].title()}">
+                                    <ui:fragment rendered="#{c.isEmpty()}"><span class="mp-mx-none" title="#{localeBean.getMsg('projects.matrix.none')}">—</span></ui:fragment>
+                                    <ui:fragment rendered="#{not c.isEmpty()}"><span class="mp-role #{c.getRoleClass()}#{c.inherited() ? ' is-inherited' : ''}" title="#{c.inherited() ? localeBean.getMsg('projects.matrix.inherited') : ''}">#{c.getRoleKey() ne null ? localeBean.getMsg('admin.users.role.'.concat(c.getRoleKey())) : c.roleName()}</span></ui:fragment>
+                                  </td>
+                                </ui:repeat>
                                 <td class="st-td-act">
                                   <ui:fragment rendered="#{myProjectsBean.currentUserId ne m.userId()}">
                                     <div class="ia-row-acts">
                                       <h:commandLink id="mpAct31" styleClass="bo-btn ghost sm"
                                                        value="#{localeBean.getMsg('projects.editRole')}"
-                                                       action="#{myProjectsBean.openEditMemberRolePanel(m)}">
+                                                       action="#{myProjectsBean.openEditMemberRowPanel(m)}">
                                         <f:ajax execute="@this" render="mpShell"/>
                                       </h:commandLink>
                                       <h:commandLink id="mpAct32" styleClass="bo-btn ghost sm ia-icon-btn is-danger"
                                                        title="#{localeBean.getMsg('projects.removeMember')}"
                                                        value="×"
-                                                       action="#{myProjectsBean.openRemoveMemberPanel(m)}">
+                                                       action="#{myProjectsBean.openRemoveMemberRowPanel(m)}">
                                         <f:ajax execute="@this" render="mpShell"/>
                                       </h:commandLink>
                                     </div>
@@ -803,48 +805,12 @@
                             </ui:repeat>
                           </tbody>
                         </table>
-                      </ui:fragment>
-                </ui:fragment>
-
-                <ui:fragment rendered="#{myProjectsBean.activeSectionIndex eq 2}">
-                      <ui:fragment rendered="#{empty myProjectsBean.dashboard.limitedMembers()}">
-                        <div class="ia-empty"><div class="ia-empty-d">#{localeBean.getMsg('projects.limited.empty')}</div></div>
-                      </ui:fragment>
-                      <ui:fragment rendered="#{not empty myProjectsBean.dashboard.limitedMembers()}">
-                        <table class="st-table ia-tab">
-                          <thead>
-                            <tr>
-                              <th>#{localeBean.getMsg('projects.col.user')}</th>
-                              <th>#{localeBean.getMsg('projects.role')}</th>
-                              <th>#{localeBean.getMsg('projects.col.thesaurus')}</th>
-                              <th></th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <ui:repeat id="mpLimited" value="#{myProjectsBean.dashboard.limitedMembers()}" var="lm">
-                              <tr class="#{lm.active() ? '' : 'ia-row-inactive'}">
-                                <td><b>#{lm.username()}</b></td>
-                                <td>#{lm.roleName()}</td>
-                                <td>#{lm.thesaurusName()}</td>
-                                <td class="st-td-act">
-                                  <div class="ia-row-acts">
-                                    <h:commandLink id="mpAct33" styleClass="bo-btn ghost sm"
-                                                     value="#{localeBean.getMsg('projects.editRole')}"
-                                                     action="#{myProjectsBean.openEditLimitedPanel(lm)}">
-                                      <f:ajax execute="@this" render="mpShell"/>
-                                    </h:commandLink>
-                                    <h:commandLink id="mpAct34" styleClass="bo-btn ghost sm ia-icon-btn is-danger"
-                                                     title="#{localeBean.getMsg('projects.removeLimited')}"
-                                                     value="×"
-                                                     action="#{myProjectsBean.openRemoveLimitedPanel(lm)}">
-                                      <f:ajax execute="@this" render="mpShell"/>
-                                    </h:commandLink>
-                                  </div>
-                                </td>
-                              </tr>
-                            </ui:repeat>
-                          </tbody>
-                        </table>
+                        <div class="mp-mx-legend">
+                          <span><span class="mp-role is-admin">#{localeBean.getMsg('admin.users.role.admin')}</span> #{localeBean.getMsg('projects.matrix.roleAdmin.d')}</span>
+                          <span><span class="mp-role is-manager">#{localeBean.getMsg('admin.users.role.manager')}</span> #{localeBean.getMsg('projects.matrix.roleManager.d')}</span>
+                          <span><span class="mp-role is-contributor">#{localeBean.getMsg('admin.users.role.contributor')}</span> #{localeBean.getMsg('projects.matrix.roleContributor.d')}</span>
+                          <span><span class="mp-role is-inherited">#{localeBean.getMsg('projects.matrix.role')}</span> #{localeBean.getMsg('projects.matrix.inherited')}</span>
+                        </div>
                       </ui:fragment>
                 </ui:fragment>
                   </div>
@@ -876,5 +842,76 @@
         </div>
       </ui:fragment>
     </h:form>
+    <script>
+      //<![CDATA[
+      (function () {
+        if (window.__mpMatrixFilter) { return; }
+        window.__mpMatrixFilter = true;
+        function norm(text) {
+          return (text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        }
+        document.addEventListener("input", function (event) {
+          var input = event.target;
+          if (!input.classList || !input.classList.contains("mp-mx-filter")) { return; }
+          var card = input.closest("[data-filter-scope]") || input.closest(".bo-card-b") || document;
+          var query = norm(input.value);
+          var rows = card.querySelectorAll(input.getAttribute("data-filter-rows") || ".mp-matrix tbody tr");
+          var shown = 0;
+          rows.forEach(function (row) {
+            var match = !query || norm(row.getAttribute("data-name")).indexOf(query) !== -1;
+            row.hidden = !match;
+            if (match) { shown++; }
+          });
+          var count = card.querySelector(".mp-mx-count");
+          if (count) { count.textContent = query ? shown + " / " + rows.length : ""; }
+          var none = card.querySelector(".mp-mx-nomatch");
+          if (none) { none.hidden = shown !== 0; }
+        });
+      })();
+      // Membres, mobile et tablette : 4 thésaurus visibles par membre, les suivants en défilant dans la carte.
+      (function () {
+        if (window.__mpMatrixScroll) { return; }
+        window.__mpMatrixScroll = true;
+        var VISIBLE = 4;
+        var small = window.matchMedia("(max-width:1024px),(max-width:1366px) and (pointer:coarse)");
+        var pending = false;
+        function height(el) { return el ? el.getBoundingClientRect().height : 0; }
+        function markMore(row) {
+          row.classList.toggle("is-more", row.scrollTop + row.clientHeight < row.scrollHeight - 2);
+        }
+        function fit() {
+          pending = false;
+          document.querySelectorAll(".mp-matrix tbody tr").forEach(function (row) {
+            var cells = row.querySelectorAll("td.mp-mx-col:not(.mp-mx-all)");
+            var scroll = small.matches && cells.length > VISIBLE;
+            row.classList.toggle("is-scroll", scroll);
+            if (!scroll || row.hidden) { return; }
+            var user = height(row.querySelector("td.mp-mx-user"));
+            var total = user + height(row.querySelector("td.mp-mx-all")) + height(row.querySelector("td.st-td-act"));
+            for (var i = 0; i < VISIBLE; i++) { total += height(cells[i]); }
+            row.style.setProperty("--mx-user-h", user + "px");
+            row.style.setProperty("--mx-card-h", Math.ceil(total + 1) + "px");
+            markMore(row);
+          });
+        }
+        function schedule() {
+          if (!pending) { pending = true; window.requestAnimationFrame(fit); }
+        }
+        document.addEventListener("scroll", function (event) {
+          var row = event.target;
+          if (row.classList && row.classList.contains("is-scroll")) { markMore(row); }
+        }, true);
+        // Après la recherche d'un membre, les cartes réaffichées sont mesurées à leur tour.
+        document.addEventListener("input", function (event) {
+          if (event.target.classList && event.target.classList.contains("mp-mx-filter")) { schedule(); }
+        });
+        window.addEventListener("resize", schedule);
+        if (document.fonts && document.fonts.ready) { document.fonts.ready.then(schedule); }
+        // La liste est remplacée par les mises à jour JSF (onglet, projet, rôle).
+        new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+        schedule();
+      })();
+      //]]>
+    </script>
   </ui:define>
 </ui:composition>

@@ -304,7 +304,73 @@ class CandidatMutationPersistenceTest {
         user.setAlertMail(true);
         when(userRepository.findById(7)).thenReturn(Optional.of(user));
 
-        assertDoesNotThrow(() -> persistence.notifyDiscussionParticipants("C1", "TH1", "Concept 1"));
+        assertDoesNotThrow(() -> persistence.notifyDiscussionParticipants(notification("hello")));
+    }
+
+    @Test
+    void discussionRecipients_skipsTheAuthorAndUsersWithoutAlerts() {
+        var fromAlice = mockProjection(7, "alice", "hello", "2024-01-01");
+        var fromBob = mockProjection(8, "bob", "hi", "2024-01-02");
+        var fromCarol = mockProjection(9, "carol", "yo", "2024-01-03");
+        when(candidatMessageRepository.findMessagesByConceptAndThesaurus("C1", "TH1"))
+                .thenReturn(List.of(fromAlice, fromBob, fromCarol));
+        when(userRepository.findById(7)).thenReturn(Optional.of(mailUser("alice", "alice@example.com", true)));
+        when(userRepository.findById(8)).thenReturn(Optional.of(mailUser("bob", "bob@example.com", true)));
+        when(userRepository.findById(9)).thenReturn(Optional.of(mailUser("carol", "carol@example.com", false)));
+
+        assertEquals(List.of("bob@example.com"), persistence.discussionRecipients("C1", "TH1", 7));
+    }
+
+    @Test
+    void discussionMail_containsTheCandidateLinkTheAuthorAndTheMessage() {
+        var notification = notification("Je propose <b>Amphore</b>");
+
+        String subject = CandidatMutationPersistence.discussionMailSubject(notification);
+        String body = CandidatMutationPersistence.discussionMailBody(notification, "alice");
+
+        assertEquals("[Pactols] Nouveau message sur le candidat « Concept 1 »", subject);
+        assertTrue(body.contains("href=\"https://opentheso.example.fr/?idc=C1&amp;idt=TH1\""));
+        assertTrue(body.contains("<b>alice</b>"));
+        assertTrue(body.contains("Je propose &lt;b&gt;Amphore&lt;/b&gt;"));
+        assertTrue(body.contains("Pactols"));
+    }
+
+    @Test
+    void discussionMail_isTranslatedInTheFiveLanguages() {
+        assertEquals("[Pactols] New message on the candidate “Concept 1”",
+                CandidatMutationPersistence.discussionMailSubject(notification("hi", "en")));
+        assertEquals("[Pactols] Neue Nachricht zum Kandidaten „Concept 1“",
+                CandidatMutationPersistence.discussionMailSubject(notification("hi", "de")));
+        assertEquals("[Pactols] Nuevo mensaje sobre el candidato «Concept 1»",
+                CandidatMutationPersistence.discussionMailSubject(notification("hi", "es")));
+        assertTrue(CandidatMutationPersistence.discussionMailBody(notification("hi", "en"), "alice")
+                .contains("<b>alice</b> posted a new message in the discussion of the candidate <b>Concept 1</b>"));
+        String arabic = CandidatMutationPersistence.discussionMailBody(notification("hi", "ar"), "alice");
+        assertTrue(arabic.startsWith("<html dir=\"rtl\" lang=\"ar\">"));
+        assertTrue(arabic.contains("عرض المرشّح والرد"));
+    }
+
+    @Test
+    void discussionMail_fallsBackToFrenchForAnUnknownLanguage() {
+        assertEquals("[Pactols] Nouveau message sur le candidat « Concept 1 »",
+                CandidatMutationPersistence.discussionMailSubject(notification("hi", "it")));
+    }
+
+    private static CandidatMutationPersistence.DiscussionNotification notification(String message) {
+        return notification(message, "fr");
+    }
+
+    private static CandidatMutationPersistence.DiscussionNotification notification(String message, String lang) {
+        return new CandidatMutationPersistence.DiscussionNotification(
+                "C1", "TH1", "Concept 1", "Pactols", 7, message, "https://opentheso.example.fr/?idc=C1&idt=TH1", lang);
+    }
+
+    private static User mailUser(String name, String mail, boolean alert) {
+        var user = new User();
+        user.setUsername(name);
+        user.setMail(mail);
+        user.setAlertMail(alert);
+        return user;
     }
 
     @Test

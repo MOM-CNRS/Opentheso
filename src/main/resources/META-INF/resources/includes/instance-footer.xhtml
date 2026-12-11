@@ -22,5 +22,9 @@
               </ui:repeat>
             </nav>
           </ui:fragment>
+          <ui:include src="/includes/instance-gear.xhtml">
+            <ui:param name="gearPage" value="pied"/>
+            <ui:param name="gearLabel" value="#{localeBean.getMsg('admin.footer.edit')}"/>
+          </ui:include>
         </footer>
 </ui:composition>
