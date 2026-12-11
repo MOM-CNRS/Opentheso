@@ -395,7 +395,9 @@ public class WriteRdf4j {
             builder.add(DCTERMS.RIGHTS, resource.getThesaurus().getRights());
         }
 
-        if (StringUtils.isNotEmpty(resource.getThesaurus().getSubject())) {
+        // L'ancien champ « subject » ne sert que si aucune métadonnée subject n'est écrite plus bas, avec sa langue
+        if (StringUtils.isNotEmpty(resource.getThesaurus().getSubject())
+                && resource.getThesaurus().getDcElement().stream().noneMatch(dc -> "subject".equals(dc.getName()))) {
             builder.add(DCTERMS.SUBJECT, resource.getThesaurus().getSubject());
         }
 
@@ -506,8 +508,11 @@ public class WriteRdf4j {
                 builder.add(name, vf.createIRI(dcElement.getValue()));
                 break;
             case DCMIResource.TYPE_STRING:
-                builder.add(name, vf.createLiteral(dcElement.getValue(), XSD.STRING));
-                break;                    
+                // Un texte avec une langue garde sa langue
+                builder.add(name, StringUtils.isEmpty(dcElement.getLanguage())
+                        ? vf.createLiteral(dcElement.getValue(), XSD.STRING)
+                        : vf.createLiteral(dcElement.getValue(), dcElement.getLanguage()));
+                break;
             case DCMIResource.TYPE_DATE:
                 builder.add(name, vf.createLiteral(dcElement.getValue(), XSD.DATE));
                 break;                            

@@ -466,4 +466,9 @@
         <sqlFile path="v26/26-12_15.sql" relativeToChangelogFile="true" splitStatements="false"/>
     </changeSet>
 
+    <changeSet id="26.12.16" author="Miled">
+        <comment>Métadonnées du thésaurus : même texte accepté dans plusieurs langues (un domaine par langue)</comment>
+        <sqlFile path="v26/26-12_16.sql" relativeToChangelogFile="true" splitStatements="false"/>
+    </changeSet>
+
 </databaseChangeLog>

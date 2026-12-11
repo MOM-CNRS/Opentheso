@@ -163,47 +163,28 @@ class NewThesaurusServiceTest {
     }
 
     @Test
-    void create_savesSubjectOnEveryLanguageAndHonorsCopyRole() {
+    void create_savesOneSubjectPerLanguageAndHonorsCopyRole() {
         when(toolboxThesaurusPersistence.createThesaurusId()).thenReturn("th104");
 
         service.create(new NewThesaurusRequest(
-                "Test", "", "fr", null, false, "", List.of("en", "de"), false, "  Archéologie  "
+                "Test", "", "fr", null, false, "", List.of("en", "de"), false, "  Archéologie  ",
+                Map.of(), Map.of("en", "Archaeology")
         ), "admin");
 
         verify(toolboxPreferencePersistence).initPreferences("th104", "fr", false);
         ArgumentCaptor<fr.cnrs.opentheso.models.thesaurus.Thesaurus> thesaurusCaptor =
                 ArgumentCaptor.forClass(fr.cnrs.opentheso.models.thesaurus.Thesaurus.class);
         verify(toolboxThesaurusPersistence, times(3)).addTranslation(thesaurusCaptor.capture());
-        assertEquals("Archéologie", thesaurusCaptor.getAllValues().get(0).getSubject());
-        assertEquals("fr", thesaurusCaptor.getAllValues().get(0).getLanguage());
-        assertEquals("en", thesaurusCaptor.getAllValues().get(1).getLanguage());
-        assertEquals("de", thesaurusCaptor.getAllValues().get(2).getLanguage());
-        assertEquals("Archéologie", thesaurusCaptor.getAllValues().get(2).getSubject());
+        assertEquals(List.of("Archéologie", "Archaeology", ""), thesaurusCaptor.getAllValues().stream()
+                .map(fr.cnrs.opentheso.models.thesaurus.Thesaurus::getSubject).toList());
 
         ArgumentCaptor<fr.cnrs.opentheso.entites.ThesaurusDcTerm> dcCaptor =
                 ArgumentCaptor.forClass(fr.cnrs.opentheso.entites.ThesaurusDcTerm.class);
         verify(thesaurusDcTermRepository, org.mockito.Mockito.atLeastOnce()).save(dcCaptor.capture());
-        assertEquals(1, dcCaptor.getAllValues().stream()
-                .filter(term -> "subject".equals(term.getName()) && "Archéologie".equals(term.getValue())
-                        && term.getLanguage() == null)
-                .count());
-    }
-
-    @Test
-    void create_savesEachDomainAsItsOwnSubject() {
-        when(toolboxThesaurusPersistence.createThesaurusId()).thenReturn("th106");
-
-        service.create(new NewThesaurusRequest(
-                "Test", "", "fr", null, false, "", List.of(), false, "Archéologie, Architecture"
-        ), "admin");
-
-        ArgumentCaptor<fr.cnrs.opentheso.entites.ThesaurusDcTerm> dcCaptor =
-                ArgumentCaptor.forClass(fr.cnrs.opentheso.entites.ThesaurusDcTerm.class);
-        verify(thesaurusDcTermRepository, org.mockito.Mockito.atLeastOnce()).save(dcCaptor.capture());
-        assertEquals(List.of("Archéologie", "Architecture"), dcCaptor.getAllValues().stream()
+        assertEquals(java.util.Set.of("fr:Archéologie", "en:Archaeology"), dcCaptor.getAllValues().stream()
                 .filter(term -> "subject".equals(term.getName()))
-                .map(fr.cnrs.opentheso.entites.ThesaurusDcTerm::getValue)
-                .toList());
+                .map(term -> term.getLanguage() + ":" + term.getValue())
+                .collect(java.util.stream.Collectors.toSet()));
     }
 
     @Test

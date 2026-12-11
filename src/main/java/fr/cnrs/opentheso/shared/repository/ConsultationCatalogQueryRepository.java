@@ -161,7 +161,8 @@ public class ConsultationCatalogQueryRepository {
                         COALESCE(t."private", false) AS is_private,
                         t.created,
                         COALESCE(p.source_lang, CAST(:lang AS text)) AS source_lang,
-                        COALESCE(NULLIF(dc_sub.domains, ''), tl_sub.subject, '') AS domain,
+                        COALESCE(dc_sub.domain, tl_sub.subject, '') AS domain,
+                        COALESCE(NULLIF(dc_all.domains, ''), tl_sub.subject, '') AS all_domains,
                         COALESCE(tl_sub.publisher, '') AS organization,
                         COALESCE(tl_sub.coverage, '') AS chronology,
                         COALESCE(p.is_master, false) AS is_master
@@ -181,18 +182,33 @@ public class ConsultationCatalogQueryRepository {
                           END
                         LIMIT 1
                     ) tl_sub ON true
-                    -- Domaines : lignes Dublin Core « subject » (sans tenir compte de la langue), dans l'ordre de saisie.
+                    -- Domaine affiché : une seule entrée Dublin Core « subject », dans la langue demandée, sinon dans celle
+                    -- du thésaurus, sinon sans langue, sinon la première (même règle que ThesaurusDomains).
                     LEFT JOIN LATERAL (
-                        SELECT string_agg(d.domain, ', ' ORDER BY d.first_id) AS domains
-                        FROM (
-                            SELECT BTRIM(dc.value) AS domain, MIN(dc.id) AS first_id
-                            FROM thesaurus_dcterms dc
-                            WHERE dc.id_thesaurus = t.id_thesaurus
-                              AND LOWER(BTRIM(dc.name)) = 'subject'
-                              AND BTRIM(dc.value) <> ''
-                            GROUP BY BTRIM(dc.value)
-                        ) d
+                        SELECT BTRIM(dc.value) AS domain
+                        FROM thesaurus_dcterms dc
+                        WHERE dc.id_thesaurus = t.id_thesaurus
+                          AND LOWER(BTRIM(dc.name)) = 'subject'
+                          AND BTRIM(dc.value) <> ''
+                          AND LOWER(BTRIM(dc.value)) NOT LIKE 'http://%'
+                          AND LOWER(BTRIM(dc.value)) NOT LIKE 'https://%'
+                        ORDER BY
+                          CASE
+                            WHEN LOWER(BTRIM(dc.language)) = LOWER(CAST(:lang AS text)) THEN 0
+                            WHEN LOWER(BTRIM(dc.language)) = LOWER(p.source_lang) THEN 1
+                            WHEN COALESCE(BTRIM(dc.language), '') = '' THEN 2
+                            ELSE 3
+                          END,
+                          dc.id
+                        LIMIT 1
                     ) dc_sub ON true
+                    -- Domaines de toutes les langues, pour la recherche « domaine: »
+                    LEFT JOIN LATERAL (
+                        SELECT string_agg(DISTINCT BTRIM(dc.value), ', ') AS domains
+                        FROM thesaurus_dcterms dc
+                        WHERE dc.id_thesaurus = t.id_thesaurus
+                          AND LOWER(BTRIM(dc.name)) = 'subject'
+                    ) dc_all ON true
                 ),
                 member_roles AS (
                     SELECT
@@ -285,7 +301,8 @@ public class ConsultationCatalogQueryRepository {
                     titled.chronology,
                     member_roles.id_role,
                     titled.is_master,
-                    COALESCE(member_roles.can_export, false) AS can_export
+                    COALESCE(member_roles.can_export, false) AS can_export,
+                    titled.all_domains
                 FROM titled
                 LEFT JOIN member_roles ON member_roles.id_thesaurus = titled.id_thesaurus
                 WHERE

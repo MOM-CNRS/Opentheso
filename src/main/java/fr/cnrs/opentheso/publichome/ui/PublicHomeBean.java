@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.publichome.ui;
 
+import fr.cnrs.opentheso.shared.model.ThesaurusDomains;
 import fr.cnrs.opentheso.concept.model.ThesaurusPickerRow;
 import fr.cnrs.opentheso.concept.search.service.InstanceConceptSearchService;
 import fr.cnrs.opentheso.shared.ui.LocaleBean;
@@ -15,11 +16,11 @@ import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 import java.io.Serializable;
-import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
+import java.util.Map;
 
 /**
  * Accueil grand public (réglage de l'instance) : recherche dans tous les thésaurus publics.
@@ -74,13 +75,28 @@ public class PublicHomeBean implements Serializable {
         return thesauri;
     }
 
-    /** Domaines des thésaurus publics (un thésaurus peut en avoir plusieurs, séparés par des virgules). */
+    /**
+     * Domaines proposés par le filtre ; « Histoire » et « histoire » ne font qu'un.
+     * Liste vide, donc filtre masqué, tant que moins de la moitié des thésaurus publics ont un domaine :
+     * choisir un domaine cacherait sinon la plupart des thésaurus.
+     */
     public List<String> getDomains() {
-        return getThesauri().stream()
-                .flatMap(row -> splitDomains(row.domain()).stream())
-                .distinct()
-                .sorted(String.CASE_INSENSITIVE_ORDER)
-                .toList();
+        long withDomain = getThesauri().stream().filter(row -> StringUtils.isNotBlank(row.domain())).count();
+        if (withDomain * 2 < getThesauri().size()) {
+            return List.of();
+        }
+        return domainLabels().values().stream().sorted(String.CASE_INSENSITIVE_ORDER).toList();
+    }
+
+    private Map<String, String> domainLabels() {
+        Map<String, String> labels = new LinkedHashMap<>();
+        for (ThesaurusPickerRow row : getThesauri()) {
+            String domain = ThesaurusDomains.clean(row.domain());
+            if (!domain.isEmpty()) {
+                labels.putIfAbsent(domain.toLowerCase(Locale.ROOT), domain);
+            }
+        }
+        return labels;
     }
 
     /** Langues présentes dans les thésaurus publics, pour le filtre de langue. */
@@ -94,9 +110,10 @@ public class PublicHomeBean implements Serializable {
                 .toList();
     }
 
-    /** Domaines d'un thésaurus, séparés par « | » pour le filtre côté navigateur. */
+    /** Domaine d'un thésaurus, écrit comme dans la liste des domaines, pour le filtre côté navigateur. */
     public String domainKey(ThesaurusPickerRow row) {
-        return String.join("|", splitDomains(row == null ? null : row.domain()));
+        String domain = ThesaurusDomains.clean(row == null ? null : row.domain());
+        return domainLabels().getOrDefault(domain.toLowerCase(Locale.ROOT), "");
     }
 
     public List<String> getUiLanguages() {
@@ -158,17 +175,6 @@ public class PublicHomeBean implements Serializable {
         }
         // L'accueil public a été ouvert : « / » y reconduit à nouveau le visiteur
         context.getExternalContext().getSessionMap().put(PublicHomeRedirectFilter.SESSION_CHOICE, PublicHomeRedirectFilter.PUBLIC);
-    }
-
-    static List<String> splitDomains(String raw) {
-        if (StringUtils.isBlank(raw)) {
-            return List.of();
-        }
-        return Arrays.stream(raw.split("[,;]"))
-                .map(StringUtils::normalizeSpace)
-                .filter(StringUtils::isNotBlank)
-                .filter(Objects::nonNull)
-                .toList();
     }
 
     private static void redirect(FacesContext context, String path) {

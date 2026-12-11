@@ -14,6 +14,8 @@ import org.eclipse.rdf4j.model.Value;
 import org.eclipse.rdf4j.rio.RDFHandlerException;
 import org.eclipse.rdf4j.rio.helpers.AbstractRDFHandler;
 
+import java.util.Set;
+
 public class ReadCommunFlux extends AbstractRDFHandler {
 
     private static final String RESOURCE_TAG = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
@@ -22,6 +24,8 @@ public class ReadCommunFlux extends AbstractRDFHandler {
     private static final String FACET_TAG = "http://purl.org/iso25964/skos-thes#ThesaurusArray";
     private static final String CONCEPT_TAG = "http://www.w3.org/2004/02/skos/core#Concept";
     private static final String IMAGE_TAG = "http://xmlns.com/foaf/0.1/Image";
+
+    static final Set<String> KNOWN_TYPES = Set.of(CONCEPT_SCHEME_TAG, COLLECTION_TAG, FACET_TAG, CONCEPT_TAG, IMAGE_TAG);
 
     private SKOSXmlDocument skosXmlDocument;
     private Resource subjectTmp;

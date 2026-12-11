@@ -42,6 +42,7 @@ import fr.cnrs.opentheso.repositories.RelationGroupRepository;
 import fr.cnrs.opentheso.repositories.ThesaurusDcTermRepository;
 import fr.cnrs.opentheso.repositories.ThesaurusLabelRepository;
 import fr.cnrs.opentheso.repositories.UserGroupThesaurusRepository;
+import fr.cnrs.opentheso.shared.model.ThesaurusDomains;
 import fr.cnrs.opentheso.toolbox.persistence.ToolboxPreferencePersistence;
 import fr.cnrs.opentheso.toolbox.persistence.ToolboxThesaurusPersistence;
 import lombok.Data;
@@ -185,6 +186,8 @@ public class ThesaurusEditionSkosImportEngine {
 
         persistConceptSchemeDcTerms(idTheso1);
         displayTitle = persistConceptSchemeTitles(thesaurus, displayTitle);
+        toolboxThesaurusPersistence.updateSubjects(idTheso1, ThesaurusDomains.byLanguage(
+                thesaurusDcTermRepository.findAllByIdThesaurus(idTheso1), langueSource));
 
         // ajouter le thésaurus dans le group de l'utilisateur
         if (idGroupUser != -1) { // si le groupeUser = - 1, c'est le cas d'un SuperAdmin, alors on n'intègre pas le thésaurus dans un groupUser
@@ -458,8 +461,9 @@ public class ThesaurusEditionSkosImportEngine {
                 }
                 continue;
             }
-            // La contrainte est (id_thesaurus, name, value), sans la langue.
-            if (seenNameAndValue.add(cleaned.getName() + "\u0001" + cleaned.getValue())) {
+            // Même clé qu'en base : thésaurus, nom, valeur et langue.
+            if (seenNameAndValue.add(cleaned.getName() + "\u0001" + cleaned.getValue()
+                    + "\u0001" + StringUtils.defaultString(cleaned.getLanguage()))) {
                 others.add(cleaned);
             }
         }

@@ -6,6 +6,7 @@ import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +18,67 @@ import java.util.Map;
 @Transactional(readOnly = true)
 public class ToolboxStatisticsQueryRepository {
 
+    /** Clé des définitions traduites avant la période, dans {@link #countTranslatedDefinitionsByMonth}. */
+    public static final String BEFORE_PERIOD = "before";
+
+    /** Concepts valides ayant une définition, avec la date de la première : mêmes règles que « Sans définition ». */
+    private static final String DEFINED_CONCEPTS = """
+            SELECT c.id_concept, MIN(n.created) AS created
+            FROM note n
+            JOIN concept c
+                ON c.id_concept = COALESCE(n.identifier, n.id_concept)
+               AND c.id_thesaurus = n.id_thesaurus
+            WHERE n.id_thesaurus = :thesaurusId
+              AND n.notetypecode = 'definition'
+              AND n.lexicalvalue <> ''
+              AND n.lang = %s
+              AND n.created < :end
+              AND c.status NOT IN ('CA', 'DEP', 'dep')
+            GROUP BY c.id_concept
+            """;
+
     @PersistenceContext
     private EntityManager entityManager;
+
+    /** Concepts ayant une définition dans {@code language}, écrite au plus tard le {@code to}. */
+    public int countDefinedConcepts(String thesaurusId, String language, LocalDate to) {
+        return toInt(entityManager.createNativeQuery(
+                        "SELECT COUNT(*) FROM (" + DEFINED_CONCEPTS.formatted(":source") + ") src")
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .setParameter("source", language)
+                .setParameter("end", to.plusDays(1).atStartOfDay())
+                .getSingleResult());
+    }
+
+    /**
+     * Concepts définis dans les deux langues, comptés au mois ({@code yyyy-MM}) de leur première définition
+     * dans la langue de traduction ; ceux d'avant {@code from} sont sous {@link #BEFORE_PERIOD}.
+     */
+    public Map<String, Integer> countTranslatedDefinitionsByMonth(
+            String thesaurusId,
+            String source,
+            String target,
+            LocalDate from,
+            LocalDate to
+    ) {
+        String sql = """
+                SELECT step, COUNT(*)
+                FROM (
+                    SELECT CASE WHEN tgt.created < :start THEN 'before'
+                                ELSE to_char(tgt.created, 'YYYY-MM') END AS step
+                    FROM (%s) tgt
+                    JOIN (%s) src ON src.id_concept = tgt.id_concept
+                ) steps
+                GROUP BY step
+                """.formatted(DEFINED_CONCEPTS.formatted(":target"), DEFINED_CONCEPTS.formatted(":source"));
+        return toIntMap(entityManager.createNativeQuery(sql)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .setParameter("source", source)
+                .setParameter("target", target)
+                .setParameter("start", from.atStartOfDay())
+                .setParameter("end", to.plusDays(1).atStartOfDay())
+                .getResultList());
+    }
 
     public Map<String, Integer> countConceptsByGroup(String thesaurusId) {
         return toIntMap(entityManager.createNativeQuery("""

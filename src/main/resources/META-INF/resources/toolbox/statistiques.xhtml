@@ -55,10 +55,13 @@
                   <div class="bo-card-h"><span class="bo-card-t">#{localeBean.getMsg('toolbox.ui.repartitionParCollection')}</span>
                     <span class="cs-cap right" data-stat-collections-cap=""></span></div>
                   <div class="bo-card-b">
-                    <div class="mg-bars" data-stat-coverage="collections" aria-busy="true">
+                    <div class="mg-bars" id="statCollections" data-stat-coverage="collections" aria-busy="true">
                       <div class="mg-bars-loading">
                         <span class="mg-kpi-spin" aria-hidden="true"></span>
                       </div>
+                    </div>
+                    <div class="mg-bars-more">
+                      <button type="button" class="bo-btn ghost sm" data-stat-collections-all="" aria-expanded="false" aria-controls="statCollections" hidden="hidden"></button>
                     </div>
                   </div>
                 </div>
@@ -72,7 +75,40 @@
                     </div>
                   </div>
                 </div>
-                
+                                <div class="bo-card">
+                  <div class="bo-card-h"><span class="bo-card-t">#{localeBean.getMsg('toolbox.ui.defTrad.title')}</span></div>
+                  <div class="bo-card-b" id="statDefs" data-source="#{thesaurusViewBean.treeSourceLanguageCode}">
+                    <div class="df-filters">
+                      <label class="df-field"><span>#{localeBean.getMsg('toolbox.ui.defTrad.source')}</span>
+                        <select class="st-input" data-df="source"></select></label>
+                      <label class="df-field"><span>#{localeBean.getMsg('toolbox.ui.defTrad.target')} <span class="st-req" aria-hidden="true">*</span></span>
+                        <select class="st-input" data-df="target" required="required"></select></label>
+                      <label class="df-field"><span>#{localeBean.getMsg('view.table.period.from')}</span>
+                        <input type="date" class="st-input" data-df="from"/></label>
+                      <label class="df-field"><span>#{localeBean.getMsg('view.table.period.to')}</span>
+                        <input type="date" class="st-input" data-df="to"/></label>
+                    </div>
+                    <p class="cs-foot" data-df-msg="" role="status">#{localeBean.getMsg('js.stats.def.choose')}</p>
+                    <div data-df-result="" hidden="hidden">
+                      <div class="df-kpis" data-df-kpis=""></div>
+                      <div class="df-scroll" tabindex="0" role="group" aria-label="#{localeBean.getMsg('toolbox.ui.defTrad.title')}">
+                        <div class="df-plot" data-df-plot="" dir="ltr"></div>
+                      </div>
+                      <details class="df-table">
+                        <summary>#{localeBean.getMsg('toolbox.ui.defTrad.table')}</summary>
+                        <table>
+                          <thead><tr>
+                            <th scope="col">#{localeBean.getMsg('view.table.period')}</th>
+                            <th scope="col">#{localeBean.getMsg('toolbox.ui.defTrad.added')}</th>
+                            <th scope="col">#{localeBean.getMsg('toolbox.ui.defTrad.cumul')}</th>
+                          </tr></thead>
+                          <tbody data-df-rows=""></tbody>
+                        </table>
+                      </details>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="st-group-head">#{localeBean.getMsg('toolbox.ui.vieCandidats')}</div>
                 <div class="mg-kpis">
                   <div class="mg-kpi">

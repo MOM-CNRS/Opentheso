@@ -172,7 +172,7 @@
       </ui:fragment>
       <ul class="ph-cards" id="phCards">
         <ui:repeat value="#{publicHomeBean.thesauri}" var="th">
-          <li data-domains="#{publicHomeBean.domainKey(th)}">
+          <li data-domain-key="#{publicHomeBean.domainKey(th)}">
             <a class="ph-card" href="thesaurus/consultation.xhtml?idt=#{th.id}#{publicHomeBean.opensPublicFiche ? '&amp;vue=public&amp;src=accueil' : ''}">
               <span class="ph-card-dom">#{empty th.domain ? '' : th.domain}</span>
               <span class="ph-card-n">#{th.name}</span>
@@ -263,7 +263,7 @@
     </div>
   </div>
   <script src="#{request.contextPath}/resources/js/help-panel.js?v=20261208-prefs"></script>
-  <script src="#{request.contextPath}/resources/js/public-home.js?v=20261207-nolink"></script>
+  <script src="#{request.contextPath}/resources/js/public-home.js?v=20261211-domaine"></script>
   <ui:include src="/includes/analytics.xhtml"/>
 </h:body>
 </f:view>

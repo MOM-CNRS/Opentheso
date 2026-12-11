@@ -165,6 +165,9 @@ function coveragePercent(translatedCount, total) {
   return Math.max(0, Math.min(100, Math.round((Number(translatedCount) || 0) * 100 / total)));
 }
 
+/** Nombre de collections affichées avant « Voir toutes les collections ». */
+const COLLECTION_BARS_SHOWN = 12;
+
 function animateBarFills(container) {
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fills = $$(".mg-bar-fill", container);
@@ -178,10 +181,11 @@ function animateBarFills(container) {
         if (labelN) labelN.textContent = display;
         return;
       }
-      fill.style.transitionDelay = (i * 70) + "ms";
+      const delay = Math.min(i, COLLECTION_BARS_SHOWN) * 70;
+      fill.style.transitionDelay = delay + "ms";
       fill.style.width = pct + "%";
       if (labelN) {
-        window.setTimeout(() => { labelN.textContent = display; }, 70 * i + 180);
+        window.setTimeout(() => { labelN.textContent = display; }, delay + 180);
       }
     });
   };
@@ -198,11 +202,12 @@ function renderStatBars(container, items) {
   container.innerHTML = items.map((item) => {
     const label = escapeHtml(item.label || "—");
     const start = escapeHtml(item.startDisplay || "0");
-    return '<div class="mg-bar-row">'
+    return '<div class="mg-bar-row' + (item.cls || "") + '">'
       + '<span class="mg-bar-l">' + label + "</span>"
       + '<span class="mg-bar-track"><span class="mg-bar-fill" data-width="' + item.widthPct
       + '" data-display="' + escapeHtml(item.display) + '"></span></span>'
       + '<span class="mg-bar-n">' + start + "</span>"
+      + (item.extra == null ? "" : '<span class="mg-bar-c">' + escapeHtml(item.extra) + "</span>")
       + "</div>";
   }).join("");
   container.removeAttribute("aria-busy");
@@ -222,18 +227,56 @@ function renderLanguageCoverage(container, total, languages) {
   }));
 }
 
-function renderCollectionCoverage(container, collections) {
-  const rows = collections || [];
-  const max = rows.reduce((acc, row) => Math.max(acc, Number(row.memberCount) || 0), 0);
+function renderCollectionCoverage(container, collections, withoutCollection) {
+  const total = (collections || []).length;
+  const rows = (collections || []).concat(withoutCollection
+    ? [Object.assign({}, withoutCollection, { label: otT("js.stats.collections.none"), none: true })]
+    : []);
+  const max = rows.reduce((acc, row) => Math.max(acc, Number(row.concepts) || 0), 0);
   renderStatBars(container, rows.map((item) => {
-    const count = Number(item.memberCount) || 0;
+    const count = Number(item.concepts) || 0;
     return {
       label: item.label || item.id || "—",
       widthPct: max ? Math.round(count * 100 / max) : 0,
       display: count.toLocaleString("fr-FR"),
-      startDisplay: "0"
+      startDisplay: "0",
+      extra: formatInt(item.candidates || 0),
+      cls: item.none ? " mg-bar-none" : ""
     };
   }));
+  if (rows.length) {
+    container.insertAdjacentHTML("afterbegin", '<div class="mg-bar-row mg-bar-head">'
+      + '<span class="mg-bar-l"></span><span class="mg-bar-space"></span>'
+      + '<span class="mg-bar-n">' + escapeHtml(otT("js.stats.col.concepts")) + "</span>"
+      + '<span class="mg-bar-c">' + escapeHtml(otT("js.stats.col.candidates")) + "</span></div>");
+  }
+  bindCollectionToggle(container, total);
+}
+
+function bindCollectionToggle(container, total) {
+  const cap = $("[data-stat-collections-cap]");
+  const button = $("[data-stat-collections-all]");
+  const extraRows = $$(".mg-bar-row:not(.mg-bar-head):not(.mg-bar-none)", container).slice(COLLECTION_BARS_SHOWN);
+  const show = (all) => {
+    extraRows.forEach((row) => { row.hidden = !all; });
+    if (cap) cap.textContent = extraRows.length && !all ? otT("js.12CollectionsPlusPeuplees") : "";
+    if (button) {
+      button.hidden = !extraRows.length;
+      button.setAttribute("aria-expanded", String(all));
+      button.textContent = all
+        ? otT("js.stats.collections.less")
+        : otT("js.stats.collections.all", total.toLocaleString("fr-FR"));
+    }
+    if (window.syncViewRail) window.syncViewRail();
+  };
+  show(false);
+  if (button) {
+    button.onclick = () => {
+      const all = button.getAttribute("aria-expanded") !== "true";
+      show(all);
+      if (!all) button.scrollIntoView({ block: "nearest" });
+    };
+  }
 }
 
 function metricValue(body, key) {
@@ -405,15 +448,10 @@ function applyOverview(body) {
       overview.languages
     );
   }
+  if (window.initDefinitionStats) window.initDefinitionStats(overview.languages);
   const collectionCoverage = $("[data-stat-coverage='collections']");
   if (collectionCoverage) {
-    renderCollectionCoverage(collectionCoverage, overview.collections);
-  }
-  const cap = $("[data-stat-collections-cap]");
-  if (cap) {
-    cap.textContent = overview.collectionsTruncated
-      ? otT("js.12CollectionsPlusPeuplees")
-      : "";
+    renderCollectionCoverage(collectionCoverage, overview.collections, overview.withoutCollection);
   }
   fillCandidateLife(overview.candidates);
   const outcome = $("[data-stat-outcome]");

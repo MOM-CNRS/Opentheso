@@ -191,6 +191,48 @@
 .mg-bar-track{flex:1;height:8px;background:var(--surface-2);border-radius:var(--r-sm);overflow:hidden}
 .mg-bar-fill{display:block;height:100%;width:0;background:var(--accent);border-radius:var(--r-sm);transition:width .75s cubic-bezier(.22,.8,.28,1)}
 .mg-bar-n{flex:0 0 44px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+/* Répartition par collection : concepts et candidats en deux colonnes */
+.mg-bar-c{flex:0 0 72px;text-align:end;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+#statCollections .mg-bar-n{flex:0 0 72px;text-align:end}
+.mg-bar-space{flex:1}
+.mg-bar-none{border-top:1px solid var(--line);padding-top:11px}
+.mg-bar-none .mg-bar-l{font-style:italic}
+.mg-bar-head .mg-bar-n,.mg-bar-head .mg-bar-c{font-family:inherit;font-size:11.5px;font-weight:600;color:var(--ink-3)}
+.mg-bar-row[hidden],.mg-bars-more .bo-btn[hidden]{display:none}
+.mg-bars-more{display:flex;justify-content:flex-end}
+.mg-bars-more .bo-btn{margin-top:14px}
+
+/* Progression de la traduction des définitions */
+.df-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.df-field{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--ink-2);min-width:0}
+.df-field .st-input{max-width:none;min-width:0;font-weight:400}
+[data-df-msg][hidden],[data-df-result][hidden]{display:none}
+.df-kpis{display:flex;flex-wrap:wrap;gap:10px 32px;margin-bottom:14px}
+.df-kpi b{display:block;font-family:var(--mono);font-size:19px;font-weight:600;color:var(--ink)}
+.df-kpi i{font-style:normal;font-size:13px;color:var(--ink-3)}
+.df-kpi span{font-size:12px;color:var(--ink-3)}
+.df-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.df-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.df-plot{position:relative;width:max-content;min-width:100%}
+.df-plot svg{display:block}
+.df-grid{stroke:var(--line)}
+.df-link{stroke:var(--ink-4)}
+.df-bar{fill:var(--accent)}
+.df-hit{fill:transparent}
+.df-hit:hover{fill:var(--accent);fill-opacity:.07}
+.df-axis{font-size:11px;fill:var(--ink-3)}
+.df-value{font-size:11px;font-weight:600;fill:var(--ink-2)}
+.df-tip{position:absolute;transform:translateX(-50%);pointer-events:none;white-space:nowrap;padding:6px 9px;font-size:12px;line-height:1.45;
+  color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.df-tip[hidden]{display:none}
+.df-table{margin-top:12px;font-size:12.5px}
+.df-table summary{cursor:pointer;color:var(--ink-2);font-weight:600}
+.df-table table{border-collapse:collapse;margin-top:8px;width:100%;max-width:460px}
+.df-table th,.df-table td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:end;font-weight:400}
+.df-table th:first-child{text-align:start}
+.df-table thead th{font-weight:600}
+@media (max-width:900px){.df-filters{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.df-filters{grid-template-columns:1fr}}
 
 /* ── Statistiques candidats (module « vie des candidats ») ── */
 .cs-cap{font-size:11.5px;color:var(--ink-4);font-weight:500}

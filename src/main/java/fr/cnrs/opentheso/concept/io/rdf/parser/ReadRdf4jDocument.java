@@ -5,6 +5,7 @@ import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
 
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.rdf4j.rio.RDFFormat;
+import org.eclipse.rdf4j.rio.RDFHandler;
 import org.eclipse.rdf4j.rio.RDFHandlerException;
 import org.eclipse.rdf4j.rio.RDFParseException;
 import org.eclipse.rdf4j.rio.RDFParser;
@@ -26,14 +27,17 @@ public class ReadRdf4jDocument {
         // RDF4J interrompt alors tout le fichier. On conserve la valeur telle quelle.
         parser.set(BasicParserSettings.VERIFY_URI_SYNTAX, false);
 
-        if (RDFFormat.RDFJSON.equals(rdfFormat)) {
-            parser.setRDFHandler(new ReadJsonFlux(skosXmlDocument, defaultLang));
-        } else {
-            parser.setRDFHandler(new ReadCommunFlux(skosXmlDocument, defaultLang));
-        }
+        var reader = new ReadCommunFlux(skosXmlDocument, defaultLang);
+        boolean json = RDFFormat.RDFJSON.equals(rdfFormat) || RDFFormat.JSONLD.equals(rdfFormat);
+        RDFHandler handler = json ? new GroupBySubjectHandler(reader) : reader;
+        parser.setRDFHandler(handler);
 
         try {
             parser.parse(inputStream, "");
+            if (json) {
+                // Le lecteur JSON-LD de RDF4J ne signale pas la fin du fichier : sans cela, rien ne serait transmis
+                handler.endRDF();
+            }
         } catch (RDFParseException | RDFHandlerException ex) {
             error.append(I18n.tr("java.svc.erreurDansContenuFichierSource"));
             log.error(ex.getMessage());

@@ -7,6 +7,7 @@ import java.util.List;
 
 /**
  * Ligne de la page de sélection de thésaurus (maquette {@code ThesaurusPicker}).
+ * {@code domain} : domaine affiché, dans une seule langue ; {@code searchDomains} : ceux de toutes les langues.
  */
 public record ThesaurusPickerRow(
         String id,
@@ -23,8 +24,19 @@ public record ThesaurusPickerRow(
         List<String> languages,
         boolean privateThesaurus,
         boolean master,
-        boolean canExport
+        boolean canExport,
+        String searchDomains
 ) implements Serializable {
+
+    /** Ligne dont le domaine n'existe que dans une langue. */
+    public ThesaurusPickerRow(
+            String id, String name, String access, String role, String roleKey, long terms, LocalDate created,
+            String projects, String organization, String domain, String chronology, List<String> languages,
+            boolean privateThesaurus, boolean master, boolean canExport
+    ) {
+        this(id, name, access, role, roleKey, terms, created, projects, organization, domain, chronology, languages,
+                privateThesaurus, master, canExport, domain);
+    }
 
     public boolean isMember() {
         return "member".equalsIgnoreCase(access);

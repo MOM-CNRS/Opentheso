@@ -128,7 +128,7 @@
                   <h:inputText id="tpEditDomain"
                                styleClass="tp-form-i"
                                value="#{thesaurusPickerBean.editSubject}"
-                               pt:placeholder="Archéologie, Peuples, Architecture…"/>
+                               pt:placeholder="#{localeBean.getMsg('picker.domain.ph')}"/>
                   <p class="tp-lang-hint">#{localeBean.getMsg('picker.domain.hint')}</p>
                 </div>
               </div>
@@ -137,6 +137,7 @@
                 <div class="tp-lang-multi" id="tpEditLangsUi">
                   <h:inputHidden id="tpEditLangs" styleClass="tp-lang-multi-value" value="#{thesaurusPickerBean.editPossibleLanguagesCsv}"/>
                   <h:inputHidden id="tpEditTitles" value="#{thesaurusPickerBean.editTitlesEncoded}"/>
+                  <h:inputHidden id="tpEditSubjects" value="#{thesaurusPickerBean.editSubjectsEncoded}"/>
                   <div class="tp-lang-multi-chips" aria-live="polite"></div>
                   <div class="tp-lang-titles">
                     <ui:repeat value="#{thesaurusPickerBean.editLanguageTitleRows}" var="row">

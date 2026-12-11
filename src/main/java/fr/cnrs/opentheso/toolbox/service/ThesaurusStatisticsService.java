@@ -35,8 +35,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ThesaurusStatisticsService {
 
-    static final int COLLECTION_BAR_LIMIT = 12;
-
     private final ToolboxStatisticsPersistence toolboxStatisticsPersistence;
     private final EditionQueryRepository editionQueryRepository;
     private final ThesaurusHomeQueryRepository thesaurusHomeQueryRepository;
@@ -55,20 +53,16 @@ public class ThesaurusStatisticsService {
     public StatisticsOverview loadOverview(String thesaurusId, String workLang) {
         String lang = StringUtils.defaultIfBlank(workLang, "fr");
         StatisticsKpis kpis = doLoadKpis(thesaurusId);
-        List<CollectionCoverageRow> collectionRows = thesaurusHomeQueryRepository
-                .findCollectionMemberCoverage(thesaurusId, lang, COLLECTION_BAR_LIMIT + 1);
-        boolean truncated = collectionRows.size() > COLLECTION_BAR_LIMIT;
-        if (truncated) {
-            collectionRows = collectionRows.subList(0, COLLECTION_BAR_LIMIT);
-        }
         CandidateLifeStats life = thesaurusHomeQueryRepository.findCandidateLifeStats(thesaurusId);
         return new StatisticsOverview(
                 kpis,
                 thesaurusHomeQueryRepository.findLanguageTranslationCoverage(thesaurusId, lang).stream()
                         .map(this::toLanguageCoverage)
                         .toList(),
-                collectionRows.stream().map(this::toCollectionCoverage).toList(),
-                truncated,
+                thesaurusHomeQueryRepository.findCollectionMemberCoverage(thesaurusId, lang).stream()
+                        .map(this::toCollectionCoverage)
+                        .toList(),
+                toCollectionCoverage(thesaurusHomeQueryRepository.countWithoutCollection(thesaurusId)),
                 toCandidateLife(life),
                 thesaurusHomeQueryRepository.findCandidateMonthlyProposals(thesaurusId).stream()
                         .map(this::toCandidateMonth)
@@ -141,7 +135,7 @@ public class ThesaurusStatisticsService {
     }
 
     private StatisticsCollectionCoverage toCollectionCoverage(CollectionCoverageRow row) {
-        return new StatisticsCollectionCoverage(row.id(), row.label(), row.memberCount());
+        return new StatisticsCollectionCoverage(row.id(), row.label(), row.concepts(), row.candidates());
     }
 
     private StatisticsCandidateLife toCandidateLife(CandidateLifeStats stats) {

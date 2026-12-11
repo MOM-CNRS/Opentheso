@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.concept.ui;
 
+import fr.cnrs.opentheso.shared.model.ThesaurusDomains;
 import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.config.JsfPrettyUrlFilter;
 import fr.cnrs.opentheso.utils.MessageUtils;
@@ -113,6 +114,10 @@ public class ThesaurusPickerBean implements Serializable {
     private String editTitle;
     /** Domaine du thésaurus (ex. Archéologie), modifiable comme à la création. */
     private String editSubject;
+    /** Domaine dans les autres langues : « en=History », une langue par ligne. */
+    private String editSubjectsEncoded = "";
+    /** Langue principale à l'ouverture de la fenêtre : celle des sujets enregistrés sans langue. */
+    private String editInitialLanguage;
     private String editLanguage;
     private List<LanguageOption> editLanguages = Collections.emptyList();
     private List<String> editPossibleLanguages = new ArrayList<>();
@@ -748,7 +753,11 @@ public class ThesaurusPickerBean implements Serializable {
             editLanguageTitleRows = editLanguageTitleRows(loadedLanguages);
             editTitlesEncoded = encodeEditTitles(loadedLanguages);
             editPrivateThesaurus = details.privateThesaurus();
-            editSubject = modifyThesaurusService.loadSubject(editThesaurusId, editLanguage);
+            editInitialLanguage = editLanguage;
+            Map<String, String> subjects = new LinkedHashMap<>(
+                    modifyThesaurusService.loadSubjects(editThesaurusId, editLanguage));
+            editSubject = StringUtils.defaultString(subjects.remove(ThesaurusDomains.langKey(editLanguage)));
+            editSubjectsEncoded = ThesaurusDomains.encode(subjects);
             editMode = true;
             columnsMenuOpen = false;
             clearSubmittedEditValues();
@@ -766,6 +775,7 @@ public class ThesaurusPickerBean implements Serializable {
         editNotice = null;
         editTitle = null;
         editSubject = null;
+        editSubjectsEncoded = "";
         editLanguage = null;
         editLanguages = Collections.emptyList();
         editPossibleLanguages = new ArrayList<>();
@@ -840,8 +850,8 @@ public class ThesaurusPickerBean implements Serializable {
                     editTitles()
             );
             modifyThesaurusService.changeVisibility(thesaurusId, editPrivateThesaurus);
-            modifyThesaurusService.changeSubject(thesaurusId, editSubject,
-                    StringUtils.defaultIfBlank(editLanguage, localeBean.getIdLangue()));
+            modifyThesaurusService.changeSubjects(thesaurusId, editSubjects(),
+                    StringUtils.defaultIfBlank(editInitialLanguage, localeBean.getIdLangue()));
             String ok = localeBean.getMsg("picker.edit.success");
             MessageUtils.showInformationMessage(ok);
             showListFlash(ok);
@@ -1056,6 +1066,9 @@ public class ThesaurusPickerBean implements Serializable {
         if (params.containsKey("tpCreateTitles")) {
             createEditor.setTitlesEncoded(params.get("tpCreateTitles"));
         }
+        if (params.containsKey("tpCreateSubjects")) {
+            createEditor.setSubjectsEncoded(params.get("tpCreateSubjects"));
+        }
     }
 
     public List<LanguageOption> getEditPossibleChoices() {
@@ -1099,6 +1112,9 @@ public class ThesaurusPickerBean implements Serializable {
         }
         if (params.containsKey("tpEditTitles")) {
             editTitlesEncoded = StringUtils.defaultString(params.get("tpEditTitles"));
+        }
+        if (params.containsKey("tpEditSubjects")) {
+            editSubjectsEncoded = StringUtils.defaultString(params.get("tpEditSubjects"));
         }
         if (params.containsKey("tpEditPrivate")) {
             setEditPrivateValue(params.get("tpEditPrivate"));
@@ -1171,6 +1187,8 @@ public class ThesaurusPickerBean implements Serializable {
                     || "tpEditSourceLang".equals(target.getId())
                     || "tpEditLangs".equals(target.getId())
                     || "tpEditTitles".equals(target.getId())
+                    || "tpEditDomain".equals(target.getId())
+                    || "tpEditSubjects".equals(target.getId())
                     || "tpEditPrivate".equals(target.getId()))) {
                 holder.resetValue();
             }
@@ -1186,6 +1204,18 @@ public class ThesaurusPickerBean implements Serializable {
         public String getTitle() {
             return title;
         }
+    }
+
+    /** Domaine de chaque langue affichée dans la fenêtre, vide compris : un champ vidé supprime le domaine. */
+    private Map<String, String> editSubjects() {
+        Map<String, String> entered = ThesaurusDomains.decode(editSubjectsEncoded);
+        Map<String, String> subjects = new LinkedHashMap<>();
+        for (String code : editPossibleLanguages) {
+            subjects.put(ThesaurusDomains.langKey(code), entered.getOrDefault(ThesaurusDomains.langKey(code), ""));
+        }
+        subjects.put(ThesaurusDomains.langKey(StringUtils.defaultIfBlank(editLanguage, localeBean.getIdLangue())),
+                StringUtils.defaultString(editSubject));
+        return subjects;
     }
 
     private Map<String, String> editTitles() {

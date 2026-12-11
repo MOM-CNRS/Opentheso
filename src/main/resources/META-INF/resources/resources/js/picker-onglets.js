@@ -353,6 +353,14 @@ window.tpPickEditLang = function (btn) {
       titleInput.value = stored;
     }
     delete root.tpTitles[code];
+    // Le domaine suit sa langue, comme le nom
+    var domainInput = document.getElementById('tpEditDomain');
+    if (domainInput) {
+      root.tpSubjects = root.tpSubjects || {};
+      root.tpSubjects[previous.toLowerCase()] = domainInput.value || '';
+      domainInput.value = root.tpSubjects[code.toLowerCase()] || '';
+      delete root.tpSubjects[code.toLowerCase()];
+    }
     root.querySelectorAll('.tp-lang-multi-opt').forEach(function (opt) {
       if (tpLangOptionCode(opt).toLowerCase() === previous.toLowerCase()) {
         opt.classList.add('is-on');

@@ -7,7 +7,7 @@ public record StatisticsOverview(
         StatisticsKpis kpis,
         List<StatisticsLanguageCoverage> languages,
         List<StatisticsCollectionCoverage> collections,
-        boolean collectionsTruncated,
+        StatisticsCollectionCoverage withoutCollection,
         StatisticsCandidateLife candidates,
         List<StatisticsCandidateMonth> months
 ) implements Serializable {

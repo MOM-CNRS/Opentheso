@@ -6,7 +6,6 @@ import fr.cnrs.opentheso.concept.model.ThesaurusMetadataItem;
 import fr.cnrs.opentheso.shared.time.Dates;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.Query;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Repository;
 
@@ -145,22 +144,11 @@ public class ThesaurusHomeQueryRepository {
     }
 
     /**
-     * Collections du thésaurus + nombre de concepts valides et de candidats rattachés.
+     * Toutes les collections, les plus peuplées d'abord. Mêmes règles que {@link #countDashboardKpis} :
+     * les concepts sans les candidats ni les dépréciés, et à part les candidats en attente.
      */
     @SuppressWarnings("unchecked")
     public List<CollectionCoverageRow> findCollectionMemberCoverage(String thesaurusId, String workLang) {
-        return findCollectionMemberCoverage(thesaurusId, workLang, 0);
-    }
-
-    /**
-     * @param limit si &gt; 0, coupe après {@code limit} collections (les plus peuplées)
-     */
-    @SuppressWarnings("unchecked")
-    public List<CollectionCoverageRow> findCollectionMemberCoverage(
-            String thesaurusId,
-            String workLang,
-            int limit
-    ) {
         if (StringUtils.isBlank(thesaurusId)) {
             return List.of();
         }
@@ -168,7 +156,8 @@ public class ThesaurusHomeQueryRepository {
         String sql = """
                 SELECT cg.idgroup AS id,
                        COALESCE(MAX(cgl.lexicalvalue), cg.idgroup) AS label,
-                       COUNT(c.id_concept) AS member_count
+                       COUNT(DISTINCT c.id_concept) AS concept_count,
+                       COUNT(DISTINCT pending.id_concept) AS candidate_count
                 FROM concept_group cg
                 LEFT JOIN concept_group_label cgl
                     ON LOWER(cgl.idgroup) = LOWER(cg.idgroup)
@@ -180,26 +169,70 @@ public class ThesaurusHomeQueryRepository {
                 LEFT JOIN concept c
                     ON c.id_concept = cgc.idconcept
                    AND c.id_thesaurus = cgc.idthesaurus
-                   AND c.status NOT IN ('DEP', 'dep')
+                   AND c.status NOT IN ('CA', 'DEP', 'dep')
+                LEFT JOIN (
+                    SELECT cs.id_concept
+                    FROM candidat_status cs
+                    JOIN concept cc
+                        ON cc.id_concept = cs.id_concept
+                       AND cc.id_thesaurus = cs.id_thesaurus
+                    WHERE cs.id_thesaurus = :thesaurusId
+                      AND cs.id_status = :pendingStatus
+                ) pending ON pending.id_concept = cgc.idconcept
                 WHERE cg.idthesaurus = :thesaurusId
                 GROUP BY cg.idgroup
-                ORDER BY COUNT(c.id_concept) DESC, COALESCE(MAX(cgl.lexicalvalue), cg.idgroup)
+                ORDER BY concept_count DESC, candidate_count DESC, COALESCE(MAX(cgl.lexicalvalue), cg.idgroup)
                 """;
-        Query query = entityManager.createNativeQuery(sql)
+        List<Object[]> rows = entityManager.createNativeQuery(sql)
                 .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
-                .setParameter("lang", lang);
-        if (limit > 0) {
-            query.setMaxResults(limit);
-        }
-        List<Object[]> rows = query.getResultList();
+                .setParameter("lang", lang)
+                .setParameter("pendingStatus", CandidatStatusCode.PENDING)
+                .getResultList();
         return rows.stream()
                 .map(row -> new CollectionCoverageRow(
                         row[0] != null ? (String) row[0] : "",
                         row[1] != null ? (String) row[1] : "",
-                        row[2] != null ? ((Number) row[2]).intValue() : 0
+                        number(row, 2),
+                        number(row, 3)
                 ))
                 .filter(row -> StringUtils.isNotBlank(row.id()))
                 .toList();
+    }
+
+    /**
+     * Concepts et candidats en attente rattachés à aucune collection existante,
+     * avec les mêmes règles que {@link #findCollectionMemberCoverage}.
+     */
+    public CollectionCoverageRow countWithoutCollection(String thesaurusId) {
+        if (StringUtils.isBlank(thesaurusId)) {
+            return new CollectionCoverageRow("", "", 0, 0);
+        }
+        String sql = """
+                SELECT COUNT(*) FILTER (WHERE c.status NOT IN ('CA', 'DEP', 'dep')) AS concept_count,
+                       COUNT(*) FILTER (WHERE EXISTS (
+                           SELECT 1
+                           FROM candidat_status cs
+                           WHERE cs.id_concept = c.id_concept
+                             AND cs.id_thesaurus = c.id_thesaurus
+                             AND cs.id_status = :pendingStatus
+                       )) AS candidate_count
+                FROM concept c
+                LEFT JOIN (
+                    SELECT DISTINCT cgc.idconcept
+                    FROM concept_group_concept cgc
+                    JOIN concept_group cg
+                        ON LOWER(cg.idgroup) = LOWER(cgc.idgroup)
+                       AND cg.idthesaurus = cgc.idthesaurus
+                    WHERE cgc.idthesaurus = :thesaurusId
+                ) member ON member.idconcept = c.id_concept
+                WHERE c.id_thesaurus = :thesaurusId
+                  AND member.idconcept IS NULL
+                """;
+        Object[] row = (Object[]) entityManager.createNativeQuery(sql)
+                .setParameter(NativeQueryParams.THESAURUS_ID, thesaurusId)
+                .setParameter("pendingStatus", CandidatStatusCode.PENDING)
+                .getSingleResult();
+        return new CollectionCoverageRow("", "", number(row, 0), number(row, 1));
     }
 
     public CandidateLifeStats findCandidateLifeStats(String thesaurusId) {
@@ -626,7 +659,7 @@ public class ThesaurusHomeQueryRepository {
     public record LanguageCoverageRow(String code, String label, int translatedCount) {
     }
 
-    public record CollectionCoverageRow(String id, String label, int memberCount) {
+    public record CollectionCoverageRow(String id, String label, int concepts, int candidates) {
     }
 
     public record CandidateMonthRow(YearMonth month, int accepted, int pending, int rejected) {

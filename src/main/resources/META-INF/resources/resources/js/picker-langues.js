@@ -27,6 +27,18 @@ function tpBindLangMulti(root) {
   function titlesBox() {
     return root.querySelector('#tpCreateTitles, #tpEditTitles');
   }
+  // Domaine de chaque langue, code en minuscules
+  root.tpSubjects = root.tpSubjects || {};
+  function subjectsBox() {
+    return root.querySelector('#tpCreateSubjects, #tpEditSubjects');
+  }
+  var subjectsHidden = subjectsBox();
+  if (subjectsHidden) {
+    subjectsHidden.value.split('\n').forEach(function (line) {
+      var eq = line.indexOf('=');
+      if (eq > 0) root.tpSubjects[line.slice(0, eq).trim().toLowerCase()] = line.slice(eq + 1).trim();
+    });
+  }
   root.querySelectorAll('.tp-lang-title-i').forEach(function (input) {
     var code = input.getAttribute('data-code');
     if (code && String(input.value || '').trim() && root.tpTitles[code] == null) {
@@ -63,10 +75,21 @@ function tpBindLangMulti(root) {
     });
     box.value = lines.join('\n');
   }
+  function writeSubjects(selected) {
+    var box = subjectsBox();
+    if (!box) return;
+    box.value = selected.map(function (el) {
+      var code = tpLangOptionCode(el).toLowerCase();
+      var value = String(root.tpSubjects[code] || '').replace(/[\r\n]/g, ' ').trim();
+      return code && value ? code + '=' + value : '';
+    }).filter(Boolean).join('\n');
+  }
   function paintTitles(selected) {
     if (!titles) return;
     var active = document.activeElement;
-    var keepCode = active && active.classList && active.classList.contains('tp-lang-title-i')
+    var keepClass = active && active.classList && active.classList.contains('tp-lang-subject-i')
+      ? 'tp-lang-subject-i' : 'tp-lang-title-i';
+    var keepCode = active && active.classList && titles.contains(active) && active.classList.contains(keepClass)
       ? active.getAttribute('data-code') : '';
     var keepStart = keepCode && typeof active.selectionStart === 'number' ? active.selectionStart : null;
     titles.replaceChildren();
@@ -92,6 +115,7 @@ function tpBindLangMulti(root) {
         el.classList.remove('is-on');
         el.setAttribute('aria-selected', 'false');
         if (root.tpTitles) delete root.tpTitles[code];
+        delete root.tpSubjects[code.toLowerCase()];
         paint();
       });
       var meta = document.createElement('span');
@@ -121,12 +145,34 @@ function tpBindLangMulti(root) {
       row.appendChild(remove);
       row.appendChild(meta);
       row.appendChild(input);
+      var subject = document.createElement('input');
+      subject.type = 'text';
+      subject.className = 'tp-form-i tp-lang-subject-i';
+      subject.setAttribute('data-code', code);
+      subject.autocomplete = 'off';
+      subject.setAttribute('aria-label', otT("js.domaineLangue") + label);
+      subject.placeholder = otT("js.domaineLangue") + label;
+      subject.value = root.tpSubjects[code.toLowerCase()] || '';
+      subject.addEventListener('input', function () {
+        root.tpSubjects[code.toLowerCase()] = subject.value;
+        writeSubjects(Array.from(list.querySelectorAll('.tp-lang-multi-opt.is-on:not(.is-principal)')));
+      });
+      subject.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') event.preventDefault();
+      });
+      var subjectLabel = document.createElement('span');
+      subjectLabel.className = 'tp-lang-subject-l';
+      subjectLabel.setAttribute('aria-hidden', 'true');
+      subjectLabel.textContent = otT("js.domaineLangue").replace(/\s*:\s*$/, '');
+      row.appendChild(subjectLabel);
+      row.appendChild(subject);
       titles.appendChild(row);
       if (keepCode && keepCode === code) {
-        input.focus();
-        if (keepStart != null && input.setSelectionRange) {
-          var pos = Math.min(keepStart, input.value.length);
-          input.setSelectionRange(pos, pos);
+        var keep = keepClass === 'tp-lang-subject-i' ? subject : input;
+        keep.focus();
+        if (keepStart != null && keep.setSelectionRange) {
+          var pos = Math.min(keepStart, keep.value.length);
+          keep.setSelectionRange(pos, pos);
         }
       }
     });
@@ -141,6 +187,7 @@ function tpBindLangMulti(root) {
     if (titles) {
       paintTitles(selected);
       writeTitles(selected);
+      writeSubjects(selected);
       return;
     }
     if (!selected.length) {
@@ -150,6 +197,7 @@ function tpBindLangMulti(root) {
       chips.appendChild(empty);
       paintTitles(selected);
       writeTitles(selected);
+      writeSubjects(selected);
       return;
     }
     selected.forEach(function (el) {
@@ -178,6 +226,7 @@ function tpBindLangMulti(root) {
     });
     paintTitles(selected);
     writeTitles(selected);
+    writeSubjects(selected);
   }
   list.addEventListener('click', function (event) {
     var opt = event.target.closest && event.target.closest('.tp-lang-multi-opt');

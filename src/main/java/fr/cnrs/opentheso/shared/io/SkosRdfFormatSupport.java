@@ -4,8 +4,13 @@ import org.eclipse.rdf4j.rio.RDFFormat;
 
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 public final class SkosRdfFormatSupport {
+
+    private static final Pattern JSONLD_MARKER = Pattern.compile("\"@(context|id|graph|type)\"\\s*:");
+    /** RDF/JSON : { "adresse" : { … */
+    private static final Pattern RDFJSON_START = Pattern.compile("^\\{\\s*\"[^\"@]+:[^\"]*\"\\s*:\\s*\\{");
 
     private SkosRdfFormatSupport() {
     }
@@ -26,6 +31,24 @@ public final class SkosRdfFormatSupport {
             case 3 -> RDFFormat.RDFJSON;
             default -> RDFFormat.RDFXML;
         };
+    }
+
+    /**
+     * Les exports JSON-LD et RDF/JSON portent la même extension « .json » : si le contenu montre que l'autre
+     * format a été choisi, il est corrigé. Les autres formats ne changent pas.
+     *
+     * @param head début du fichier
+     */
+    public static RDFFormat correctJsonFormat(RDFFormat chosen, String head) {
+        String start = head == null ? "" : head.replace("\uFEFF", "").stripLeading();
+        boolean jsonLd = start.startsWith("[") || JSONLD_MARKER.matcher(start).find();
+        if (RDFFormat.RDFJSON.equals(chosen) && jsonLd) {
+            return RDFFormat.JSONLD;
+        }
+        if (RDFFormat.JSONLD.equals(chosen) && !jsonLd && RDFJSON_START.matcher(start).find()) {
+            return RDFFormat.RDFJSON;
+        }
+        return chosen;
     }
 
     public record ResolvedFormat(RDFFormat rdfFormat, String extension) {

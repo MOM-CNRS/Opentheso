@@ -24,7 +24,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -136,15 +135,17 @@ class ThesaurusStatisticsServiceTest {
     }
 
     @Test
-    void loadOverview_truncatesCollectionBarsAndKeepsCandidateMonths() {
+    void loadOverview_keepsAllCollectionsWithCandidatesApart() {
         when(thesaurusHomeQueryRepository.countDashboardKpis("TH1"))
                 .thenReturn(new DashboardKpiRow(10, 2, 20, 3));
         when(thesaurusHomeQueryRepository.findLanguageTranslationCoverage("TH1", "fr"))
                 .thenReturn(List.of(new LanguageCoverageRow("fr", "français", 9)));
-        when(thesaurusHomeQueryRepository.findCollectionMemberCoverage("TH1", "fr", 13))
+        when(thesaurusHomeQueryRepository.findCollectionMemberCoverage("TH1", "fr"))
                 .thenReturn(java.util.stream.IntStream.rangeClosed(1, 13)
-                        .mapToObj(i -> new CollectionCoverageRow("G" + i, "Col " + i, 20 - i))
+                        .mapToObj(i -> new CollectionCoverageRow("G" + i, "Col " + i, 20 - i, i))
                         .toList());
+        when(thesaurusHomeQueryRepository.countWithoutCollection("TH1"))
+                .thenReturn(new CollectionCoverageRow("", "", 7, 2));
         when(thesaurusHomeQueryRepository.findCandidateLifeStats("TH1"))
                 .thenReturn(new CandidateLifeStats(2, 8, 1, 5, 1, 6, 4));
         when(thesaurusHomeQueryRepository.findCandidateMonthlyProposals("TH1"))
@@ -156,8 +157,11 @@ class ThesaurusStatisticsServiceTest {
         assertEquals(2, overview.kpis().candidates());
         assertEquals(1, overview.languages().size());
         assertEquals("français", overview.languages().get(0).label());
-        assertEquals(12, overview.collections().size());
-        assertTrue(overview.collectionsTruncated());
+        assertEquals(13, overview.collections().size());
+        assertEquals(19, overview.collections().get(0).concepts());
+        assertEquals(1, overview.collections().get(0).candidates());
+        assertEquals(7, overview.withoutCollection().concepts());
+        assertEquals(2, overview.withoutCollection().candidates());
         assertEquals(2, overview.candidates().pending());
         assertEquals(73, overview.candidates().acceptanceRatePercent());
         assertEquals("2026-05", overview.months().get(0).key());

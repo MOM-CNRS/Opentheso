@@ -11,6 +11,7 @@ function tpSyncOnePrincipal(hiddenId, rootId) {
       opt.classList.remove('is-on');
       opt.setAttribute('aria-selected', 'false');
       if (root.tpTitles) delete root.tpTitles[tpLangOptionCode(opt)];
+      if (root.tpSubjects) delete root.tpSubjects[code];
     }
   });
   if (typeof root.tpSyncLangs === 'function') root.tpSyncLangs();

@@ -68,10 +68,10 @@ public class InstanceConceptSearchService {
                                          boolean withDefinitions) {
         List<ThesaurusPickerRow> publics = publicThesauri(uiLang);
         ThesaurusFilter filter = extractFilters(query,
-                publics.stream().map(ThesaurusPickerRow::domain).toList(),
+                publics.stream().map(ThesaurusPickerRow::searchDomains).toList(),
                 publics.stream().map(ThesaurusPickerRow::projects).toList());
         List<ThesaurusPickerRow> thesauri = publics.stream()
-                .filter(row -> contains(row.domain(), filter.domain()))
+                .filter(row -> contains(row.searchDomains(), filter.domain()))
                 .filter(row -> contains(row.projects(), filter.project()))
                 .toList();
         String trimmed = filter.query();

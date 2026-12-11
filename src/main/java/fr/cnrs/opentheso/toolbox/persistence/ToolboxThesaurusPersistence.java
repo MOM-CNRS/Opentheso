@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.persistence;
 
+import fr.cnrs.opentheso.shared.model.ThesaurusDomains;
 import fr.cnrs.opentheso.entites.Thesaurus;
 import fr.cnrs.opentheso.entites.ThesaurusLabel;
 import fr.cnrs.opentheso.entites.UserGroupThesaurus;
@@ -13,7 +14,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Component
@@ -97,26 +100,27 @@ public class ToolboxThesaurusPersistence {
         return true;
     }
 
-    /** Domaine du thésaurus (champ subject de ses libellés) : celui de la langue demandée, sinon le premier renseigné. */
-    public String findSubject(String thesaurusId, String lang) {
-        return thesaurusLabelRepository.findByIdThesaurusAndLang(thesaurusId, lang)
-                .map(fr.cnrs.opentheso.entites.ThesaurusLabel::getSubject)
-                .filter(org.apache.commons.lang3.StringUtils::isNotBlank)
-                .orElseGet(() -> listLanguageCodes(thesaurusId).stream()
-                        .map(code -> thesaurusLabelRepository.findByIdThesaurusAndLang(thesaurusId, code)
-                                .map(fr.cnrs.opentheso.entites.ThesaurusLabel::getSubject).orElse(""))
-                        .filter(org.apache.commons.lang3.StringUtils::isNotBlank)
-                        .findFirst().orElse(""));
+    /** Domaine par langue (code en minuscules), lu dans l'ancien champ subject des libellés. */
+    public Map<String, String> findSubjects(String thesaurusId) {
+        Map<String, String> subjects = new LinkedHashMap<>();
+        for (ThesaurusLabel label : thesaurusLabelRepository.findByIdThesaurus(thesaurusId)) {
+            String subject = ThesaurusDomains.clean(label.getSubject());
+            if (!subject.isEmpty()) {
+                subjects.putIfAbsent(ThesaurusDomains.langKey(label.getLang()), subject);
+            }
+        }
+        return subjects;
     }
 
-    /** Le domaine ne dépend pas de la langue : il est écrit sur tous les libellés du thésaurus. */
-    public void updateSubject(String thesaurusId, String subject) {
-        for (String code : listLanguageCodes(thesaurusId)) {
-            thesaurusLabelRepository.findByIdThesaurusAndLang(thesaurusId, code).ifPresent(label -> {
+    /** Recopie le domaine de chaque langue sur le libellé de cette langue (vide si la langue n'en a pas). */
+    public void updateSubjects(String thesaurusId, Map<String, String> subjectsByLanguage) {
+        for (ThesaurusLabel label : thesaurusLabelRepository.findByIdThesaurus(thesaurusId)) {
+            String subject = subjectsByLanguage.getOrDefault(ThesaurusDomains.langKey(label.getLang()), "");
+            if (!subject.equals(ThesaurusDomains.clean(label.getSubject()))) {
                 label.setSubject(subject);
                 label.setModified(Dates.nowDateTime());
                 thesaurusLabelRepository.save(label);
-            });
+            }
         }
     }
 

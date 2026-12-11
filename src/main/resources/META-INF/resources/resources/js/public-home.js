@@ -330,8 +330,7 @@
     const words = fold(thQ ? thQ.value : "").split(" ").filter(Boolean);
     let matching = 0;
     cards.forEach((li, i) => {
-      const doms = (li.getAttribute("data-domains") || "").split("|");
-      const ok = (!thDomain || doms.includes(thDomain)) && words.every((w) => cardText[i].includes(w));
+      const ok = (!thDomain || li.getAttribute("data-domain-key") === thDomain) && words.every((w) => cardText[i].includes(w));
       if (ok) matching++;
       li.hidden = !ok || matching > thShown;
     });

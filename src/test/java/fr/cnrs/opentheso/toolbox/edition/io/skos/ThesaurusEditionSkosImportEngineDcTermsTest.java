@@ -12,18 +12,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ThesaurusEditionSkosImportEngineDcTermsTest {
 
     @Test
-    void dropsBlankValuesAndDuplicateNameValuePairs() {
+    void dropsBlankValuesAndDuplicatesOfTheSameLanguage() {
         var kept = ThesaurusEditionSkosImportEngine.dedupeSingularThesaurusDcTerms(List.of(
                 element("description", "  Atapuerca  ", "fr"),
+                element("description", "Atapuerca", "fr"),
                 element("description", "Atapuerca", "en"),
                 element("source", "  ", null),
                 element("title", null, "fr"),
                 element("source", "http://example.org/a", "fr")
         ));
 
-        assertEquals(2, kept.size());
+        assertEquals(3, kept.size());
         assertEquals("Atapuerca", kept.get(0).getValue());
-        assertEquals("http://example.org/a", kept.get(1).getValue());
+        assertEquals("fr", kept.get(0).getLanguage());
+        assertEquals("en", kept.get(1).getLanguage());
+        assertEquals("http://example.org/a", kept.get(2).getValue());
     }
 
     @Test

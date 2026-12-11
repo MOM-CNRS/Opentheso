@@ -78,7 +78,7 @@ public class NewThesaurusService {
         thesaurus.setTitle(request.title());
         thesaurus.setLanguage(request.language());
         thesaurus.setPublisher(StringUtils.defaultString(request.organization()));
-        thesaurus.setSubject(ThesaurusDomains.join(ThesaurusDomains.split(request.subject())));
+        thesaurus.setSubject(subjectFor(request, request.language()));
         toolboxThesaurusPersistence.addTranslation(thesaurus);
         for (String language : possibleLanguages(request)) {
             if (language.equalsIgnoreCase(request.language())) {
@@ -91,7 +91,7 @@ public class NewThesaurusService {
             extra.setTitle(titleFor(request, language));
             extra.setLanguage(language);
             extra.setPublisher(StringUtils.defaultString(request.organization()));
-            extra.setSubject(ThesaurusDomains.join(ThesaurusDomains.split(request.subject())));
+            extra.setSubject(subjectFor(request, language));
             toolboxThesaurusPersistence.addTranslation(extra);
         }
 
@@ -120,9 +120,12 @@ public class NewThesaurusService {
                     DCMI_TYPE_STRING
             );
         }
-        // Domaines : une ligne « subject » sans langue par domaine (catégorie identique dans toutes les langues).
-        for (String domain : ThesaurusDomains.split(request.subject())) {
-            createAndSaveDcTerm(thesaurusId, DCMIResource.SUBJECT, domain, null, DCMI_TYPE_STRING);
+        // Domaine : une ligne « subject » par langue renseignée
+        for (String language : possibleLanguages(request)) {
+            String subject = subjectFor(request, language);
+            if (!subject.isEmpty()) {
+                createAndSaveDcTerm(thesaurusId, DCMIResource.SUBJECT, subject, language, null);
+            }
         }
         createAndSaveDcTerm(
                 thesaurusId,
@@ -169,6 +172,16 @@ public class NewThesaurusService {
             }
         }
         return request.title();
+    }
+
+    private static String subjectFor(NewThesaurusRequest request, String language) {
+        if (language.equalsIgnoreCase(request.language())) {
+            return ThesaurusDomains.clean(request.subject());
+        }
+        return request.subjects().entrySet().stream()
+                .filter(entry -> entry.getKey().equalsIgnoreCase(language))
+                .map(entry -> ThesaurusDomains.clean(entry.getValue()))
+                .findFirst().orElse("");
     }
 
     private List<String> possibleLanguages(NewThesaurusRequest request) {

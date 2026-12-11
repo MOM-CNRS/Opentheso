@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.toolbox.ui;
 
+import fr.cnrs.opentheso.shared.model.ThesaurusDomains;
 import fr.cnrs.opentheso.toolbox.exception.InvalidToolboxDataException;
 import fr.cnrs.opentheso.toolbox.model.NewThesaurusRequest;
 import lombok.Getter;
@@ -25,8 +26,10 @@ public class NewThesaurusEditor implements Serializable {
     /** Maître par défaut : source de synchronisation. */
     private boolean master = true;
     private String organization = "";
-    /** Domaine thématique, enregistré comme dcterms:subject. */
+    /** Domaine dans la langue principale, enregistré comme dcterms:subject. */
     private String subject = "";
+    /** Domaine dans les autres langues : « en=History », une langue par ligne. */
+    private String subjectsEncoded = "";
     /** Nom traduit par code de langue, hors langue du nom principal. */
     private final Map<String, String> titlesByLanguage = new LinkedHashMap<>();
 
@@ -135,7 +138,8 @@ public class NewThesaurusEditor implements Serializable {
                 List.copyOf(possibleLanguages),
                 master,
                 StringUtils.trimToEmpty(subject),
-                titlesForRequest()
+                titlesForRequest(),
+                ThesaurusDomains.decode(subjectsEncoded)
         );
     }
 }

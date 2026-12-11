@@ -21,8 +21,10 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,9 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class ThesaurusEditionSkosImportService {
+
+    /** Début du fichier relu pour reconnaître le format JSON. */
+    private static final int HEAD_BYTES = 8192;
 
     private final ThesaurusEditionSkosImportEngine thesaurusEditionSkosImportEngine;
     private final NewThesaurusService newThesaurusService;
@@ -45,9 +50,13 @@ public class ThesaurusEditionSkosImportService {
             StringBuilder errorBuffer
     ) throws IOException {
         String lang = StringUtils.isBlank(selectedLang) ? "fr" : selectedLang;
+        var input = new BufferedInputStream(inputStream, HEAD_BYTES);
+        input.mark(HEAD_BYTES);
+        String head = new String(input.readNBytes(HEAD_BYTES), StandardCharsets.UTF_8);
+        input.reset();
         var document = new ReadRdf4jDocument().readRdfFlux(
-                inputStream,
-                SkosRdfFormatSupport.resolveImportFormat(typeImport),
+                input,
+                SkosRdfFormatSupport.correctJsonFormat(SkosRdfFormatSupport.resolveImportFormat(typeImport), head),
                 lang,
                 errorBuffer
         );

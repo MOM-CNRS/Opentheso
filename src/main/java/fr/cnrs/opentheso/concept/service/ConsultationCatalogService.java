@@ -120,7 +120,8 @@ public class ConsultationCatalogService {
                 languages,
                 toBoolean(row[2]),
                 row.length > 12 && toBoolean(row[12]),
-                row.length > 13 && toBoolean(row[13])
+                row.length > 13 && toBoolean(row[13]),
+                row.length > 14 && row[14] != null ? String.valueOf(row[14]) : ""
         );
     }
 
