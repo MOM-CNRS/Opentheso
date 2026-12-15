@@ -227,6 +227,12 @@ function renderLanguageCoverage(container, total, languages) {
   }));
 }
 
+/** « 1 concept », « 2 638 concepts » : le nombre avec son unité, accordée dans la langue de l'interface. */
+function countWithUnit(count, unit) {
+  const form = new Intl.PluralRules(document.documentElement.lang || "fr").select(count) === "one" ? "one" : "many";
+  return otT("js.stats." + unit + "." + form, formatInt(count));
+}
+
 function renderCollectionCoverage(container, collections, withoutCollection) {
   const total = (collections || []).length;
   const rows = (collections || []).concat(withoutCollection
@@ -238,25 +244,19 @@ function renderCollectionCoverage(container, collections, withoutCollection) {
     return {
       label: item.label || item.id || "—",
       widthPct: max ? Math.round(count * 100 / max) : 0,
-      display: count.toLocaleString("fr-FR"),
-      startDisplay: "0",
-      extra: formatInt(item.candidates || 0),
+      display: countWithUnit(count, "concepts"),
+      startDisplay: countWithUnit(0, "concepts"),
+      extra: countWithUnit(Number(item.candidates) || 0, "candidates"),
       cls: item.none ? " mg-bar-none" : ""
     };
   }));
-  if (rows.length) {
-    container.insertAdjacentHTML("afterbegin", '<div class="mg-bar-row mg-bar-head">'
-      + '<span class="mg-bar-l"></span><span class="mg-bar-space"></span>'
-      + '<span class="mg-bar-n">' + escapeHtml(otT("js.stats.col.concepts")) + "</span>"
-      + '<span class="mg-bar-c">' + escapeHtml(otT("js.stats.col.candidates")) + "</span></div>");
-  }
   bindCollectionToggle(container, total);
 }
 
 function bindCollectionToggle(container, total) {
   const cap = $("[data-stat-collections-cap]");
   const button = $("[data-stat-collections-all]");
-  const extraRows = $$(".mg-bar-row:not(.mg-bar-head):not(.mg-bar-none)", container).slice(COLLECTION_BARS_SHOWN);
+  const extraRows = $$(".mg-bar-row:not(.mg-bar-none)", container).slice(COLLECTION_BARS_SHOWN);
   const show = (all) => {
     extraRows.forEach((row) => { row.hidden = !all; });
     if (cap) cap.textContent = extraRows.length && !all ? otT("js.12CollectionsPlusPeuplees") : "";

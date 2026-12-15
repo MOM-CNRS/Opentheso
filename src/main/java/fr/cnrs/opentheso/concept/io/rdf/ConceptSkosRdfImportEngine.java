@@ -46,6 +46,11 @@ public class ConceptSkosRdfImportEngine {
         conceptSkosImportPersistence.importConcept(resource, thesaurusId, false);
     }
 
+    /** @return false si le candidat existait déjà (même identifiant) et n'a pas été créé */
+    public boolean importCandidate(SKOSResource resource, String thesaurusId) throws IOException {
+        return conceptSkosImportPersistence.importCandidate(resource, thesaurusId);
+    }
+
     public void importConcept(SKOSResource resource, String thesaurusId, boolean asCandidate) throws IOException {
         conceptSkosImportPersistence.importConcept(resource, thesaurusId, asCandidate);
     }

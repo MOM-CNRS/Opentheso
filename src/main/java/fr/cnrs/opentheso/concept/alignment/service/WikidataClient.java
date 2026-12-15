@@ -16,8 +16,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -36,6 +38,8 @@ public class WikidataClient {
     private static final String USER_AGENT = "Opentheso-thesaurus-manager/1.0 (alignment enrichment)";
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final int MAX_RETRIES = 3;
+    private static final long MAX_RETRY_WAIT_MS = 8000L;
 
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(TIMEOUT)
@@ -111,6 +115,38 @@ public class WikidataClient {
         return result;
     }
 
+    /** Entité proposée par la recherche Wikidata. */
+    public record EntityHit(String id, String label, String description) {
+    }
+
+    /**
+     * Recherche d'entités par libellé ou alias ({@code wbsearchentities}), dans l'ordre de pertinence
+     * de Wikidata. Libellés et descriptions sont rendus dans {@code lang} quand ils existent.
+     */
+    public List<EntityHit> searchEntities(String label, String lang, int limit) throws IOException {
+        String value = StringUtils.trimToEmpty(label);
+        if (value.isEmpty()) {
+            return List.of();
+        }
+        String code = StringUtils.defaultIfBlank(StringUtils.trimToEmpty(lang), "fr").toLowerCase(java.util.Locale.ROOT);
+        String url = "https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&type=item"
+                + "&limit=" + Math.max(1, Math.min(limit, 20))
+                + "&language=" + URLEncoder.encode(code, StandardCharsets.UTF_8)
+                + "&uselang=" + URLEncoder.encode(code, StandardCharsets.UTF_8)
+                + "&search=" + URLEncoder.encode(value, StandardCharsets.UTF_8);
+        List<EntityHit> hits = new ArrayList<>();
+        for (JsonNode hit : getJson(url).path("search")) {
+            String id = hit.path("id").asText("");
+            if (id.isEmpty()) {
+                continue;
+            }
+            hits.add(new EntityHit(id,
+                    hit.path("label").asText(hit.path("match").path("text").asText(id)),
+                    hit.path("description").asText("")));
+        }
+        return hits;
+    }
+
     /** Comparaison de noms de fichiers Commons (espaces / soulignés, encodage, casse). */
     public static String normalizeFileName(String name) {
         String value = StringUtils.defaultString(name).trim();
@@ -132,11 +168,28 @@ public class WikidataClient {
                 .GET()
                 .build();
         try {
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-            if (response.statusCode() / 100 != 2) {
-                throw new IOException("HTTP " + response.statusCode());
+            // Wikimedia limite le débit (429) : on attend (Retry-After, sinon 1 s, 2 s, 4 s) avant de relancer.
+            for (int attempt = 0; ; attempt++) {
+                HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+                int code = response.statusCode();
+                if (code / 100 == 2) {
+                    return MAPPER.readTree(response.body());
+                }
+                if ((code != 429 && code != 503) || attempt >= MAX_RETRIES) {
+                    throw new IOException("HTTP " + code);
+                }
+                long waitMs = response.headers().firstValue("Retry-After")
+                        .map(v -> {
+                            try {
+                                return Long.parseLong(v.trim()) * 1000L;
+                            } catch (NumberFormatException ignored) {
+                                return -1L;
+                            }
+                        })
+                        .filter(v -> v >= 0)
+                        .orElse(1000L << attempt);
+                Thread.sleep(Math.min(waitMs, MAX_RETRY_WAIT_MS));
             }
-            return MAPPER.readTree(response.body());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException(I18n.tr("java.svc.requeteInterrompue"), e);

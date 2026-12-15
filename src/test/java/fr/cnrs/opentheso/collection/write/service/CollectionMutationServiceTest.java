@@ -230,6 +230,19 @@ class CollectionMutationServiceTest {
     }
 
     @Test
+    void deleteCollection_refusesWhenItHasSubCollections() {
+        when(conceptGroupRepository.findByIdGroupAndIdThesaurus("g1", "TH1"))
+                .thenReturn(Optional.of(ConceptGroup.builder().idGroup("g1").idThesaurus("TH1").build()));
+        when(relationGroupRepository.findChildGroupIds("TH1", "g1")).thenReturn(List.of("g2", "g3"));
+
+        var result = service.deleteCollection(new DeleteCollectionCommand("TH1", "g1"));
+
+        assertEquals(MutationOutcome.VALIDATION_ERROR, result.outcome());
+        verify(conceptGroupRepository, never()).deleteByIdThesaurusAndIdGroup(any(), any());
+        verify(conceptGroupConceptRepository, never()).deleteAllByIdGroupAndIdThesaurus(any(), any());
+    }
+
+    @Test
     void addTranslation_rejectsDuplicateLanguage() {
         when(conceptGroupLabelRepository.findAllByIdThesaurusAndIdGroupAndLang("TH1", "g1", "en"))
                 .thenReturn(List.of(ConceptGroupLabel.builder().build()));

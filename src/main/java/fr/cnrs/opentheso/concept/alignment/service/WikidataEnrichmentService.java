@@ -20,6 +20,8 @@ import fr.cnrs.opentheso.models.nodes.NodeImage;
 import fr.cnrs.opentheso.models.notes.NodeNote;
 import fr.cnrs.opentheso.models.terms.NodeTermTraduction;
 import fr.cnrs.opentheso.repositories.GpsRepository;
+import fr.cnrs.opentheso.repositories.NonPreferredTermRepository;
+import fr.cnrs.opentheso.repositories.TermRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Strings;
@@ -46,8 +48,10 @@ public class WikidataEnrichmentService {
     public static final String KIND_DEFINITION = "definition";
     public static final String KIND_IMAGE = "image";
     public static final String KIND_GPS = "gps";
+    public static final String KIND_ALIAS = "alias";
 
     private static final int MAX_IMAGES = 6;
+    private static final int MAX_ALIASES_PER_LANG = 10;
     private static final String WIKIDATA_GLOBE_EARTH = "http://www.wikidata.org/entity/Q2";
     private static final double GPS_EPSILON = 1e-4;
 
@@ -57,6 +61,8 @@ public class WikidataEnrichmentService {
     private final ConceptLexicalMutationService lexicalMutationService;
     private final ConceptNoteMutationService noteMutationService;
     private final ConceptMediaMutationService mediaMutationService;
+    private final NonPreferredTermRepository nonPreferredTermRepository;
+    private final TermRepository termRepository;
 
     /** Bilan d'application. */
     public record ApplyResult(int labels, int synonyms, int definitions, int images, int gps, List<String> warnings) {
@@ -67,6 +73,12 @@ public class WikidataEnrichmentService {
 
     public WikidataEnrichment prepare(String thesaurusId, String conceptId, String workLang, String alignmentUri)
             throws IOException {
+        return prepare(thesaurusId, conceptId, workLang, alignmentUri, false);
+    }
+
+    /** @param withAliases proposer aussi les alias Wikidata comme synonymes (formes alternatives). */
+    public WikidataEnrichment prepare(String thesaurusId, String conceptId, String workLang, String alignmentUri,
+                                      boolean withAliases) throws IOException {
         String entityId = WikidataClient.entityId(alignmentUri)
                 .orElseThrow(() -> new IOException(I18n.tr("java.svc.uriWikidataNonReconnue", alignmentUri)));
         JsonNode entity = wikidataClient.fetchEntity(entityId);
@@ -88,6 +100,9 @@ public class WikidataEnrichmentService {
         compareImages(result, entity.path("claims").path("P18"), localData.loadImages(conceptId, thesaurusId));
         compareGps(result, entity.path("claims").path("P625"),
                 gpsRepository.findByIdConceptAndIdThesoOrderByPosition(conceptId, thesaurusId));
+        if (withAliases) {
+            compareAliases(result, entity.path("aliases"), languages, thesaurusId, conceptId, workLang);
+        }
         return result;
     }
 
@@ -153,6 +168,18 @@ public class WikidataEnrichmentService {
                     StringUtils.defaultString(item.getCreator()), item.getCopyright()));
             if (r.success()) {
                 images++;
+            }
+            collectWarning(warnings, item, r);
+        }
+
+        for (WikidataEnrichItem item : enrichment.getAliases()) {
+            if (!item.isRequested()) {
+                continue;
+            }
+            MutationResult r = lexicalMutationService.addSynonym(new AddSynonymCommand(thesaurusId, conceptId,
+                    item.getLang(), item.getRemoteValue(), false, userId, user, false));
+            if (r.success()) {
+                synonyms++;
             }
             collectWarning(warnings, item, r);
         }
@@ -251,6 +278,42 @@ public class WikidataEnrichmentService {
             item.setSelected(StringUtils.isNotBlank(item.getLicense()));
             result.getImages().add(item);
         }
+    }
+
+    /**
+     * Alias Wikidata absents en local : ni synonyme existant, ni libellé préféré, dans la même langue.
+     * Toujours des ajouts (une forme alternative ne remplace rien).
+     */
+    private void compareAliases(WikidataEnrichment result, JsonNode remote, Map<String, String> languages,
+                                String thesaurusId, String conceptId, String workLang) {
+        Map<String, java.util.Set<String>> known = new java.util.HashMap<>();
+        nonPreferredTermRepository.findAllNodeEMByConcept(conceptId, thesaurusId)
+                .forEach(em -> known.computeIfAbsent(lower(em.getLang()), k -> new java.util.HashSet<>())
+                        .add(lower(em.getLexicalValue())));
+        localData.loadTranslations(thesaurusId, conceptId)
+                .forEach(t -> known.computeIfAbsent(lower(t.getLang()), k -> new java.util.HashSet<>())
+                        .add(lower(t.getLexicalValue())));
+        termRepository.getLexicalValueOfConcept(conceptId, thesaurusId, workLang)
+                .ifPresent(v -> known.computeIfAbsent(lower(workLang), k -> new java.util.HashSet<>()).add(lower(v)));
+        languages.forEach((lang, label) -> {
+            java.util.Set<String> local = known.getOrDefault(lang, java.util.Set.of());
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            for (JsonNode alias : remote.path(lang)) {
+                String value = alias.path("value").asText("").trim();
+                String key = lower(value);
+                if (value.isEmpty() || !seen.add(key)) {
+                    continue;
+                }
+                if (local.contains(key)) {
+                    result.setIdenticalCount(result.getIdenticalCount() + 1);
+                    continue;
+                }
+                if (seen.size() > MAX_ALIASES_PER_LANG) {
+                    break;
+                }
+                result.getAliases().add(item(KIND_ALIAS, lang, label, null, value));
+            }
+        });
     }
 
     private void compareGps(WikidataEnrichment result, JsonNode claims, List<Gps> local) {

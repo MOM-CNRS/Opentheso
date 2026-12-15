@@ -2,6 +2,7 @@ package fr.cnrs.opentheso.stats.api;
 
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
 import fr.cnrs.opentheso.stats.model.DashboardPeriod;
+import fr.cnrs.opentheso.stats.model.StatRange;
 import fr.cnrs.opentheso.stats.policy.ThesaurusStatsAccessPolicy;
 import fr.cnrs.opentheso.stats.service.InstanceDashboardService;
 import fr.cnrs.opentheso.stats.service.ThesaurusQualityService;
@@ -47,10 +48,10 @@ class ThesaurusDashboardControllerTest {
 
     @Test
     void overviewChecksUsageRightAndUsesThesaurusScope() {
-        controller.overview(90, " th1 ");
+        controller.overview(90, null, null, " th1 ");
 
         verify(accessPolicy).requireUsage(4, " th1 ");
-        verify(instanceDashboardService).thesaurusOverview(DashboardPeriod.LAST_3_MONTHS, "th1");
+        verify(instanceDashboardService).thesaurusOverview(StatRange.of(DashboardPeriod.LAST_3_MONTHS), "th1");
         verify(instanceDashboardService, never()).overview(any(), anyString());
     }
 
@@ -58,7 +59,7 @@ class ThesaurusDashboardControllerTest {
     void overviewDeniedWithoutUsageRight() {
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN)).when(accessPolicy).requireUsage(4, "th1");
 
-        assertThrows(ResponseStatusException.class, () -> controller.overview(30, "th1"));
+        assertThrows(ResponseStatusException.class, () -> controller.overview(30, null, null, "th1"));
         verifyNoInteractions(instanceDashboardService);
     }
 

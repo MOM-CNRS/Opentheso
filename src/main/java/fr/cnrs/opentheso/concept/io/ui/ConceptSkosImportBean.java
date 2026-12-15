@@ -41,6 +41,7 @@ public class ConceptSkosImportBean implements Serializable {
     /** Lignes affichées dans la prévisualisation / le bilan. */
     public static final int PREVIEW_LIMIT = 60;
     private static final String SOURCE_PASTE = "paste";
+    private static final String IDS_KEEP = "keep";
 
     private final transient ConceptSkosImportService conceptSkosImportService;
     private final transient ConceptSelectionContext conceptSelectionContext;
@@ -53,6 +54,8 @@ public class ConceptSkosImportBean implements Serializable {
 
     private String source = "file";
     private String attachMode = SkosLotAttachMode.PARENT.name();
+    /** Identifiants des nouveaux concepts : « generate » (règle du thésaurus) ou « keep » (ceux du fichier). */
+    private String idMode = "generate";
     private String pasteText = "";
     private String fileName = "";
     private String formatName = "";
@@ -99,7 +102,30 @@ public class ConceptSkosImportBean implements Serializable {
     }
 
     public boolean isImportReady() {
-        return loadDone && !run.isDone() && preview.getImportable() > 0;
+        return loadDone && !run.isDone() && getImportableCount() > 0;
+    }
+
+    public boolean isGenerateIds() {
+        return !IDS_KEEP.equals(idMode);
+    }
+
+    /** Concepts qui seront créés : tous en mode « générer », sinon ceux dont l'identifiant est libre. */
+    public int getImportableCount() {
+        return isGenerateIds() ? preview.getTotal() : preview.getImportable();
+    }
+
+    /** Déjà présents (non importés) : seulement quand on garde les identifiants du fichier. */
+    public int getConflictCount() {
+        return isGenerateIds() ? 0 : preview.getConflicts();
+    }
+
+    public boolean skipped(SkosLotRow row) {
+        return row != null && row.isExists() && !isGenerateIds();
+    }
+
+    /** Changement du choix des identifiants : met à jour l'aperçu sans relire le fichier. */
+    public void applyIdMode() {
+        refreshAllExistError();
     }
 
     public boolean isPasteSource() {
@@ -135,6 +161,7 @@ public class ConceptSkosImportBean implements Serializable {
     public void init() {
         source = "file";
         attachMode = SkosLotAttachMode.PARENT.name();
+        idMode = "generate";
         pasteText = "";
         fileName = "";
         formatName = "";
@@ -209,7 +236,7 @@ public class ConceptSkosImportBean implements Serializable {
         if (document == null && content != null) {
             runAnalysis();
         }
-        if (document == null || preview.getImportable() <= 0) {
+        if (document == null || getImportableCount() <= 0) {
             run.fail(msg("concept.skosNone", "Aucun concept à importer"));
             error = run.getErrorMessage();
             return;
@@ -226,7 +253,7 @@ public class ConceptSkosImportBean implements Serializable {
         }
         try {
             var result = conceptSkosImportService.importLot(document, thesaurusId, userId,
-                    thesaurusContext.resolveWorkLanguage(), mode, parentId);
+                    thesaurusContext.resolveWorkLanguage(), mode, parentId, isGenerateIds());
             importedRows = List.copyOf(result.imported());
             importedCount = importedRows.size();
             skippedCount = result.skipped();
@@ -264,8 +291,15 @@ public class ConceptSkosImportBean implements Serializable {
             return;
         }
         loadDone = true;
-        if (preview.getImportable() == 0) {
-            error = msg("concept.skosAllExist", "Tous ces concepts existent déjà dans le thésaurus");
+        refreshAllExistError();
+    }
+
+    private void refreshAllExistError() {
+        String allExist = msg("concept.skosAllExist", "Tous ces concepts existent déjà dans le thésaurus");
+        if (loadDone && !isGenerateIds() && preview.getImportable() == 0) {
+            error = allExist;
+        } else if (allExist.equals(error)) {
+            error = "";
         }
     }
 

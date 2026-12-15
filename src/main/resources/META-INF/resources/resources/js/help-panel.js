@@ -47,6 +47,10 @@
       var card = panel.closest(".bo-card.is-closed");
       var tog = card && card.querySelector(".st-card-tog");
       if (tog) tog.click();
+      // Panneau logé dans un bloc replié de la fiche concept : on déplie le bloc.
+      var block = panel.closest(".cblock.is-collapsed");
+      var fold = block && block.querySelector(".cblock-fold");
+      if (fold) fold.click();
       panel.scrollIntoView({ block: "nearest" });
     }
   });

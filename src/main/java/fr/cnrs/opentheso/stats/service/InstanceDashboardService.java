@@ -2,11 +2,15 @@ package fr.cnrs.opentheso.stats.service;
 
 import fr.cnrs.opentheso.admin.model.AdminThesaurus;
 import fr.cnrs.opentheso.admin.service.AdminCatalogService;
-import fr.cnrs.opentheso.stats.model.DashboardPeriod;
 import fr.cnrs.opentheso.stats.model.InstanceDashboardFilters;
 import fr.cnrs.opentheso.stats.model.InstanceDashboardKpis;
 import fr.cnrs.opentheso.stats.model.InstanceDashboardOverview;
 import fr.cnrs.opentheso.stats.model.SearchStats;
+import fr.cnrs.opentheso.stats.model.SearchTermStat;
+import fr.cnrs.opentheso.stats.model.SynonymSearchStat;
+import fr.cnrs.opentheso.stats.model.ThesaurusTraffic;
+import fr.cnrs.opentheso.stats.model.TopConcept;
+import fr.cnrs.opentheso.stats.model.StatRange;
 import fr.cnrs.opentheso.stats.model.ThesaurusOption;
 import fr.cnrs.opentheso.stats.model.TrafficPoint;
 import fr.cnrs.opentheso.stats.persistence.StatUsageQueryRepository;
@@ -19,8 +23,12 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -51,7 +59,7 @@ public class InstanceDashboardService {
     }
 
     @Transactional(readOnly = true)
-    public InstanceDashboardOverview overview(DashboardPeriod period, String thesaurusId) {
+    public InstanceDashboardOverview overview(StatRange period, String thesaurusId) {
         return buildOverview(period, StringUtils.trimToNull(thesaurusId), true);
     }
 
@@ -61,7 +69,7 @@ public class InstanceDashboardService {
      * thésaurus actifs, répartition par thésaurus), qui ne sont pas filtrables par thésaurus.
      */
     @Transactional(readOnly = true)
-    public InstanceDashboardOverview thesaurusOverview(DashboardPeriod period, String thesaurusId) {
+    public InstanceDashboardOverview thesaurusOverview(StatRange period, String thesaurusId) {
         String th = StringUtils.trimToNull(thesaurusId);
         if (th == null) {
             throw new IllegalArgumentException("thesaurusId is required");
@@ -69,9 +77,9 @@ public class InstanceDashboardService {
         return buildOverview(period, th, false);
     }
 
-    private InstanceDashboardOverview buildOverview(DashboardPeriod period, String th, boolean instanceScope) {
-        LocalDate from = period.fromDate();
-        LocalDate to = period.toDate();
+    private InstanceDashboardOverview buildOverview(StatRange period, String th, boolean instanceScope) {
+        LocalDate from = period.from();
+        LocalDate to = period.to();
         LocalDateTime fromTs = from.atStartOfDay();
         LocalDateTime toTs = to.plusDays(1).atStartOfDay();
         try {
@@ -83,6 +91,7 @@ public class InstanceDashboardService {
                     ? new InstanceDashboardKpis(raw.views(), raw.searches(), raw.apiCalls(), raw.activeThesauri())
                     : new InstanceDashboardKpis(raw.views(), raw.searches(), 0, 0);
             boolean noActivity = kpis.views() == 0 && kpis.searches() == 0 && kpis.apiCalls() == 0;
+            Titles titles = new Titles(usageQueryRepository.loadThesaurusTitles());
             return new InstanceDashboardOverview(
                     period.days(),
                     from,
@@ -90,14 +99,25 @@ public class InstanceDashboardService {
                     th,
                     kpis,
                     fillMissingDays(from, to, usageQueryRepository.loadTraffic(from, to, th)),
-                    th == null ? usageQueryRepository.loadByThesaurus(from, to) : List.of(),
+                    th == null
+                            ? usageQueryRepository.loadByThesaurus(from, to).stream()
+                                    .map(r -> new ThesaurusTraffic(r.thesaurusId(),
+                                            titles.of(r.thesaurusId(), r.label()), r.views()))
+                                    .toList()
+                            : List.of(),
                     usageQueryRepository.loadByLanguage(fromTs, toTs, th),
-                    usageQueryRepository.loadTopConcepts(from, to, th, TOP_CONCEPTS),
+                    usageQueryRepository.loadTopConcepts(from, to, th, TOP_CONCEPTS).stream()
+                            .map(c -> new TopConcept(c.conceptId(), c.label(), c.thesaurusId(),
+                                    titles.of(c.thesaurusId(), c.thesaurusLabel()), c.views(), c.languages()))
+                            .toList(),
                     instanceScope ? usageQueryRepository.loadApiUsage(fromTs, toTs, TOP_API) : List.of(),
                     new SearchStats(
-                            usageQueryRepository.loadFailedSearches(fromTs, toTs, th, TOP_SEARCHES),
-                            usageQueryRepository.loadSynonymSearches(fromTs, toTs, th, TOP_SEARCHES),
-                            usageQueryRepository.loadGlobalSearches(fromTs, toTs, th, TOP_SEARCHES)
+                            titles.terms(usageQueryRepository.loadFailedSearches(fromTs, toTs, th, TOP_SEARCHES)),
+                            usageQueryRepository.loadSynonymSearches(fromTs, toTs, th, TOP_SEARCHES).stream()
+                                    .map(s -> new SynonymSearchStat(s.searchedTerm(), s.selectedTerm(), s.thesaurusId(),
+                                            titles.of(s.thesaurusId(), s.thesaurusLabel()), s.occurrences()))
+                                    .toList(),
+                            titles.terms(usageQueryRepository.loadGlobalSearches(fromTs, toTs, th, TOP_SEARCHES))
                     ),
                     noActivity
             );
@@ -107,8 +127,26 @@ public class InstanceDashboardService {
         }
     }
 
+    /**
+     * Noms des thésaurus dans leur langue source, à la place de ceux du journal ; l'ancien nom
+     * reste pour un thésaurus supprimé depuis.
+     */
+    private record Titles(Map<String, String> byId) {
+        String of(String thesaurusId, String logged) {
+            String title = thesaurusId == null ? null : byId.get(thesaurusId);
+            return title != null ? title : logged;
+        }
+
+        List<SearchTermStat> terms(List<SearchTermStat> rows) {
+            return rows.stream()
+                    .map(r -> new SearchTermStat(r.term(), r.thesaurusId(),
+                            of(r.thesaurusId(), r.thesaurusLabel()), r.occurrences()))
+                    .toList();
+        }
+    }
+
     private static InstanceDashboardOverview emptyOverview(
-            DashboardPeriod period, LocalDate from, LocalDate to, String thesaurusId
+            StatRange period, LocalDate from, LocalDate to, String thesaurusId
     ) {
         return new InstanceDashboardOverview(
                 period.days(), from, to, thesaurusId,
@@ -118,6 +156,46 @@ public class InstanceDashboardService {
                 SearchStats.empty(),
                 true
         );
+    }
+
+    /**
+     * Appels API de la période, un par ligne (date et heure, méthode, URL), du plus récent au plus
+     * ancien. Les appels de plus d'un an ont été purgés ; l'adresse IP n'est pas conservée.
+     */
+    @Transactional(readOnly = true)
+    public void writeApiCallsCsv(StatRange period, Writer out) throws IOException {
+        out.write(BOM);
+        out.write("date;methode;url\n");
+        try {
+            usageQueryRepository.forEachApiCall(
+                    period.from().atStartOfDay(),
+                    period.to().plusDays(1).atStartOfDay(),
+                    (time, method, url) -> out.write(csvTime(time) + ";" + csv(method) + ";" + csv(url) + "\n"));
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
+        }
+    }
+
+    private static final String BOM = "\uFEFF";
+    private static final DateTimeFormatter CSV_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private static String csvTime(LocalDateTime time) {
+        return time == null ? "" : CSV_TIME.format(time);
+    }
+
+    static String csv(String value) {
+        if (value == null) {
+            return "";
+        }
+        String v = value;
+        // Une cellule qui commence par = + - @ serait lue comme une formule par un tableur.
+        if (!v.isEmpty() && "=+-@".indexOf(v.charAt(0)) >= 0) {
+            v = "'" + v;
+        }
+        if (v.indexOf(';') >= 0 || v.indexOf('"') >= 0 || v.indexOf('\n') >= 0 || v.indexOf('\r') >= 0) {
+            return '"' + v.replace("\"", "\"\"") + '"';
+        }
+        return v;
     }
 
     static List<TrafficPoint> fillMissingDays(LocalDate from, LocalDate to, List<TrafficPoint> points) {

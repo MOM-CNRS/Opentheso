@@ -8,11 +8,12 @@
     dashUsage (blocs Qualité / Audience autorisés), servis par /api/thesaurus-stats.
 -->
 <ui:fragment rendered="#{empty dashThesaurusId ? instanceAdminBean.statsSection : (dashQuality or dashUsage)}">
-              <div class="ia-pane ia-dash#{empty dashThesaurusId ? ' is-need' : ' is-scoped'}"
+              <div class="ia-pane ia-dash#{empty dashThesaurusId ? '' : ' is-scoped'}"
                    id="iaDash"
                    data-ctx="#{request.contextPath}"
                    data-api="#{empty dashThesaurusId ? 'instance-stats' : 'thesaurus-stats'}"
                    data-thesaurus-id="#{dashThesaurusId}"
+                   data-thesaurus-label="#{dashThesaurusLabel}"
                    data-msg-empty-title="#{localeBean.getMsg('admin.stats.empty.title')}"
                    data-msg-empty-sub="#{localeBean.getMsg('admin.stats.empty.sub')}"
                    data-msg-load-title="#{localeBean.getMsg('admin.stats.load.title')}"
@@ -25,10 +26,8 @@
                    data-msg-avg="#{localeBean.getMsg('admin.stats.avgLang')}"
                    data-msg-csv="#{localeBean.getMsg('admin.stats.drawer.csv')}"
                    data-msg-click="#{localeBean.getMsg('admin.stats.clickHint')}"
-                   data-msg-th-choose="#{localeBean.getMsg('admin.stats.thesaurus.choose')}"
-                   data-msg-need-title="#{localeBean.getMsg('admin.stats.need.title')}"
-                   data-msg-need-sub="#{localeBean.getMsg('admin.stats.need.sub')}"
-                   data-msg-need-cta="#{localeBean.getMsg('admin.stats.need.cta')}"
+                   data-msg-th-all="#{localeBean.getMsg('admin.stats.thesaurus.all')}"
+                   data-msg-th-all-sub="#{localeBean.getMsg('admin.stats.thesaurus.all.sub')}"
                    data-msg-th-search="#{localeBean.getMsg('admin.stats.thesaurus.search')}"
                    data-msg-th-empty="#{localeBean.getMsg('admin.stats.thesaurus.empty')}"
                    data-msg-th-n="#{localeBean.getMsg('admin.stats.thesaurus.n')}"
@@ -53,6 +52,11 @@
                       <button type="button" class="ia-dash-chip is-on" data-days="30">#{localeBean.getMsg('admin.stats.period.30')}</button>
                       <button type="button" class="ia-dash-chip" data-days="90">#{localeBean.getMsg('admin.stats.period.90')}</button>
                       <button type="button" class="ia-dash-chip" data-days="365">#{localeBean.getMsg('admin.stats.period.365')}</button>
+                      <button type="button" class="ia-dash-chip" data-days="custom" aria-controls="iaDashRange">#{localeBean.getMsg('admin.stats.period.custom')}</button>
+                    </div>
+                    <div class="ia-dash-range" id="iaDashRange" hidden="hidden">
+                      <label><span>#{localeBean.getMsg('admin.stats.period.from')}</span><input type="date" id="iaDashFrom"/></label>
+                      <label><span>#{localeBean.getMsg('admin.stats.period.to')}</span><input type="date" id="iaDashTo"/></label>
                     </div>
                   </div>
                   <ui:fragment rendered="#{empty dashThesaurusId}">
@@ -68,7 +72,7 @@
                         <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                       </span>
                       <span class="ia-dash-th-btn-copy">
-                        <span class="ia-dash-th-btn-t" id="iaDashThesaurusTitle">#{localeBean.getMsg('admin.stats.thesaurus.choose')}</span>
+                        <span class="ia-dash-th-btn-t" id="iaDashThesaurusTitle">#{localeBean.getMsg('admin.stats.thesaurus.all')}</span>
                         <span class="ia-dash-th-btn-s" id="iaDashThesaurusSub"></span>
                       </span>
                       <span class="ia-dash-th-caret" aria-hidden="true">
@@ -89,21 +93,17 @@
                     </div>
                   </div>
                   </ui:fragment>
-                </div>
-                </ui:fragment>
-
-                <ui:fragment rendered="#{empty dashThesaurusId}">
-                <div class="ia-dash-need" id="iaDashNeed">
-                  <span class="ia-dash-need-ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                  </span>
-                  <div class="ia-dash-need-copy">
-                    <div class="ia-dash-need-t">#{localeBean.getMsg('admin.stats.need.title')}</div>
-                    <div class="ia-dash-need-d">#{localeBean.getMsg('admin.stats.need.sub')}</div>
-                  </div>
-                  <button type="button" class="bo-btn primary sm" id="iaDashNeedCta">
-                    #{localeBean.getMsg('admin.stats.need.cta')}
+                  <ui:fragment rendered="#{empty dashThesaurusId}">
+                  <button type="button" class="ia-dash-pdf" id="iaDashPdf"
+                          title="#{localeBean.getMsg('admin.stats.pdf.hint')}"
+                          data-print-area="#iaDash"
+                          data-msg-print-title="#{localeBean.getMsg('admin.stats.pdf.title')}"
+                          data-msg-print-period="#{localeBean.getMsg('admin.stats.pdf.period')}"
+                          data-msg-print-made="#{localeBean.getMsg('admin.stats.pdf.made')}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6"/><path d="m9 15 3 3 3-3"/></svg>
+                    <span>#{localeBean.getMsg('admin.stats.pdf')}</span>
                   </button>
+                  </ui:fragment>
                 </div>
                 </ui:fragment>
 
@@ -298,6 +298,11 @@
                       <div class="ia-dash-h-t">#{localeBean.getMsg('admin.stats.api')}</div>
                       <div class="ia-dash-h-d">#{localeBean.getMsg('admin.stats.api.hint')}</div>
                     </div>
+                    <a class="ia-dash-csv" id="iaDashApiCsv" href="#" download=""
+                       title="#{localeBean.getMsg('admin.stats.api.csv.hint')}">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                      <span>#{localeBean.getMsg('admin.stats.api.csv')}</span>
+                    </a>
                   </header>
                   <div class="ia-dash-b ia-dash-b-list">
                     <div class="ia-dash-list ia-dash-api" id="iaDashApi" aria-busy="true">

@@ -66,6 +66,7 @@ public class ApiKeyInterceptor implements HandlerInterceptor {
             return false;
         }
         return uri.contains("/api/selection-export")
+                || uri.contains("/api/wikidata-enrich")
                 || uri.endsWith("/api/account/tree-status")
                 || uri.endsWith("/api/account/table-cols")
                 || uri.endsWith("/api/account/concept-blocks")

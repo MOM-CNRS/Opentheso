@@ -5,6 +5,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchRule;
 import fr.cnrs.opentheso.candidat.service.CandidatExportService;
+import fr.cnrs.opentheso.concept.io.csv.CsvListSkosReader;
 import fr.cnrs.opentheso.concept.io.rdf.ConceptSkosImportPersistence;
 import fr.cnrs.opentheso.concept.write.service.ConceptWriteMetadataService;
 import fr.cnrs.opentheso.concept.write.ui.ConceptListCsvImportBean;
@@ -75,6 +76,7 @@ class ArchitectureTest {
                 .and().doNotBelongToAnyOf(
                         ConceptWriteMetadataService.class,
                         ConceptListCsvImportBean.class,
+                        CsvListSkosReader.class,
                         ConceptMaintenanceEditorBean.class,
                         ConceptTypeManagerBean.class,
                         ThesaurusEditionSkosImportBean.class

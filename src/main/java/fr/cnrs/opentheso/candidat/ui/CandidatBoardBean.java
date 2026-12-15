@@ -9,13 +9,17 @@ import fr.cnrs.opentheso.rights.RightsService;
 import fr.cnrs.opentheso.candidat.service.CandidatExportService;
 import fr.cnrs.opentheso.candidat.service.CandidatProcessService;
 import fr.cnrs.opentheso.candidat.service.CandidatReadService;
+import fr.cnrs.opentheso.concept.io.service.ImportIdentifiers;
 import fr.cnrs.opentheso.candidat.service.CandidatSkosImportService;
 import fr.cnrs.opentheso.concept.ui.ThesaurusViewBean;
 import fr.cnrs.opentheso.setting.ui.ThesaurusContext;
 import fr.cnrs.opentheso.shared.session.ThesaurusPreferencesProvider;
 import fr.cnrs.opentheso.shared.time.Dates;
 import fr.cnrs.opentheso.shared.ui.UserSession;
+import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.shared.ui.LocaleBean;
+import fr.cnrs.opentheso.models.skosapi.SKOSResource;
+import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
@@ -27,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -40,6 +45,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -53,6 +59,12 @@ public class CandidatBoardBean implements Serializable {
     private static final String TAB_PENDING = "attente";
     private static final String TAB_ACCEPTED = "insere";
     private static final String TAB_REJECTED = "rejete";
+    private static final String IMPORT_SKOS = "skos";
+    private static final String IMPORT_CSV = "csv";
+    private static final String IMPORT_IDS_GENERATE = "generate";
+    private static final String IMPORT_IDS_KEEP = "keep";
+    private static final int IMPORT_MISSING_SHOWN = 8;
+    private static final int IMPORT_SAMPLE_SIZE = 3;
 
     private final transient ThesaurusViewBean thesaurusViewBean;
     private final transient CandidatReadService candidatReadService;
@@ -90,6 +102,33 @@ public class CandidatBoardBean implements Serializable {
     @Getter
     @Setter
     private transient Part importUpload;
+    /** Fenêtre d'import : onglet « skos » ou « csv ». */
+    @Getter
+    @Setter
+    private String importMode = IMPORT_SKOS;
+    /** Séparateur CSV : 0 virgule, 1 point-virgule, 2 tabulation. */
+    @Getter
+    @Setter
+    private int importDelimiter;
+    private byte[] importBytes;
+    @Getter
+    private String importFileName = "";
+    @Getter
+    private int importCount;
+    @Getter
+    private int importIgnored;
+    @Getter
+    private List<String> importSample = Collections.emptyList();
+    @Getter
+    private String importError = "";
+    @Getter
+    private String importWarning = "";
+    /** Identifiants des nouveaux candidats : « generate » (règle du thésaurus) ou « keep » (ceux du fichier). */
+    @Getter
+    @Setter
+    private String importIdMode = IMPORT_IDS_GENERATE;
+    @Getter
+    private ImportIdentifiers.Plan importPlan = ImportIdentifiers.Plan.empty();
     @Getter
     @Setter
     private String adminBatchMessage = "";
@@ -109,12 +148,10 @@ public class CandidatBoardBean implements Serializable {
     private int rejectedPage;
     @Getter
     private int badgeCount;
-    @Getter
     private String notice = "";
-    @Getter
     private boolean noticeError;
-    @Getter
     private String noticeToken = "";
+    private boolean noticeConsumed;
 
     public void load() {
         loaded = false;
@@ -230,7 +267,33 @@ public class CandidatBoardBean implements Serializable {
         }
     }
 
+    /*
+     * Message laissé en session avant la redirection (accepter, rejeter, réactiver, importer).
+     * Lu au premier affichage : l'action de vue load(...) ne suffit pas, elle n'est pas toujours exécutée.
+     */
+    public String getNotice() {
+        consumeBoardNoticeOnce();
+        return notice;
+    }
+
+    public boolean isNoticeError() {
+        consumeBoardNoticeOnce();
+        return noticeError;
+    }
+
+    public String getNoticeToken() {
+        consumeBoardNoticeOnce();
+        return noticeToken;
+    }
+
+    private void consumeBoardNoticeOnce() {
+        if (!noticeConsumed) {
+            consumeBoardNotice();
+        }
+    }
+
     private void consumeBoardNotice() {
+        noticeConsumed = true;
         FacesContext faces = FacesContext.getCurrentInstance();
         if (faces == null) {
             return;
@@ -442,6 +505,242 @@ public class CandidatBoardBean implements Serializable {
             MessageUtils.showErrorMessage(
                     ex.getMessage() != null ? ex.getMessage() : localeBean.getMsg("candidat.exportError"));
         }
+    }
+
+    /** Fichier choisi dans la fenêtre d'import : lecture et comptage, sans rien écrire. */
+    public void analyzeImport() {
+        byte[] bytes = null;
+        String name = "";
+        try {
+            if (importUpload != null && importUpload.getSize() > 0) {
+                try (InputStream in = importUpload.getInputStream()) {
+                    bytes = in.readAllBytes();
+                }
+                name = submittedName(importUpload);
+            }
+        } catch (IOException e) {
+            clearImportAnalysis();
+            importError = I18n.tr("candidat.import.readFailed", StringUtils.defaultString(e.getMessage()));
+            return;
+        }
+        if (bytes == null) {
+            analyzeImportBytes();
+            return;
+        }
+        importBytes = bytes;
+        importFileName = name;
+        if (IMPORT_CSV.equals(importMode)) {
+            importDelimiter = guessDelimiter(bytes);
+        }
+        analyzeImportBytes();
+    }
+
+    /** Relecture du fichier déjà choisi (changement d'onglet ou de séparateur). */
+    public void reanalyzeImport() {
+        analyzeImportBytes();
+    }
+
+    /** Changement d'onglet : le fichier choisi ne correspond plus au format attendu. */
+    public void clearImportFile() {
+        importBytes = null;
+        importFileName = "";
+        clearImportAnalysis();
+    }
+
+    public boolean isImportGenerateIds() {
+        return !IMPORT_IDS_KEEP.equals(importIdMode);
+    }
+
+    /** Identifiants introuvables cités par le fichier, pour l'aperçu (les premiers seulement). */
+    public String getImportMissingShown() {
+        List<String> missing = importPlan.missingIds();
+        String shown = String.join(", ", missing.subList(0, Math.min(missing.size(), IMPORT_MISSING_SHOWN)));
+        return missing.size() > IMPORT_MISSING_SHOWN ? shown + "…" : shown;
+    }
+
+    public boolean isImportReady() {
+        return importCount > 0 && StringUtils.isBlank(importError);
+    }
+
+    public void resetImport() {
+        clearImportFile();
+        importDelimiter = 0;
+        importMode = IMPORT_SKOS;
+        importIdMode = IMPORT_IDS_GENERATE;
+    }
+
+    /** Crée les candidats du fichier (statut en attente) puis recharge le tableau sur l'onglet « En attente ». */
+    public void runImport() {
+        String thesaurusId = currentThesaurusId();
+        Integer userId = userSession == null ? null : userSession.getCurrentUserId();
+        if (!isCanImport() || thesaurusId == null || userId == null) {
+            redirectWithNotice(localeBean.getMsg("candidat.import.denied"), true);
+            return;
+        }
+        SKOSXmlDocument document;
+        clearImportAnalysis();
+        try {
+            document = readImportDocument();
+        } catch (Exception e) {
+            redirectWithNotice(I18n.tr("candidat.import.readFailed", StringUtils.defaultString(e.getMessage())), true);
+            return;
+        }
+        if (StringUtils.isNotBlank(importError)) {
+            redirectWithNotice(importError, true);
+            return;
+        }
+        if (document == null || document.getConceptList() == null || document.getConceptList().isEmpty()) {
+            redirectWithNotice(localeBean.getMsg("candidat.import.none"), true);
+            return;
+        }
+        CandidatSkosImportService.ImportResult result;
+        try {
+            result = candidatSkosImportService.importCandidates(document, thesaurusId, userId,
+                    importSourceLang(thesaurusId), isImportGenerateIds());
+        } catch (Exception e) {
+            redirectWithNotice(I18n.tr("candidat.import.failed", StringUtils.defaultString(e.getMessage())), true);
+            return;
+        }
+        String message = result.created() == 1
+                ? localeBean.getMsg("candidat.import.doneOne")
+                : I18n.tr("candidat.import.doneMany", result.created());
+        if (result.skipped() > 0) {
+            message += " " + I18n.tr("candidat.import.skipped", result.skipped());
+        }
+        resetImport();
+        activeTab = TAB_PENDING;
+        loaded = false;
+        redirectWithNotice(message, result.created() == 0);
+    }
+
+    void analyzeImportBytes() {
+        clearImportAnalysis();
+        if (importBytes == null || importBytes.length == 0) {
+            return;
+        }
+        if (importFormat(importFileName) < 0) {
+            importError = I18n.tr("candidat.import.badType", importFileName);
+            return;
+        }
+        try {
+            SKOSXmlDocument document = readImportDocument();
+            List<SKOSResource> concepts = document == null || document.getConceptList() == null
+                    ? List.of() : document.getConceptList();
+            importCount = concepts.size();
+            String lang = StringUtils.defaultIfBlank(thesaurusViewBean.getSelectedLang(), "fr");
+            importSample = concepts.stream()
+                    .map(r -> CandidatSkosImportService.preferredLabel(r, lang))
+                    .filter(StringUtils::isNotBlank)
+                    .limit(IMPORT_SAMPLE_SIZE)
+                    .toList();
+            if (importCount == 0 && StringUtils.isBlank(importError)) {
+                importError = localeBean.getMsg("candidat.import.none");
+            }
+            String thesaurusId = currentThesaurusId();
+            if (importCount > 0 && thesaurusId != null) {
+                var plan = candidatSkosImportService.planImport(document, thesaurusId, isImportGenerateIds());
+                importPlan = plan == null ? ImportIdentifiers.Plan.empty() : plan;
+            }
+        } catch (Exception e) {
+            importCount = 0;
+            importError = I18n.tr("candidat.import.readFailed", StringUtils.defaultString(e.getMessage()));
+        }
+    }
+
+    void setImportFile(String fileName, byte[] bytes) {
+        importFileName = StringUtils.defaultString(fileName);
+        importBytes = bytes;
+    }
+
+    private SKOSXmlDocument readImportDocument() throws IOException {
+        if (importBytes == null || importBytes.length == 0) {
+            return null;
+        }
+        int format = importFormat(importFileName);
+        if (format < 0) {
+            throw new IOException(I18n.tr("candidat.import.badType", importFileName));
+        }
+        if (IMPORT_CSV.equals(importMode)) {
+            var csv = candidatSkosImportService.loadCsvFile(importBytes, delimiterChar(importDelimiter));
+            importIgnored = csv.ignoredRows();
+            importWarning = csv.warning();
+            if (csv.noLabels()) {
+                importError = localeBean.getMsg("concept.csvSepFailed");
+            } else if (StringUtils.isNotBlank(csv.error())) {
+                importError = csv.error();
+            }
+            return csv.document();
+        }
+        StringBuilder errors = new StringBuilder();
+        var skos = candidatSkosImportService.loadSkosFile(new ByteArrayInputStream(importBytes), format,
+                StringUtils.defaultIfBlank(thesaurusViewBean.getSelectedLang(), "fr"), errors);
+        if (errors.length() > 0) {
+            importWarning = errors.toString().trim();
+        }
+        return skos.document();
+    }
+
+    /**
+     * Format attendu selon l'onglet et l'extension : en SKOS 0 RDF/XML, 1 JSON-LD, 2 Turtle, 3 RDF/JSON ;
+     * en CSV 0. -1 si le fichier ne correspond pas à l'onglet.
+     */
+    int importFormat(String fileName) {
+        String name = StringUtils.defaultString(fileName).toLowerCase(Locale.ROOT);
+        String ext = name.contains(".") ? name.substring(name.lastIndexOf('.') + 1) : "";
+        if (IMPORT_CSV.equals(importMode)) {
+            return Set.of("csv", "tsv", "txt").contains(ext) ? 0 : -1;
+        }
+        return switch (ext) {
+            case "rdf", "xml", "owl" -> 0;
+            case "jsonld", "json" -> 1;
+            case "ttl" -> 2;
+            case "rj" -> 3;
+            default -> -1;
+        };
+    }
+
+    /** Séparateur le plus fréquent sur la ligne d'en-tête. */
+    static int guessDelimiter(byte[] bytes) {
+        String text = new String(bytes, 0, Math.min(bytes.length, 4096), StandardCharsets.UTF_8);
+        int end = text.indexOf('\n');
+        String header = end < 0 ? text : text.substring(0, end);
+        long commas = header.chars().filter(c -> c == ',').count();
+        long semicolons = header.chars().filter(c -> c == ';').count();
+        long tabs = header.chars().filter(c -> c == '\t').count();
+        if (tabs > commas && tabs > semicolons) {
+            return 2;
+        }
+        return semicolons > commas ? 1 : 0;
+    }
+
+    private static char delimiterChar(int delimiter) {
+        return switch (delimiter) {
+            case 1 -> ';';
+            case 2 -> '\t';
+            default -> ',';
+        };
+    }
+
+    private String importSourceLang(String thesaurusId) {
+        String lang = thesaurusPreferencesProvider.findPreferences(thesaurusId)
+                .map(p -> p.getSourceLang())
+                .orElse(null);
+        return StringUtils.defaultIfBlank(lang, StringUtils.defaultIfBlank(thesaurusViewBean.getSelectedLang(), "fr"));
+    }
+
+    private void clearImportAnalysis() {
+        importCount = 0;
+        importIgnored = 0;
+        importSample = Collections.emptyList();
+        importError = "";
+        importWarning = "";
+        importPlan = ImportIdentifiers.Plan.empty();
+    }
+
+    private static String submittedName(Part part) {
+        String name = StringUtils.defaultString(part.getSubmittedFileName());
+        int slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+        return slash >= 0 ? name.substring(slash + 1) : name;
     }
 
     public List<CandidatBoardItem> getPending() {

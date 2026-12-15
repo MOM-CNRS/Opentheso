@@ -17,11 +17,14 @@ public class WikidataEnrichment implements Serializable {
     private List<WikidataEnrichItem> definitions = new ArrayList<>();
     private List<WikidataEnrichItem> images = new ArrayList<>();
     private List<WikidataEnrichItem> gps = new ArrayList<>();
+    /** Formes alternatives (alias Wikidata), proposées comme synonymes ; vide sauf demande explicite. */
+    private List<WikidataEnrichItem> aliases = new ArrayList<>();
     /** Valeurs identiques à l'existant, non proposées. */
     private int identicalCount;
 
     public boolean isEmpty() {
-        return labels.isEmpty() && definitions.isEmpty() && images.isEmpty() && gps.isEmpty();
+        return labels.isEmpty() && definitions.isEmpty() && images.isEmpty() && gps.isEmpty()
+                && aliases.isEmpty();
     }
 
     public List<WikidataEnrichItem> getAll() {
@@ -29,6 +32,7 @@ public class WikidataEnrichment implements Serializable {
         all.addAll(definitions);
         all.addAll(images);
         all.addAll(gps);
+        all.addAll(aliases);
         return all;
     }
 

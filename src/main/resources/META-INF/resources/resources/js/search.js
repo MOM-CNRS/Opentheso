@@ -931,17 +931,7 @@ function applyStatusFilter() {
     renderTablePage();
     return;
   }
-  $$("#panelTable tr[data-status]").forEach(tr => {
-    const st = tr.getAttribute("data-status") || "valide";
-    let on = set.has(st);
-    if (on && st === "candidat") {
-      const by = tr.getAttribute("data-cand-by") || "";
-      const day = tr.getAttribute("data-cand-on") || "";
-      if (state.candBy && by !== state.candBy) on = false;
-      if (state.candFrom && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < state.candFrom)) on = false;
-      if (state.candTo && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > state.candTo)) on = false;
-    }
-    tr.classList.toggle("is-status-off", !on);
-  });
+  /* Le tableau filtre le statut dans l'en-tête de sa colonne, pas avec les statuts de l'arborescence. */
+  $$("#panelTable tr.is-status-off").forEach(tr => tr.classList.remove("is-status-off"));
   updateTableCount();
 }

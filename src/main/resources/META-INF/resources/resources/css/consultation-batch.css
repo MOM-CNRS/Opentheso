@@ -288,6 +288,11 @@
   display:inline-grid;place-items:center;border-radius:var(--r-sm)}
 .cv-pref .cv-fold-all + .cv-actions{margin-left:0}
 .cv-fold-all[hidden]{display:none!important}
+/* Aide de la fiche : icône seule, juste à droite du bouton « Tout replier », même taille */
+.cv-pref .ot-help-btn{align-self:center;height:26px;width:30px;padding:0;justify-content:center;border-radius:var(--r-sm)}
+.cv-pref .ot-help-btn .ot-help-btn-t{display:none}
+.cv-pref .cv-fold-all + .ot-help-btn{margin-left:4px}
+#viewLive .cv-pref .ot-help-btn + .cv-actions{margin-left:4px}
 .cv-fold-all svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease}
 .cv-fold-all.is-folded svg{transform:rotate(180deg)}
 .cv-media{display:flex;flex-wrap:wrap;gap:10px}
@@ -703,3 +708,20 @@ button.link{background:none;border:none;padding:0;font:inherit;color:var(--accen
   .thesaurus-chip .th-name{display:none}
 }
 
+/* Boutons de l'en-tête de la fiche (vue simplifiée, tout replier, aide, menu) : groupés et placés avant le titre
+   dans la page, ils flottent en haut à droite ; le titre s'écoule à leur gauche, puis reprend toute la largeur. */
+#viewLive .cv-pref{display:flow-root}
+#collectionDetail .cv-pref .cv-head-tools{margin-left:auto;display:inline-flex;align-items:center;gap:6px;align-self:center}
+#collectionDetail .cv-head-tools .cv-public-switch,#collectionDetail .cv-head-tools .cv-actions{margin:0}
+#viewLive .cv-pref .cv-head-tools{float:right;display:inline-flex;align-items:center;margin:5px 0 4px 12px}
+#viewLive .cv-head-tools .cv-public-switch,#viewLive .cv-head-tools > .cv-fold-all:first-child,#viewLive .cv-head-tools > .ot-help-btn:first-child{margin-left:0}
+#viewLive .cv-pref .cv-pref-line{display:inline}
+#viewLive .cv-pref .cv-pref-label{overflow-wrap:break-word}
+#viewLive .cv-pref > .copy-btn,#viewLive .cv-pref > .cv-lang,#viewLive .cv-pref > .cv-status{display:inline-flex;vertical-align:middle;margin-left:10px}
+#viewLive .cv-pref > .cv-dot{display:inline-block;vertical-align:middle;margin-right:10px}
+/* Tablette et mobile : « Vue simplifiée » en icône seule */
+@media (max-width:1100px){
+  #viewLive .cv-pref .cv-head-tools{margin-top:2px;margin-left:10px}
+  #viewLive .cv-pref .cv-public-switch span{display:none}
+  #viewLive .cv-pref .cv-public-switch{width:30px;height:26px;padding:0;justify-content:center}
+}

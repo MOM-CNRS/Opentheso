@@ -9,8 +9,13 @@ import fr.cnrs.opentheso.stats.model.ThesaurusTraffic;
 import fr.cnrs.opentheso.stats.model.TopConcept;
 import fr.cnrs.opentheso.stats.model.TrafficPoint;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Repository;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.sql.PreparedStatement;
+import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -32,14 +37,14 @@ public class StatUsageQueryRepository {
                 SELECT stat_date, nb_vues
                 FROM stat_concept_view_daily
                 WHERE stat_date BETWEEN ? AND ?
-                  AND (? IS NULL OR thesaurus_id = ?)
+                  AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                 UNION ALL
                 SELECT CAST(event_time AS date) AS stat_date, COUNT(*) AS nb_vues
                 FROM stat_log_event e
                 WHERE e.event_type = 'CONCEPT_VIEW'
                   AND e.event_time >= ? AND e.event_time < ?
                   AND e.concept_id IS NOT NULL
-                  AND (? IS NULL OR e.thesaurus_id = ?)
+                  AND (CAST(? AS varchar) IS NULL OR e.thesaurus_id = ?)
                   AND NOT EXISTS (
                       SELECT 1 FROM stat_concept_view_daily d
                       WHERE d.stat_date = CAST(e.event_time AS date)
@@ -83,7 +88,7 @@ public class StatUsageQueryRepository {
             WHERE event_type = 'CONCEPT_VIEW'
               AND event_time >= ? AND event_time < ?
               AND concept_id IS NOT NULL
-              AND (? IS NULL OR thesaurus_id = ?)
+              AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
               AND NULLIF(TRIM(lang), '') IS NOT NULL
             GROUP BY LOWER(TRIM(lang))
             ORDER BY total_vues DESC
@@ -96,14 +101,14 @@ public class StatUsageQueryRepository {
                     SELECT concept_id, thesaurus_id, nb_vues
                     FROM stat_concept_view_daily
                     WHERE stat_date BETWEEN ? AND ?
-                      AND (? IS NULL OR thesaurus_id = ?)
+                      AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                     UNION ALL
                     SELECT e.concept_id, e.thesaurus_id, COUNT(*)
                     FROM stat_log_event e
                     WHERE e.event_type = 'CONCEPT_VIEW'
                       AND e.event_time >= ? AND e.event_time < ?
                       AND e.concept_id IS NOT NULL
-                      AND (? IS NULL OR e.thesaurus_id = ?)
+                      AND (CAST(? AS varchar) IS NULL OR e.thesaurus_id = ?)
                       AND NOT EXISTS (
                           SELECT 1 FROM stat_concept_view_daily d
                           WHERE d.stat_date = CAST(e.event_time AS date)
@@ -137,13 +142,13 @@ public class StatUsageQueryRepository {
                     SELECT COALESCE(SUM(nb_vues), 0) FROM (
                         SELECT nb_vues FROM stat_concept_view_daily
                         WHERE stat_date BETWEEN ? AND ?
-                          AND (? IS NULL OR thesaurus_id = ?)
+                          AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                         UNION ALL
                         SELECT COUNT(*) FROM stat_log_event e
                         WHERE e.event_type = 'CONCEPT_VIEW'
                           AND e.event_time >= ? AND e.event_time < ?
                           AND e.concept_id IS NOT NULL
-                          AND (? IS NULL OR e.thesaurus_id = ?)
+                          AND (CAST(? AS varchar) IS NULL OR e.thesaurus_id = ?)
                           AND NOT EXISTS (
                               SELECT 1 FROM stat_concept_view_daily d
                               WHERE d.stat_date = CAST(e.event_time AS date)
@@ -154,7 +159,7 @@ public class StatUsageQueryRepository {
                     SELECT COUNT(*) FROM stat_log_event
                     WHERE event_type IN ('SEARCH_NO_RESULT', 'SEARCH_RESULT_SELECTED', 'SEARCH_APPLIED')
                       AND event_time >= ? AND event_time < ?
-                      AND (? IS NULL OR thesaurus_id = ?)
+                      AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                 ) AS searches,
                 (
                     SELECT COUNT(*) FROM stat_log_event
@@ -166,13 +171,13 @@ public class StatUsageQueryRepository {
                         SELECT thesaurus_id FROM stat_concept_view_daily
                         WHERE stat_date BETWEEN ? AND ?
                           AND NULLIF(TRIM(thesaurus_id), '') IS NOT NULL
-                          AND (? IS NULL OR thesaurus_id = ?)
+                          AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                         UNION
                         SELECT thesaurus_id FROM stat_log_event
                         WHERE event_type = 'CONCEPT_VIEW'
                           AND event_time >= ? AND event_time < ?
                           AND NULLIF(TRIM(thesaurus_id), '') IS NOT NULL
-                          AND (? IS NULL OR thesaurus_id = ?)
+                          AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                     ) t
                 ) AS active_thesauri
             """;
@@ -218,6 +223,37 @@ public class StatUsageQueryRepository {
                 StatJdbc.sqlDate(from), StatJdbc.sqlDate(to), th, th,
                 StatJdbc.ts(from.atStartOfDay()), StatJdbc.ts(to.plusDays(1).atStartOfDay()), th, th
         );
+    }
+
+    /**
+     * Titre de chaque thésaurus dans sa langue source (à défaut, dans une autre langue).
+     * Le journal garde le titre vu par chaque visiteur, donc dans des langues différentes.
+     */
+    public Map<String, String> loadThesaurusTitles() {
+        String sql = """
+                SELECT t.id_thesaurus,
+                       COALESCE(
+                           (SELECT NULLIF(BTRIM(tl.title), '')
+                            FROM thesaurus_label tl
+                            JOIN preferences p ON p.id_thesaurus = tl.id_thesaurus
+                            WHERE tl.id_thesaurus = t.id_thesaurus AND tl.lang = p.source_lang
+                            LIMIT 1),
+                           (SELECT NULLIF(BTRIM(tl.title), '')
+                            FROM thesaurus_label tl
+                            WHERE tl.id_thesaurus = t.id_thesaurus AND NULLIF(BTRIM(tl.title), '') IS NOT NULL
+                            ORDER BY tl.lang
+                            LIMIT 1)
+                       ) AS title
+                FROM thesaurus t
+                """;
+        Map<String, String> titles = new LinkedHashMap<>();
+        jdbcTemplate.query(sql, (RowCallbackHandler) rs -> {
+            String title = rs.getString("title");
+            if (title != null) {
+                titles.put(rs.getString("id_thesaurus"), title);
+            }
+        });
+        return titles;
     }
 
     public List<ThesaurusTraffic> loadByThesaurus(LocalDate from, LocalDate to) {
@@ -286,6 +322,43 @@ public class StatUsageQueryRepository {
         );
     }
 
+    /** Reçoit un appel API : date et heure, méthode HTTP, URL. */
+    @FunctionalInterface
+    public interface ApiCallSink {
+        void accept(LocalDateTime time, String method, String url) throws IOException;
+    }
+
+    /**
+     * Parcourt les appels API de la période sans les garder en mémoire, du plus récent au plus ancien.
+     * Une erreur d'écriture remonte en {@link UncheckedIOException}.
+     */
+    public void forEachApiCall(LocalDateTime from, LocalDateTime to, ApiCallSink sink) {
+        String sql = """
+                SELECT event_time, http_method, url
+                FROM stat_log_event
+                WHERE event_type = 'API_CALL'
+                  AND event_time >= ? AND event_time < ?
+                ORDER BY event_time DESC
+                """;
+        jdbcTemplate.query(
+                con -> {
+                    PreparedStatement ps = con.prepareStatement(sql);
+                    ps.setFetchSize(1000);
+                    ps.setTimestamp(1, StatJdbc.ts(from));
+                    ps.setTimestamp(2, StatJdbc.ts(to));
+                    return ps;
+                },
+                (RowCallbackHandler) rs -> {
+                    Timestamp time = rs.getTimestamp("event_time");
+                    try {
+                        sink.accept(time == null ? null : time.toLocalDateTime(),
+                                rs.getString("http_method"), rs.getString("url"));
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                });
+    }
+
     public List<SearchTermStat> loadFailedSearches(LocalDateTime from, LocalDateTime to, String thesaurusId, int limit) {
         return loadTermStats("SEARCH_NO_RESULT", from, to, thesaurusId, limit);
     }
@@ -305,7 +378,7 @@ public class StatUsageQueryRepository {
                 FROM stat_log_event
                 WHERE event_type = 'SEARCH_RESULT_SELECTED'
                   AND event_time >= ? AND event_time < ?
-                  AND (? IS NULL OR thesaurus_id = ?)
+                  AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                   AND LOWER(TRIM(searched_term)) <> LOWER(TRIM(selected_term))
                 GROUP BY LOWER(TRIM(searched_term)), selected_term, thesaurus_id
                 ORDER BY nb DESC
@@ -336,7 +409,7 @@ public class StatUsageQueryRepository {
                 FROM stat_log_event
                 WHERE event_type = ?
                   AND event_time >= ? AND event_time < ?
-                  AND (? IS NULL OR thesaurus_id = ?)
+                  AND (CAST(? AS varchar) IS NULL OR thesaurus_id = ?)
                 GROUP BY LOWER(TRIM(searched_term)), thesaurus_id
                 ORDER BY nb DESC
                 LIMIT ?

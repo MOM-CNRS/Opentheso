@@ -21,3 +21,19 @@
 .bo-card-b > .ot-help{max-height:none;margin:0 0 14px}
 /* Paramètres de l'instance */
 .ia-prefs-body > .ot-help{max-height:none;margin:12px 0}
+/* Fiche du concept : la page défile déjà, pas de hauteur limitée */
+.cv > .ot-help{max-height:none;margin-bottom:12px}
+/* Aide d'un bloc de la fiche : icône seule dans l'en-tête, comme les autres outils du bloc */
+.cblock-tools .ot-help-btn{margin-left:0;width:28px;height:26px;padding:0;justify-content:center;border-color:transparent;background:none;color:var(--ink-4)}
+.cblock-tools .ot-help-btn:hover{background:var(--surface-2);color:var(--accent)}
+.cblock-tools .ot-help-btn svg{width:15px;height:15px}
+.cblock-tools .ot-help-btn.is-on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.cblock-tools .ot-help-btn-t{display:none}
+.cblock-body > .ot-help{max-height:none;margin:0 0 12px}
+/* Aide à côté du libellé d'un champ de formulaire de thésaurus (ex. Type : maître ou copie) : icône seule */
+.tp-form-l .ot-help-btn{margin-left:6px;vertical-align:middle;width:26px;height:24px;padding:0;justify-content:center;border-color:transparent;background:none;color:var(--ink-4)}
+.tp-form-l .ot-help-btn:hover{background:var(--surface-2);color:var(--accent)}
+.tp-form-l .ot-help-btn.is-on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.tp-form-l .ot-help-btn svg{width:15px;height:15px}
+.tp-form-l .ot-help-btn-t{display:none}
+.tp-form-radios > .ot-help{max-height:none;margin:2px 0 0}

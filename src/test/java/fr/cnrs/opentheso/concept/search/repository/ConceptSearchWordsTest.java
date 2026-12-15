@@ -37,18 +37,18 @@ class ConceptSearchWordsTest {
     @Test
     void definitionWordsMustStartAWord() {
         String sql = ConceptSearchQueryRepository.definitionConditions(List.of("art", "nouveau"));
-        assertTrue(sql.contains("~ ('\\m' || f_unaccent(lower(:word0)))"), sql);
-        assertTrue(sql.contains("~ ('\\m' || f_unaccent(lower(:word1)))"), sql);
+        assertTrue(sql.contains("~ (" + ConceptSearchQueryRepository.WORD_START + " || f_unaccent(lower(:word0)))"), sql);
+        assertTrue(sql.contains("~ (" + ConceptSearchQueryRepository.WORD_START + " || f_unaccent(lower(:word1)))"), sql);
     }
 
     @Test
     void shortWordsDoNotUseTheTextIndex() {
         String shortWord = ConceptSearchQueryRepository.wordStart("t.norm", ":w0", "or");
-        assertTrue(shortWord.contains("(t.norm || '') ~ ('\\m' || :w0)"), shortWord);
+        assertTrue(shortWord.contains("(t.norm || '') ~ (" + ConceptSearchQueryRepository.WORD_START + " || :w0)"), shortWord);
         assertTrue(!shortWord.contains("LIKE"), shortWord);
 
         String longWord = ConceptSearchQueryRepository.wordStart("t.norm", ":w0", "art");
         assertTrue(longWord.contains("t.norm LIKE '%' || :w0 || '%'"), longWord);
-        assertTrue(longWord.contains("t.norm ~ ('\\m' || :w0)"), longWord);
+        assertTrue(longWord.contains("t.norm ~ (" + ConceptSearchQueryRepository.WORD_START + " || :w0)"), longWord);
     }
 }

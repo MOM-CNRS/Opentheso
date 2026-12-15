@@ -32,4 +32,10 @@ class TreeStatusIdsTest {
         assertFalse(TreeStatusIds.GUEST_SELECTED.contains(TreeStatusIds.REJETE));
         assertFalse(TreeStatusIds.GUEST_SELECTED.contains(TreeStatusIds.CANDIDAT));
     }
+
+    @Test
+    void defaultIsTheConceptsPreset() {
+        assertEquals(Set.of(TreeStatusIds.VALIDE, TreeStatusIds.INSERE, TreeStatusIds.DEPRECIE),
+                TreeStatusIds.DEFAULT_SELECTED);
+    }
 }

@@ -19,6 +19,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import fr.cnrs.opentheso.concept.io.csv.CsvListSkosReader;
+import fr.cnrs.opentheso.models.skosapi.SKOSProperty;
+import fr.cnrs.opentheso.models.skosapi.SKOSResource;
+import fr.cnrs.opentheso.models.skosapi.SKOSXmlDocument;
+
+import java.nio.charset.StandardCharsets;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.Month;
@@ -83,6 +89,75 @@ class CandidatBoardBeanTest {
         lenient().when(thesaurusViewBean.getId()).thenReturn("TH1");
         lenient().when(thesaurusViewBean.getSelectedLang()).thenReturn("fr");
         lenient().when(rightsService.isAdminOfThesaurusProject(userSession, "TH1")).thenReturn(true);
+    }
+
+    @Test
+    void guessDelimiter_readsTheHeaderLine() {
+        assertEquals(1, CandidatBoardBean.guessDelimiter("URI;skos:prefLabel@fr\nc1;A,B".getBytes(StandardCharsets.UTF_8)));
+        assertEquals(2, CandidatBoardBean.guessDelimiter("URI\tskos:prefLabel@fr\n".getBytes(StandardCharsets.UTF_8)));
+        assertEquals(0, CandidatBoardBean.guessDelimiter("URI,skos:prefLabel@fr\n".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void importFormat_followsTheTabAndTheExtension() {
+        bean.setImportMode("skos");
+        assertEquals(0, bean.importFormat("export.rdf"));
+        assertEquals(1, bean.importFormat("export.JSONLD"));
+        assertEquals(2, bean.importFormat("export.ttl"));
+        assertEquals(-1, bean.importFormat("liste.csv"));
+        bean.setImportMode("csv");
+        assertEquals(0, bean.importFormat("liste.tsv"));
+        assertEquals(-1, bean.importFormat("export.rdf"));
+    }
+
+    @Test
+    void analyzeImport_countsTheCsvCandidates() throws Exception {
+        SKOSXmlDocument document = new SKOSXmlDocument();
+        SKOSResource first = new SKOSResource("http://ex.org/c1", SKOSProperty.CONCEPT);
+        first.addLabel("Amphore", "fr", SKOSProperty.PREF_LABEL);
+        document.addconcept(first);
+        document.addconcept(new SKOSResource("http://ex.org/c2", SKOSProperty.CONCEPT));
+        when(candidatSkosImportService.loadCsvFile(any(), eq(';')))
+                .thenReturn(new CsvListSkosReader.Result(document, 2, 1, false, "", ""));
+        bean.setImportMode("csv");
+        bean.setImportDelimiter(1);
+        bean.setImportFile("liste.csv", "x".getBytes(StandardCharsets.UTF_8));
+
+        bean.analyzeImportBytes();
+
+        assertEquals(2, bean.getImportCount());
+        assertEquals(1, bean.getImportIgnored());
+        assertEquals(List.of("Amphore"), bean.getImportSample());
+        assertTrue(bean.isImportReady());
+    }
+
+    @Test
+    void analyzeImport_refusesAWrongSeparator() throws Exception {
+        SKOSXmlDocument document = new SKOSXmlDocument();
+        document.addconcept(new SKOSResource("http://ex.org/c1", SKOSProperty.CONCEPT));
+        when(candidatSkosImportService.loadCsvFile(any(), eq(',')))
+                .thenReturn(new CsvListSkosReader.Result(document, 1, 0, true, "", ""));
+        when(localeBean.getMsg("concept.csvSepFailed")).thenReturn("Vérifiez le séparateur");
+        bean.setImportMode("csv");
+        bean.setImportFile("liste.csv", "x".getBytes(StandardCharsets.UTF_8));
+
+        bean.analyzeImportBytes();
+
+        assertEquals("Vérifiez le séparateur", bean.getImportError());
+        assertFalse(bean.isImportReady());
+    }
+
+    @Test
+    void analyzeImport_refusesAFileOfTheOtherTab() throws Exception {
+        bean.setImportMode("skos");
+        bean.setImportFile("liste.csv", "x".getBytes(StandardCharsets.UTF_8));
+
+        bean.analyzeImportBytes();
+
+        assertFalse(bean.getImportError().isBlank());
+        assertFalse(bean.isImportReady());
+        verify(candidatSkosImportService, never()).loadSkosFile(any(), anyInt(), any(), any());
+        verify(candidatSkosImportService, never()).loadCsvFile(any(), any(Character.class));
     }
 
     @Test

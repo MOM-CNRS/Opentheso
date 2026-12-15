@@ -179,6 +179,7 @@ public class CollectionDetailEditorBean implements Serializable {
             case "translations" -> saveFicheTranslations(thesaurusId, groupId, userId);
             case "notes" -> saveFicheNotes(thesaurusId, groupId, userId);
             case "members" -> saveFicheMembers(thesaurusId, groupId);
+            case "delete" -> collectionMutationService.deleteCollection(new DeleteCollectionCommand(thesaurusId, groupId));
             default -> MutationResult.validationError("Modification inconnue.");
         };
         if (result == null) {

@@ -3,7 +3,6 @@ package fr.cnrs.opentheso.stats.api;
 import fr.cnrs.opentheso.shared.session.AuthenticatedUserSource;
 import fr.cnrs.opentheso.stats.model.ConceptMissingDefinition;
 import fr.cnrs.opentheso.stats.model.ConceptToTranslate;
-import fr.cnrs.opentheso.stats.model.DashboardPeriod;
 import fr.cnrs.opentheso.stats.model.InstanceDashboardOverview;
 import fr.cnrs.opentheso.stats.model.QualityDrawerPage;
 import fr.cnrs.opentheso.stats.model.ThesaurusQualitySnapshot;
@@ -11,11 +10,14 @@ import fr.cnrs.opentheso.stats.policy.ThesaurusStatsAccessPolicy;
 import fr.cnrs.opentheso.stats.service.InstanceDashboardService;
 import fr.cnrs.opentheso.stats.service.ThesaurusQualityService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
 
 /**
  * Statistiques détaillées d'un thésaurus, pour sa page Statistiques : mêmes services que le
@@ -35,10 +37,13 @@ public class ThesaurusDashboardController {
     @GetMapping(value = "/overview", produces = MediaType.APPLICATION_JSON_VALUE)
     public InstanceDashboardOverview overview(
             @RequestParam(required = false) Integer days,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam String thesaurusId
     ) {
         accessPolicy.requireUsage(userId(), thesaurusId);
-        return instanceDashboardService.thesaurusOverview(DashboardPeriod.fromDays(days), thesaurusId.trim());
+        return instanceDashboardService.thesaurusOverview(
+                InstanceDashboardController.range(days, from, to), thesaurusId.trim());
     }
 
     @GetMapping(value = "/quality", produces = MediaType.APPLICATION_JSON_VALUE)

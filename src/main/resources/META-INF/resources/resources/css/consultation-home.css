@@ -192,12 +192,10 @@
 .mg-bar-fill{display:block;height:100%;width:0;background:var(--accent);border-radius:var(--r-sm);transition:width .75s cubic-bezier(.22,.8,.28,1)}
 .mg-bar-n{flex:0 0 44px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
 /* Répartition par collection : concepts et candidats en deux colonnes */
-.mg-bar-c{flex:0 0 72px;text-align:end;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
-#statCollections .mg-bar-n{flex:0 0 72px;text-align:end}
-.mg-bar-space{flex:1}
+#statCollections .mg-bar-n,.mg-bar-c{flex:0 0 auto;min-width:104px;text-align:end;font-family:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+.mg-bars-note{margin:14px 0 0;font-size:12px;color:var(--ink-3)}
 .mg-bar-none{border-top:1px solid var(--line);padding-top:11px}
 .mg-bar-none .mg-bar-l{font-style:italic}
-.mg-bar-head .mg-bar-n,.mg-bar-head .mg-bar-c{font-family:inherit;font-size:11.5px;font-weight:600;color:var(--ink-3)}
 .mg-bar-row[hidden],.mg-bars-more .bo-btn[hidden]{display:none}
 .mg-bars-more{display:flex;justify-content:flex-end}
 .mg-bars-more .bo-btn{margin-top:14px}

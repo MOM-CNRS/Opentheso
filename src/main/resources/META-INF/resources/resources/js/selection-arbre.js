@@ -322,6 +322,7 @@ function updateBulk() {
   const ok = n > 0 && (state.view === "arbo" || state.view === "tableau" || state.view === "hyper");
   const bar = $("#bulkSel");
   if (bar) bar.classList.toggle("is-on", ok);
+  if (typeof paintTableWide === "function") paintTableWide();
   const b = $("#bulkN");
   if (b) b.textContent = String(n);
   const main = $("#bulkNMain");
@@ -400,13 +401,14 @@ function selectAllVisible() {
 function bulkMode(mode) {
   closeSelectionList();
   if (exportBusy && mode !== "export") return;
-  const acts = $("#bulkActs"), coll = $("#bulkColl"), addColl = $("#bulkAddColl"), move = $("#bulkMove"), exp = $("#bulkExport"), xfer = $("#bulkXfer"), status = $("#bulkStatus");
+  const acts = $("#bulkActs"), coll = $("#bulkColl"), addColl = $("#bulkAddColl"), move = $("#bulkMove"), exp = $("#bulkExport"), xfer = $("#bulkXfer"), status = $("#bulkStatus"), wd = $("#bulkWd");
   if (acts) acts.hidden = mode !== "acts";
   if (coll) coll.hidden = mode !== "coll";
   if (addColl) addColl.hidden = mode !== "addcoll";
   if (move) move.hidden = mode !== "move";
   if (xfer) xfer.hidden = mode !== "xfer";
   if (status) status.hidden = mode !== "status";
+  if (wd) wd.hidden = mode !== "wd";
   if (exp) exp.hidden = mode !== "export";
   const bar = $("#bulkSel");
   if (bar) bar.classList.toggle("is-export", mode === "export");
@@ -429,6 +431,8 @@ function bulkMode(mode) {
   else hideBulkAddCollConfirm();
   if (mode === "status") resetStatus();
   else hideBulkStatusConfirm();
+  if (mode === "wd" && typeof openWikidataBatch === "function") openWikidataBatch();
+  else if (typeof closeWikidataBatch === "function") closeWikidataBatch();
 }
 
 function selectedCollectionMembers() {

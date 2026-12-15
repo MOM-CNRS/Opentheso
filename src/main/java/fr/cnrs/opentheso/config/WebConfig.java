@@ -30,6 +30,8 @@ public class WebConfig implements WebMvcConfigurer {
                 .excludePathPatterns(
                         "/api/selection-export",
                         "/api/selection-export/**",
+                        "/api/wikidata-enrich",
+                        "/api/wikidata-enrich/**",
                         "/api/account/tree-status",
                         "/api/account/table-cols",
                         "/api/account/concept-blocks"

@@ -193,7 +193,7 @@
                 </div>
               </div>
               <div class="tp-form-row">
-                <span class="tp-form-l">#{localeBean.getMsg('suggest.kind')}</span>
+                <span class="tp-form-l">#{localeBean.getMsg('suggest.kind')}<ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="tpHelpSyncType"/></ui:include></span>
                 <h:panelGroup id="tpCreateRole" layout="block" styleClass="tp-form-radios" pt:data-field="tpCreateMaster">
                   <h:inputHidden id="tpCreateMaster" value="#{thesaurusPickerBean.createMasterValue}"/>
                   <button type="button"
@@ -212,6 +212,11 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="13" rx="1.5"/><path d="M16 8V6.5A1.5 1.5 0 0 0 14.5 5H6.5A1.5 1.5 0 0 0 5 6.5v12A1.5 1.5 0 0 0 6.5 20H8"/></svg>
                     <span><b>#{localeBean.getMsg('picker.sync.copy')}</b> #{localeBean.getMsg('misc.ui.seSynchroniseAvecMaitre')}</span>
                   </button>
+                  <!-- Aide « Maître ou copie » : ouverte par le « ? » à côté du libellé Type -->
+                  <ui:include src="/includes/help-panel.xhtml">
+                    <ui:param name="helpKey" value="thesaurus.syncType"/>
+                    <ui:param name="helpId" value="tpHelpSyncType"/>
+                  </ui:include>
                 </h:panelGroup>
               </div>
               <div class="tp-form-row">

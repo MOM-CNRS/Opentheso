@@ -3,6 +3,7 @@ package fr.cnrs.opentheso.stats.service;
 import fr.cnrs.opentheso.admin.model.AdminThesaurus;
 import fr.cnrs.opentheso.admin.service.AdminCatalogService;
 import fr.cnrs.opentheso.stats.model.DashboardPeriod;
+import fr.cnrs.opentheso.stats.model.StatRange;
 import fr.cnrs.opentheso.stats.model.InstanceDashboardOverview;
 import fr.cnrs.opentheso.stats.model.LanguageTraffic;
 import fr.cnrs.opentheso.stats.model.SearchStats;
@@ -69,7 +70,7 @@ class InstanceDashboardServiceTest {
         when(usageQueryRepository.loadSynonymSearches(any(), any(), eq("th1"), anyInt())).thenReturn(List.of());
         when(usageQueryRepository.loadGlobalSearches(any(), any(), eq("th1"), anyInt())).thenReturn(List.of());
 
-        InstanceDashboardOverview overview = service.overview(DashboardPeriod.LAST_7_DAYS, "th1");
+        InstanceDashboardOverview overview = service.overview(StatRange.of(DashboardPeriod.LAST_7_DAYS), "th1");
 
         assertEquals("th1", overview.thesaurusId());
         assertTrue(overview.byThesaurus().isEmpty());
@@ -90,7 +91,7 @@ class InstanceDashboardServiceTest {
         when(usageQueryRepository.loadSynonymSearches(any(), any(), eq("th1"), anyInt())).thenReturn(List.of());
         when(usageQueryRepository.loadGlobalSearches(any(), any(), eq("th1"), anyInt())).thenReturn(List.of());
 
-        InstanceDashboardOverview overview = service.thesaurusOverview(DashboardPeriod.LAST_30_DAYS, " th1 ");
+        InstanceDashboardOverview overview = service.thesaurusOverview(StatRange.of(DashboardPeriod.LAST_30_DAYS), " th1 ");
 
         assertEquals("th1", overview.thesaurusId());
         assertEquals(10, overview.kpis().views());
@@ -106,7 +107,7 @@ class InstanceDashboardServiceTest {
     @Test
     void thesaurusOverviewRequiresAThesaurus() {
         assertThrows(IllegalArgumentException.class,
-                () -> service.thesaurusOverview(DashboardPeriod.LAST_30_DAYS, " "));
+                () -> service.thesaurusOverview(StatRange.of(DashboardPeriod.LAST_30_DAYS), " "));
     }
 
     @Test
@@ -122,7 +123,7 @@ class InstanceDashboardServiceTest {
         when(usageQueryRepository.loadSynonymSearches(any(), any(), isNull(), anyInt())).thenReturn(List.of());
         when(usageQueryRepository.loadGlobalSearches(any(), any(), isNull(), anyInt())).thenReturn(List.of());
 
-        InstanceDashboardOverview overview = service.overview(DashboardPeriod.LAST_30_DAYS, "  ");
+        InstanceDashboardOverview overview = service.overview(StatRange.of(DashboardPeriod.LAST_30_DAYS), "  ");
 
         assertTrue(overview.noActivity());
         assertEquals(30, overview.periodDays());
@@ -143,5 +144,59 @@ class InstanceDashboardServiceTest {
         assertEquals("Frantiq", filters.thesauri().get(0).projectName());
         assertTrue(filters.thesauri().get(0).privateThesaurus());
         assertEquals("TH_2", filters.thesauri().get(1).id());
+    }
+
+    @Test
+    void apiCallsCsvListsEveryCallOfThePeriod() throws Exception {
+        LocalDate from = LocalDate.of(2026, 1, 1);
+        LocalDate to = LocalDate.of(2026, 1, 31);
+        org.mockito.Mockito.doAnswer(inv -> {
+            StatUsageQueryRepository.ApiCallSink sink = inv.getArgument(2);
+            sink.accept(java.time.LocalDateTime.of(2026, 1, 5, 9, 3, 7), "GET",
+                    "https://x.org/openapi/v1/concept;a=\"b\"");
+            sink.accept(java.time.LocalDateTime.of(2026, 1, 4, 18, 0, 0), "POST", "=cmd");
+            return null;
+        }).when(usageQueryRepository).forEachApiCall(
+                eq(from.atStartOfDay()), eq(to.plusDays(1).atStartOfDay()), any());
+
+        java.io.StringWriter out = new java.io.StringWriter();
+        service.writeApiCallsCsv(StatRange.of(null, from, to), out);
+
+        assertEquals("\uFEFFdate;methode;url\n"
+                + "2026-01-05 09:03:07;GET;\"https://x.org/openapi/v1/concept;a=\"\"b\"\"\"\n"
+                + "2026-01-04 18:00:00;POST;'=cmd\n", out.toString());
+    }
+
+    @Test
+    void chosenDatesAreUsedAsIs() {
+        LocalDate from = LocalDate.of(2025, 6, 1);
+        LocalDate to = LocalDate.of(2025, 6, 10);
+        when(usageQueryRepository.loadKpis(from, to, null)).thenReturn(new UsageKpis(3, 0, 0, 1));
+
+        InstanceDashboardOverview overview = service.overview(StatRange.of(null, from, to), null);
+
+        assertEquals(from, overview.from());
+        assertEquals(to, overview.to());
+        assertEquals(10, overview.traffic().size());
+        assertEquals(9, overview.periodDays());
+    }
+
+    @Test
+    void thesaurusNamesUseTheSourceLanguageTitle() {
+        LocalDate from = LocalDate.of(2026, 12, 1);
+        LocalDate to = LocalDate.of(2026, 12, 2);
+        when(usageQueryRepository.loadKpis(from, to, null)).thenReturn(new UsageKpis(5, 1, 0, 2));
+        when(usageQueryRepository.loadThesaurusTitles()).thenReturn(java.util.Map.of("TH_2", "Pactols_Thèmes"));
+        when(usageQueryRepository.loadByThesaurus(from, to)).thenReturn(List.of(
+                new fr.cnrs.opentheso.stats.model.ThesaurusTraffic("TH_2", "Pactols_Themen", 4),
+                new fr.cnrs.opentheso.stats.model.ThesaurusTraffic("TH_OLD", "Ancien", 1)));
+        when(usageQueryRepository.loadFailedSearches(any(), any(), isNull(), anyInt())).thenReturn(List.of(
+                new fr.cnrs.opentheso.stats.model.SearchTermStat("grès", "TH_2", null, 3)));
+
+        InstanceDashboardOverview overview = service.overview(StatRange.of(null, from, to), null);
+
+        assertEquals("Pactols_Thèmes", overview.byThesaurus().get(0).label());
+        assertEquals("Ancien", overview.byThesaurus().get(1).label());
+        assertEquals("Pactols_Thèmes", overview.searches().failed().get(0).thesaurusLabel());
     }
 }

@@ -1368,6 +1368,22 @@
           </div>
         </div>
         <div class="cv-dlg-card">
+          <div class="cv-dlg-card-h">#{localeBean.getMsg('concept.ids')}</div>
+          <div class="cv-csv-cfg">
+            <div class="cv-dlg-dest cv-ids" role="radiogroup" aria-label="#{localeBean.getMsg('concept.ids')}">
+              <button type="button" class="cv-dlg-dest-btn" role="radio" data-act="cv-ids" data-val="generate">
+                <span>#{localeBean.getMsg('concept.idsGenerate')}</span>
+                <small>#{localeBean.getMsg('concept.idsGenerateHint')}</small>
+              </button>
+              <button type="button" class="cv-dlg-dest-btn" role="radio" data-act="cv-ids" data-val="keep">
+                <span>#{localeBean.getMsg('concept.idsKeep')}</span>
+                <small>#{localeBean.getMsg('concept.idsKeepHint')}</small>
+              </button>
+            </div>
+            <h:inputHidden id="cvCsvIds" value="#{conceptListCsvImportBean.idMode}"/>
+          </div>
+        </div>
+        <div class="cv-dlg-card">
           <div class="cv-dlg-card-h">#{localeBean.getMsg('concept.csvFile')}</div>
           <div class="cv-csv-cfg">
             <span class="cv-csv-cfg-l">#{localeBean.getMsg('import.separatedValue')}</span>
@@ -1401,7 +1417,7 @@
             <h:inputFile id="cvCsvFile" styleClass="cv-file-input" value="#{conceptListCsvImportBean.csvUpload}"
                          accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
               <f:ajax event="valueChange" listener="#{conceptFicheMenuBean.loadImportCsv}"
-                      execute="cvCsvDelim cvCsvFile" render=":previewDetailForm:cvCsvLive" onevent="onCvCsvLoadAjax"/>
+                      execute="cvCsvDelim cvCsvIds cvCsvFile" render=":previewDetailForm:cvCsvLive" onevent="onCvCsvLoadAjax"/>
             </h:inputFile>
             <h:panelGroup id="cvCsvLive" layout="block" styleClass="cv-ark-live cv-csv-live">
               <span hidden="hidden"
@@ -1434,6 +1450,33 @@
                   </div>
                 </div>
               </ui:fragment>
+              <ui:fragment rendered="#{conceptListCsvImportBean.loadDone and conceptListCsvImportBean.runState ne 'done'}">
+                <div class="cv-csv-stats">
+                  <div class="cv-csv-stat#{conceptListCsvImportBean.plan.existingLinks() eq 0 ? ' is-empty' : ''}">
+                    <span class="cv-csv-stat-n">#{conceptListCsvImportBean.plan.existingLinks()}</span>
+                    <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.linksExisting')}</span>
+                  </div>
+                  <div class="cv-csv-stat#{conceptListCsvImportBean.plan.internalLinks() eq 0 ? ' is-empty' : ''}">
+                    <span class="cv-csv-stat-n">#{conceptListCsvImportBean.plan.internalLinks()}</span>
+                    <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.linksInternal')}</span>
+                  </div>
+                </div>
+                <ui:fragment rendered="#{not empty conceptListCsvImportBean.plan.missingIds()}">
+                  <p class="confirm-p is-warn">
+                    <h:outputFormat value="#{localeBean.getMsg('concept.linksMissing')}">
+                      <f:param value="#{conceptListCsvImportBean.plan.missingIds().size()}"/>
+                      <f:param value="#{conceptListCsvImportBean.missingShown}"/>
+                    </h:outputFormat>
+                  </p>
+                </ui:fragment>
+                <ui:fragment rendered="#{not conceptListCsvImportBean.generateIds and conceptListCsvImportBean.plan.alreadyPresent() gt 0}">
+                  <p class="confirm-p is-warn">
+                    <h:outputFormat value="#{localeBean.getMsg('concept.idsPresent')}">
+                      <f:param value="#{conceptListCsvImportBean.plan.alreadyPresent()}"/>
+                    </h:outputFormat>
+                  </p>
+                </ui:fragment>
+              </ui:fragment>
               <ui:fragment rendered="#{conceptListCsvImportBean.runState eq 'done'}">
                 <div class="cv-ark-now is-ok">
                   #{localeBean.getMsg('concept.csvDone')}
@@ -1443,6 +1486,9 @@
                         ? localeBean.getMsg('concept.csvDoneOne')
                         : localeBean.getMsg('concept.csvDoneMany')}
                   </strong>
+                  <ui:fragment rendered="#{conceptListCsvImportBean.skippedCount gt 0}">
+                    <span class="cv-ark-wait">#{localeBean.getMsg('concept.skosSkipped')} : #{conceptListCsvImportBean.skippedCount}</span>
+                  </ui:fragment>
                 </div>
               </ui:fragment>
               <ui:fragment rendered="#{conceptListCsvImportBean.runState ne 'done' and conceptListCsvImportBean.loadDone}">
@@ -1526,7 +1572,7 @@
                 data-done="#{localeBean.getMsg('candidat.close')}">#{localeBean.getMsg('cancel')}</button>
         <h:commandLink id="cvCsvAnalyze" styleClass="preview-open-btn" style="display:none"
                        action="#{conceptFicheMenuBean.loadImportCsv}">
-          <f:ajax execute="cvCsvDelim cvCsvFile" render=":previewDetailForm:cvCsvLive" onevent="onCvCsvLoadAjax"/>
+          <f:ajax execute="cvCsvDelim cvCsvIds cvCsvFile" render=":previewDetailForm:cvCsvLive" onevent="onCvCsvLoadAjax"/>
         </h:commandLink>
         <h:commandLink id="cvCsvGo"
                        styleClass="abt-save cv-ark-go#{conceptListCsvImportBean.importReady ? '' : ' is-off'}"
@@ -1585,6 +1631,22 @@
           </div>
         </div>
         <div class="cv-dlg-card">
+          <div class="cv-dlg-card-h">#{localeBean.getMsg('concept.ids')}</div>
+          <div class="cv-csv-cfg">
+            <div class="cv-dlg-dest cv-ids" role="radiogroup" aria-label="#{localeBean.getMsg('concept.ids')}">
+              <button type="button" class="cv-dlg-dest-btn" role="radio" data-act="cv-ids" data-val="generate">
+                <span>#{localeBean.getMsg('concept.idsGenerate')}</span>
+                <small>#{localeBean.getMsg('concept.idsGenerateHint')}</small>
+              </button>
+              <button type="button" class="cv-dlg-dest-btn" role="radio" data-act="cv-ids" data-val="keep">
+                <span>#{localeBean.getMsg('concept.idsKeep')}</span>
+                <small>#{localeBean.getMsg('concept.idsKeepHint')}</small>
+              </button>
+            </div>
+            <h:inputHidden id="cvSkosIds" value="#{conceptSkosImportBean.idMode}"/>
+          </div>
+        </div>
+        <div class="cv-dlg-card">
           <div class="cv-dlg-card-h">#{localeBean.getMsg('concept.skosSource')}</div>
           <div class="cv-csv-cfg">
             <div class="cv-dlg-dest cv-skos-src" role="tablist" aria-label="#{localeBean.getMsg('concept.skosSource')}">
@@ -1610,7 +1672,7 @@
             <h:inputFile id="cvSkosFile" styleClass="cv-file-input" value="#{conceptSkosImportBean.upload}"
                          accept=".rdf,.xml,.owl,.ttl,.json,.jsonld,application/rdf+xml,text/turtle,application/ld+json,application/json">
               <f:ajax event="valueChange" listener="#{conceptFicheMenuBean.analyzeImportSkos}"
-                      execute="cvSkosSource cvSkosFile" render=":previewDetailForm:cvSkosLive" onevent="onCvSkosLoadAjax"/>
+                      execute="cvSkosSource cvSkosIds cvSkosFile" render=":previewDetailForm:cvSkosLive" onevent="onCvSkosLoadAjax"/>
             </h:inputFile>
           </div>
           <div class="cv-skos-paste-wrap cv-skos-pane" data-pane="paste">
@@ -1622,7 +1684,7 @@
               <span class="cv-csv-drop-s">#{localeBean.getMsg('concept.skosPasteFormats')}</span>
               <h:commandLink id="cvSkosAnalyze" styleClass="abt-cancel cv-skos-analyze"
                              action="#{conceptFicheMenuBean.analyzeImportSkos}">
-                <f:ajax execute="cvSkosSource cvSkosPaste" render=":previewDetailForm:cvSkosLive" onevent="onCvSkosLoadAjax"/>
+                <f:ajax execute="cvSkosSource cvSkosIds cvSkosPaste" render=":previewDetailForm:cvSkosLive" onevent="onCvSkosLoadAjax"/>
                 #{localeBean.getMsg('concept.skosAnalyze')}
               </h:commandLink>
             </div>
@@ -1657,26 +1719,28 @@
                   <span class="cv-csv-stat-n">#{conceptSkosImportBean.preview.broaderInTheso}</span>
                   <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.skosBtTheso')}</span>
                 </div>
-                <div class="cv-csv-stat#{conceptSkosImportBean.preview.conflicts eq 0 ? ' is-empty' : ' is-warn'}">
-                  <span class="cv-csv-stat-n">#{conceptSkosImportBean.preview.conflicts}</span>
+                <ui:fragment rendered="#{not conceptSkosImportBean.generateIds}">
+                <div class="cv-csv-stat#{conceptSkosImportBean.conflictCount eq 0 ? ' is-empty' : ' is-warn'}">
+                  <span class="cv-csv-stat-n">#{conceptSkosImportBean.conflictCount}</span>
                   <span class="cv-csv-stat-l">#{localeBean.getMsg('concept.skosExisting')}</span>
                 </div>
+                </ui:fragment>
               </div>
               <ul class="cv-skos-list" aria-label="#{localeBean.getMsg('concept.skosPreview')}">
                 <ui:repeat value="#{conceptSkosImportBean.previewRows}" var="row">
-                  <li class="cv-skos-row#{row.exists ? ' is-skip' : ''}">
+                  <li class="cv-skos-row#{conceptSkosImportBean.skipped(row) ? ' is-skip' : ''}">
                     <span class="cv-skos-row-l">#{empty row.label ? row.conceptId : row.label}</span>
                     <span class="cv-skos-row-id">#{row.conceptId}</span>
-                    <ui:fragment rendered="#{row.exists}">
+                    <ui:fragment rendered="#{conceptSkosImportBean.skipped(row)}">
                       <span class="cv-skos-tag is-warn">#{localeBean.getMsg('concept.skosTagExists')}</span>
                     </ui:fragment>
-                    <ui:fragment rendered="#{not row.exists and row.broaderInLot}">
+                    <ui:fragment rendered="#{not conceptSkosImportBean.skipped(row) and row.broaderInLot}">
                       <span class="cv-skos-tag">#{localeBean.getMsg('concept.skosTagChild')}</span>
                     </ui:fragment>
-                    <ui:fragment rendered="#{not row.exists and not row.broaderInLot}">
+                    <ui:fragment rendered="#{not conceptSkosImportBean.skipped(row) and not row.broaderInLot}">
                       <span class="cv-skos-tag is-root">#{localeBean.getMsg('concept.skosTagRoot')}</span>
                     </ui:fragment>
-                    <ui:fragment rendered="#{not row.exists and row.broaderMissing}">
+                    <ui:fragment rendered="#{not conceptSkosImportBean.skipped(row) and row.broaderMissing}">
                       <span class="cv-skos-tag is-muted" title="#{localeBean.getMsg('concept.skosTagMissingD')}">#{localeBean.getMsg('concept.skosTagMissing')}</span>
                     </ui:fragment>
                   </li>
@@ -1729,10 +1793,14 @@
         <button type="button" class="abt-cancel confirm-cancel" data-act="cv-dlg-dismiss"
                 data-idle="#{localeBean.getMsg('cancel')}"
                 data-done="#{localeBean.getMsg('candidat.close')}">#{localeBean.getMsg('cancel')}</button>
+        <h:commandLink id="cvSkosIdsGo" styleClass="preview-open-btn" style="display:none"
+                       action="#{conceptSkosImportBean.applyIdMode}">
+          <f:ajax execute="cvSkosIds" render=":previewDetailForm:cvSkosLive" onevent="onCvSkosLoadAjax"/>
+        </h:commandLink>
         <h:commandLink id="cvSkosGo"
                        styleClass="abt-save cv-ark-go#{conceptSkosImportBean.importReady ? '' : ' is-off'}"
                        action="#{conceptFicheMenuBean.submitImportSkos}">
-          <f:ajax execute="@this cvSkosAttach" render=":previewDetailForm:cvSkosLive" onevent="onCvArkAjax"/>
+          <f:ajax execute="@this cvSkosAttach cvSkosIds" render=":previewDetailForm:cvSkosLive" onevent="onCvArkAjax"/>
           <span class="abt-save-label">#{localeBean.getMsg('candidat.import')}</span>
           <span class="abt-save-wait">#{localeBean.getMsg('concept.arkBusy')}</span>
         </h:commandLink>

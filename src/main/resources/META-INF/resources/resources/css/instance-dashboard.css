@@ -30,6 +30,25 @@
 .ia-dash-seg-sm .ia-dash-chip{padding:5px 9px;font-size:12px}
 .ia-dash-chip.is-on{background:var(--surface);color:var(--accent);box-shadow:var(--shadow-sm)}
 .ia-dash-chip:hover{color:var(--ink)}
+.ia-dash-range{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.ia-dash-range[hidden]{display:none}
+.ia-dash-range label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-3)}
+.ia-dash-range input{
+  font:inherit;font-size:12.5px;color:var(--ink);padding:5px 8px;border:1px solid var(--line);
+  border-radius:var(--r-sm);background:var(--surface);accent-color:var(--accent);color-scheme:light
+}
+.ia-dash-range input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ia-dash-range input[aria-invalid="true"]{border-color:var(--danger, #b3261e)}
+.ia-dash-th-all{border-bottom:1px solid var(--line-2);border-radius:0;margin-bottom:4px;padding-bottom:8px}
+.ia-dash-csv{
+  display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;align-self:center;
+  padding:5px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
+  font-size:12px;font-weight:600;color:var(--ink-2);text-decoration:none;white-space:nowrap
+}
+.ia-dash-csv:hover{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 35%, var(--line))}
+.ia-dash-csv:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ia-dash-csv svg{width:14px;height:14px}
+.ia-dash-card.is-fs .ia-dash-csv{display:none}
 .ia-dash-th{display:flex;flex-direction:column;gap:6px;min-width:min(100%,320px);flex:1 1 280px;max-width:420px;position:relative}
 .ia-dash-th-btn{
   appearance:none;display:flex;align-items:center;gap:10px;width:100%;
@@ -90,30 +109,6 @@
 .ia-dash-th-lock{display:inline-grid;place-items:center;width:14px;height:14px;color:var(--ink-4);flex:0 0 auto}
 .ia-dash-th-lock svg{width:12px;height:12px}
 .ia-dash-th-empty{padding:14px 8px;text-align:center;font-size:12.5px;color:var(--ink-4)}
-.ia-dash.is-need .ia-dash-th-btn{
-  border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)
-}
-.ia-dash-need{
-  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
-  min-height:280px;padding:36px 28px;
-  border:1px dashed color-mix(in srgb, var(--accent) 35%, var(--line));border-radius:var(--r-lg);
-  background:linear-gradient(180deg, var(--accent-soft), var(--surface))
-}
-.ia-dash.is-need .ia-dash-need{display:flex;animation:ia-dash-panel-in .42s cubic-bezier(.22,.8,.28,1) both}
-.ia-dash-need[hidden]{display:none !important}
-.ia-dash.is-need .ia-dash-kpis,
-.ia-dash.is-need .ia-dash-empty,
-.ia-dash.is-need .ia-dash-activity,
-.ia-dash.is-need .ia-dash-split,
-.ia-dash.is-need #iaDashApiCard,
-.ia-dash.is-need #iaDashQuality{display:none !important}
-.ia-dash-need-ico{
-  display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r-lg);
-  background:var(--surface);color:var(--accent);box-shadow:var(--shadow-sm)
-}
-.ia-dash-need-ico svg{width:24px;height:24px}
-.ia-dash-need-t{font-size:18px;font-weight:750;letter-spacing:-.02em;color:var(--ink)}
-.ia-dash-need-d{margin-top:6px;max-width:36rem;font-size:14px;line-height:1.45;color:var(--ink-3)}
 
 .ia-dash-kpis{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0
@@ -396,7 +391,7 @@ body.ia-dash-fs-lock{overflow:hidden}
   align-items:center;gap:8px
 }
 .ia-dash-pie-swatch{width:10px;height:10px;border-radius:var(--r-sm);flex:0 0 auto}
-.ia-dash-pie-copy{min-width:0;font-size:13px;font-weight:600;color:var(--ink)}
+.ia-dash-pie-copy{min-width:0;font-size:13px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .ia-dash-pie-copy .ia-dash-lang{margin:0}
 .ia-dash-pie-n{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .ia-dash-pie-p{font-size:12px;color:var(--ink-4);min-width:2.6em;text-align:right}
@@ -568,7 +563,7 @@ button.ia-dash-bar:hover{background:var(--surface-2, #f4f6f5)}
 @media (prefers-reduced-motion:reduce){
   .ia-dash-kpi-n.is-ready,.ia-dash-score-n.is-ready,
   .ia-dash-spark.is-ready,.ia-dash-bars.is-ready,.ia-dash-list.is-ready,
-  .ia-dash-quality.is-ready,.ia-dash.is-need .ia-dash-need{
+  .ia-dash-quality.is-ready{
     animation:none !important
   }
   .ia-dash-bar-track i,.ia-dash-col-bar,.ia-dash-mini i,.ia-dash-meter{
@@ -661,4 +656,66 @@ button.ia-banner-zoom:focus-visible{outline:2px solid var(--accent);outline-offs
 @media (max-width:720px){
   .ia-foot-row{grid-template-columns:1fr auto}
   .ia-foot-row .st-input[data-foot-url]{grid-column:1 / -1}
+}
+
+/* ── Export PDF (impression) ── */
+.ia-dash-pdf{
+  appearance:none;display:inline-flex;align-items:center;gap:6px;align-self:flex-end;margin-left:auto;
+  padding:7px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);
+  font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;box-shadow:var(--shadow-sm)
+}
+.ia-dash-pdf:hover{color:var(--accent);border-color:color-mix(in srgb, var(--accent) 35%, var(--line))}
+.ia-dash-pdf:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ia-dash-pdf svg{width:15px;height:15px}
+.ia-print-head{display:none}
+.bo-head .st-pdf{margin-left:auto;align-self:center}
+.ia-dash-print-search{display:none}
+
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body.ia-printing{background:#fff !important}
+  body.ia-printing *{
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    animation:none !important;transition:none !important
+  }
+  /* Seul le tableau de bord reste : chaque ancêtre garde son contenu, ses voisins disparaissent. */
+  body.ia-printing > :not(.ia-print-path),
+  body.ia-printing .ia-print-path > :not(.ia-print-path):not(.ia-print-root){display:none !important}
+  body.ia-printing .ia-print-path{
+    display:block !important;position:static !important;margin:0 !important;padding:0 !important;
+    width:auto !important;max-width:none !important;height:auto !important;min-height:0 !important;
+    overflow:visible !important;border:0 !important;box-shadow:none !important;background:none !important;
+    transform:none !important
+  }
+  body.ia-printing #iaDash{gap:10px}
+  body.ia-printing .ia-print-root{margin:0 !important;padding:0 !important;max-width:none !important;width:auto !important}
+  body.ia-printing .ia-print-head{
+    display:block;margin:0 0 12px;padding:0 0 8px;border-bottom:2px solid var(--accent)
+  }
+  body.ia-printing .ia-print-t{font-size:18px;font-weight:750;color:var(--ink)}
+  body.ia-printing .ia-print-s{margin-top:3px;font-size:11.5px;color:var(--ink-3)}
+  /* Page Statistiques d'un thésaurus : l'en-tête imprimé remplace le titre ; plus de boutons. */
+  body.ia-printing .ia-print-root > .bo-back,
+  body.ia-printing .ia-print-root > .bo-head,
+  body.ia-printing .ia-print-root [data-stat-collections-all],
+  body.ia-printing .ia-dash-pdf{display:none !important}
+  body.ia-printing .bo-card,body.ia-printing .mg-kpi{break-inside:avoid;page-break-inside:avoid;box-shadow:none !important}
+  body.ia-printing .df-scroll{overflow:visible !important}
+  body.ia-printing .mg-kpi-n,body.ia-printing .mg-bars{opacity:1 !important;transform:none !important}
+  body.ia-printing .ia-dash-toolbar,
+  body.ia-printing .ia-dash-fs-tools,
+  body.ia-printing .ia-dash-csv,
+  body.ia-printing .ia-dash-tile-hint,
+  body.ia-printing .ia-dash-drawer,
+  body.ia-printing .ia-dash-spark-tip,
+  body.ia-printing #iaDashSearchTabs,
+  body.ia-printing #iaDashSearch{display:none !important}
+  body.ia-printing .ia-dash-print-search{display:block}
+  body.ia-printing .ia-dash-print-search-h{
+    padding:8px 14px 2px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-4)
+  }
+  body.ia-printing .ia-dash-card,
+  body.ia-printing .ia-dash-kpi{break-inside:avoid;page-break-inside:avoid;box-shadow:none !important}
+  body.ia-printing .ia-dash-kpi-n,body.ia-printing .ia-dash-spark,body.ia-printing .ia-dash-bars,
+  body.ia-printing .ia-dash-list,body.ia-printing .ia-dash-quality{opacity:1 !important;transform:none !important}
 }

@@ -32,7 +32,7 @@ var GROUPS = {
   inactif: ["rejete", "deprecie"]
 };
 var TREE_STATUS_ALL = ["valide", "insere", "candidat", "rejete", "deprecie"];
-var TREE_STATUS_DEFAULT = ["valide", "insere", "candidat", "deprecie"];
+var TREE_STATUS_DEFAULT = ["valide", "insere", "deprecie"];
 var TREE_STATUS_GUEST_DEFAULT = ["valide", "insere", "deprecie"];
 var TABLE_COL_ALL = ["status", "id", "collection", "modified", "translations", "altlabels", "definition", "alignments", "path", "notation", "type", "created", "ark"];
 var TABLE_COL_DEFAULT = ["status", "id", "modified", "translations"];
@@ -57,10 +57,7 @@ function readTreeStatusPref() {
     if (!isTreeLoggedIn()) {
       return filtered.filter((s) => s !== "candidat");
     }
-    // Connecté : garder la préférence, mais toujours montrer les candidats avec le reste.
-    if (filtered.indexOf("candidat") < 0) {
-      filtered.push("candidat");
-    }
+    // Connecté : la préférence est appliquée telle quelle (réglages Concepts, Candidats, Tout).
     return filtered;
   } catch (e) {
     return isTreeLoggedIn() ? TREE_STATUS_DEFAULT.slice() : TREE_STATUS_GUEST_DEFAULT.slice();

@@ -103,153 +103,146 @@
                 </button>
               </div>
             </div>
-            <div class="vo-pop-wrap" id="voWrap">
-              <button type="button" class="vo-gear" id="voGear" title="#{localeBean.getMsg('view.options')}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-              <div class="vo-pop" id="voPop">
-                <div class="vo-pop-h">#{localeBean.getMsg('view.options')} · <span id="voPopView">#{localeBean.getMsg('view.tree')}</span></div>
-                <ui:fragment rendered="#{userSession.loggedIn}">
-                <div class="vo-pop-stk vo-tblf" id="voTableFilters" hidden="hidden">
-                  <div class="stk-title">#{localeBean.getMsg('view.table.filters')}</div>
-                  <div class="cf-fld">
-                    <label class="cf-l" for="tfDateField">#{localeBean.getMsg('view.table.period')}</label>
-                    <select class="cf-in" id="tfDateField" data-tbl-filter="dateField">
-                      <option value="created">#{localeBean.getMsg('view.table.period.created')}</option>
-                      <option value="modified">#{localeBean.getMsg('view.table.period.modified')}</option>
-                    </select>
-                  </div>
-                  <div class="cf-range">
-                    <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.from')}</span><input type="date" class="cf-in" id="tfDateFrom" data-tbl-filter="dateFrom"/></label>
-                    <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.to')}</span><input type="date" class="cf-in" id="tfDateTo" data-tbl-filter="dateTo"/></label>
-                  </div>
-                  <div class="cf-fld">
-                    <label class="cf-l" for="tfCollection">#{localeBean.getMsg('view.table.col.collection')}</label>
-                    <select class="cf-in" id="tfCollection" data-tbl-filter="collection"><option value="">#{localeBean.getMsg('view.table.filter.allCollections')}</option></select>
-                  </div>
-                </div>
-                <div class="vo-pop-stk" id="voStatusOpts">
-                  <div class="stk">
-                    <div class="stk-title">#{localeBean.getMsg('view.options.status')}</div>
-                    <div class="stk-group#{treeStatusBean.groupOn('actif') ? ' on' : ''}" data-group="actif">
-                      <button type="button" class="stk-ghead#{treeStatusBean.groupOn('actif') ? ' on' : ''}" data-act="st-group" data-group="actif" title="#{localeBean.getMsg('view.status.actif.hint')}">
-                        <span class="stk-box#{treeStatusBean.groupMixed('actif') ? ' mixed' : ''}">#{treeStatusBean.groupMixed('actif') ? '–' : (treeStatusBean.groupOn('actif') ? '✓' : '')}</span>
-                        <span class="stk-glabel">#{localeBean.getMsg('view.status.actif')}</span>
-                        <span class="stk-n">#{treeStatusBean.groupCount('actif')}</span>
-                      </button>
-                      <div class="stk-list"><button type="button" class="stk-item#{treeStatusBean.selected('valide') ? ' on' : ''}" data-act="st-item" data-status="valide" title="#{localeBean.getMsg('view.status.valide.hint')}">
+            <!-- Vue Arborescence (et Graphe) : filtre de statut et tri, en icônes sur la ligne de la vue. Visiteurs : tri seulement. -->
+            <div class="tf-bar" id="treeTools">
+              <ui:fragment rendered="#{userSession.loggedIn}">
+              <div class="tf-dd" id="tfWrap">
+                <button type="button" class="tbl-tool tf-btn" id="tfStatusBtn" data-act="tf-toggle"
+                        aria-expanded="false" aria-controls="tfPop"
+                        title="#{localeBean.getMsg('view.options.status')}"
+                        data-title="#{localeBean.getMsg('view.options.status')}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>
+                  <span class="tf-cur" id="tfCur" data-msg-custom="#{localeBean.getMsg('view.filter.custom')}">#{localeBean.getMsg('view.filter.status')}</span>
+                  <span class="tbl-caret" aria-hidden="true">▾</span>
+                </button>
+                <div class="tf-pop" id="tfPop" hidden="hidden" role="dialog" aria-label="#{localeBean.getMsg('view.options.status')}">
+                  <div class="vo-pop-stk" id="voStatusOpts"
+                       data-msg-shown="#{localeBean.getMsg('view.filter.shown')}"
+                       data-msg-all-dates="#{localeBean.getMsg('view.filter.allDates')}">
+                    <div class="tf-pre" role="group" aria-label="#{localeBean.getMsg('view.options.status')}">
+                      <button type="button" class="tf-pre-b" data-act="tf-preset" data-preset="concepts" title="#{localeBean.getMsg('view.filter.preset.concepts.hint')}">#{localeBean.getMsg('view.filter.preset.concepts')}</button>
+                      <button type="button" class="tf-pre-b" data-act="tf-preset" data-preset="candidats" title="#{localeBean.getMsg('view.filter.preset.candidats.hint')}">#{localeBean.getMsg('view.filter.preset.candidats')}</button>
+                      <button type="button" class="tf-pre-b" data-act="tf-preset" data-preset="all" title="#{localeBean.getMsg('view.filter.preset.all.hint')}">#{localeBean.getMsg('view.filter.preset.all')}</button>
+                    </div>
+                    <div class="stk-list tf-list">
+                        <button type="button" class="stk-item#{treeStatusBean.selected('valide') ? ' on' : ''}" data-act="st-item" data-status="valide" title="#{localeBean.getMsg('view.status.valide.hint')}">
                           <span class="stk-box">#{treeStatusBean.selected('valide') ? '✓' : ''}</span>
                           <span class="st-dot st-valide"></span>
                           <span class="stk-l">#{localeBean.getMsg('view.status.valide')}</span>
                           <span class="stk-n">#{treeStatusBean.count('valide')}</span>
-                        </button><button type="button" class="stk-item#{treeStatusBean.selected('insere') ? ' on' : ''}" data-act="st-item" data-status="insere" title="#{localeBean.getMsg('view.status.insere.hint')}">
+                        </button>
+                        <button type="button" class="stk-item#{treeStatusBean.selected('insere') ? ' on' : ''}" data-act="st-item" data-status="insere" title="#{localeBean.getMsg('view.status.insere.hint')}">
                           <span class="stk-box">#{treeStatusBean.selected('insere') ? '✓' : ''}</span>
                           <span class="st-dot st-insere"></span>
                           <span class="stk-l">#{localeBean.getMsg('view.status.insere')}</span>
                           <span class="stk-n">#{treeStatusBean.count('insere')}</span>
-                        </button></div>
-                      
-                    </div><ui:fragment rendered="#{userSession.loggedIn}"><div class="stk-group#{treeStatusBean.groupOn('candidat') ? ' on' : ''}" data-group="candidat">
-                      <button type="button" class="stk-ghead#{treeStatusBean.groupOn('candidat') ? ' on' : ''}" data-act="st-group" data-group="candidat" title="#{localeBean.getMsg('view.status.candidat.hint')}">
-                        <span class="stk-box">#{treeStatusBean.groupOn('candidat') ? '✓' : ''}</span>
-                        <span class="stk-glabel">#{localeBean.getMsg('view.status.candidat')}</span>
-                        <span class="stk-n">#{treeStatusBean.groupCount('candidat')}</span>
-                      </button>
-                      
-                      <div class="cf">
-                      <div class="cf-fld">
-                        <span class="cf-l">#{localeBean.getMsg('view.cand.by')}</span>
-                        <div class="cf-combo" id="cfCombo"
-                             data-everyone="#{localeBean.getMsg('view.cand.everyone')}"
-                             data-everyone-hint="#{localeBean.getMsg('view.cand.everyoneHint')}"
-                             data-me="#{localeBean.getMsg('view.cand.me')}"
-                             data-me-hint="#{localeBean.getMsg('view.cand.meHint')}"
-                             data-empty="#{localeBean.getMsg('view.cand.empty')}">
-                          <button type="button" class="cf-in" id="cfByLabel" data-act="cf-toggle">#{localeBean.getMsg('view.cand.everyone')}</button>
-                          <span class="cf-combo-caret">▾</span>
-                          <div class="cf-menu" id="cfMenu">
-                            <input type="search" class="cf-search" id="cfByQuery"
-                                   placeholder="#{localeBean.getMsg('view.cand.search')}"
-                                   autocomplete="off"/>
-                            <div class="cf-opt-list" id="cfByList">
-                              <button type="button" class="cf-opt on" data-act="cf-by" data-by=""
-                                      data-label="#{localeBean.getMsg('view.cand.everyone')}">#{localeBean.getMsg('view.cand.everyone')}<small>#{localeBean.getMsg('view.cand.everyoneHint')}</small></button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="cf-fld" id="cfDates">
-                        <span class="cf-l">#{localeBean.getMsg('view.cand.between')}</span>
-                        <div class="cf-range">
-                          <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.from')}</span><input type="date" class="cf-in" id="cfFrom"/></label>
-                          <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.to')}</span><input type="date" class="cf-in" id="cfTo"/></label>
-                        </div>
-                      </div>
-                      <button type="button" class="cf-clear" id="cfClear" hidden="hidden" data-act="cf-clear">#{localeBean.getMsg('view.cand.clear')}</button>
-                    </div>
-                    </div></ui:fragment><div class="stk-group#{treeStatusBean.groupOn('inactif') ? ' on' : ''}" data-group="inactif">
-                      <button type="button" class="stk-ghead#{treeStatusBean.groupOn('inactif') ? ' on' : ''}" data-act="st-group" data-group="inactif" title="#{localeBean.getMsg('view.status.inactif.hint')}">
-                        <span class="stk-box#{treeStatusBean.groupMixed('inactif') ? ' mixed' : ''}">#{treeStatusBean.groupMixed('inactif') ? '–' : (treeStatusBean.groupOn('inactif') ? '✓' : '')}</span>
-                        <span class="stk-glabel">#{localeBean.getMsg('view.status.inactif')}</span>
-                        <span class="stk-n">#{treeStatusBean.groupCount('inactif')}</span>
-                      </button>
-                      <div class="stk-list"><button type="button" class="stk-item#{treeStatusBean.selected('rejete') ? ' on' : ''}" data-act="st-item" data-status="rejete" title="#{localeBean.getMsg('view.status.rejete.hint')}">
-                          <span class="stk-box">#{treeStatusBean.selected('rejete') ? '✓' : ''}</span>
-                          <span class="st-dot st-rejete"></span>
-                          <span class="stk-l">#{localeBean.getMsg('view.status.rejete')}</span>
-                          <span class="stk-n">#{treeStatusBean.count('rejete')}</span>
-                        </button><button type="button" class="stk-item#{treeStatusBean.selected('deprecie') ? ' on' : ''}" data-act="st-item" data-status="deprecie" title="#{localeBean.getMsg('view.status.deprecie.hint')}">
+                        </button>
+                        <button type="button" class="stk-item#{treeStatusBean.selected('deprecie') ? ' on' : ''}" data-act="st-item" data-status="deprecie" title="#{localeBean.getMsg('view.status.deprecie.hint')}">
                           <span class="stk-box">#{treeStatusBean.selected('deprecie') ? '✓' : ''}</span>
                           <span class="st-dot st-deprecie"></span>
                           <span class="stk-l">#{localeBean.getMsg('view.status.deprecie')}</span>
                           <span class="stk-n">#{treeStatusBean.count('deprecie')}</span>
-                        </button></div>
-                      
+                        </button>
+                        <button type="button" class="stk-item#{treeStatusBean.selected('candidat') ? ' on' : ''}" data-act="st-item" data-status="candidat" title="#{localeBean.getMsg('view.status.candidat.hint')}">
+                          <span class="stk-box">#{treeStatusBean.selected('candidat') ? '✓' : ''}</span>
+                          <span class="st-dot st-candidat"></span>
+                          <span class="stk-l">#{localeBean.getMsg('view.status.candidat')}</span>
+                          <span class="stk-n">#{treeStatusBean.count('candidat')}</span>
+                        </button>
+                      <div class="tf-cand" id="tfCand">
+                        <button type="button" class="tf-cand-sum" data-act="tf-cand-toggle" aria-expanded="false" aria-controls="tfCandBody">
+                          <span class="tf-cand-caret" aria-hidden="true">▸</span><span id="tfCandSum"></span>
+                        </button>
+                        <div class="cf" id="tfCandBody" hidden="hidden">
+                        <div class="cf-fld">
+                          <span class="cf-l">#{localeBean.getMsg('view.cand.by')}</span>
+                          <div class="cf-combo" id="cfCombo"
+                               data-everyone="#{localeBean.getMsg('view.cand.everyone')}"
+                               data-everyone-hint="#{localeBean.getMsg('view.cand.everyoneHint')}"
+                               data-me="#{localeBean.getMsg('view.cand.me')}"
+                               data-me-hint="#{localeBean.getMsg('view.cand.meHint')}"
+                               data-empty="#{localeBean.getMsg('view.cand.empty')}">
+                            <button type="button" class="cf-in" id="cfByLabel" data-act="cf-toggle">#{localeBean.getMsg('view.cand.everyone')}</button>
+                            <span class="cf-combo-caret">▾</span>
+                            <div class="cf-menu" id="cfMenu">
+                              <input type="search" class="cf-search" id="cfByQuery"
+                                     placeholder="#{localeBean.getMsg('view.cand.search')}"
+                                     autocomplete="off"/>
+                              <div class="cf-opt-list" id="cfByList">
+                                <button type="button" class="cf-opt on" data-act="cf-by" data-by=""
+                                        data-label="#{localeBean.getMsg('view.cand.everyone')}">#{localeBean.getMsg('view.cand.everyone')}<small>#{localeBean.getMsg('view.cand.everyoneHint')}</small></button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="cf-fld" id="cfDates">
+                          <span class="cf-l">#{localeBean.getMsg('view.cand.between')}</span>
+                          <div class="cf-range">
+                            <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.from')}</span><input type="date" class="cf-in" id="cfFrom"/></label>
+                            <label class="cf-range-row"><span class="cf-l">#{localeBean.getMsg('view.table.period.to')}</span><input type="date" class="cf-in" id="cfTo"/></label>
+                          </div>
+                        </div>
+                        <div class="tf-days" role="group" aria-label="#{localeBean.getMsg('view.cand.between')}">
+                          <button type="button" class="tf-day" data-act="cf-days" data-days="7">#{localeBean.getMsg('view.filter.days').replace('{0}', '7')}</button>
+                          <button type="button" class="tf-day" data-act="cf-days" data-days="30">#{localeBean.getMsg('view.filter.days').replace('{0}', '30')}</button>
+                          <button type="button" class="tf-day" data-act="cf-days" data-days="90">#{localeBean.getMsg('view.filter.days').replace('{0}', '90')}</button>
+                        </div>
+                        <button type="button" class="cf-clear" id="cfClear" hidden="hidden" data-act="cf-clear">#{localeBean.getMsg('view.cand.clear')}</button>
+                        </div>
+                      </div>
+                        <button type="button" class="stk-item#{treeStatusBean.selected('rejete') ? ' on' : ''}" data-act="st-item" data-status="rejete" title="#{localeBean.getMsg('view.status.rejete.hint')}">
+                          <span class="stk-box">#{treeStatusBean.selected('rejete') ? '✓' : ''}</span>
+                          <span class="st-dot st-rejete"></span>
+                          <span class="stk-l">#{localeBean.getMsg('view.status.rejete')}</span>
+                          <span class="stk-n">#{treeStatusBean.count('rejete')}</span>
+                        </button>
+                    </div>
+                    <div class="tf-foot">
+                      <span id="tfCount"></span>
+                      <button type="button" class="tf-reset" data-act="tf-reset">#{localeBean.getMsg('view.filter.reset')}</button>
                     </div>
                   </div>
                 </div>
-                </ui:fragment>
-                <div class="vo-sort" id="voSortRow">
-                  <div class="vo-sort-h">#{localeBean.getMsg('inc.ui.tri')}</div>
-                  <h:form id="previewTreeSortForm" prependId="false" styleClass="vo-sort-opts">
-                    <span id="previewTreeSortState" hidden="hidden"
-                          data-tree-sort="#{thesaurusViewBean.sortByNotation ? 'nota' : 'alpha'}"></span>
-                    <h:commandLink id="previewTreeSortAlphaGo"
-                                   styleClass="vo-sort-b#{thesaurusViewBean.sortByNotation ? '' : ' is-on'}"
-                                   action="#{thesaurusViewBean.setAlphabeticSort}"
-                                   pt:data-sort="alpha"
-                                   title="#{localeBean.getMsg('inc.ui.trierParOrdreAlphabetique')}">
-                      <f:ajax execute="@this" render="previewTreeSortForm :previewTree"/>
-                      <span class="vo-sort-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>
-                      </span>
-                      <span class="vo-sort-copy">
-                        <span class="vo-sort-t">#{localeBean.getMsg('inc.ui.alphabetique')}</span>
-                        <span class="vo-sort-d">#{localeBean.getMsg('inc.ui.zSelonLibelle')}</span>
-                      </span>
-                      <span class="vo-sort-tick" aria-hidden="true"></span>
-                    </h:commandLink>
-                    <h:commandLink id="previewTreeSortNotaGo"
-                                   styleClass="vo-sort-b#{thesaurusViewBean.sortByNotation ? ' is-on' : ''}"
-                                   action="#{thesaurusViewBean.setNotationSort}"
-                                   pt:data-sort="nota"
-                                   title="#{localeBean.getMsg('inc.ui.trierParNotation')}">
-                      <f:ajax execute="@this" render="previewTreeSortForm :previewTree"/>
-                      <span class="vo-sort-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h16"/><path d="M16 10v8"/><path d="m13 15 3 3 3-3"/></svg>
-                      </span>
-                      <span class="vo-sort-copy">
-                        <span class="vo-sort-t">#{localeBean.getMsg('rightbody.concept.notation')}</span>
-                        <span class="vo-sort-d">#{localeBean.getMsg('inc.ui.codeDocumentaire')}</span>
-                      </span>
-                      <span class="vo-sort-tick" aria-hidden="true"></span>
-                    </h:commandLink>
-                  </h:form>
-                </div>
+              </div>
+              </ui:fragment>
+              <div class="vo-sort tf-sort" id="voSortRow" role="group" aria-label="#{localeBean.getMsg('inc.ui.tri')}">
+                <h:form id="previewTreeSortForm" prependId="false" styleClass="tf-sort-opts">
+                  <span id="previewTreeSortState" hidden="hidden"
+                        data-tree-sort="#{thesaurusViewBean.sortByNotation ? 'nota' : 'alpha'}"></span>
+                  <!-- Un seul bouton : l'icône montre le tri en cours, le clic passe à l'autre tri. -->
+                  <h:commandLink id="previewTreeSortNotaGo" rendered="#{not thesaurusViewBean.sortByNotation}"
+                                 styleClass="vo-sort-b tf-sort-b is-on"
+                                 action="#{thesaurusViewBean.setNotationSort}"
+                                 pt:data-sort="alpha"
+                                 pt:aria-label="#{localeBean.getMsg('inc.ui.tri')} : #{localeBean.getMsg('inc.ui.alphabetique')}. #{localeBean.getMsg('inc.ui.trierParNotation')}"
+                                 title="#{localeBean.getMsg('inc.ui.tri')} : #{localeBean.getMsg('inc.ui.alphabetique')} · #{localeBean.getMsg('inc.ui.trierParNotation')}">
+                    <f:ajax execute="@this" render="previewTreeSortForm :previewTree"/>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 6.5 2.5l3 8"/><path d="M4.6 7.7h3.8"/><path d="M3.8 13.5h5.4l-5.4 8h5.4"/><path d="M17.5 3v18"/><path d="m14 17.5 3.5 3.5 3.5-3.5"/></svg>
+                    <span>A→Z</span>
+                  </h:commandLink>
+                  <h:commandLink id="previewTreeSortAlphaGo" rendered="#{thesaurusViewBean.sortByNotation}"
+                                 styleClass="vo-sort-b tf-sort-b is-on"
+                                 action="#{thesaurusViewBean.setAlphabeticSort}"
+                                 pt:data-sort="nota"
+                                 pt:aria-label="#{localeBean.getMsg('inc.ui.tri')} : #{localeBean.getMsg('rightbody.concept.notation')}. #{localeBean.getMsg('inc.ui.trierParOrdreAlphabetique')}"
+                                 title="#{localeBean.getMsg('inc.ui.tri')} : #{localeBean.getMsg('rightbody.concept.notation')} · #{localeBean.getMsg('inc.ui.trierParOrdreAlphabetique')}">
+                    <f:ajax execute="@this" render="previewTreeSortForm :previewTree"/>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.3 6.8 2.5v8"/><path d="M4.5 10.5h4.6"/><path d="M9 16a2.3 2.3 0 1 0-4.6 0 2.3 2.3 0 0 0 4.6 0v2.4a3 3 0 0 1-3 3H5"/><path d="M17.5 3v18"/><path d="m14 17.5 3.5 3.5 3.5-3.5"/></svg>
+                    <span>#{localeBean.getMsg('rightbody.concept.notation')}</span>
+                  </h:commandLink>
+                </h:form>
+              </div>
+            </div>
+            <div class="vo-pop-wrap" id="voWrap">
+              <button type="button" class="vo-gear" id="voGear" title="#{localeBean.getMsg('view.options')}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+              <div class="vo-pop" id="voPop">
+                <div class="vo-pop-h">#{localeBean.getMsg('view.options')} · <span id="voPopView">#{localeBean.getMsg('view.tree')}</span></div>
                 <div class="vo-sort" id="voColSortRow" hidden="hidden">
                   <div class="vo-sort-h">#{localeBean.getMsg('inc.ui.tri')}</div>
                   <div class="vo-sort-opts">
                     <button type="button" class="vo-sort-b is-on" data-act="col-sort" data-sort="alpha" title="#{localeBean.getMsg('inc.ui.trierParOrdreAlphabetique')}">
                       <span class="vo-sort-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/></svg>
+                        <svg viewBox="0 0 24 24"><path d="M3.5 10.5 6.5 2.5l3 8"/><path d="M4.6 7.7h3.8"/><path d="M3.8 13.5h5.4l-5.4 8h5.4"/><path d="M17.5 3v18"/><path d="m14 17.5 3.5 3.5 3.5-3.5"/></svg>
                       </span>
                       <span class="vo-sort-copy">
                         <span class="vo-sort-t">#{localeBean.getMsg('inc.ui.alphabetique')}</span>
@@ -259,7 +252,7 @@
                     </button>
                     <button type="button" class="vo-sort-b" data-act="col-sort" data-sort="nota" title="#{localeBean.getMsg('inc.ui.trierParNotation')}">
                       <span class="vo-sort-ico" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h16"/><path d="M16 10v8"/><path d="m13 15 3 3 3-3"/></svg>
+                        <svg viewBox="0 0 24 24"><path d="M4.5 4.3 6.8 2.5v8"/><path d="M4.5 10.5h4.6"/><path d="M9 16a2.3 2.3 0 1 0-4.6 0 2.3 2.3 0 0 0 4.6 0v2.4a3 3 0 0 1-3 3H5"/><path d="M17.5 3v18"/><path d="m14 17.5 3.5 3.5 3.5-3.5"/></svg>
                       </span>
                       <span class="vo-sort-copy">
                         <span class="vo-sort-t">#{localeBean.getMsg('rightbody.concept.notation')}</span>
@@ -283,39 +276,6 @@
                 <div class="vo-pop-row" id="voHlRow" hidden="hidden">
                   <span class="vo-pop-l">#{localeBean.getMsg('inc.ui.surlignerTerme')}</span>
                   <button type="button" class="vo-sw on" id="voHl" data-act="toggle-hl" role="switch" aria-checked="true"></button>
-                </div>
-                <div class="vo-pop-stk" id="voTableOpts" hidden="hidden">
-                  <div class="topt">
-                    <div class="topt-h">#{localeBean.getMsg('view.table.rows')}</div>
-                    <div class="tbl-mode" role="group" aria-label="#{localeBean.getMsg('view.table.rows')}">
-                      <button type="button" class="tbl-mode-b on" data-act="tbl-rows-mode" data-mode="concept" aria-pressed="true">#{localeBean.getMsg('view.table.rows.concept')}</button>
-                      <button type="button" class="tbl-mode-b" data-act="tbl-rows-mode" data-mode="label" aria-pressed="false">#{localeBean.getMsg('view.table.rows.label')}</button>
-                    </div>
-                  </div>
-                  <div class="topt">
-                    <div class="topt-h">#{localeBean.getMsg('view.table.cols')}</div>
-                    <div class="tbl-collist">
-                      <label class="tbl-colrow is-locked on"><span class="tbl-colbox">✓</span><span>#{localeBean.getMsg('view.table.col.concept')}</span><span class="tbl-lock">#{localeBean.getMsg('view.table.col.locked')}</span></label>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('status') ? ' on' : ''}" data-act="tbl-col" data-col="status" aria-pressed="#{tableColBean.selected('status') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('status') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.status')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('id') ? ' on' : ''}" data-act="tbl-col" data-col="id" aria-pressed="#{tableColBean.selected('id') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('id') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.id')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('collection') ? ' on' : ''}" data-act="tbl-col" data-col="collection" aria-pressed="#{tableColBean.selected('collection') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('collection') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.collection')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('modified') ? ' on' : ''}" data-act="tbl-col" data-col="modified" aria-pressed="#{tableColBean.selected('modified') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('modified') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.modified')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('translations') ? ' on' : ''}" data-act="tbl-col" data-col="translations" aria-pressed="#{tableColBean.selected('translations') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('translations') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.translations')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('altlabels') ? ' on' : ''}" data-act="tbl-col" data-col="altlabels" aria-pressed="#{tableColBean.selected('altlabels') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('altlabels') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.altlabels')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('definition') ? ' on' : ''}" data-act="tbl-col" data-col="definition" aria-pressed="#{tableColBean.selected('definition') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('definition') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.definition')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('alignments') ? ' on' : ''}" data-act="tbl-col" data-col="alignments" aria-pressed="#{tableColBean.selected('alignments') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('alignments') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.alignments')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('path') ? ' on' : ''}" data-act="tbl-col" data-col="path" aria-pressed="#{tableColBean.selected('path') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('path') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.path')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('notation') ? ' on' : ''}" data-act="tbl-col" data-col="notation" aria-pressed="#{tableColBean.selected('notation') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('notation') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.notation')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('type') ? ' on' : ''}" data-act="tbl-col" data-col="type" aria-pressed="#{tableColBean.selected('type') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('type') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.type')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('created') ? ' on' : ''}" data-act="tbl-col" data-col="created" aria-pressed="#{tableColBean.selected('created') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('created') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.created')}</span></button>
-                      <button type="button" class="tbl-colrow#{tableColBean.selected('ark') ? ' on' : ''}" data-act="tbl-col" data-col="ark" aria-pressed="#{tableColBean.selected('ark') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('ark') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.ark')}</span></button>
-                    </div>
-                  </div>
-                  <div class="topt">
-                    <div class="topt-h">#{localeBean.getMsg('view.table.export')}</div>
-                    <button type="button" class="topt-export" data-act="tbl-export-view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>#{localeBean.getMsg('view.table.export.button')}</span></button>
-                    <p class="topt-hint">#{localeBean.getMsg('view.table.export.hint')}</p>
-                  </div>
                 </div>
               </div>
             </div>
@@ -424,6 +384,83 @@
               <span class="flat-loading-lbl">#{localeBean.getMsg('inc.ui.chargementTableau')}</span>
             </div>
           </div>
+          <!-- Barre d'outils du tableau : filtres (période, auteur des candidats), colonnes, lignes, export, fiche.
+               Statut, collection et texte se filtrent dans l'en-tête de chaque colonne. -->
+          <div class="tbt" id="tblToolbar">
+            <div class="tbt-menu">
+              <button type="button" class="tbt-b" id="tblFiltersBtn" data-act="tbl-menu" data-menu="tblMenuFilters"
+                      aria-haspopup="true" aria-expanded="false" aria-controls="tblMenuFilters"
+                      title="#{localeBean.getMsg('view.table.filters')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg><span class="tbt-l">#{localeBean.getMsg('view.table.filters')}</span><span class="tbt-n" id="tblFiltersN" hidden="hidden">0</span></button>
+              <div class="tbt-pop" id="tblMenuFilters" hidden="hidden">
+                <div class="tbt-h">#{localeBean.getMsg('view.table.period')}</div>
+                <div class="tbt-seg" role="group" aria-label="#{localeBean.getMsg('view.table.period')}">
+                  <button type="button" class="tbt-seg-b" data-act="tbl-date-field" data-field="created" aria-pressed="true">#{localeBean.getMsg('view.table.col.created')}</button>
+                  <button type="button" class="tbt-seg-b" data-act="tbl-date-field" data-field="modified" aria-pressed="false">#{localeBean.getMsg('view.table.col.modified')}</button>
+                </div>
+                <div class="tbt-range">
+                  <label><span>#{localeBean.getMsg('view.table.period.from')}</span><input type="date" class="cf-in" id="tfDateFrom" data-tbl-filter="dateFrom"/></label>
+                  <label><span>#{localeBean.getMsg('view.table.period.to')}</span><input type="date" class="cf-in" id="tfDateTo" data-tbl-filter="dateTo"/></label>
+                </div>
+                <div class="tbt-cand" id="tblCandBy" hidden="hidden">
+                  <label class="tbt-h" for="tfCandBy">#{localeBean.getMsg('view.table.filter.candBy')}</label>
+                  <select class="cf-in" id="tfCandBy" data-tbl-filter="candBy"><option value="">#{localeBean.getMsg('view.cand.everyone')}</option></select>
+                </div>
+                <p class="tbt-note">#{localeBean.getMsg('view.table.filter.inHeaders')}</p>
+                <button type="button" class="tbt-clear" data-act="tbl-menu-clear">#{localeBean.getMsg('view.table.filter.clearMenu')}</button>
+              </div>
+            </div>
+            <div class="tbt-menu">
+              <button type="button" class="tbt-b" id="tblColsBtn" data-act="tbl-menu" data-menu="tblMenuCols"
+                      aria-haspopup="true" aria-expanded="false" aria-controls="tblMenuCols"
+                      title="#{localeBean.getMsg('view.table.cols')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="M15 4v16"/></svg><span class="tbt-l">#{localeBean.getMsg('view.table.cols')}</span><span class="tbt-c" id="tblColsN"></span></button>
+              <div class="tbt-pop tbt-pop--cols" id="tblMenuCols" hidden="hidden">
+                <div class="tbt-presets">
+                  <button type="button" data-act="tbl-cols-preset" data-preset="default">#{localeBean.getMsg('view.table.cols.default')}</button>
+                  <button type="button" data-act="tbl-cols-preset" data-preset="all">#{localeBean.getMsg('view.table.cols.all')}</button>
+                  <button type="button" data-act="tbl-cols-preset" data-preset="none">#{localeBean.getMsg('view.table.cols.none')}</button>
+                </div>
+                <div class="tbl-collist">
+                  <label class="tbl-colrow is-locked on"><span class="tbl-colbox">✓</span><span>#{localeBean.getMsg('view.table.col.concept')}</span><span class="tbl-lock">#{localeBean.getMsg('view.table.col.locked')}</span></label>
+                </div>
+                <div class="tbt-h">#{localeBean.getMsg('view.table.cols.ident')}</div>
+                  <div class="tbl-collist tbt-grid">
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('status') ? ' on' : ''}" data-act="tbl-col" data-col="status" aria-pressed="#{tableColBean.selected('status') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('status') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.status')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('id') ? ' on' : ''}" data-act="tbl-col" data-col="id" aria-pressed="#{tableColBean.selected('id') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('id') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.id')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('ark') ? ' on' : ''}" data-act="tbl-col" data-col="ark" aria-pressed="#{tableColBean.selected('ark') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('ark') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.ark')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('notation') ? ' on' : ''}" data-act="tbl-col" data-col="notation" aria-pressed="#{tableColBean.selected('notation') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('notation') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.notation')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('type') ? ' on' : ''}" data-act="tbl-col" data-col="type" aria-pressed="#{tableColBean.selected('type') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('type') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.type')}</span></button>
+                  </div>
+                <div class="tbt-h">#{localeBean.getMsg('view.table.cols.content')}</div>
+                  <div class="tbl-collist tbt-grid">
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('translations') ? ' on' : ''}" data-act="tbl-col" data-col="translations" aria-pressed="#{tableColBean.selected('translations') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('translations') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.translations')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('altlabels') ? ' on' : ''}" data-act="tbl-col" data-col="altlabels" aria-pressed="#{tableColBean.selected('altlabels') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('altlabels') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.altlabels')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('definition') ? ' on' : ''}" data-act="tbl-col" data-col="definition" aria-pressed="#{tableColBean.selected('definition') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('definition') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.definition')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('alignments') ? ' on' : ''}" data-act="tbl-col" data-col="alignments" aria-pressed="#{tableColBean.selected('alignments') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('alignments') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.alignments')}</span></button>
+                  </div>
+                <div class="tbt-h">#{localeBean.getMsg('view.table.cols.org')}</div>
+                  <div class="tbl-collist tbt-grid">
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('collection') ? ' on' : ''}" data-act="tbl-col" data-col="collection" aria-pressed="#{tableColBean.selected('collection') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('collection') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.collection')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('path') ? ' on' : ''}" data-act="tbl-col" data-col="path" aria-pressed="#{tableColBean.selected('path') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('path') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.path')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('created') ? ' on' : ''}" data-act="tbl-col" data-col="created" aria-pressed="#{tableColBean.selected('created') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('created') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.created')}</span></button>
+                    <button type="button" class="tbl-colrow#{tableColBean.selected('modified') ? ' on' : ''}" data-act="tbl-col" data-col="modified" aria-pressed="#{tableColBean.selected('modified') ? 'true' : 'false'}"><span class="tbl-colbox">#{tableColBean.selected('modified') ? '✓' : ''}</span><span>#{localeBean.getMsg('view.table.col.modified')}</span></button>
+                  </div>
+              </div>
+            </div>
+            <div class="tbl-mode" role="group" aria-label="#{localeBean.getMsg('view.table.rows')}">
+              <button type="button" class="tbl-mode-b on" data-act="tbl-rows-mode" data-mode="concept" aria-pressed="true">#{localeBean.getMsg('view.table.rows.concept')}</button>
+              <button type="button" class="tbl-mode-b" data-act="tbl-rows-mode" data-mode="label" aria-pressed="false">#{localeBean.getMsg('view.table.rows.label')}</button>
+            </div>
+            <span class="tbt-sp"></span>
+            <button type="button" class="tbt-b" data-act="tbl-export-view"
+                    title="#{localeBean.getMsg('view.table.export.hint')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span class="tbt-l">#{localeBean.getMsg('view.table.export.short')}</span></button>
+            <!-- Vue tableau : affiche ou masque la fiche de droite (masquée par défaut, ouverte au clic sur un concept). -->
+            <button type="button" class="tbl-detail-btn" id="tblDetailBtn" data-act="tbl-detail" hidden="hidden"
+                    aria-pressed="false"
+                    data-title-show="#{localeBean.getMsg('view.table.detail.show')}"
+                    data-title-hide="#{localeBean.getMsg('view.table.detail.hide')}"
+                    title="#{localeBean.getMsg('view.table.detail.show')}"
+                    aria-label="#{localeBean.getMsg('view.table.detail.show')}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path class="tbl-detail-fill" d="M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4z"/></svg></button>
+          </div>
           <div class="flat-fbar" id="panelTableFbar" hidden="hidden"
                data-msg-filtered="#{localeBean.getMsg('view.table.filter.by')}"
                data-msg-input="#{localeBean.getMsg('view.table.filter.input')}"
@@ -490,7 +527,6 @@
           </div>
           <div class="flat-foot">
             <div class="flat-count"></div>
-            <button type="button" class="flat-export" data-act="tbl-export-view" title="#{localeBean.getMsg('view.table.export.button')}" aria-label="#{localeBean.getMsg('view.table.export.button')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
             <label class="flat-pagesz" title="#{localeBean.getMsg('inc.ui.nombreLignesParPage')}">
               <select id="panelTablePageSize" aria-label="#{localeBean.getMsg('inc.ui.lignesParPage')}">
                 <option value="25">25</option>

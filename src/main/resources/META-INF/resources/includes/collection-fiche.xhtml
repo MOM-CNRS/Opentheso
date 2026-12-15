@@ -8,7 +8,30 @@
        data-cancel="#{localeBean.getMsg('cancel')}"
        data-edit="#{localeBean.getMsg('edit')}"
        data-saving="#{localeBean.getMsg('saving')}"
-       data-add="#{localeBean.getMsg('add')}"></div>
+       data-add="#{localeBean.getMsg('add')}"
+       data-actions="#{localeBean.getMsg('collection.actions')}"
+       data-delete="#{localeBean.getMsg('collection.delete')}"
+       data-del-members="#{localeBean.getMsg('collection.delete.members')}"
+       data-del-error="#{localeBean.getMsg('collection.delete.error')}"></div>
+  <!-- Suppression de la collection ouverte : confirmée ici, enregistrée par previewCollFicheGo (mode delete). -->
+  <div class="block-overlay confirm-overlay" id="cvDlgCollDelete" hidden="hidden"
+       data-act="cv-dlg-dismiss" role="presentation">
+    <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cvDlgCollDeleteTitle"
+         data-act="cv-dlg-modal">
+      <div class="confirm-h" id="cvDlgCollDeleteTitle">#{localeBean.getMsg('collection.delete')}</div>
+      <p class="confirm-p"><strong data-coll-del-name=""></strong></p>
+      <p class="confirm-p" data-coll-del-members=""></p>
+      <p class="confirm-p is-warn">#{localeBean.getMsg('collection.delete.forever')}</p>
+      <p class="confirm-p is-warn" data-coll-del-err="" hidden="hidden"></p>
+      <div class="confirm-actions">
+        <button type="button" class="abt-cancel confirm-cancel" data-act="cv-dlg-dismiss">#{localeBean.getMsg('cancel')}</button>
+        <button type="button" class="abt-save is-danger" data-act="coll-delete-go">
+          <span class="abt-save-label">#{localeBean.getMsg('collection.delete.go')}</span>
+          <span class="abt-save-wait">#{localeBean.getMsg('saving')}</span>
+        </button>
+      </div>
+    </div>
+  </div>
   <div id="collNoteMeta" hidden="hidden"
        data-none="#{localeBean.getMsg('concept.note.none')}"
        data-empty="#{localeBean.getMsg('concept.note.emptyLang')}"

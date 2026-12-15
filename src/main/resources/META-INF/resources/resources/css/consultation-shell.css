@@ -872,3 +872,72 @@ tr.flat-filters th{position:sticky;top:33px;z-index:2;background:var(--surface);
 .tbl-concept-head{display:none}
 .tbl-concept-back{display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:var(--ink-3);cursor:pointer}
 
+
+/* ── Vue tableau : espace de travail ──
+   Barre d'outils propre au tableau (le panneau d'options et le bouton de création disparaissent),
+   fiche de droite masquée par défaut (body.is-tbl-wide), ouverte au clic sur un concept. */
+body.is-tbl-view #viewAdd,body.is-tbl-view #voWrap{display:none}
+.tbl-detail-btn{width:30px;height:30px;padding:0;border:0;background:none;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--ink-3);flex:0 0 auto;cursor:pointer}
+.tbl-detail-btn[hidden]{display:none}
+.tbl-detail-btn:hover{background:var(--surface-2);color:var(--ink)}
+.tbl-detail-btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.tbl-detail-btn:disabled{opacity:.45;cursor:default}
+.tbl-detail-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.tbl-detail-btn .tbl-detail-fill{fill:currentColor;stroke:none;opacity:0}
+.tbl-detail-btn[aria-pressed="true"] .tbl-detail-fill{opacity:.3}
+@media (min-width:901px){
+  body.is-tbl-wide .panes > .sidebar{flex:1 1 auto;min-width:0;max-width:none}
+  body.is-tbl-wide .panes > .resizer,body.is-tbl-wide .panes > .content{display:none}
+}
+@media (max-width:900px){
+  .tbl-detail-btn{display:none}
+}
+
+/* Barre d'outils du tableau : Filtres et Colonnes (menus), lignes, export, fiche.
+   Quand la fiche est ouverte, le tableau est étroit : les boutons ne gardent que leur icône. */
+.tbt{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.tbt-sp{flex:1}
+.tbt-menu{position:relative}
+.tbt-b{height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--surface);color:var(--ink-2,var(--ink));font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.tbt-b:hover{background:var(--surface-2);color:var(--ink)}
+.tbt-b[aria-expanded="true"],.tbt-b.is-set{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
+.tbt-b svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.tbt-n{min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:10.5px;line-height:17px;text-align:center}
+.tbt-n[hidden]{display:none}
+.tbt-c{color:var(--ink-4);font-weight:500;font-size:11.5px}
+.tbt .tbl-mode{margin:0;flex:0 0 auto}
+.tbt .tbl-mode-b{padding:4px 10px;flex:0 0 auto}
+.tbt .tbl-detail-btn{border:1px solid var(--line)}
+.tbt-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:60;width:290px;max-height:min(70vh,560px);overflow-y:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:12px 14px}
+.tbt-pop[hidden]{display:none}
+.tbt-pop--cols{width:330px}
+.tbt-h{display:block;margin:12px 0 6px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-4)}
+.tbt-pop > .tbt-h:first-child{margin-top:0}
+.tbt-seg{display:inline-flex;gap:2px;padding:2px;background:var(--surface-2);border-radius:var(--r-sm)}
+.tbt-seg-b{border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--ink-3);padding:4px 12px;border-radius:5px;cursor:pointer}
+.tbt-seg-b.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tbt-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tbt-range label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--ink-3)}
+.tbt-cand[hidden]{display:none}
+.tbt-note{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line-2,var(--line));font-size:11.5px;line-height:1.45;color:var(--ink-4)}
+.tbt-clear{margin-top:8px;border:none;background:none;padding:0;font:inherit;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer}
+.tbt-presets{display:flex;gap:6px;margin-bottom:8px}
+.tbt-presets button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink-3);cursor:pointer}
+.tbt-presets button:hover{border-color:var(--accent-line);color:var(--accent)}
+.tbt-pop .tbl-collist{max-height:none;overflow:visible}
+.tbt-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px 6px}
+body:not(.is-tbl-wide) .tbt .tbt-l,body:not(.is-tbl-wide) .tbt .tbt-c{display:none}
+body:not(.is-tbl-wide) .tbt-b{padding:0 6px}
+body:not(.is-tbl-wide) .tbt .tbl-detail-btn{width:28px}
+body:not(.is-tbl-wide) .tbt .tbl-mode-b{padding:4px 7px}
+body:not(.is-tbl-wide) .tbt-pop{width:calc(var(--tree-w) - 24px);max-width:330px}
+.tbt-range .cf-in{width:100%;min-width:0;box-sizing:border-box;padding:0 6px}
+.tbt-range label{min-width:0}
+.tbt-pop{overflow-x:hidden}
+/* Fiche ouverte : la barre reste sur une ligne ; le choix des lignes se resserre si besoin. */
+body:not(.is-tbl-wide) .tbt{flex-wrap:nowrap;gap:4px;padding:8px}
+body:not(.is-tbl-wide) .tbt .tbl-mode{flex:0 1 auto;min-width:0}
+body:not(.is-tbl-wide) .tbt .tbl-mode-b{flex:0 1 auto;min-width:0;padding:4px 6px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body:not(.is-tbl-wide) .tbt-sp{min-width:0}

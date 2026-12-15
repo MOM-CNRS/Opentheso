@@ -99,6 +99,11 @@ public class CollectionMutationService {
         if (group.isEmpty()) {
             return MutationResult.validationError(COLLECTION_NOT_FOUND);
         }
+        // Les sous-collections perdraient leur parent et disparaîtraient de l'arbre : on refuse.
+        int children = relationGroupRepository.findChildGroupIds(command.thesaurusId(), command.collectionId()).size();
+        if (children > 0) {
+            return MutationResult.validationError(I18n.tr("java.svc.collectionHasSubCollections", children));
+        }
         conceptGroupConceptRepository.deleteAllByIdGroupAndIdThesaurus(command.collectionId(), command.thesaurusId());
         conceptGroupLabelRepository.deleteByIdThesaurusAndIdGroup(command.thesaurusId(), command.collectionId());
         relationGroupRepository.deleteByIdThesaurusAndIdGroup2(command.thesaurusId(), command.collectionId());

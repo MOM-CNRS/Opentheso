@@ -47,6 +47,11 @@ public class ConceptSkosImportPersistence {
         skosConceptImportOperations.setImportDocument(document);
     }
 
+    /** @return false si le candidat existait déjà (même identifiant) et n'a pas été créé */
+    public boolean importCandidate(SKOSResource resource, String thesaurusId) throws IOException {
+        return skosConceptImportOperations.importCandidateConcept(resource, thesaurusId);
+    }
+
     public void importConcept(SKOSResource resource, String thesaurusId, boolean asCandidate) throws IOException {
         if (asCandidate) {
             skosConceptImportOperations.importCandidateConcept(resource, thesaurusId);

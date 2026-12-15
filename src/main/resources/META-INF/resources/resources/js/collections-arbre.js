@@ -431,6 +431,28 @@ function collectionFicheMsg(name, fallback) {
   return value || fallback;
 }
 
+/** Boutons d'en-tête de la fiche collection, groupés et alignés à droite (comme la fiche concept). */
+function collectionHeadToolsHtml() {
+  const tools = (typeof collectionProSwitchHtml === "function" ? collectionProSwitchHtml() : "")
+    + collectionActionsHtml();
+  return tools ? '<span class="cv-head-tools">' + tools + "</span>" : "";
+}
+
+/** Menu « ⋯ » de la fiche collection : suppression. */
+function collectionActionsHtml() {
+  if (!collectionCanEdit()) return "";
+  const title = collectionFicheMsg("actions", "Actions");
+  return '<span class="cv-ctx cv-actions">'
+    + '<button type="button" class="bo-btn ghost sm cv-actions-btn" id="collCtxBtn" data-act="cv-ctx-toggle"'
+    + ' title="' + escapeHtml(title) + '" aria-label="' + escapeHtml(title) + '"'
+    + ' aria-haspopup="menu" aria-expanded="false">⋯</button>'
+    + '<span class="cv-actions-menu" role="menu" aria-label="' + escapeHtml(title) + '">'
+    + '<button type="button" class="th-create-item is-danger" role="menuitem" data-act="coll-delete-ask">'
+    + '<span class="th-create-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M7 7l1 12h8l1-12"/></svg></span>'
+    + '<span class="th-create-name">' + escapeHtml(collectionFicheMsg("delete", "Supprimer la collection")) + "</span>"
+    + "</button></span></span>";
+}
+
 function collectionFicheGear(block) {
   if (!collectionCanEdit()) return "";
   const label = collectionFicheMsg("edit", "Modifier");
@@ -564,7 +586,7 @@ function renderCollectionDetail(data) {
     + escapeHtml(dashText(data.label)) + '</span>'
     + '<span class="cv-lang">' + escapeHtml(dashText(data.lang)) + "</span>"
     + '<span class="cv-status is-collection">collection</span>'
-    + (typeof collectionProSwitchHtml === "function" ? collectionProSwitchHtml() : "")
+    + collectionHeadToolsHtml()
     + '</h1></div>';
   html += '<div class="cv-blocks">';
   html += '<section class="cblock" data-coll-block="label">' + collectionBlockHead(otT("js.libelle"), "label") + '<div class="cblock-body">';

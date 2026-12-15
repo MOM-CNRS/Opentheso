@@ -52,6 +52,7 @@ public class ConceptSkosImportService {
     private final ConceptSkosRdfImportEngine conceptSkosRdfImportEngine;
     private final ConceptSkosLotPersistence lotPersistence;
     private final PreferencesRepository preferencesRepository;
+    private final ImportIdentifiers importIdentifiers;
 
     /** Analyse sans écriture. {@code error} non vide si le contenu est illisible. */
     public record SkosLotAnalysis(SKOSXmlDocument document, SkosLotPreview preview, String format, String error) {
@@ -83,16 +84,21 @@ public class ConceptSkosImportService {
 
     /**
      * Écrit les concepts du lot dont l'identifiant est libre, puis les rattache selon {@code mode}.
-     * Les identifiants déjà présents sont ignorés (jamais écrasés).
+     * Avec {@code generateIds}, chaque concept du lot reçoit d'abord un nouvel identifiant (règle du thésaurus) ;
+     * sinon les identifiants du fichier sont gardés et ceux déjà présents sont ignorés (jamais écrasés).
      */
     public synchronized SkosLotImportResult importLot(SKOSXmlDocument document, String thesaurusId, int userId,
-                                                      String lang, SkosLotAttachMode mode, String parentId)
+                                                      String lang, SkosLotAttachMode mode, String parentId,
+                                                      boolean generateIds)
             throws IOException {
         var preferences = preferencesRepository.findByIdThesaurus(thesaurusId)
                 .orElseThrow(() -> new IOException(I18n.tr("java.svc.preferencesThesaurusIntrouvables")));
         conceptSkosRdfImportEngine.configureImport("yyyy-MM-dd", userId, -1,
                 StringUtils.defaultIfBlank(lang, preferences.getSourceLang()), preferences);
         conceptSkosRdfImportEngine.useLocalIdentifiers();
+        if (generateIds) {
+            importIdentifiers.prepare(document, thesaurusId, true);
+        }
         conceptSkosRdfImportEngine.setImportDocument(document);
 
         SkosLotPreview preview = preview(document, lang, thesaurusId);

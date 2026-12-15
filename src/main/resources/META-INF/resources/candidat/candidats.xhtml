@@ -119,6 +119,12 @@
                     </ui:fragment>
                   </h:panelGroup>
                   <h:panelGroup id="candBoardTools" layout="block" styleClass="cand-actions-end">
+                    <ui:fragment rendered="#{candidatBoardBean.canImport}">
+                      <button type="button" id="candImportBtn" class="bo-btn ghost sm" data-cimp="open"
+                              aria-haspopup="dialog" aria-controls="candImportDlg">
+                        #{localeBean.getMsg('candidat.import.btn')}
+                      </button>
+                    </ui:fragment>
                     <ui:fragment rendered="#{candidatBoardBean.canExport}">
                       <h:commandButton id="candExportSkos" styleClass="cand-select-go"
                                        action="#{candidatBoardBean.exportCandidates}"/>
@@ -434,6 +440,214 @@
                 </div>
               </ui:fragment>
               </h:form>
+              <ui:fragment rendered="#{candidatBoardBean.canImport}">
+              <h:form id="candImportForm" enctype="multipart/form-data" acceptcharset="UTF-8">
+                <div class="block-overlay confirm-overlay cimp-overlay" id="candImportDlg" hidden="hidden"
+                     data-cimp="dismiss" role="presentation">
+                  <div class="confirm-modal is-form is-theso cimp-modal" role="dialog" aria-modal="true"
+                       aria-labelledby="candImportTitle" data-cimp="modal">
+                    <div class="cv-dlg-head">
+                      <span class="th-create-ico" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                      </span>
+                      <div class="th-create-txt">
+                        <div class="confirm-h" id="candImportTitle">#{localeBean.getMsg('candidat.import.title')}</div>
+                        <p class="th-create-hint">#{localeBean.getMsg('candidat.import.hint')}</p>
+                      </div>
+                    </div>
+                    <div class="cv-dlg-body">
+                      <div class="cv-dlg-dest cv-skos-src cimp-tabs" role="tablist" aria-label="#{localeBean.getMsg('candidat.import.format')}">
+                        <button type="button" class="cv-dlg-dest-btn" role="tab" id="candImpTabSkos"
+                                aria-controls="candImpPaneSkos" data-cimp="tab" data-val="skos">SKOS</button>
+                        <button type="button" class="cv-dlg-dest-btn" role="tab" id="candImpTabCsv"
+                                aria-controls="candImpPaneCsv" data-cimp="tab" data-val="csv">CSV</button>
+                      </div>
+                      <h:inputHidden id="candImpMode" value="#{candidatBoardBean.importMode}"/>
+                      <h:inputHidden id="candImpDelim" value="#{candidatBoardBean.importDelimiter}"/>
+                      <h:inputHidden id="candImpIds" value="#{candidatBoardBean.importIdMode}"/>
+                      <div class="cv-dlg-card">
+                        <div class="cimp-pane" id="candImpPaneSkos" role="tabpanel" aria-labelledby="candImpTabSkos" data-pane="skos">
+                          <p class="cimp-help">#{localeBean.getMsg('candidat.import.skosHelp')}</p>
+                        </div>
+                        <div class="cimp-pane" id="candImpPaneCsv" role="tabpanel" aria-labelledby="candImpTabCsv" data-pane="csv" hidden="hidden">
+                          <div class="cv-csv-cfg">
+                            <span class="cv-csv-cfg-l">#{localeBean.getMsg('import.separatedValue')}</span>
+                            <div class="cv-dlg-dest cv-csv-delim" role="group" aria-label="#{localeBean.getMsg('import.separatedValue')}">
+                              <button type="button" class="cv-dlg-dest-btn" data-cimp="delim" data-val="0">
+                                <span class="cv-csv-delim-g">,</span>
+                                <small>#{localeBean.getMsg('concept.csvComma')}</small>
+                              </button>
+                              <button type="button" class="cv-dlg-dest-btn" data-cimp="delim" data-val="1">
+                                <span class="cv-csv-delim-g">;</span>
+                                <small>#{localeBean.getMsg('concept.csvSemicolon')}</small>
+                              </button>
+                              <button type="button" class="cv-dlg-dest-btn" data-cimp="delim" data-val="2">
+                                <span class="cv-csv-delim-g">⇥</span>
+                                <small>#{localeBean.getMsg('concept.csvTab')}</small>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="cv-csv-drop-wrap" data-accept-skos=".rdf,.xml,.owl,.ttl,.json,.jsonld,.rj"
+                             data-accept-csv=".csv,.tsv,.txt">
+                          <button type="button" class="cv-csv-drop" data-cimp="browse">
+                            <span class="cv-csv-drop-ico" aria-hidden="true">
+                              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+                            </span>
+                            <span class="cv-csv-drop-copy">
+                              <span class="cv-csv-drop-t">#{localeBean.getMsg('concept.csvDrop')}</span>
+                              <span class="cv-csv-drop-t is-alt">#{localeBean.getMsg('concept.csvDropReplace')}</span>
+                              <span class="cv-csv-drop-s cimp-types" data-skos="#{localeBean.getMsg('candidat.import.skosTypes')}"
+                                    data-csv="#{localeBean.getMsg('concept.csvDropTypes')}">#{localeBean.getMsg('candidat.import.skosTypes')}</span>
+                            </span>
+                          </button>
+                          <h:inputFile id="candImpFile" styleClass="cv-file-input" value="#{candidatBoardBean.importUpload}"
+                                       accept=".rdf,.xml,.owl,.ttl,.json,.jsonld,.rj">
+                            <f:ajax event="valueChange" listener="#{candidatBoardBean.analyzeImport}"
+                                    execute="@form" render="candImpLive" onevent="onCandImportAjax"/>
+                          </h:inputFile>
+                          <h:commandButton id="candImpReanalyze" styleClass="cand-select-go" tabindex="-1">
+                            <f:ajax listener="#{candidatBoardBean.reanalyzeImport}"
+                                    execute="@form" render="candImpLive" onevent="onCandImportAjax"/>
+                          </h:commandButton>
+                          <h:commandButton id="candImpClear" styleClass="cand-select-go" tabindex="-1">
+                            <f:ajax listener="#{candidatBoardBean.clearImportFile}"
+                                    execute="@form" render="candImpLive" onevent="onCandImportAjax"/>
+                          </h:commandButton>
+                          <h:panelGroup id="candImpLive" layout="block" styleClass="cv-csv-live cimp-live">
+                            <span hidden="hidden" class="cimp-state"
+                                  data-ready="#{candidatBoardBean.importReady}"
+                                  data-loaded="#{not empty candidatBoardBean.importFileName}"
+                                  data-delim="#{candidatBoardBean.importDelimiter}"></span>
+                            <ui:fragment rendered="#{not empty candidatBoardBean.importFileName}">
+                              <div class="cv-csv-filechip">
+                                <span class="cv-csv-filechip-ico" aria-hidden="true">
+                                  <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                                </span>
+                                <span class="cv-csv-filechip-n">#{candidatBoardBean.importFileName}</span>
+                              </div>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{candidatBoardBean.importCount gt 0}">
+                              <div class="cv-csv-stats cimp-stats">
+                                <div class="cv-csv-stat">
+                                  <span class="cv-csv-stat-n">#{candidatBoardBean.importCount}</span>
+                                  <span class="cv-csv-stat-l">#{candidatBoardBean.importCount eq 1
+                                      ? localeBean.getMsg('candidat.import.readOne')
+                                      : localeBean.getMsg('candidat.import.readMany')}</span>
+                                </div>
+                                <div class="cv-csv-stat#{candidatBoardBean.importPlan.existingLinks() eq 0 ? ' is-empty' : ''}">
+                                  <span class="cv-csv-stat-n">#{candidatBoardBean.importPlan.existingLinks()}</span>
+                                  <span class="cv-csv-stat-l">#{localeBean.getMsg('candidat.import.linksExisting')}</span>
+                                </div>
+                                <div class="cv-csv-stat#{candidatBoardBean.importPlan.internalLinks() eq 0 ? ' is-empty' : ''}">
+                                  <span class="cv-csv-stat-n">#{candidatBoardBean.importPlan.internalLinks()}</span>
+                                  <span class="cv-csv-stat-l">#{localeBean.getMsg('candidat.import.linksInternal')}</span>
+                                </div>
+                              </div>
+                              <ui:fragment rendered="#{not empty candidatBoardBean.importSample}">
+                                <span class="cv-csv-sample cimp-sample">
+                                  <ui:repeat value="#{candidatBoardBean.importSample}" var="sample">
+                                    <span>#{sample}</span>
+                                  </ui:repeat>
+                                </span>
+                              </ui:fragment>
+                              <ui:fragment rendered="#{not empty candidatBoardBean.importPlan.missingIds()}">
+                                <p class="confirm-p is-warn">
+                                  <h:outputFormat value="#{localeBean.getMsg('candidat.import.linksMissing')}">
+                                    <f:param value="#{candidatBoardBean.importPlan.missingIds().size()}"/>
+                                    <f:param value="#{candidatBoardBean.importMissingShown}"/>
+                                  </h:outputFormat>
+                                </p>
+                              </ui:fragment>
+                              <ui:fragment rendered="#{not candidatBoardBean.importGenerateIds and candidatBoardBean.importPlan.alreadyPresent() gt 0}">
+                                <p class="confirm-p is-warn">
+                                  <h:outputFormat value="#{localeBean.getMsg('candidat.import.skipped')}">
+                                    <f:param value="#{candidatBoardBean.importPlan.alreadyPresent()}"/>
+                                  </h:outputFormat>
+                                </p>
+                              </ui:fragment>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{candidatBoardBean.importIgnored gt 0 and empty candidatBoardBean.importError}">
+                              <p class="confirm-p is-warn">
+                                <h:outputFormat value="#{localeBean.getMsg('candidat.import.ignored')}">
+                                  <f:param value="#{candidatBoardBean.importIgnored}"/>
+                                </h:outputFormat>
+                              </p>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{not empty candidatBoardBean.importError}">
+                              <p class="confirm-p is-warn" role="alert">#{candidatBoardBean.importError}</p>
+                            </ui:fragment>
+                            <ui:fragment rendered="#{not empty candidatBoardBean.importWarning and empty candidatBoardBean.importError}">
+                              <p class="cimp-warn">#{candidatBoardBean.importWarning}</p>
+                            </ui:fragment>
+                          </h:panelGroup>
+                        </div>
+                      </div>
+                      <div class="cv-dlg-card">
+                        <div class="cv-dlg-card-h">#{localeBean.getMsg('candidat.import.ids')}</div>
+                        <div class="cv-csv-cfg">
+                          <div class="cv-dlg-dest cimp-ids" role="radiogroup" aria-label="#{localeBean.getMsg('candidat.import.ids')}">
+                            <button type="button" class="cv-dlg-dest-btn" role="radio" data-cimp="ids" data-val="generate">
+                              <span>#{localeBean.getMsg('candidat.import.idsGenerate')}</span>
+                              <small>#{localeBean.getMsg('candidat.import.idsGenerateHint')}</small>
+                            </button>
+                            <button type="button" class="cv-dlg-dest-btn" role="radio" data-cimp="ids" data-val="keep">
+                              <span>#{localeBean.getMsg('candidat.import.idsKeep')}</span>
+                              <small>#{localeBean.getMsg('candidat.import.idsKeepHint')}</small>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <details class="cv-csv-help cimp-pane" data-pane="csv" hidden="hidden">
+                        <summary>#{localeBean.getMsg('concept.csvFormat')}</summary>
+                        <div class="cv-csv-rules">
+                          <span>#{localeBean.getMsg('candidat.import.csvRuleId')}</span>
+                          <span>#{localeBean.getMsg('concept.csvRuleMulti')}</span>
+                          <span>#{localeBean.getMsg('candidat.import.csvRuleBroader')}</span>
+                        </div>
+                        <div class="cv-csv-fmt-wrap">
+                          <table class="cv-csv-fmt">
+                            <thead>
+                              <tr>
+                                <th>URI</th>
+                                <th>skos:prefLabel@fr</th>
+                                <th>skos:altLabel@fr</th>
+                                <th>skos:definition@fr</th>
+                                <th>skos:broader</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>c1</td>
+                                <td>Amphore</td>
+                                <td>Amphora</td>
+                                <td>Vase à deux anses##Usage : transport</td>
+                                <td></td>
+                              </tr>
+                              <tr>
+                                <td>c2</td>
+                                <td>Amphore vinaire</td>
+                                <td></td>
+                                <td></td>
+                                <td>c1</td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </details>
+                    </div>
+                    <div class="confirm-actions">
+                      <button type="button" class="bo-btn ghost confirm-cancel" data-cimp="close">#{localeBean.getMsg('cancel')}</button>
+                      <h:commandButton id="candImpGo" styleClass="bo-btn primary cimp-go"
+                                       value="#{localeBean.getMsg('candidat.import.go')}"
+                                       pt:data-busy="#{localeBean.getMsg('candidat.import.running')}"
+                                       action="#{candidatBoardBean.runImport}"/>
+                    </div>
+                  </div>
+                </div>
+              </h:form>
+              <script src="#{request.contextPath}/resources/js/candidat-import.js?v=20261214-cimpids"></script>
+              </ui:fragment>
               </ui:fragment>
             </div>
           </div>

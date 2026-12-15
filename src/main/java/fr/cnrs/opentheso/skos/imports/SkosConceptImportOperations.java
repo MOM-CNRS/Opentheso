@@ -27,7 +27,8 @@ public class SkosConceptImportOperations {
         thesaurusSkosImportEngine.addConcept(resource, thesaurusId, false);
     }
 
-    public void importCandidateConcept(SKOSResource resource, String thesaurusId) throws IOException {
-        thesaurusSkosImportEngine.addConcept(resource, thesaurusId, true);
+    /** @return false si le candidat existait déjà (même identifiant) et n'a pas été créé */
+    public boolean importCandidateConcept(SKOSResource resource, String thesaurusId) throws IOException {
+        return thesaurusSkosImportEngine.addConcept(resource, thesaurusId, true);
     }
 }

@@ -326,6 +326,8 @@ a.path-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cv-dlg-move-arrow svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;
   stroke-linecap:round;stroke-linejoin:round}
 .cv-dlg-card{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+/* Dans un corps de fenêtre qui défile, une carte garde sa hauteur (sinon son contenu est coupé). */
+.cv-dlg-body > .cv-dlg-card{flex-shrink:0}
 .cv-dlg-card-h{padding:9px 12px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
   color:var(--ink-3);background:var(--surface-2);border-bottom:1px solid var(--line)}
 .cv-dlg-opts{display:flex;flex-direction:column;gap:6px;padding:8px;max-height:168px;overflow:auto}
@@ -452,6 +454,10 @@ html[lang="AR"] .cv-dlg-move-arrow{transform:scaleX(-1)}
 .cv-skos-attach .cv-dlg-dest-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 10px;text-align:start}
 .cv-skos-src .cv-dlg-dest-btn{padding:7px 10px}
 .cv-csv-cfg .cv-skos-attach .cv-dlg-dest-btn small{line-height:1.3}
+.cv-ids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
+.cv-ids .cv-dlg-dest-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 10px;text-align:start}
+.cv-csv-cfg .cv-ids .cv-dlg-dest-btn small{line-height:1.35}
+@media (max-width:640px){.cv-ids{grid-template-columns:1fr}}
 .cv-skos-pane[hidden]{display:none!important}
 .cv-skos-paste-wrap{display:flex;flex-direction:column;gap:8px;margin:8px 12px 12px}
 .cv-skos-paste{width:100%;min-height:150px;resize:vertical;font-family:var(--mono, "IBM Plex Mono", ui-monospace, monospace);
@@ -775,3 +781,21 @@ body[data-page="preference-user"] .fsave{
   left:0;right:0;justify-content:center
 }
 
+
+/* Import de candidats (page Candidats) : onglets SKOS / CSV */
+.cimp-modal .cimp-tabs{margin:0}
+.cimp-help{margin:0;padding:12px 12px 2px;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.cimp-live{gap:8px;padding-bottom:12px}
+.cimp-live:empty{display:none}
+.cimp-live .cv-ark-now,.cimp-live .confirm-p{margin:0 12px}
+.cimp-warn{margin:0 12px;max-height:72px;overflow:auto;white-space:pre-line;font-size:11.5px;line-height:1.45;color:var(--ink-4)}
+.cimp-ids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding-bottom:8px}
+.cimp-ids .cv-dlg-dest-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 10px;text-align:start}
+.cimp-ids .cv-dlg-dest-btn small{line-height:1.35}
+.cimp-live .cimp-stats{padding:0 12px}
+.cimp-live .cimp-sample{margin:0 12px}
+@media (max-width:640px){.cimp-ids{grid-template-columns:1fr}}
+.cimp-go.is-off{opacity:.5;cursor:not-allowed}
+.cimp-overlay.is-reading .cv-csv-drop,.cimp-overlay.is-busy .cv-csv-drop{opacity:.6;cursor:progress}
+.cimp-overlay.is-busy .cimp-tabs,.cimp-overlay.is-busy .cv-csv-delim{pointer-events:none;opacity:.6}
+.cimp-overlay .cv-csv-drop.is-drag{border-color:var(--accent);background:var(--accent-soft)}

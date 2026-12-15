@@ -433,8 +433,81 @@ function patchCollectionTreeLabel(groupId, label, notation) {
   });
 }
 
+function collectionDeleteDialog() {
+  return document.getElementById("cvDlgCollDelete");
+}
+
+/** Ouvre la confirmation de suppression de la collection affichée. */
+function askDeleteCollection() {
+  const dlg = collectionDeleteDialog();
+  const data = collectionFiche;
+  if (!dlg || !data || !data.groupId) return;
+  if (typeof closeCvCtx === "function") closeCvCtx();
+  const members = Number.isInteger(data.memberCount) ? data.memberCount
+    : (Array.isArray(data.members) ? data.members.length : 0);
+  const name = dlg.querySelector("[data-coll-del-name]");
+  const mem = dlg.querySelector("[data-coll-del-members]");
+  const err = dlg.querySelector("[data-coll-del-err]");
+  const go = dlg.querySelector('[data-act="coll-delete-go"]');
+  if (name) name.textContent = dashText(data.label);
+  if (mem) {
+    mem.textContent = collectionFicheMsg("del-members", "{0}").replace("{0}", String(members));
+    mem.hidden = members === 0;
+  }
+  if (err) err.hidden = true;
+  if (go) go.classList.remove("is-busy");
+  dlg.setAttribute("data-group", data.groupId);
+  dlg.hidden = false;
+  const cancel = dlg.querySelector(".confirm-cancel");
+  if (cancel) cancel.focus();
+}
+
+function submitDeleteCollection() {
+  const dlg = collectionDeleteDialog();
+  const go = dlg && dlg.querySelector('[data-act="coll-delete-go"]');
+  const groupId = dlg && dlg.getAttribute("data-group");
+  if (!dlg || !groupId || (go && go.classList.contains("is-busy")) || typeof clickPreviewJsf !== "function") return;
+  if (go) go.classList.add("is-busy");
+  clickPreviewJsf("previewCollFicheGo", {
+    previewCollFicheId: groupId,
+    previewCollFicheMode: "delete",
+    previewCollFichePayload: ""
+  });
+}
+
+/** Réponse du serveur à une suppression : erreur dans la fenêtre, sinon retour à la liste. */
+function afterDeleteCollection(data, ok, msg, groupId) {
+  const dlg = collectionDeleteDialog();
+  const go = dlg && dlg.querySelector('[data-act="coll-delete-go"]');
+  if (go) go.classList.remove("is-busy");
+  if (data.status !== "success" || !ok) {
+    const err = dlg && dlg.querySelector("[data-coll-del-err]");
+    if (err) {
+      err.textContent = msg || collectionFicheMsg("del-error", otT("js.modificationImpossible"));
+      err.hidden = false;
+    }
+    return;
+  }
+  if (dlg) dlg.hidden = true;
+  if (typeof toast === "function") toast(msg);
+  collectionPicker.items = null;
+  collectionPicker.key = "";
+  if (state.colId === groupId) state.colId = null;
+  renderCollectionDetail(null);
+  if (typeof invalidateCollectionTree === "function") invalidateCollectionTree();
+  if (typeof ensureCollectionTree === "function") ensureCollectionTree();
+  if (typeof paint === "function") paint();
+}
+
 window.onCollFicheAjax = function (data) {
   if (!data || (data.status !== "success" && data.status !== "error")) return;
+  if (((document.getElementById("previewCollFicheMode") || {}).value || "") === "delete") {
+    const st = document.getElementById("previewCollFicheStatus");
+    afterDeleteCollection(data, !!(st && st.classList.contains("is-ok")),
+      st ? (st.textContent || "").trim() : "",
+      (document.getElementById("previewCollFicheId") || {}).value || "");
+    return;
+  }
   const save = document.querySelector('#collectionDetail [data-act="coll-fiche-save"]');
   if (data.status !== "success") {
     if (save) save.classList.remove("is-busy");

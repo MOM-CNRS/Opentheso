@@ -102,6 +102,14 @@ window.appHandleLaterAct = function (e, t, act) {
     e.preventDefault();
     if (typeof renderCollectionDetail === "function") renderCollectionDetail(collectionFiche);
     return;
+  } else if (act === "coll-delete-ask") {
+    e.preventDefault();
+    if (typeof askDeleteCollection === "function") askDeleteCollection();
+    return;
+  } else if (act === "coll-delete-go") {
+    e.preventDefault();
+    if (typeof submitDeleteCollection === "function") submitDeleteCollection();
+    return;
   } else if (act === "coll-fiche-save") {
     e.preventDefault();
     if (typeof saveCollectionFiche === "function") saveCollectionFiche(t.getAttribute("data-block"));
@@ -388,6 +396,29 @@ window.appHandleLaterAct = function (e, t, act) {
     const combo = t.closest(".cf-combo");
     if (combo) combo.classList.remove("open");
     applyStatusFilter();
+  } else if (act === "tf-toggle") {
+    e.preventDefault();
+    setTreeFilterPop($("#tfPop") && $("#tfPop").hidden);
+    return;
+  } else if (act === "tf-preset") {
+    e.preventDefault();
+    if (document.body.getAttribute("data-logged-in") !== "1") return;
+    setTreeStatuses(TREE_STATUS_PRESETS[t.getAttribute("data-preset")] || TREE_STATUS_DEFAULT);
+    return;
+  } else if (act === "tf-reset") {
+    e.preventDefault();
+    if (document.body.getAttribute("data-logged-in") !== "1") return;
+    resetTreeFilters();
+    return;
+  } else if (act === "tf-cand-toggle") {
+    e.preventDefault();
+    toggleTreeCandBody();
+    return;
+  } else if (act === "cf-days") {
+    e.preventDefault();
+    const n = parseInt(t.getAttribute("data-days"), 10);
+    if (Number.isFinite(n)) setCandDates(isoDaysAgo(n), "");
+    return;
   } else if (act === "cf-clear") {
     state.candFrom = "";
     state.candTo = "";
@@ -423,6 +454,22 @@ window.appHandleLaterAct = function (e, t, act) {
   } else if (act === "tbl-chip-clear") {
     e.stopPropagation();
     clearTableChip(t.getAttribute("data-key"));
+  } else if (act === "tbl-menu") {
+    e.stopPropagation();
+    toggleTableMenu(t);
+  } else if (act === "tbl-date-field") {
+    e.stopPropagation();
+    setTableFilter("dateField", t.getAttribute("data-field") === "modified" ? "modified" : "created", true);
+  } else if (act === "tbl-menu-clear") {
+    e.stopPropagation();
+    clearTableMenuFilters();
+  } else if (act === "tbl-cols-preset") {
+    e.stopPropagation();
+    setTableColsPreset(t.getAttribute("data-preset"));
+  } else if (act === "tbl-detail") {
+    state.tblDetail = !state.tblDetail;
+    state.tblDetailBySel = false;
+    paint();
   } else if (act === "tbl-export-view") {
     e.stopPropagation();
     exportTableView();
@@ -608,6 +655,20 @@ window.appHandleLaterAct = function (e, t, act) {
     if (hidden) hidden.value = t.getAttribute("data-val") || "0";
     paintCsvDelim(dlg);
     if (csvHasLoadedFile(dlg)) clickCsvAnalyze(dlg);
+  } else if (act === "cv-ids") {
+    e.preventDefault();
+    const dlg = t.closest(".confirm-overlay");
+    if (!dlg || dlg.classList.contains("is-busy") || dlg.classList.contains("is-done")) return;
+    const hidden = idsInput(dlg);
+    if (!hidden || hidden.value === t.getAttribute("data-val")) return;
+    hidden.value = t.getAttribute("data-val") === "keep" ? "keep" : "generate";
+    paintIdsChoice(dlg);
+    if (dlg.id === "cvDlgImportCsv") {
+      if (csvHasLoadedFile(dlg)) clickCsvAnalyze(dlg);
+    } else {
+      const again = dlg.querySelector("[id$='cvSkosIdsGo']");
+      if (again && dlg.querySelector(".cv-skos-live [data-skos-loaded='true']")) again.click();
+    }
   } else if (act === "csv-browse") {
     e.preventDefault();
     const dlg = t.closest(".confirm-overlay");
@@ -673,6 +734,7 @@ window.appHandleLaterAct = function (e, t, act) {
   else if (act === "bulk-xfer") bulkMode("xfer");
   else if (act === "bulk-status") bulkMode("status");
   else if (act === "bulk-export") bulkMode("export");
+  else if (act === "bulk-wd") bulkMode("wd");
   else if (act === "bulk-export-back") {
     if (exportBusy) return;
     cancelSelectionExport(true);

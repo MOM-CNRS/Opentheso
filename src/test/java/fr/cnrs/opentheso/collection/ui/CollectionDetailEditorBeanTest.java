@@ -234,6 +234,21 @@ class CollectionDetailEditorBeanTest {
     }
 
     @Test
+    void submitFiche_deletesTheCollection() {
+        when(userSession.getCurrentUserId()).thenReturn(7);
+        when(collectionMutationService.deleteCollection(
+                new fr.cnrs.opentheso.collection.write.model.command.DeleteCollectionCommand("TH1", "g1")))
+                .thenReturn(MutationResult.ok("La collection a bien été supprimée"));
+        bean.setFicheGroupId("g1");
+        bean.setFicheMode("delete");
+
+        bean.submitFiche();
+
+        assertTrue(bean.isFicheOk());
+        assertEquals("La collection a bien été supprimée", bean.getFicheMessage());
+    }
+
+    @Test
     void submitFiche_refusesWhenTheUserCannotEdit() {
         when(conceptWritePolicy.canMutateHierarchicalRelations(userSession, false)).thenReturn(false);
         bean.setFicheGroupId("g1");

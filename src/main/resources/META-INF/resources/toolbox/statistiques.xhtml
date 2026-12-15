@@ -10,7 +10,17 @@
           <div class="view-panel is-on" id="viewStats">
             <div class="bo">
               <a class="bo-back" href="index.xhtml" title="#{localeBean.getMsg('projects.backHome')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
-              <div class="bo-head"><div><h1 class="bo-title">#{localeBean.getMsg('toolbox.ui.statistiquesThesaurus')}</h1><p class="bo-sub">#{localeBean.getMsg('toolbox.ui.volumetrieCompletudeRepartition0', thesaurusViewBean.title)}</p></div></div>
+              <div class="bo-head"><div><h1 class="bo-title">#{localeBean.getMsg('toolbox.ui.statistiquesThesaurus')}</h1><p class="bo-sub">#{localeBean.getMsg('toolbox.ui.volumetrieCompletudeRepartition0', thesaurusViewBean.title)}</p></div>
+                <button type="button" class="ia-dash-pdf st-pdf" id="stPdf"
+                        title="#{localeBean.getMsg('admin.stats.pdf.hint')}"
+                        data-print-scope="#{thesaurusViewBean.title}"
+                        data-print-area="#viewStats .bo"
+                          data-msg-print-title="#{localeBean.getMsg('toolbox.ui.statistiquesThesaurus')}"
+                          data-msg-print-period="#{localeBean.getMsg('admin.stats.pdf.period')}"
+                          data-msg-print-made="#{localeBean.getMsg('admin.stats.pdf.made')}">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 12v6"/><path d="m9 15 3 3 3-3"/></svg>
+                  <span>#{localeBean.getMsg('admin.stats.pdf')}</span>
+                </button></div>
               <div class="bo-full">
                 <div class="st-group-head">#{localeBean.getMsg('toolbox.ui.vueEnsemble')}</div>
                 <div class="mg-kpis">
@@ -60,6 +70,7 @@
                         <span class="mg-kpi-spin" aria-hidden="true"></span>
                       </div>
                     </div>
+                    <p class="mg-bars-note">#{localeBean.getMsg('toolbox.ui.collectionsCountNote')}</p>
                     <div class="mg-bars-more">
                       <button type="button" class="bo-btn ghost sm" data-stat-collections-all="" aria-expanded="false" aria-controls="statCollections" hidden="hidden"></button>
                     </div>
@@ -171,6 +182,7 @@
                   <div class="st-group-head">#{localeBean.getMsg(thesaurusStatsBean.usageVisible ? 'toolbox.ui.qualityAudience' : 'toolbox.ui.quality')}</div>
                   <ui:include src="/admin/includes/instance-stats-panel.xhtml">
                     <ui:param name="dashThesaurusId" value="#{thesaurusStatsBean.thesaurusId}"/>
+                    <ui:param name="dashThesaurusLabel" value="#{thesaurusViewBean.title}"/>
                     <ui:param name="dashQuality" value="#{thesaurusStatsBean.qualityVisible}"/>
                     <ui:param name="dashUsage" value="#{thesaurusStatsBean.usageVisible}"/>
                   </ui:include>

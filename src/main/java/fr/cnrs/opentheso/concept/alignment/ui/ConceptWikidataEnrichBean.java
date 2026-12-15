@@ -83,6 +83,11 @@ public class ConceptWikidataEnrichBean implements Serializable {
                 && conceptWritePolicy.canMutateAlignments(userSession, thesaurusViewBean.isSelectedConceptDeprecated());
     }
 
+    /** Action « Enrichir depuis Wikidata » du panneau de sélection (contrôle refait par l'API). */
+    public boolean isBatchAvailable() {
+        return conceptWritePolicy.canMutateLexicalContent(userSession, false);
+    }
+
     /** Pour EL : l'alignement pointe-t-il vers une entité Wikidata ? */
     public boolean isWikidata(String uri) {
         return WikidataClient.isWikidataUri(uri);

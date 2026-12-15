@@ -21,6 +21,15 @@ public class ConceptSearchQueryRepository {
     /** Longueur minimale d'un mot pour que l'index trigramme serve à quelque chose. */
     private static final int TRIGRAM = 3;
 
+    /**
+     * Début de mot, en expression régulière PostgreSQL : début du texte, ou après une espace ou une ponctuation.
+     * <p>
+     * {@code \m} n'est pas utilisé : il dépend de la locale de la base. En locale {@code C}, les lettres arabes,
+     * grecques, cyrilliques… ne sont pas des lettres pour PostgreSQL, et {@code \m} ne trouvait jamais un mot
+     * écrit dans ces alphabets.
+     */
+    public static final String WORD_START = "'(^|[[:space:][:punct:]«»“”‘’–—،؛؟])'";
+
     @PersistenceContext
     private EntityManager em;
 
@@ -181,10 +190,10 @@ public class ConceptSearchQueryRepository {
      */
     static String wordStart(String column, String parameter, String word) {
         if (word.length() < TRIGRAM) {
-            return "  AND (" + column + " || '') ~ ('\\m' || " + parameter + ")\n";
+            return "  AND (" + column + " || '') ~ (" + WORD_START + " || " + parameter + ")\n";
         }
         return "  AND " + column + " LIKE '%' || " + parameter + " || '%'\n"
-                + "  AND " + column + " ~ ('\\m' || " + parameter + ")\n";
+                + "  AND " + column + " ~ (" + WORD_START + " || " + parameter + ")\n";
     }
 
     private static void bindWords(jakarta.persistence.Query query, List<String> words) {

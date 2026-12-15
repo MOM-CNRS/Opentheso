@@ -70,26 +70,8 @@
     <div class="cv-head">
       <div class="cv-head-bar">
       <h1 class="cv-pref">
-        <ui:fragment rendered="#{thesaurusViewBean.candidateSelected}"><span class="cv-dot" aria-hidden="true"></span></ui:fragment>
-        <span class="cv-pref-line">
-          <span class="cv-pref-label#{thesaurusViewBean.preferredLabelFromSource ? ' cv-source' : ''}"
-                title="#{thesaurusViewBean.preferredLabelFromSource ? localeBean.getMsg('concept.label.source').concat(' · ').concat(thesaurusViewBean.sourceLanguageName) : ''}">#{thesaurusViewBean.dash(thesaurusViewBean.displayedPreferredLabel)}</span>
-          <ui:fragment rendered="#{thesaurusViewBean.preferredLabelFromSource and not empty thesaurusViewBean.sourceLanguageCode}">
-            <span class="tn-lang" title="#{localeBean.getMsg('concept.label.source').concat(' · ').concat(thesaurusViewBean.sourceLanguageName)}">#{thesaurusViewBean.sourceLanguageCode}</span>
-          </ui:fragment>
-        </span>
-        <ui:fragment rendered="#{not empty thesaurusViewBean.displayedPreferredLabel}">
-          <button type="button" class="copy-btn"
-                  title="#{localeBean.getMsg('concept.headTitle.copy')}"
-                  aria-label="#{localeBean.getMsg('concept.headTitle.copy')}"
-                  data-act="copy"
-                  data-copy="#{thesaurusViewBean.displayedPreferredLabel}"
-                  data-msg="#{localeBean.getMsg('concept.headTitle.copied')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg></button>
-        </ui:fragment>
-        <span class="cv-lang">#{thesaurusViewBean.dash(thesaurusViewBean.selectedConcept.summary.lang)}</span>
-        <ui:fragment rendered="#{thesaurusViewBean.candidateSelected}"><span class="cv-status">#{localeBean.getMsg('concept.badge.candidate')}</span></ui:fragment>
-        <ui:fragment rendered="#{thesaurusViewBean.rejectedSelected}"><span class="cv-status is-rej">#{localeBean.getMsg('concept.badge.rejected')}</span></ui:fragment>
-        <ui:fragment rendered="#{thesaurusViewBean.selectedConceptDeprecated}"><span class="cv-status is-dep">#{localeBean.getMsg('concept.badge.deprecated')}</span></ui:fragment>
+        <!-- Boutons de la fiche, groupés : en haut à droite, le titre s'écoule autour sur tablette et mobile -->
+        <span class="cv-head-tools">
         <ui:fragment rendered="#{thesaurusViewBean.conceptSelected and not thesaurusViewBean.candidateSelected
             and not propositionSubmitBean.composing and not propositionBean.consultation
             and conceptPublicViewBean.switchAvailable}">
@@ -106,6 +88,9 @@
                   data-msg-unfold-all="#{localeBean.getMsg('block.expandAll')}"
                   title="#{localeBean.getMsg('block.collapseAll')}"
                   aria-label="#{localeBean.getMsg('block.collapseAll')}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 15 5-5 5 5"/><path d="m7 9 5-5 5 5"/></svg></button>
+          <ui:include src="/includes/help-toggle.xhtml">
+            <ui:param name="helpId" value="cvHelpConcept"/>
+          </ui:include>
         </ui:fragment>
         <ui:fragment rendered="#{(thesaurusViewBean.conceptActionsVisible
             or (thesaurusViewBean.suggestionEnabled
@@ -126,6 +111,27 @@
             and not propositionSubmitBean.composing}">
           <ui:include src="/includes/candidate-actions-menu.xhtml"/>
         </ui:fragment>
+        </span>
+        <ui:fragment rendered="#{thesaurusViewBean.candidateSelected}"><span class="cv-dot" aria-hidden="true"></span></ui:fragment>
+        <span class="cv-pref-line">
+          <span class="cv-pref-label#{thesaurusViewBean.preferredLabelFromSource ? ' cv-source' : ''}"
+                title="#{thesaurusViewBean.preferredLabelFromSource ? localeBean.getMsg('concept.label.source').concat(' · ').concat(thesaurusViewBean.sourceLanguageName) : ''}">#{thesaurusViewBean.dash(thesaurusViewBean.displayedPreferredLabel)}</span>
+          <ui:fragment rendered="#{thesaurusViewBean.preferredLabelFromSource and not empty thesaurusViewBean.sourceLanguageCode}">
+            <span class="tn-lang" title="#{localeBean.getMsg('concept.label.source').concat(' · ').concat(thesaurusViewBean.sourceLanguageName)}">#{thesaurusViewBean.sourceLanguageCode}</span>
+          </ui:fragment>
+        </span>
+        <ui:fragment rendered="#{not empty thesaurusViewBean.displayedPreferredLabel}">
+          <button type="button" class="copy-btn"
+                  title="#{localeBean.getMsg('concept.headTitle.copy')}"
+                  aria-label="#{localeBean.getMsg('concept.headTitle.copy')}"
+                  data-act="copy"
+                  data-copy="#{thesaurusViewBean.displayedPreferredLabel}"
+                  data-msg="#{localeBean.getMsg('concept.headTitle.copied')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg></button>
+        </ui:fragment>
+        <span class="cv-lang">#{thesaurusViewBean.dash(thesaurusViewBean.selectedConcept.summary.lang)}</span>
+        <ui:fragment rendered="#{thesaurusViewBean.candidateSelected}"><span class="cv-status">#{localeBean.getMsg('concept.badge.candidate')}</span></ui:fragment>
+        <ui:fragment rendered="#{thesaurusViewBean.rejectedSelected}"><span class="cv-status is-rej">#{localeBean.getMsg('concept.badge.rejected')}</span></ui:fragment>
+        <ui:fragment rendered="#{thesaurusViewBean.selectedConceptDeprecated}"><span class="cv-status is-dep">#{localeBean.getMsg('concept.badge.deprecated')}</span></ui:fragment>
       </h1>
       </div>
       <p class="cv-head-uri">
@@ -158,6 +164,12 @@
         </ui:fragment>
       </p>
     </div>
+    <ui:fragment rendered="#{not propositionSubmitBean.composing and not propositionBean.consultation}">
+      <ui:include src="/includes/help-panel.xhtml">
+        <ui:param name="helpKey" value="concept.page"/>
+        <ui:param name="helpId" value="cvHelpConcept"/>
+      </ui:include>
+    </ui:fragment>
     <ui:fragment rendered="#{propositionSubmitBean.composing}">
       <h:panelGroup id="propComposePanel" layout="block" styleClass="cv-blocks prop-compose"
                     pt:data-flash-prop="#{propositionSubmitBean.flashMessage}"
@@ -756,8 +768,14 @@
       </section>
 
       <section class="cblock#{conceptNoteBlockEditorBean.editing ? ' is-editing' : ''}#{not conceptNoteBlockEditorBean.editing and not thesaurusViewBean.hasDisplayedNotes ? ' is-sparse' : ''}" data-card-id="notes">
-        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="#{localeBean.getMsg('profile.blocks.drag')}" aria-label="#{localeBean.getMsg('inc.ui.reordonnerCeBloc')}"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8a2 2 0 0 1 2 2v14l-4-2-4 2-4-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6"/><path d="M9 13h4"/></svg></span><span class="cblock-title">#{localeBean.getMsg('proposition.notes')}</span><ui:fragment rendered="#{not conceptNoteBlockEditorBean.editing and not thesaurusViewBean.hasDisplayedNotes}"><span class="cblock-em">#{localeBean.getMsg('inc.ui.aucune')}</span></ui:fragment><div class="cblock-tools"><h:commandLink id="noteLangToggle" styleClass="vo-sw cblock-note-sw#{thesaurusViewBean.showAllNoteLanguages ? ' on' : ''}" title="#{localeBean.getMsg('concept.showNotesOtherLang')}" rendered="#{thesaurusViewBean.noteLanguageToggleVisible and not conceptNoteBlockEditorBean.editing}" action="#{thesaurusViewBean.toggleNoteLanguages}" pt:role="switch" pt:aria-checked="#{thesaurusViewBean.showAllNoteLanguages}"><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><h:commandLink id="noteEditStart"  styleClass="cblock-gear" title="#{localeBean.getMsg('edit')}" rendered="#{conceptNoteBlockEditorBean.editable and not conceptNoteBlockEditorBean.editing}" action="#{conceptNoteBlockEditorBean.startEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="#{localeBean.getMsg('profile.blocks.drag')}" aria-label="#{localeBean.getMsg('inc.ui.reordonnerCeBloc')}"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8a2 2 0 0 1 2 2v14l-4-2-4 2-4-2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6"/><path d="M9 13h4"/></svg></span><span class="cblock-title">#{localeBean.getMsg('proposition.notes')}</span><ui:fragment rendered="#{not conceptNoteBlockEditorBean.editing and not thesaurusViewBean.hasDisplayedNotes}"><span class="cblock-em">#{localeBean.getMsg('inc.ui.aucune')}</span></ui:fragment><div class="cblock-tools"><h:commandLink id="noteLangToggle" styleClass="vo-sw cblock-note-sw#{thesaurusViewBean.showAllNoteLanguages ? ' on' : ''}" title="#{localeBean.getMsg('concept.showNotesOtherLang')}" rendered="#{thesaurusViewBean.noteLanguageToggleVisible and not conceptNoteBlockEditorBean.editing}" action="#{thesaurusViewBean.toggleNoteLanguages}" pt:role="switch" pt:aria-checked="#{thesaurusViewBean.showAllNoteLanguages}"><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><h:commandLink id="noteEditStart"  styleClass="cblock-gear" title="#{localeBean.getMsg('edit')}" rendered="#{conceptNoteBlockEditorBean.editable and not conceptNoteBlockEditorBean.editing}" action="#{conceptNoteBlockEditorBean.startEditing}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><f:ajax execute="@this" render=":previewDetailForm:previewDetail"/></h:commandLink><ui:fragment rendered="#{conceptNoteBlockEditorBean.editable}"><ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="cvHelpNotes"/></ui:include></ui:fragment><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
         <div class="cblock-body">
+          <ui:fragment rendered="#{conceptNoteBlockEditorBean.editable}">
+          <ui:include src="/includes/help-panel.xhtml">
+            <ui:param name="helpKey" value="concept.notes"/>
+            <ui:param name="helpId" value="cvHelpNotes"/>
+          </ui:include>
+          </ui:fragment>
           <ui:fragment rendered="#{conceptNoteBlockEditorBean.editing}">
           <div class="note-ed" id="cvNoteEditor"
                data-empty="#{localeBean.getMsg('concept.note.emptyLang')}"
@@ -877,8 +895,14 @@
       </section>
 
       <section class="cblock#{conceptResourceBlockEditorBean.editing ? ' is-editing' : ''}#{not conceptResourceBlockEditorBean.editable and not thesaurusViewBean.selectedConcept.hasMediaData ? ' is-sparse' : ''}" data-card-id="ressources">
-        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="#{localeBean.getMsg('profile.blocks.drag')}" aria-label="#{localeBean.getMsg('inc.ui.reordonnerCeBloc')}"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></span><span class="cblock-title">#{localeBean.getMsg('block.ressources')}</span><ui:fragment rendered="#{not conceptResourceBlockEditorBean.editable and not thesaurusViewBean.selectedConcept.hasMediaData}"><span class="cblock-em">#{localeBean.getMsg('inc.ui.aucuneLiensImageGps')}</span></ui:fragment><div class="cblock-tools"><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
+        <div class="cblock-head"><span class="cblock-drag" role="button" tabindex="0" title="#{localeBean.getMsg('profile.blocks.drag')}" aria-label="#{localeBean.getMsg('inc.ui.reordonnerCeBloc')}"><svg class="cblock-grip" viewBox="0 0 8 14" aria-hidden="true" focusable="false"><circle cx="2" cy="2" r="1.35"/><circle cx="6" cy="2" r="1.35"/><circle cx="2" cy="7" r="1.35"/><circle cx="6" cy="7" r="1.35"/><circle cx="2" cy="12" r="1.35"/><circle cx="6" cy="12" r="1.35"/></svg></span><span class="cblock-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg></span><span class="cblock-title">#{localeBean.getMsg('block.ressources')}</span><ui:fragment rendered="#{not conceptResourceBlockEditorBean.editable and not thesaurusViewBean.selectedConcept.hasMediaData}"><span class="cblock-em">#{localeBean.getMsg('inc.ui.aucuneLiensImageGps')}</span></ui:fragment><div class="cblock-tools"><ui:fragment rendered="#{conceptResourceBlockEditorBean.editable}"><ui:include src="/includes/help-toggle.xhtml"><ui:param name="helpId" value="cvHelpGps"/></ui:include></ui:fragment><button type="button" class="cblock-gear cblock-fold" data-act="cblock-fold" title="#{localeBean.getMsg('block.collapse')}" aria-expanded="true" aria-label="#{localeBean.getMsg('block.collapse')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
         <div class="cblock-body">
+          <ui:fragment rendered="#{conceptResourceBlockEditorBean.editable}">
+          <ui:include src="/includes/help-panel.xhtml">
+            <ui:param name="helpKey" value="concept.gps"/>
+            <ui:param name="helpId" value="cvHelpGps"/>
+          </ui:include>
+          </ui:fragment>
           <ui:fragment rendered="#{conceptResourceBlockEditorBean.editing}">
           <div class="cv-res-ed" id="cvResEditor"
                data-link-ph="https://…"
@@ -933,7 +957,7 @@
                   <div class="gps-tools" role="toolbar" aria-label="#{localeBean.getMsg('inc.ui.outilsSaisieCoordonnees')}">
                     <div class="gps-seg" role="group" aria-label="#{localeBean.getMsg('inc.ui.typeGeometrie')}">
                       <button type="button" class="gps-seg-btn" data-act="cv-res-gps-shape" data-shape="points" aria-pressed="true" title="#{localeBean.getMsg('inc.ui.pointsSeparesJamaisRelies')}">#{localeBean.getMsg('inc.ui.points')}</button>
-                      <button type="button" class="gps-seg-btn" data-act="cv-res-gps-shape" data-shape="line" aria-pressed="false" title="#{localeBean.getMsg('inc.ui.pointsReliesDansLordreRoute')}">#{localeBean.getMsg('toolbox.ui.ligne')}</button>
+                      <button type="button" class="gps-seg-btn" data-act="cv-res-gps-shape" data-shape="line" aria-pressed="false" title="#{localeBean.getMsg('inc.ui.pointsReliesDansLordreRoute')}">#{localeBean.getMsg('gps.shape.line')}</button>
                       <button type="button" class="gps-seg-btn" data-act="cv-res-gps-shape" data-shape="polygon" aria-pressed="false" title="#{localeBean.getMsg('inc.ui.contourFermeZone')}">#{localeBean.getMsg('inc.ui.polygone')}</button>
                     </div>
                     <button type="button" class="bo-btn ghost sm" id="cvResGpsClose" data-act="cv-res-gps-close" hidden="hidden">#{localeBean.getMsg('inc.ui.fermerPolygone')}</button>

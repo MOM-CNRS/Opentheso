@@ -132,12 +132,15 @@ function paintPrefSourceLang(opt) {
   if (typeof markSettingsDraft === "function") markSettingsDraft();
 }
 
+/** Ferme le menu « ⋯ » ouvert (fiche concept ou fiche collection). */
 function closeCvCtx() {
-  const btn = $("#cvCtxBtn");
-  if (!btn || !btn.classList.contains("is-open")) return false;
-  btn.classList.remove("is-open");
-  btn.setAttribute("aria-expanded", "false");
-  return true;
+  let closed = false;
+  $$(".cv-actions-btn.is-open").forEach((btn) => {
+    btn.classList.remove("is-open");
+    btn.setAttribute("aria-expanded", "false");
+    closed = true;
+  });
+  return closed;
 }
 
 
@@ -435,6 +438,16 @@ document.addEventListener("keydown", (e) => {
     }
   }
   if (e.key !== "Escape") return;
+  if ($("#tfPop") && !$("#tfPop").hidden && typeof setTreeFilterPop === "function") {
+    const combo = $("#cfCombo");
+    if (combo && combo.classList.contains("open")) combo.classList.remove("open");
+    else {
+      setTreeFilterPop(false);
+      const btn = $("#tfStatusBtn");
+      if (btn) btn.focus();
+    }
+    return;
+  }
   if (typeof closeImgLightbox === "function" && closeImgLightbox()) return;
   if (typeof closeDraftImgLightbox === "function" && closeDraftImgLightbox()) return;
   if (typeof closeGpsLightbox === "function" && closeGpsLightbox()) return;

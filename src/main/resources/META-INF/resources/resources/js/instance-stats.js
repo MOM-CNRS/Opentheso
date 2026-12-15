@@ -6,8 +6,12 @@
 (function () {
   const state = {
     days: 30,
+    custom: false,
+    from: "",
+    to: "",
     thesaurusId: "",
     overview: null,
+    overviewSeq: 0,
     quality: null,
     searchTab: "failed",
     drawerRows: [],
@@ -846,24 +850,36 @@
     renderApi(state.overview.api, 260);
   }
 
+  /** Période choisie, en paramètres d'URL : dates libres ou nombre de jours. */
+  function periodQuery() {
+    if (state.custom && state.from && state.to) {
+      return "from=" + encodeURIComponent(state.from) + "&to=" + encodeURIComponent(state.to);
+    }
+    return "days=" + state.days;
+  }
+
+  function paintApiCsv() {
+    const a = document.getElementById("iaDashApiCsv");
+    if (a) a.href = ctx() + "/api/" + apiBase() + "/api-calls.csv?" + periodQuery();
+  }
+
   function loadOverview() {
     if (scopedThesaurusId() && !document.getElementById("iaDashKpis")) return Promise.resolve();
-    if (!hasThesaurus()) {
-      setNeedState(true);
-      return Promise.resolve();
-    }
-    setNeedState(false);
     resetKpis();
     setLoading(["iaDashTraffic", "iaDashShare", "iaDashTop", "iaDashSearch", "iaDashApi"]);
-    const q = "overview?days=" + state.days
-      + "&thesaurusId=" + encodeURIComponent(state.thesaurusId);
-    return fetchJson(q).then(applyOverview).catch(() => applyOverview({
+    paintApiCsv();
+    const q = "overview?" + periodQuery()
+      + (hasThesaurus() ? "&thesaurusId=" + encodeURIComponent(state.thesaurusId) : "");
+    // Seule la dernière demande s'affiche : une réponse plus lente d'une période précédente est ignorée.
+    const seq = ++state.overviewSeq;
+    const latest = (fn) => (body) => { if (seq === state.overviewSeq) fn(body); };
+    return fetchJson(q).then(latest(applyOverview)).catch(latest(() => applyOverview({
       kpis: { views: 0, searches: 0, apiCalls: 0, activeThesauri: 0 },
       traffic: [], byThesaurus: [], byLanguage: [], topConcepts: [], api: [],
       searches: { failed: [], synonyms: [], global: [] },
       noActivity: true,
       loadError: true
-    }));
+    })));
   }
 
   function loadQuality() {
@@ -883,19 +899,8 @@
     return !!(state.thesaurusId && String(state.thesaurusId).trim());
   }
 
-  function setNeedState(on) {
-    const el = root();
-    if (el) el.classList.toggle("is-need", !!on);
-    const need = document.getElementById("iaDashNeed");
-    if (need) need.hidden = !on;
-    if (on) {
-      hideQuality();
-      closeFs({ silent: true });
-    }
-  }
-
-  function chooseThesaurusLabel() {
-    return msg("th-choose", "Choisir un thésaurus");
+  function allThesauriLabel() {
+    return msg("th-all", "Tous les thésaurus");
   }
 
   function currentThesaurus() {
@@ -939,9 +944,8 @@
   function setThesaurus(id) {
     const next = (id || "").trim();
     closeThesaurusPicker();
-    if (!next || state.thesaurusId === next) return;
+    if (state.thesaurusId === next) return;
     state.thesaurusId = next;
-    setNeedState(false);
     paintThesaurusButton();
     loadOverview();
     loadQuality();
@@ -951,11 +955,11 @@
     const title = document.getElementById("iaDashThesaurusTitle");
     const sub = document.getElementById("iaDashThesaurusSub");
     const current = currentThesaurus();
-    if (title) title.textContent = current ? (current.label || current.id) : chooseThesaurusLabel();
+    if (title) title.textContent = current ? (current.label || current.id) : allThesauriLabel();
     if (sub) {
       sub.textContent = current
         ? [current.id, current.projectName].filter(Boolean).join(" · ")
-        : "";
+        : msg("th-all-sub", "{0}").replace("{0}", fmt(state.thesauri.length));
     }
   }
 
@@ -967,14 +971,20 @@
       if (!q) return true;
       return [t.label, t.id, t.projectName].join(" ").toLowerCase().indexOf(q) >= 0;
     });
+    const allOn = !state.thesaurusId;
+    const all = q ? "" : '<button type="button" class="ia-dash-th-opt ia-dash-th-all' + (allOn ? " is-on" : "")
+      + '" data-th="" role="option" aria-selected="' + allOn + '">'
+      + '<span class="ia-dash-th-opt-t"><span class="ia-dash-th-opt-name">' + escapeHtml(allThesauriLabel()) + "</span></span>"
+      + '<span class="ia-dash-th-opt-s">' + escapeHtml(msg("th-all-sub", "{0}").replace("{0}", fmt(state.thesauri.length))) + "</span>"
+      + "</button>";
     if (!filtered.length) {
-      box.innerHTML = '<div class="ia-dash-th-empty">' + escapeHtml(msg("th-empty", "—")) + "</div>";
+      box.innerHTML = all + '<div class="ia-dash-th-empty">' + escapeHtml(msg("th-empty", "—")) + "</div>";
       return;
     }
     const lock = '<span class="ia-dash-th-lock" title="' + escapeHtml(msg("th-private", "Privé")) + '">'
       + '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
       + "</span>";
-    box.innerHTML = filtered.map((t) => {
+    box.innerHTML = all + filtered.map((t) => {
       const on = (t.id || "") === (state.thesaurusId || "");
       const sub = [t.id, t.projectName].filter(Boolean).join(" · ");
       return '<button type="button" class="ia-dash-th-opt' + (on ? " is-on" : "") + '" data-th="'
@@ -992,8 +1002,103 @@
     if (state.thesaurusId && !currentThesaurus()) state.thesaurusId = "";
     paintThesaurusButton();
     paintThesaurusList();
-    setNeedState(!hasThesaurus());
   }
+
+  function isoToLocal(d) {
+    const p = dateParts(d);
+    if (!p) return "";
+    return String(p.day).padStart(2, "0") + "/" + String(p.m).padStart(2, "0") + "/" + p.y;
+  }
+
+  /** Marque le chemin de la zone imprimée dans la page : à l'impression, le reste est masqué. */
+  function markPrintPath(area) {
+    document.querySelectorAll(".ia-print-path").forEach((n) => n.classList.remove("ia-print-path"));
+    for (let n = area && area.parentElement; n && n !== document.body; n = n.parentElement) {
+      n.classList.add("ia-print-path");
+    }
+  }
+
+  /** Pour le PDF : les trois listes de recherches, l'une sous l'autre, au lieu du seul onglet ouvert. */
+  function printAllSearches() {
+    const list = document.getElementById("iaDashSearch");
+    const tabs = document.querySelectorAll("#iaDashSearchTabs [data-search]");
+    if (!list || !tabs.length) return null;
+    const old = document.getElementById("iaDashPrintSearch");
+    if (old) old.remove();
+    const wrap = document.createElement("div");
+    wrap.className = "ia-dash-print-search";
+    wrap.id = "iaDashPrintSearch";
+    const current = state.searchTab;
+    tabs.forEach((tab) => {
+      state.searchTab = tab.getAttribute("data-search") || "failed";
+      const h = document.createElement("div");
+      h.className = "ia-dash-print-search-h";
+      h.textContent = tab.textContent.trim();
+      const box = document.createElement("div");
+      box.className = "ia-dash-list";
+      renderHits(box, searchRows(), {});
+      wrap.appendChild(h);
+      wrap.appendChild(box);
+    });
+    state.searchTab = current;
+    list.parentNode.insertBefore(wrap, list.nextSibling);
+    return wrap;
+  }
+
+  /**
+   * Export PDF d'une page de statistiques (bouton [data-print-area]) : en-tête (périmètre, période
+   * du tableau de bord s'il est imprimé, date d'édition), puis la fenêtre d'impression du
+   * navigateur, où l'on choisit « Enregistrer au format PDF ».
+   */
+  function printPdf(btn) {
+    const sel = btn.getAttribute("data-print-area") || "#iaDash";
+    const area = document.querySelector(sel);
+    if (!area) return;
+    const t = (k, fallback) => btn.getAttribute("data-msg-" + k) || fallback;
+    const dash = root();
+    const withDash = !!(dash && area.contains(dash) && !dash.closest("[hidden]"));
+    const current = currentThesaurus();
+    const scope = (btn.getAttribute("data-print-scope") || "").trim()
+      || (current ? (current.label || current.id) : allThesauriLabel());
+    const now = new Date();
+    const ov = (withDash && state.overview) || null;
+    const parts = [];
+    if (ov && ov.from && ov.to && document.getElementById("iaDashKpis")) {
+      parts.push(t("print-period", "Période : du {0} au {1}")
+        .replace("{0}", isoToLocal(ov.from)).replace("{1}", isoToLocal(ov.to)));
+    }
+    parts.push(t("print-made", "Édité le {0}").replace("{0}", now.toLocaleDateString("fr-FR")
+      + " " + now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })));
+    const head = document.createElement("header");
+    head.className = "ia-print-head";
+    head.innerHTML = '<div class="ia-print-t"></div><div class="ia-print-s"></div>';
+    head.firstChild.textContent = t("print-title", "Statistiques") + " — " + scope;
+    head.lastChild.textContent = parts.join(" · ");
+    area.insertBefore(head, area.firstChild);
+
+    closeThesaurusPicker();
+    closeDrawer();
+    closeFs({ silent: true });
+    const searches = withDash ? printAllSearches() : null;
+    area.classList.add("ia-print-root");
+    markPrintPath(area);
+    document.body.classList.add("ia-printing");
+    const done = () => {
+      document.body.classList.remove("ia-printing");
+      area.classList.remove("ia-print-root");
+      markPrintPath(null);
+      head.remove();
+      if (searches) searches.remove();
+      window.removeEventListener("afterprint", done);
+    };
+    window.addEventListener("afterprint", done);
+    window.print();
+  }
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-print-area]") : null;
+    if (btn) printPdf(btn);
+  });
 
   window.IaDashParts = { scopedThesaurusId, closeDrawer, closeFs, closeThesaurusPicker, downloadCsv, fetchJson, fillThesauri, hasThesaurus, loadOverview, loadQuality, mountFsButtons, openThesaurusPicker, paintThesaurusList, renderSearch, root, setThesaurus, state, syncSearchTabs, thesaurusOpen, toggleFs, toggleThesaurusPicker };
 })();

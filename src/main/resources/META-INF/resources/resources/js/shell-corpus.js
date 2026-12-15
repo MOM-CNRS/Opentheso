@@ -394,6 +394,12 @@ function openLiveDetail(id, nodeType, label) {
   const typeEl = document.getElementById("previewOpenForm:openType");
   const btn = document.getElementById("previewOpenForm:openBtn");
   if (!id || !idEl || !btn) return false;
+  /* Ouvrir une fiche quitte tout formulaire de création : sinon showLiveDetail
+     refuse la réponse et la fiche reste en chargement. */
+  state.draft = false;
+  state.conceptDraft = false;
+  state.facetDraft = false;
+  state.collectionDraft = false;
   idEl.value = id;
   if (typeEl) typeEl.value = nodeType || "";
   sanitizeFacesFormAction(btn.form);
@@ -617,16 +623,18 @@ function paintViewPick() {
   ["voSearchOpts", "voPathRow", "voHlRow"].forEach(id => {
     const el = $("#" + id); if (el) el.hidden = !searchOn;
   });
-  const tbl = $("#voTableOpts");
-  if (tbl) {
-    tbl.hidden = state.view !== "tableau";
-    if (state.view === "tableau") applyTableCols();
-  }
-  const tblFilters = $("#voTableFilters");
-  if (tblFilters) tblFilters.hidden = state.view !== "tableau";
+  if (state.view === "tableau") applyTableCols();
+  else if (typeof closeTableMenus === "function") closeTableMenus(null);
   if (typeof syncCandFilterUi === "function") syncCandFilterUi();
+  const treeTools = state.view === "arbo" || state.view === "hyper";
   const stk = $("#voStatusOpts");
-  if (stk) stk.hidden = !(state.view === "arbo" || state.view === "tableau" || state.view === "hyper");
+  if (stk) stk.hidden = !treeTools;
+  const bar = $("#treeTools");
+  if (bar) bar.hidden = !treeTools;
+  // Arborescence et Graphe : statuts et tri sont dans la barre, l'engrenage n'a plus rien à proposer.
+  const gear = $("#voWrap");
+  if (gear) gear.hidden = treeTools;
+  if (!treeTools && typeof setTreeFilterPop === "function") setTreeFilterPop(false);
   if (typeof syncTableSearchMode === "function") syncTableSearchMode();
   $("#thIdBtn") && $("#thIdBtn").classList.toggle("is-active", SCREEN === "accueil");
   paintBadges();
@@ -654,6 +662,42 @@ function paint() {
   updateBulk();
 }
 
+/**
+ * Vue tableau : le panneau de droite est masqué par défaut pour laisser toute la largeur au tableau.
+ * Il s'ouvre au clic sur un concept, ou à la première ligne cochée (actions par lot), et se referme
+ * quand cette sélection est vidée. Le bouton « fiche » le masque ou l'affiche à volonté.
+ * Il reste visible pendant une saisie (création, modification), qui s'affiche à droite.
+ */
+function paintTableWide() {
+  const tableOn = state.view === "tableau" && !!$("#panelTable");
+  const selOn = tableOn && typeof bulkSelectionActive === "function" && bulkSelectionActive();
+  if (tableOn && selOn !== !!state.tblSelOn) {
+    if (selOn && !state.tblDetail) {
+      state.tblDetail = true;
+      state.tblDetailBySel = true;
+    } else if (!selOn && state.tblDetailBySel) {
+      state.tblDetail = false;
+    }
+    if (!selOn) state.tblDetailBySel = false;
+  }
+  state.tblSelOn = selOn;
+  const busy = !!(state.draft || state.conceptDraft || state.facetDraft || state.collectionDraft)
+    || !!($("#viewSettings") && $("#viewSettings").classList.contains("is-on"));
+  const wide = tableOn && !state.tblDetail && !busy;
+  document.body.classList.toggle("is-tbl-view", tableOn);
+  document.body.classList.toggle("is-tbl-wide", wide);
+  const btn = $("#tblDetailBtn");
+  if (!btn) return;
+  btn.hidden = !tableOn;
+  btn.disabled = tableOn && busy;
+  btn.setAttribute("aria-pressed", wide ? "false" : "true");
+  const t = btn.getAttribute(wide ? "data-title-show" : "data-title-hide");
+  if (t) {
+    btn.title = t;
+    btn.setAttribute("aria-label", t);
+  }
+}
+
 function setView(view) {
   if (!view) return;
   // Vue tableau réservée aux utilisateurs connectés : sans panneau rendu côté serveur, retour à l'arborescence.
@@ -678,6 +722,10 @@ function setView(view) {
   }
   state.graphSearch = false;
   state.collectionDraft = false;
+  if (view === "tableau" && state.view !== "tableau") {
+    state.tblDetail = false;
+    state.tblDetailBySel = false;
+  }
   state.view = view;
   if (view === "hyper") state.graphFront = true;
   if (view !== "arbo" && view !== "hyper" && view !== "tableau") {
@@ -810,6 +858,7 @@ function openConcept(id, mode) {
   state.collectionDraft = false;
   state.conceptId = id;
   if (mode !== "stay") state.view = "arbo";
+  else if (state.view === "tableau") { state.tblDetail = true; state.tblDetailBySel = false; }
   syncConceptUrl(id, "");
   highlightConcept(id);
   closeSearchUi();

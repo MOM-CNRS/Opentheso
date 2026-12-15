@@ -104,7 +104,7 @@ public class InstanceSearchPrefilterRepository {
         for (int i = 0; i < words.size(); i++) {
             String w = "unaccent(lower(:w" + i + "))";
             sql.append("  AND ").append(column).append(" LIKE '%' || ").append(w).append(" || '%'\n")
-               .append("  AND ").append(column).append(" ~ ('\\m' || ").append(w).append(")\n");
+               .append("  AND ").append(column).append(" ~ (" + ConceptSearchQueryRepository.WORD_START + " || ").append(w).append(")\n");
         }
         return sql.toString();
     }

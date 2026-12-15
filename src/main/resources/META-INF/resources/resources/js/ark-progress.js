@@ -175,6 +175,22 @@ function onCvCsvLoadAjax(data) {
 }
 window.onCvCsvLoadAjax = onCvCsvLoadAjax;
 
+/* Choix « générer / conserver les identifiants », commun aux imports CSV et SKOS de la fiche. */
+function idsInput(dlg) {
+  return dlg && dlg.querySelector("[id$='cvCsvIds'], [id$='cvSkosIds']");
+}
+
+function paintIdsChoice(dlg) {
+  const hidden = idsInput(dlg);
+  if (!hidden) return;
+  const val = hidden.value === "keep" ? "keep" : "generate";
+  dlg.querySelectorAll("[data-act='cv-ids']").forEach((btn) => {
+    const on = btn.getAttribute("data-val") === val;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-checked", on ? "true" : "false");
+  });
+}
+
 function csvDelimInput(dlg) {
   return dlg && dlg.querySelector("[id$='cvCsvDelim']");
 }
@@ -211,6 +227,7 @@ function bindCsvUi(dlg) {
   const root = dlg || document.getElementById("cvDlgImportCsv");
   if (!root) return;
   paintCsvDelim(root);
+  paintIdsChoice(root);
   paintCsvGo(root);
   const drop = root.querySelector(".cv-csv-drop");
   const input = csvFileInput(root);
@@ -281,6 +298,7 @@ function bindSkosUi(dlg) {
   const root = skosDialog(dlg);
   if (!root || root.id !== "cvDlgImportSkos") return;
   paintSkosChoices(root);
+  paintIdsChoice(root);
   paintSkosGo(root);
   const drop = root.querySelector(".cv-skos-pane[data-pane='file'] .cv-csv-drop");
   const input = skosHidden(root, "cvSkosFile");

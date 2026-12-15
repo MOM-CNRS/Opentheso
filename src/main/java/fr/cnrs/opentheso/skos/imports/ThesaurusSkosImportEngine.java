@@ -462,10 +462,14 @@ public class ThesaurusSkosImportEngine {
         }
     }
 
-    public void addConcept(SKOSResource conceptResource, String idTheso, boolean isCandidatImport) {
+    /**
+     * @return false si le concept n'a pas été créé (import de candidats : identifiant déjà présent dans le thésaurus)
+     */
+    public boolean addConcept(SKOSResource conceptResource, String idTheso, boolean isCandidatImport) {
         if (isCandidatImport) {
-            if (conceptAddService.isIdExiste(conceptResource.getIdentifier(), idTheso)) {
-                return;
+            if (conceptAddService.isIdExiste(conceptResource.getIdentifier(), idTheso)
+                    || conceptAddService.isIdExiste(getOriginalId(conceptResource.getUri()), idTheso)) {
+                return false;
             }
         }
 
@@ -475,10 +479,14 @@ public class ThesaurusSkosImportEngine {
 
         if (isCandidatImport) {
             acs.concept.setStatus("CA");
+            // Comme un candidat saisi à la main : l'auteur est celui qui importe.
+            acs.concept.setCreator(idUser);
+            acs.concept.setContributor(idUser);
         }
 
         // envoie du concept à la BDD
         addConceptToBdd(acs, idTheso, isCandidatImport);
+        return true;
     }
 
     @Transactional
@@ -982,7 +990,9 @@ public class ThesaurusSkosImportEngine {
         addAlignment(acs, idTheso);
         addImages(acs);
 
-        if (isFirst) {
+        // Import de candidats dans un thésaurus existant : ses préférences (URI d'origine, chemin du site, nom)
+        // ne doivent pas être remplacées par celles du fichier importé.
+        if (isFirst && !isCandidatImport) {
             isFirst = false;
             String uri = conceptResource.getUri().substring(0, conceptResource.getUri().lastIndexOf("/"));
             if (uri == null || uri.isEmpty()) {

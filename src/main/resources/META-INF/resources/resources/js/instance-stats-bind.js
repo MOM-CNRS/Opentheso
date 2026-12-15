@@ -1,21 +1,56 @@
 /** Tableau de bord d'instance — branchement des actions. */
 (function () {
-  const { scopedThesaurusId, closeDrawer, closeFs, closeThesaurusPicker, downloadCsv, fetchJson, fillThesauri, hasThesaurus, loadOverview, loadQuality, mountFsButtons, openThesaurusPicker, paintThesaurusList, renderSearch, root, setThesaurus, state, syncSearchTabs, thesaurusOpen, toggleFs, toggleThesaurusPicker } = window.IaDashParts;
+  const { scopedThesaurusId, closeDrawer, closeFs, closeThesaurusPicker, downloadCsv, fetchJson, fillThesauri, loadOverview, loadQuality, mountFsButtons, paintThesaurusList, renderSearch, root, setThesaurus, state, syncSearchTabs, thesaurusOpen, toggleFs, toggleThesaurusPicker } = window.IaDashParts;
 function bind() {
   const el = root();
   if (!el || el.getAttribute("data-bound") === "1") return;
   el.setAttribute("data-bound", "1");
+  const range = document.getElementById("iaDashRange");
+  const fromIn = document.getElementById("iaDashFrom");
+  const toIn = document.getElementById("iaDashTo");
   el.querySelectorAll(".ia-dash-chip[data-days]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.days = Number(btn.getAttribute("data-days")) || 30;
+      const custom = btn.getAttribute("data-days") === "custom";
       el.querySelectorAll(".ia-dash-chip[data-days]").forEach((b) => b.classList.toggle("is-on", b === btn));
-      if (hasThesaurus()) loadOverview();
+      if (range) range.hidden = !custom;
+      state.custom = custom;
+      if (custom) {
+        if (fromIn && toIn && !fromIn.value && !toIn.value) {
+          const today = new Date();
+          const iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+          toIn.value = iso(today);
+          fromIn.value = iso(new Date(today.getFullYear(), today.getMonth(), 1));
+        }
+        applyRange();
+        if (fromIn) fromIn.focus();
+        return;
+      }
+      state.days = Number(btn.getAttribute("data-days")) || 30;
+      loadOverview();
     });
+  });
+  /** Dates libres : rechargées dès que les deux dates sont valides et dans l'ordre. */
+  function applyRange() {
+    if (!fromIn || !toIn) return;
+    const from = fromIn.value;
+    const to = toIn.value;
+    const ok = !!(from && to && from <= to);
+    fromIn.setAttribute("aria-invalid", String(!!(from && to) && !ok));
+    toIn.setAttribute("aria-invalid", String(!!(from && to) && !ok));
+    if (!ok || (state.from === from && state.to === to && state.loadedCustom)) return;
+    state.from = from;
+    state.to = to;
+    state.loadedCustom = true;
+    loadOverview();
+  }
+  [fromIn, toIn].forEach((input) => {
+    if (input) input.addEventListener("change", applyRange);
+  });
+  el.querySelectorAll(".ia-dash-chip[data-days]:not([data-days='custom'])").forEach((btn) => {
+    btn.addEventListener("click", () => { state.loadedCustom = false; });
   });
   const thBtn = document.getElementById("iaDashThesaurusBtn");
   if (thBtn) thBtn.addEventListener("click", toggleThesaurusPicker);
-  const needCta = document.getElementById("iaDashNeedCta");
-  if (needCta) needCta.addEventListener("click", openThesaurusPicker);
   const thList = document.getElementById("iaDashThesaurusList");
   if (thList) {
     thList.addEventListener("click", (e) => {
@@ -111,11 +146,12 @@ function boot() {
   }
   fetchJson("filters").then((f) => {
     fillThesauri(f && f.thesauri);
-    if (hasThesaurus()) {
-      loadOverview();
-      loadQuality();
-    }
-  }).catch(() => fillThesauri([]));
+    loadOverview();
+    loadQuality();
+  }).catch(() => {
+    fillThesauri([]);
+    loadOverview();
+  });
 }
 
 window.bootInstanceStats = boot;

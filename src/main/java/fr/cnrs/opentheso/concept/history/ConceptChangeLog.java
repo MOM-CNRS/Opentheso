@@ -6,6 +6,7 @@ import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Locale;
@@ -17,6 +18,9 @@ import java.util.Locale;
  */
 @Slf4j
 @Component
+// Les anciens services (import par liste tabulée…) écrivent sans transaction ouverte : chaque trace rejoint
+// celle de l'appelant s'il y en a une, sinon en ouvre une (sans quoi PostgreSQL refuse l'écriture).
+@Transactional
 public class ConceptChangeLog {
 
     public static final String LABEL = "label";

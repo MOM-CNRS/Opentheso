@@ -15,7 +15,10 @@ import fr.cnrs.opentheso.concept.write.service.ConceptMediaMutationService;
 import fr.cnrs.opentheso.concept.write.service.ConceptNoteMutationService;
 import fr.cnrs.opentheso.models.notes.NodeNote;
 import fr.cnrs.opentheso.models.terms.NodeTermTraduction;
+import fr.cnrs.opentheso.models.terms.NodeEM;
 import fr.cnrs.opentheso.repositories.GpsRepository;
+import fr.cnrs.opentheso.repositories.NonPreferredTermRepository;
+import fr.cnrs.opentheso.repositories.TermRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,6 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -43,6 +47,9 @@ class WikidataEnrichmentServiceTest {
              "labels":{"fr":{"language":"fr","value":"amphore"},
                        "en":{"language":"en","value":"amphora"},
                        "de":{"language":"de","value":"Amphora"}},
+             "aliases":{"fr":[{"language":"fr","value":"Amphore"},{"language":"fr","value":"vase à anses"},
+                              {"language":"fr","value":"jarre"}],
+                        "en":[{"language":"en","value":"amphorae"}]},
              "descriptions":{"fr":{"language":"fr","value":"récipient à deux anses"},
                              "en":{"language":"en","value":"type of container"}},
              "claims":{
@@ -57,12 +64,15 @@ class WikidataEnrichmentServiceTest {
     @Mock private ConceptLexicalMutationService lexical;
     @Mock private ConceptNoteMutationService notes;
     @Mock private ConceptMediaMutationService media;
+    @Mock private NonPreferredTermRepository nonPreferredTermRepository;
+    @Mock private TermRepository termRepository;
 
     private WikidataEnrichmentService service;
 
     @BeforeEach
     void setUp() throws Exception {
-        service = new WikidataEnrichmentService(wikidataClient, localData, gpsRepository, lexical, notes, media);
+        service = new WikidataEnrichmentService(wikidataClient, localData, gpsRepository, lexical, notes, media,
+                nonPreferredTermRepository, termRepository);
         when(wikidataClient.fetchEntity("Q178401")).thenReturn(new ObjectMapper().readTree(ENTITY));
         when(wikidataClient.fetchCommonsInfo(anyCollection())).thenReturn(Map.of("Amphorae stacking.jpg",
                 new WikidataClient.CommonsFileInfo("https://thumb/x.jpg", "https://commons/File:x",
@@ -139,5 +149,27 @@ class WikidataEnrichmentServiceTest {
         var gps = ArgumentCaptor.forClass(ReplaceGpsCoordinatesCommand.class);
         verify(media).replaceGpsCoordinates(gps.capture());
         assertEquals("points(45.7675 4.835)", gps.getValue().coordinatesText());
+    }
+
+    @Test
+    void prepare_withAliases_proposesOnlyMissingForms() throws Exception {
+        NodeEM jarre = new NodeEM();
+        jarre.setLexicalValue("Jarre");
+        jarre.setLang("fr");
+        when(nonPreferredTermRepository.findAllNodeEMByConcept("C1", "TH1")).thenReturn(List.of(jarre));
+        when(termRepository.getLexicalValueOfConcept("C1", "TH1", "fr")).thenReturn(Optional.of("amphore"));
+
+        var e = service.prepare("TH1", "C1", "fr", "https://www.wikidata.org/entity/Q178401", true);
+
+        // « Amphore » = libellé préféré, « jarre » = synonyme existant (casse ignorée) : non proposés.
+        assertEquals(List.of("fr:vase à anses", "en:amphorae"),
+                e.getAliases().stream().map(i -> i.getLang() + ":" + i.getRemoteValue()).toList());
+        assertTrue(e.getAliases().stream().allMatch(i -> !i.isDiff() && i.isSelected()));
+    }
+
+    @Test
+    void prepare_withoutAliases_leavesAliasesEmpty() throws Exception {
+        var e = service.prepare("TH1", "C1", "fr", "https://www.wikidata.org/entity/Q178401");
+        assertTrue(e.getAliases().isEmpty());
     }
 }

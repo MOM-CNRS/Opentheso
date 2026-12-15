@@ -45,6 +45,53 @@ function applyTableCols() {
       if (box) box.textContent = on ? "✓" : "";
     });
   });
+  /* Colonnes affichées sur le total (la colonne Concept, toujours là, n'est pas comptée). */
+  const n = $("#tblColsN");
+  if (n) n.textContent = TABLE_COL_ALL.filter(col => state.tblCols.has(col)).length + "/" + TABLE_COL_ALL.length;
+}
+
+/** Raccourcis du menu Colonnes : essentielles (choix par défaut), toutes, aucune. */
+function setTableColsPreset(preset) {
+  const cols = preset === "all" ? TABLE_COL_ALL : preset === "none" ? [] : TABLE_COL_DEFAULT;
+  state.tblCols = new Set(cols);
+  applyTableCols();
+  if (typeof persistTableCols === "function") persistTableCols();
+}
+
+/* ---------- Menus de la barre d'outils (Filtres, Colonnes) ---------- */
+function closeTableMenus(except) {
+  $$("#tblToolbar .tbt-pop").forEach(pop => {
+    if (pop === except || pop.hidden) return;
+    pop.hidden = true;
+    const btn = $(`#tblToolbar [data-menu="${pop.id}"]`);
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  });
+}
+
+function toggleTableMenu(btn) {
+  const pop = btn && document.getElementById(btn.getAttribute("data-menu"));
+  if (!pop) return;
+  const open = pop.hidden;
+  closeTableMenus(pop);
+  pop.hidden = !open;
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function bindTableMenus() {
+  const bar = $("#tblToolbar");
+  if (!bar || bar._bound) return;
+  bar._bound = true;
+  document.addEventListener("mousedown", e => {
+    if (!e.target.closest("#tblToolbar .tbt-menu")) closeTableMenus(null);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const open = $("#tblToolbar .tbt-pop:not([hidden])");
+    if (!open) return;
+    closeTableMenus(null);
+    const btn = $(`#tblToolbar [data-menu="${open.id}"]`);
+    if (btn) btn.focus();
+  });
 }
 
 const TABLE_STATUS = { valide: 1, candidat: 1, insere: 1, rejete: 1, deprecie: 1 };
@@ -83,19 +130,18 @@ function tableCacheKey() {
   return thesaurusId() + "|" + thesaurusLang();
 }
 
+/* Le tableau ne suit pas les statuts cochés pour l'arborescence : le statut se filtre dans l'en-tête
+   de sa colonne, et l'auteur d'un candidat dans le menu Filtres du tableau. */
 function tableRowMatchesFilter(row) {
-  const st = (row && TABLE_STATUS[row.status]) ? row.status : "valide";
-  if (!state.statusSet.has(st)) return false;
-  if (st !== "candidat") return true;
-  /* « Proposés entre » ne vaut que pour l'arborescence : ici, la période du tableau couvre tous les statuts. */
-  return !state.candBy || (row.candidateBy || "") === state.candBy;
+  const by = state.tblFilter && state.tblFilter.candBy;
+  return !by || (row.candidateBy || "") === by;
 }
 
 /* ---------- Filtres du tableau ----------
  * Champ du haut (en vue Tableau) : filtre rapide sur libellé, synonymes et ID.
  * Ligne de filtres sous les en-têtes : un filtre par colonne, cumulés entre eux et avec le filtre rapide.
  * Syntaxe : « texte » contient · « ^texte » commence par · « =texte » égal à · « vide » cellule vide.
- * Options de la vue : période (création ou modification) et collection, pour tous les statuts.
+ * Menu Filtres de la barre d'outils : période (création ou modification) et auteur des candidats.
  * Casse, accents et espaces multiples ignorés. Filtres conservés (sessionStorage) par thésaurus. */
 /* Colonnes filtrées en texte : valeur comparée pour chaque ligne. */
 const TABLE_TEXT_VALUE = {
@@ -109,10 +155,10 @@ const TABLE_TEXT_VALUE = {
   created: r => r.created,
   ark: r => r.ark
 };
-const TABLE_FILTER_KEYS = ["q", "concept", "status", "type", "altlabels", "dateFrom", "dateTo", "collection"]
+const TABLE_FILTER_KEYS = ["q", "concept", "status", "type", "altlabels", "dateFrom", "dateTo", "collection", "candBy"]
   .concat(Object.keys(TABLE_TEXT_VALUE));
 const TABLE_NO_COLLECTION = "__none__";
-const TABLE_FILTER_FIELDS = "#panelTableFilters [data-tbl-filter], #voTableFilters [data-tbl-filter]";
+const TABLE_FILTER_FIELDS = "#panelTableFilters [data-tbl-filter], #tblMenuFilters [data-tbl-filter]";
 const TABLE_EMPTY_WORDS = { vide: 1, empty: 1, leer: 1, vacio: 1, "فارغ": 1 };
 const TABLE_ALT_SEP = " · ";
 let tableFilterTimer = 0;
@@ -447,6 +493,13 @@ function fillTableFilterSelects() {
   /* Collection retenue puis supprimée ou vidée : le filtre ne doit pas rester actif sans être visible. */
   if (f.collection && !collections.some(([v]) => v === f.collection)) f.collection = "";
   $$('select[data-tbl-filter="collection"]').forEach(sel => fill(sel, collections, f.collection));
+  /* Auteurs des candidats : la rubrique n'apparaît que s'il y en a. */
+  const authors = Array.from(new Set(tableRowsCache.map(r => r.candidateBy || "").filter(Boolean)))
+    .sort((a, b) => a.localeCompare(b, "fr"));
+  if (f.candBy && !authors.includes(f.candBy)) f.candBy = "";
+  fill($("#tfCandBy"), authors.map(a => [a, a]), f.candBy);
+  const cand = $("#tblCandBy");
+  if (cand) cand.hidden = !authors.length;
 }
 
 function tableCollectionLabel(id) {
@@ -465,9 +518,25 @@ function tableDayText(day) {
   }
 }
 
-/** Période et collection actives, toujours lisibles au-dessus du tableau même quand les options sont fermées. */
+/** Libellé d'une colonne, tel qu'il s'affiche dans l'en-tête du tableau. */
+function tableColLabel(key) {
+  const th = $(`#panelTable .flat-th[data-col="${key}"] .flat-th-l`);
+  return th ? th.textContent.trim() : key;
+}
+
+/** Texte affiché par une liste de l'en-tête (statut, type) pour la valeur retenue. */
+function tableSelectText(key, value) {
+  const sel = $(`#panelTableFilters select[data-tbl-filter="${key}"]`);
+  const opt = sel && Array.from(sel.options).find(o => o.value === value);
+  return opt ? opt.textContent.trim() : value;
+}
+
+/** Tous les filtres actifs (menu et en-têtes de colonnes), toujours lisibles au-dessus du tableau. */
 function tableFilterChips(f) {
   const chips = [];
+  const col = (key, value) => chips.push({ key: key, text: tableColLabel(key) + " : " + value });
+  if ((f.concept || "").trim()) col("concept", f.concept.trim());
+  if (f.status) col("status", tableSelectText("status", f.status));
   const p = tablePeriod(f);
   if (p) {
     const key = "js.table.period." + p.field;
@@ -482,14 +551,22 @@ function tableFilterChips(f) {
         : otT("js.table.inCollection", tableCollectionLabel(f.collection))
     });
   }
+  if (f.candBy) chips.push({ key: "candBy", text: otT("js.table.candBy", f.candBy) });
+  if (f.type) col("type", tableSelectText("type", f.type));
+  if ((f.altlabels || "").trim()) col("altlabels", f.altlabels.trim());
+  Object.keys(TABLE_TEXT_VALUE).forEach(k => { if ((f[k] || "").trim()) col(k, f[k].trim()); });
   return chips;
 }
 
 function clearTableChip(key) {
   ensureTableFilterState();
   const f = state.tblFilter;
-  if (key === "period") f.dateFrom = f.dateTo = "";
-  else if (key === "collection") f.collection = "";
+  if (key === "period") {
+    f.dateFrom = "";
+    f.dateTo = "";
+  } else if (TABLE_FILTER_KEYS.indexOf(key) >= 0 && key !== "q") {
+    f[key] = "";
+  }
   /* Une date incomplète n'est pas dans l'état : vider aussi les champs. */
   syncTableFilterInputs();
   applyTableFilter(true);
@@ -515,6 +592,36 @@ function paintTableFilterBar() {
   $$(TABLE_FILTER_FIELDS).forEach(el => {
     el.classList.toggle("is-set", el.getAttribute("data-tbl-filter") !== "dateField" && !!(el.value || "").trim());
   });
+  paintTableMenuState(f);
+}
+
+/** Pastille du bouton Filtres (filtres du menu seulement) et date visée par la période. */
+function paintTableMenuState(f) {
+  const n = (tablePeriod(f) ? 1 : 0) + (f.candBy ? 1 : 0);
+  const badge = $("#tblFiltersN");
+  if (badge) {
+    badge.textContent = String(n);
+    badge.hidden = !n;
+  }
+  const btn = $("#tblFiltersBtn");
+  if (btn) btn.classList.toggle("is-set", n > 0);
+  const field = f.dateField === "modified" ? "modified" : "created";
+  $$('#tblMenuFilters [data-act="tbl-date-field"]').forEach(b => {
+    const on = b.getAttribute("data-field") === field;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+
+/** Vide les filtres du menu (période, auteur), sans toucher aux filtres des colonnes. */
+function clearTableMenuFilters() {
+  ensureTableFilterState();
+  const f = state.tblFilter;
+  f.dateFrom = "";
+  f.dateTo = "";
+  f.candBy = "";
+  syncTableFilterInputs();
+  applyTableFilter(true);
 }
 
 function applyTableFilter(now) {
@@ -537,8 +644,7 @@ function setTableFilter(key, value, now) {
   const next = key === "dateFrom" || key === "dateTo" ? tableDay(value) : (value || "");
   if (state.tblFilter[key] === next) return;
   state.tblFilter[key] = next;
-  /* La collection se choisit dans l'en-tête ou dans les options : les deux listes restent identiques. */
-  if (key === "collection") syncTableFilterInputs();
+  if (key === "dateField") paintTableMenuState(state.tblFilter);
   applyTableFilter(now);
 }
 
@@ -601,7 +707,8 @@ function searchAllFromTable() {
 
 function bindTableFilters() {
   bindTableFilterFields($("#panelTableFilters"));
-  bindTableFilterFields($("#voTableFilters"));
+  bindTableFilterFields($("#tblMenuFilters"));
+  bindTableMenus();
 }
 
 function bindTableFilterFields(row) {
@@ -638,8 +745,7 @@ let tableFilteredCache = { key: null, rows: null, via: null };
 
 function tableFilteredKey() {
   return JSON.stringify([
-    tableRowsVersion, tableRowsMode(), state.tblSort, state.tblDir, state.tblFilter,
-    Array.from(state.statusSet || []).sort(), state.candBy || ""
+    tableRowsVersion, tableRowsMode(), state.tblSort, state.tblDir, state.tblFilter
   ]);
 }
 

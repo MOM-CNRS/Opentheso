@@ -27,6 +27,8 @@ document.addEventListener("click", (e) => {
       else closeThesaurus();
     }
     if ($("#voWrap") && !$("#voWrap").contains(e.target)) $("#voGear") && $("#voGear").classList.remove("is-on");
+    if ($("#tfWrap") && !$("#tfWrap").contains(e.target) && $("#tfPop") && !$("#tfPop").hidden
+        && typeof setTreeFilterPop === "function") setTreeFilterPop(false);
     if ($("#viewPick") && !$("#viewPick").contains(e.target)) $("#viewPickBtn") && $("#viewPickBtn").classList.remove("is-open");
     if ($("#previewTermLangUi") && !$("#previewTermLangUi").contains(e.target)) closeTreeLang();
     if (!e.target.closest(".st-lang-pick")) closePrefLang();
@@ -680,8 +682,12 @@ document.addEventListener("click", (e) => {
         state.view = "collection";
       } else if (!stay) {
         state.view = "arbo";
+      } else if (state.view === "tableau") {
+        state.tblDetail = true;
+        state.tblDetailBySel = false;
       }
       highlightConcept(id);
+      if (typeof paintTableWide === "function") paintTableWide();
       closeSearchUi();
       closeSidebarDrawer();
       return;

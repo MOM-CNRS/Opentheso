@@ -101,18 +101,10 @@ public class TreeStatusPrefViewBean {
                 pref = guestPref();
             } else {
                 Integer userId = authenticatedUserSource.getUserId().orElse(null);
-                TreeStatusPref loaded = userId == null
+                // Connecté : la préférence est appliquée telle quelle (réglages Concepts, Candidats, Tout).
+                pref = userId == null
                         ? TreeStatusPref.defaults()
                         : treeStatusPrefService.getPref(userId);
-                // Connecté : les candidats restent visibles avec le reste des concepts.
-                if (!loaded.contains(TreeStatusIds.CANDIDAT)) {
-                    var selected = new LinkedHashSet<>(
-                            loaded.selected() == null ? Set.of() : loaded.selected());
-                    selected.add(TreeStatusIds.CANDIDAT);
-                    pref = new TreeStatusPref(Set.copyOf(selected));
-                } else {
-                    pref = loaded;
-                }
             }
         }
         return pref;
