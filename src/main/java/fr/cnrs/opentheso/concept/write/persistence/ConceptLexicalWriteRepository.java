@@ -55,7 +55,7 @@ public class ConceptLexicalWriteRepository {
         return Boolean.TRUE.equals(entityManager.createNativeQuery("""
                         SELECT COUNT(*) > 0
                         FROM term
-                        WHERE f_unaccent(lower(lexical_value)) LIKE f_unaccent(lower(:value))
+                        WHERE f_unaccent(lower(lexical_value)) = f_unaccent(lower(:value))
                           AND lang = :lang
                           AND id_thesaurus = :thesaurusId
                         """)
@@ -83,7 +83,7 @@ public class ConceptLexicalWriteRepository {
         return Boolean.TRUE.equals(entityManager.createNativeQuery("""
                         SELECT COUNT(*) > 0
                         FROM term
-                        WHERE lexical_value ILIKE :value
+                        WHERE translate(lower(lexical_value), '’ʼ‘', repeat(chr(39), 3)) = translate(lower(:value), '’ʼ‘', repeat(chr(39), 3))
                           AND lang = :lang
                           AND id_thesaurus = :thesaurusId
                         """)

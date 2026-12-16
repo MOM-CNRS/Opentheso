@@ -47,4 +47,22 @@ class HtmlTextTest {
         assertTrue(html.contains("lien"));
         assertEquals("bonjour", HtmlText.formatInline("bonjour"));
     }
+
+    @Test
+    void linkify_makesAddressesInsideTextClickable() {
+        assertEquals("d'après wikidata <a href=\"https://www.wikidata.org/wiki/Q30765655\" target=\"_blank\" "
+                        + "rel=\"noopener noreferrer\">https://www.wikidata.org/wiki/Q30765655</a>.",
+                HtmlText.linkify("d'après wikidata https://www.wikidata.org/wiki/Q30765655."));
+    }
+
+    @Test
+    void linkify_keepsBalancedParenthesesAndEscapesEverythingElse() {
+        String html = HtmlText.linkify("voir (https://fr.wikipedia.org/wiki/Bronze_(alliage)) <script>x</script> & co");
+
+        assertTrue(html.contains("href=\"https://fr.wikipedia.org/wiki/Bronze_(alliage)\""));
+        assertTrue(html.endsWith("</a>) &lt;script&gt;x&lt;/script&gt; &amp; co"));
+        assertFalse(html.contains("<script>"));
+        assertEquals("Larousse, 2020", HtmlText.linkify("  Larousse, 2020 "));
+        assertEquals("", HtmlText.linkify(null));
+    }
 }

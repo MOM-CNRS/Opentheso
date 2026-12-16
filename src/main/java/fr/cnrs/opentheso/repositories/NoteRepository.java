@@ -17,6 +17,10 @@ public interface NoteRepository extends JpaRepository<Note, Integer> {
 
     List<Note> findAllByIdentifierAndIdThesaurus(String identifier, String idThesaurus);
 
+    /** Notes du thésaurus qui ont une source : servent à l'export SKOS en notes structurées. */
+    @Query("SELECT n FROM Note n WHERE n.idThesaurus = :idThesaurus AND n.noteSource IS NOT NULL AND TRIM(n.noteSource) <> ''")
+    List<Note> findAllWithSourceByIdThesaurus(@Param("idThesaurus") String idThesaurus);
+
     Optional<Note> findByIdAndIdThesaurus(int id, String idThesaurus);
 
     Optional<Note> findByLexicalValue(String lexicalValue);

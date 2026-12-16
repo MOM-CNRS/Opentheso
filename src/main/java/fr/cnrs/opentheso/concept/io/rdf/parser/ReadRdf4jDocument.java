@@ -29,7 +29,9 @@ public class ReadRdf4jDocument {
 
         var reader = new ReadCommunFlux(skosXmlDocument, defaultLang);
         boolean json = RDFFormat.RDFJSON.equals(rdfFormat) || RDFFormat.JSONLD.equals(rdfFormat);
-        RDFHandler handler = json ? new GroupBySubjectHandler(reader) : reader;
+        RDFHandler resources = json ? new GroupBySubjectHandler(reader) : reader;
+        // Les notes structurées (rdf:value + dcterms:source) sont rattachées une fois les ressources lues.
+        RDFHandler handler = new StructuredNoteHandler(resources, skosXmlDocument, defaultLang);
         parser.setRDFHandler(handler);
 
         try {

@@ -18,8 +18,10 @@
   --shadow-md:0 4px 16px rgba(16,24,20,.08), 0 1px 3px rgba(16,24,20,.06);
   --shadow-lg:0 12px 40px rgba(16,24,20,.14), 0 2px 8px rgba(16,24,20,.08);
   /* Maquette https://opentheso.cesar-lacombe.workers.dev/ — IBM Plex */
-  --sans:"IBM Plex Sans",system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  /* "OT Apostrophe" ne dessine que U+02BC (voir apostrophe-fix.css), le reste reste en Plex. */
+  --sans:"OT Apostrophe","IBM Plex Sans",system-ui,sans-serif;
+  /* Aussi pour la chasse fixe : un ʼ dans une cellule de lettre se lit « d ʼ Idlib » (fil d'Ariane…). */
+  --mono:"OT Apostrophe","IBM Plex Mono",ui-monospace,monospace;
   /* Écrase le token PrimeFaces Saga (--font-family: system/Roboto). */
   --font-family:var(--sans);
 }

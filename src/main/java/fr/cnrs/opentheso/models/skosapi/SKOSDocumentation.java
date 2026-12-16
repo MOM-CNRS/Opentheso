@@ -9,6 +9,11 @@ public class SKOSDocumentation implements SKOSProperty{
 	private String text;
 	private String language;
 	private int property;
+	/** Source de la note (référence ou URI), exportée en note structurée {@code rdf:value} + {@code dcterms:source}. */
+	private String source;
+	/** Dates de création et de modification de la note (table {@code note}), exportées dans la note structurée. */
+	private java.util.Date created;
+	private java.util.Date modified;
 	
 	public SKOSDocumentation(String text, String lang, int prop) throws Exception{
 		if(30 <=prop && prop <= 36){

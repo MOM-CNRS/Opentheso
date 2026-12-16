@@ -23,6 +23,7 @@ import java.util.Set;
 
 /**
  * Enregistre préférences, corpus et sources d'alignement dans une seule transaction.
+ * Corpus et sources s'enregistrent aussi seuls, dès la validation de leur fenêtre.
  */
 @Service
 @RequiredArgsConstructor
@@ -62,6 +63,22 @@ public class ThesaurusSettingsPersistService {
         return saved;
     }
 
+    /**
+     * Enregistre immédiatement les corpus du thésaurus (ajout, modification, suppression, activation).
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void saveCorpus(String thesaurusId, CorpusPersistDraft corpusDraft) {
+        persistCorpus(thesaurusId, corpusDraft);
+    }
+
+    /**
+     * Enregistre immédiatement les sources d'alignement du thésaurus (ajout, modification, suppression, activation).
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void saveAlignment(String thesaurusId, Integer userId, AlignmentPersistDraft alignmentDraft) {
+        persistAlignment(thesaurusId, userId, alignmentDraft);
+    }
+
     private void persistCorpus(String thesaurusId, CorpusPersistDraft draft) {
         if (draft == null) {
             return;
@@ -97,7 +114,9 @@ public class ThesaurusSettingsPersistService {
         }
         Set<Integer> toDelete = draft.idsToDelete() != null ? draft.idsToDelete() : Set.of();
         for (Integer sourceId : new ArrayList<>(toDelete)) {
-            conceptAlignmentAdminService.deleteLocalSource(sourceId);
+            if (!conceptAlignmentAdminService.removeSourceFromThesaurus(thesaurusId, sourceId)) {
+                throw new InvalidSettingDataException(I18n.tr("java.ui.sourceNePeutPasEtreSupprimee"));
+            }
         }
         List<AlignmentSourceItem> current = draft.current() != null ? draft.current() : List.of();
         List<AlignmentSourceItem> baseline = draft.baseline() != null ? draft.baseline() : List.of();

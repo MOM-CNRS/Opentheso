@@ -64,7 +64,7 @@
           <div class="cvp-def cv-html" lang="#{pf.lang}" dir="#{thesaurusViewBean.textDirection(pf.lang)}">
             <h:outputText value="#{htmlText.format(def.value)}" escape="false"/>
             <ui:fragment rendered="#{not empty def.source}">
-              <span class="cvp-def-src">#{localeBean.getMsg('concept.public.source')} #{def.source}</span>
+              <span class="cvp-def-src">#{localeBean.getMsg('concept.public.source')} <h:outputText value="#{htmlText.linkify(def.source)}" escape="false"/></span>
             </ui:fragment>
           </div>
         </ui:repeat>

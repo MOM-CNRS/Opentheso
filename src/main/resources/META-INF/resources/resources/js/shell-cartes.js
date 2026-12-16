@@ -632,6 +632,11 @@ document.addEventListener("click", (e) => {
     }
     return;
   }
+  if (action === "term-tag-edit") {
+    e.preventDefault();
+    startTermTagEdit(act.closest(".term-tags"), act.getAttribute("data-index"));
+    return;
+  }
   if (action === "term-tag-remove") {
     e.preventDefault();
     removeTermTag(act.closest(".term-tags"), act.getAttribute("data-index"));

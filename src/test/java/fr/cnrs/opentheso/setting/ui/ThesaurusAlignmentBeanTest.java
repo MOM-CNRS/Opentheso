@@ -4,6 +4,7 @@ import fr.cnrs.opentheso.concept.alignment.model.AlignmentSourceItem;
 import fr.cnrs.opentheso.concept.alignment.service.ConceptAlignmentAdminService;
 import fr.cnrs.opentheso.rights.Permission;
 import fr.cnrs.opentheso.rights.RightsService;
+import fr.cnrs.opentheso.setting.service.ThesaurusSettingsPersistService;
 import fr.cnrs.opentheso.setting.service.ThesaurusWorkLanguageService;
 import fr.cnrs.opentheso.shared.session.ThesaurusSelectionService;
 import fr.cnrs.opentheso.shared.ui.UserSession;
@@ -19,6 +20,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
@@ -48,7 +51,9 @@ class ThesaurusAlignmentBeanTest {
         ReflectionTestUtils.setField(thesaurusContext, "defaultWorkLanguage", "fr");
         thesaurusContext.selectThesaurus("th17", "Pactols_Lieux", "fr");
         SettingsAccess access = new SettingsAccess(thesaurusContext, userSession, rightsService);
-        bean = new ThesaurusAlignmentBean(access, conceptAlignmentAdminService);
+        ThesaurusSettingsPersistService persistService =
+                new ThesaurusSettingsPersistService(null, null, conceptAlignmentAdminService, null);
+        bean = new ThesaurusAlignmentBean(access, conceptAlignmentAdminService, persistService);
     }
 
     @Test
@@ -62,7 +67,7 @@ class ThesaurusAlignmentBeanTest {
     }
 
     @Test
-    void toggleAlignmentSource_staysInDraft() {
+    void toggleAlignmentSource_savesImmediately() {
         grantEdit();
         when(conceptAlignmentAdminService.listSourcesForManagement("th17")).thenReturn(List.of(
                 new AlignmentSourceItem(1, "Wikidata", "Wiki", false, true, "wikidata", "https://www.wikidata.org/")
@@ -70,12 +75,11 @@ class ThesaurusAlignmentBeanTest {
 
         bean.toggleAlignmentSource(1);
 
-        assertTrue(bean.getAlignmentSources().get(0).isSelected());
-        verify(conceptAlignmentAdminService, never()).setSourceSelected(org.mockito.ArgumentMatchers.any(), anyInt(), org.mockito.ArgumentMatchers.anyBoolean());
+        verify(conceptAlignmentAdminService).setSourceSelected("th17", 1, true);
     }
 
     @Test
-    void createAlignmentSource_keepsOpenthesoSourceInDraft() {
+    void createAlignmentSource_savesOpenthesoSourceImmediately() {
         grantEdit();
         when(conceptAlignmentAdminService.listSourcesForManagement("th17")).thenReturn(List.of());
         when(conceptAlignmentAdminService.validateOpenthesoSource(
@@ -87,15 +91,35 @@ class ThesaurusAlignmentBeanTest {
 
         bean.createAlignmentSource();
 
-        verify(conceptAlignmentAdminService, never()).addLocalSource(
-                org.mockito.ArgumentMatchers.any(), anyInt(), org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
-                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyBoolean());
-        assertEquals(1, bean.getAlignmentSources().size());
-        assertEquals(
+        verify(conceptAlignmentAdminService).addLocalSource(
+                "th17", 2, "Pactols",
                 "https://opentheso.example/api/search?q=##value##&lang=##lang##&theso=th1",
-                bean.getAlignmentSources().get(0).getUrl());
-        assertTrue(bean.getAlignmentMessage().contains("Enregistrer"));
+                "Thésaurus distant", "Opentheso", true);
+        assertFalse(bean.isAlignmentDialogOpen());
+        assertEquals("Source ajoutée", bean.getAlignmentMessage());
+    }
+
+    @Test
+    void createAlignmentSource_savesOtherTypeAndKeepsDialogOpenWhenRefused() {
+        grantEdit();
+        when(conceptAlignmentAdminService.listSourcesForManagement("th17")).thenReturn(List.of());
+        when(conceptAlignmentAdminService.addLocalSource(
+                any(), anyInt(), any(), any(), any(), any(), anyBoolean())).thenReturn("Source déjà existante");
+        bean.prepareCreateAlignmentSource();
+        bean.setNewAlignmentSourceName("Biblissima");
+        bean.setNewAlignmentSourceType("Wikidata_rest");
+        bean.setNewAlignmentSourceUri("https://data.biblissima.fr/w/api.php?search=##value##");
+
+        bean.createAlignmentSource();
+
+        verify(conceptAlignmentAdminService).addLocalSource(
+                "th17", 2, "Biblissima", "https://data.biblissima.fr/w/api.php?search=##value##",
+                "", "Wikidata_rest", true);
+        assertTrue(bean.isAlignmentDialogOpen());
+        assertTrue(bean.isAlignmentError());
+        assertEquals("Source déjà existante", bean.getAlignmentMessage());
+        assertEquals("Biblissima", bean.getNewAlignmentSourceName());
+        assertTrue(bean.getAlignmentSources().isEmpty());
     }
 
     @Test
@@ -145,18 +169,60 @@ class ThesaurusAlignmentBeanTest {
     }
 
     @Test
-    void deleteAlignmentSource_keepsRemovalInDraft() {
+    void deleteAlignmentSource_savesImmediately() {
         grantEdit();
         when(conceptAlignmentAdminService.listSourcesForManagement("th17")).thenReturn(List.of(
                 new AlignmentSourceItem(2, "Local", "Opentheso local", true, false, "Opentheso", "https://ex.org/")
-        ));
+        ), List.of());
+        when(conceptAlignmentAdminService.removeSourceFromThesaurus("th17", 2)).thenReturn(true);
         bean.prepareDeleteAlignmentSource(bean.getAlignmentSources().get(0));
 
         bean.deleteAlignmentSource();
 
-        verify(conceptAlignmentAdminService, never()).deleteLocalSource(anyInt());
+        verify(conceptAlignmentAdminService).removeSourceFromThesaurus("th17", 2);
         assertTrue(bean.getAlignmentSources().isEmpty());
-        assertEquals(1, bean.toPersistDraft().idsToDelete().size());
+        assertFalse(bean.isAlignmentDialogOpen());
+        assertEquals("Source supprimée", bean.getAlignmentMessage());
+    }
+
+    @Test
+    void deleteAlignmentSource_globalSourceIsOnlyRemovedFromThesaurus() {
+        grantEdit();
+        when(userSession.isSuperAdmin()).thenReturn(true);
+        AlignmentSourceItem global = new AlignmentSourceItem(
+                8, "Wikidata", "", true, true,
+                new AlignmentSourceItem.SourceDetails("wikidata", "https://wikidata.org/", "other"));
+        AlignmentSourceItem unassigned = new AlignmentSourceItem(
+                8, "Wikidata", "", false, true,
+                new AlignmentSourceItem.SourceDetails("wikidata", "https://wikidata.org/", "other"));
+        when(conceptAlignmentAdminService.listSourcesForManagement("th17"))
+                .thenReturn(List.of(global), List.of(unassigned));
+        when(conceptAlignmentAdminService.removeSourceFromThesaurus("th17", 8)).thenReturn(true);
+        bean.prepareDeleteAlignmentSource(bean.getAlignmentSources().get(0));
+        assertTrue(bean.isDeletingGlobalSource());
+
+        bean.deleteAlignmentSource();
+
+        verify(conceptAlignmentAdminService).removeSourceFromThesaurus("th17", 8);
+        assertEquals(1, bean.getAlignmentSources().size());
+        assertFalse(bean.getAlignmentSources().get(0).isSelected());
+        assertEquals("Source retirée de ce thésaurus", bean.getAlignmentMessage());
+        assertFalse(bean.isDeletingGlobalSource());
+    }
+
+    @Test
+    void deleteAlignmentSource_keepsDialogOpenWhenRefused() {
+        grantEdit();
+        when(conceptAlignmentAdminService.listSourcesForManagement("th17")).thenReturn(List.of(
+                new AlignmentSourceItem(2, "Local", "", true, false, "Opentheso", "https://ex.org/")));
+        when(conceptAlignmentAdminService.removeSourceFromThesaurus("th17", 2)).thenReturn(false);
+        bean.prepareDeleteAlignmentSource(bean.getAlignmentSources().get(0));
+
+        bean.deleteAlignmentSource();
+
+        assertTrue(bean.isAlignmentDeleteDialog());
+        assertTrue(bean.isAlignmentError());
+        assertEquals(1, bean.getAlignmentSources().size());
     }
 
     private void grantEdit() {

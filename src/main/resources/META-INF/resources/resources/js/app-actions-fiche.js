@@ -770,6 +770,10 @@ window.appHandleLaterAct = function (e, t, act) {
     if (exportBusy) return;
     setExportSwitch("bulkExportHtml", !exportSwitchOn("bulkExportHtml"));
     saveExportPrefs();
+  } else if (act === "export-plain-notes") {
+    if (exportBusy) return;
+    setExportSwitch("bulkExportPlainNotes", !exportSwitchOn("bulkExportPlainNotes"));
+    saveExportPrefs();
   } else if (act === "export-zip") {
     if (exportBusy) return;
     setExportSwitch("bulkExportZip", !exportSwitchOn("bulkExportZip"));

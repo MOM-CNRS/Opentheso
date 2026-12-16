@@ -307,6 +307,41 @@ class ConceptLabelBlockEditorBeanTest {
     }
 
     @Test
+    void save_renamesAlternativeInPlaceViaUpdate() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail("Bronze", List.of("cuivre", "airain"), List.of()));
+        when(conceptLexicalMutationService.updateSynonym(any())).thenReturn(MutationResult.ok("ok"));
+        bean.startEditing();
+        bean.setAltLabelsJson("[\"cuivre jaune\",\"airain\"]");
+        bean.setLabelRenamesJson("{\"cuivre\":\"cuivre jaune\"}");
+
+        bean.save();
+
+        ArgumentCaptor<UpdateSynonymCommand> captor = ArgumentCaptor.forClass(UpdateSynonymCommand.class);
+        verify(conceptLexicalMutationService).updateSynonym(captor.capture());
+        assertEquals("cuivre", captor.getValue().oldValue());
+        assertEquals("cuivre jaune", captor.getValue().newValue());
+        assertFalse(captor.getValue().hidden());
+        verify(conceptLexicalMutationService, never()).addSynonym(any());
+        verify(conceptLexicalMutationService, never()).deleteSynonym(any());
+        assertFalse(bean.isEditing());
+    }
+
+    @Test
+    void save_ignoresRenameWhenNewFormWasRemovedAfterwards() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail("Bronze", List.of("cuivre"), List.of()));
+        when(conceptLexicalMutationService.deleteSynonym(any())).thenReturn(MutationResult.ok("ok"));
+        bean.startEditing();
+        bean.setAltLabelsJson("[]");
+        bean.setLabelRenamesJson("{\"cuivre\":\"cuivre jaune\"}");
+
+        bean.save();
+
+        verify(conceptLexicalMutationService, never()).updateSynonym(any());
+        verify(conceptLexicalMutationService).deleteSynonym(any());
+        verify(conceptLexicalMutationService, never()).addSynonym(any());
+    }
+
+    @Test
     void save_keepsEditingOnDuplicateAndExposesForceSave() {
         when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail("Bronze", List.of(), List.of()));
         when(conceptLifecycleMutationService.renamePreferredLabel(any()))

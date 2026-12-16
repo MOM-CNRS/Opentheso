@@ -27,7 +27,7 @@
             <div class="bo">
               <a class="bo-back" href="#{thesaurusViewBean.settingsReturnUrl}"
                  title="#{thesaurusViewBean.settingsReturnTitle}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></a>
-              <div class="bo-head"><div><h1 class="bo-title">#{localeBean.getMsg(param.section eq 'prefs' ? 'home.settings.prefs' : param.section eq 'servers' ? 'home.settings.servers' : param.section eq 'corpus' ? 'set.ui.corpusLies' : param.section eq 'align' ? 'home.settings.align' : 'home.settings')}</h1><p class="bo-sub">#{localeBean.getMsg('set.ui.configurationGlobale0ModificationsRestent', thesaurusViewBean.title)}</p></div></div>
+              <div class="bo-head"><div><h1 class="bo-title">#{localeBean.getMsg(param.section eq 'prefs' ? 'home.settings.prefs' : param.section eq 'servers' ? 'home.settings.servers' : param.section eq 'corpus' ? 'set.ui.corpusLies' : param.section eq 'align' ? 'home.settings.align' : 'home.settings')}</h1><p class="bo-sub">#{localeBean.getMsg(param.section eq 'corpus' or param.section eq 'align' ? 'set.ui.configurationGlobale0EnregistrementImmediat' : 'set.ui.configurationGlobale0ModificationsRestent', thesaurusViewBean.title)}</p></div></div>
               <div class="bo-full st-scope" data-only="#{param.section}">
                 <h:form id="previewPrefForm" prependId="false">
                 <h:inputHidden id="previewCorpusTarget" value="#{thesaurusCorpusBean.corpusActionTarget}"/>
@@ -1075,7 +1075,14 @@
                                           rendered="#{thesaurusAlignmentBean.alignmentEditDialog}"/>
                           </p>
                         </div>
+                        <ui:include src="/includes/help-toggle.xhtml">
+                          <ui:param name="helpId" value="stHelpAlignSource"/>
+                        </ui:include>
                       </div>
+                      <ui:include src="/includes/help-panel.xhtml">
+                        <ui:param name="helpId" value="stHelpAlignSource"/>
+                        <ui:param name="helpKey" value="alignment.source"/>
+                      </ui:include>
                       <h:panelGroup layout="block" styleClass="st-align-error"
                                     rendered="#{thesaurusAlignmentBean.alignmentError and not empty thesaurusAlignmentBean.alignmentMessage}">
                         #{thesaurusAlignmentBean.alignmentMessage}
@@ -1092,7 +1099,9 @@
                           <h:inputText id="previewAlignSourceType" styleClass="st-input"
                                        value="#{thesaurusAlignmentBean.newAlignmentSourceType}"
                                        pt:autocomplete="off" pt:placeholder="Opentheso">
-                            <f:ajax event="blur" execute="@this" render="previewAlignFields"/>
+                            <!-- seul le bloc « thésaurus distant » dépend du type : redessiner tout le formulaire
+                                 effacerait les champs saisis mais pas encore envoyés (nom de la source…) -->
+                            <f:ajax event="blur" execute="@this" render="previewAlignRemote"/>
                           </h:inputText>
                           <p class="st-align-hint">#{localeBean.getMsg('set.ui.openthesoPourAutreThesaurusAutre')}</p>
                         </label>
@@ -1103,7 +1112,7 @@
                                        pt:autocomplete="off" pt:placeholder="https://"/>
                           <p class="st-align-ex">https://opentheso.example.org/opentheso</p>
                         </label>
-                        <h:panelGroup layout="block"
+                        <h:panelGroup layout="block" id="previewAlignRemote"
                                       styleClass="st-align-remote#{thesaurusAlignmentBean.alignmentRemoteThesaurusVisible ? '' : ' is-off'}">
                           <p class="st-align-note">#{localeBean.getMsg('set.ui.serveurEstVerifieViaOpenapi')}</p>
                           <label class="cv-dlg-field">
@@ -1163,9 +1172,9 @@
                 <h:panelGroup id="previewAlignDeleteConfirm" layout="block"
                               styleClass="block-overlay confirm-overlay st-corpus-overlay#{thesaurusAlignmentBean.alignmentDeleteDialog ? '' : ' is-off'}">
                   <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="previewAlignDeleteTitle">
-                    <div class="confirm-h" id="previewAlignDeleteTitle">#{localeBean.getMsg('set.ui.confirmerSuppression')}</div>
-                    <p class="confirm-p">#{localeBean.getMsg('set.ui.voulezVousSupprimerSource')}
-                      <span class="st-corpus-del-name">#{thesaurusAlignmentBean.newAlignmentSourceName}</span> #{localeBean.getMsg('set.ui.suppressionNeSeraDefinitiveQu')}</p>
+                    <div class="confirm-h" id="previewAlignDeleteTitle">#{localeBean.getMsg(thesaurusAlignmentBean.deletingGlobalSource ? 'set.ui.retirerSourceTitre' : 'set.ui.confirmerSuppression')}</div>
+                    <p class="confirm-p">#{localeBean.getMsg(thesaurusAlignmentBean.deletingGlobalSource ? 'set.ui.voulezVousRetirerSource' : 'set.ui.voulezVousSupprimerSource')}
+                      <span class="st-corpus-del-name">#{thesaurusAlignmentBean.newAlignmentSourceName}</span> #{localeBean.getMsg(thesaurusAlignmentBean.deletingGlobalSource ? 'set.ui.retraitSourceGlobale' : 'set.ui.suppressionNeSeraDefinitiveQu')}</p>
                     <div class="confirm-actions">
                       <h:commandButton id="previewAlignCancelDel" value="#{localeBean.getMsg('picker.create.cancel')}" immediate="true"
                                        styleClass="st-corpus-btn st-corpus-cancel"
@@ -1173,7 +1182,7 @@
                         <f:ajax execute="@this" render="previewAlignBox"
                                 onevent="onPreviewAlignDialog"/>
                       </h:commandButton>
-                      <h:commandButton id="previewAlignDelete" value="#{localeBean.getMsg('btnDelete')}"
+                      <h:commandButton id="previewAlignDelete" value="#{localeBean.getMsg(thesaurusAlignmentBean.deletingGlobalSource ? 'set.ui.retirerSource' : 'btnDelete')}"
                                        styleClass="st-corpus-btn st-corpus-del"
                                        action="#{thesaurusAlignmentBean.deleteAlignmentSource}">
                         <f:ajax execute="@this" render="previewAlignBox"

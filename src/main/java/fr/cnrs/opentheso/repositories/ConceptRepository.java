@@ -222,7 +222,7 @@ public interface ConceptRepository extends JpaRepository<Concept, Integer> {
                 JOIN non_preferred_term ON preferred_term.id_term = non_preferred_term.id_term AND preferred_term.id_thesaurus = non_preferred_term.id_thesaurus
                 WHERE non_preferred_term.id_thesaurus = :idTheso
                 AND non_preferred_term.lang = :idLang
-                AND LOWER(non_preferred_term.lexical_value) = LOWER(:label)
+                AND translate(lower(non_preferred_term.lexical_value), '’ʼ‘', repeat(chr(39), 3)) = translate(lower(:label), '’ʼ‘', repeat(chr(39), 3))
                 AND LOWER(concept.status) != LOWER('dep')
                 LIMIT 1
             """, nativeQuery = true)
@@ -235,7 +235,7 @@ public interface ConceptRepository extends JpaRepository<Concept, Integer> {
                         JOIN term t ON pt.id_term = t.id_term AND pt.id_thesaurus = t.id_thesaurus
                 WHERE t.id_thesaurus = :idTheso
                 AND t.lang = :idLang
-                AND LOWER(t.lexical_value) = LOWER(:label)
+                AND translate(lower(t.lexical_value), '’ʼ‘', repeat(chr(39), 3)) = translate(lower(:label), '’ʼ‘', repeat(chr(39), 3))
                 AND c.status NOT IN ('DEP', 'dep', 'CA')
                 LIMIT 1
             """, nativeQuery = true)

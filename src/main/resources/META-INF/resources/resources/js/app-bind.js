@@ -261,9 +261,6 @@ function onV2Ajax(data) {
   }
   if (data.status === "success") {
     const srcId = (data.source && data.source.id) || "";
-      if (srcId === "previewCorpusToggleGo" || srcId === "previewAlignToggleGo") {
-        markSettingsDraft();
-      }
       if (srcId.indexOf("propTab") >= 0) {
         applyPropBoardFilter();
       }

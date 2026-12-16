@@ -232,8 +232,22 @@ public class SKOSResource {
      * @param prop un int SKOSProperty
      */
     public void addDocumentation(String text, String lang, int prop) {
+        addDocumentation(text, lang, prop, null);
+    }
+
+    /** Ajoute une note avec sa source (vide ou nulle : note simple). */
+    public void addDocumentation(String text, String lang, int prop, String source) {
+        addDocumentation(text, lang, prop, source, null, null);
+    }
+
+    /** Ajoute une note avec sa source et ses dates de création et de modification (chacune peut être nulle). */
+    public void addDocumentation(String text, String lang, int prop, String source,
+                                 java.util.Date created, java.util.Date modified) {
         try {
             SKOSDocumentation documentation = new SKOSDocumentation(text, lang, prop);
+            documentation.setSource(source == null || source.isBlank() ? null : source.trim());
+            documentation.setCreated(created);
+            documentation.setModified(modified);
             documentationsList.add(documentation);
         } catch (Exception e) {
             e.getMessage();

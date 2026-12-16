@@ -87,19 +87,30 @@ public class StringUtils {
     }
 
     /**
-     * Handle quotes and backslashes in string before database insertion.
+     * Valeur saisie avant enregistrement : seuls les espaces de début et de fin sont retirés.
+     * Le texte est gardé tel quel (apostrophes ’ ʼ ', antislash…) : les requêtes sont paramétrées,
+     * rien n'est à échapper. Les comparaisons rendent les apostrophes équivalentes côté SQL.
      *
      * @param s The string to convert.
-     * @return A safe string for database insertion.
+     * @return la valeur sans espaces autour, ou null.
      */
     public static String convertString(String s) {
         if (s == null) {
             return null;
         }
-        // Handle quotes
-        s = s.replaceAll("’", "\'");
-        s = s.replaceAll("\\\\", "\\\\\\\\");
         return s.trim();
+    }
+
+    /**
+     * Texte tapé dans une recherche : apostrophe ’ ramenée à ' et antislash doublé, car la valeur entre dans une
+     * expression régulière SQL ({@code ~*}) où un antislash seul la rendrait invalide. À ne pas utiliser pour
+     * enregistrer une donnée (voir {@link #convertString(String)}).
+     */
+    public static String searchQuery(String s) {
+        if (s == null) {
+            return null;
+        }
+        return s.replace("’", "'").replace("\\", "\\\\").trim();
     }
 
     /**

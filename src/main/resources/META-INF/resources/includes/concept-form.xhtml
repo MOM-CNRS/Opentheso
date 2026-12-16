@@ -300,6 +300,8 @@
           </div>
           </ui:fragment>
           <ui:fragment rendered="#{conceptLabelBlockEditorBean.editing}">
+          <h:inputHidden id="labelRenamesJson" styleClass="term-tags-renames"
+                         value="#{conceptLabelBlockEditorBean.labelRenamesJson}"/>
           <ui:fragment rendered="#{not empty conceptLabelBlockEditorBean.errorMessage}">
             <div class="cblock-edit-warn" role="alert">
               <p>#{conceptLabelBlockEditorBean.errorMessage}</p>
@@ -720,6 +722,7 @@
                       <button type="button" class="bo-btn ghost sm" data-act="term-tag-add">#{localeBean.getMsg('add')}</button>
                     </div>
                     <h:inputHidden id="trAltsJson" styleClass="term-tags-value" value="#{conceptTranslationBlockEditorBean.fieldAltsJson}"/>
+                    <h:inputHidden id="trAltsRenamesJson" styleClass="term-tags-renames" value="#{conceptTranslationBlockEditorBean.fieldRenamesJson}"/>
                   </div>
                 </div>
                 </ui:fragment>
@@ -883,7 +886,7 @@
                   <div class="note-line-b">
                     <div class="cv-def cv-html" lang="#{note.lang}" dir="#{thesaurusViewBean.textDirection(note.lang)}"><h:outputText value="#{htmlText.format(note.value)}" escape="false"/></div>
                     <ui:fragment rendered="#{not empty note.source}">
-                      <span class="note-src">#{note.source}</span>
+                      <span class="note-src"><span class="note-src-l">#{localeBean.getMsg('concept.public.source')}</span> <h:outputText value="#{htmlText.linkify(note.source)}" escape="false"/></span>
                     </ui:fragment>
                   </div>
                 </div>

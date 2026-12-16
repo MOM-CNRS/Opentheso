@@ -4,7 +4,9 @@ import fr.cnrs.opentheso.rights.Permission;
 import fr.cnrs.opentheso.rights.RightsService;
 import fr.cnrs.opentheso.setting.fixtures.SettingTestFixtures;
 import fr.cnrs.opentheso.setting.model.ThesaurusCorpus;
+import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
 import fr.cnrs.opentheso.setting.service.ThesaurusCorpusService;
+import fr.cnrs.opentheso.setting.service.ThesaurusSettingsPersistService;
 import fr.cnrs.opentheso.setting.service.ThesaurusWorkLanguageService;
 import fr.cnrs.opentheso.shared.session.ThesaurusSelectionService;
 import fr.cnrs.opentheso.shared.ui.UserSession;
@@ -24,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -52,7 +56,9 @@ class ThesaurusCorpusBeanTest {
         ReflectionTestUtils.setField(thesaurusContext, "defaultWorkLanguage", "fr");
         thesaurusContext.selectThesaurus("th17", "Pactols_Lieux", "fr");
         SettingsAccess access = new SettingsAccess(thesaurusContext, userSession, rightsService);
-        bean = new ThesaurusCorpusBean(access, thesaurusCorpusService);
+        ThesaurusSettingsPersistService persistService =
+                new ThesaurusSettingsPersistService(null, thesaurusCorpusService, null, null);
+        bean = new ThesaurusCorpusBean(access, thesaurusCorpusService, persistService);
     }
 
     @Test
@@ -78,31 +84,49 @@ class ThesaurusCorpusBeanTest {
     }
 
     @Test
-    void createCorpus_keepsChangeInDraftUntilSave() {
+    void createCorpus_savesImmediately() {
         grantEdit();
-        when(thesaurusCorpusService.listCorpus("th17")).thenReturn(List.of());
-        bean.setCorpusEditor(CorpusEditor.from(
-                new ThesaurusCorpus("New", "http://link", null, true, true, false, null)
-        ));
+        ThesaurusCorpus created = new ThesaurusCorpus("New", "http://link", null, true, true, false, null);
+        when(thesaurusCorpusService.listCorpus("th17")).thenReturn(List.of(), List.of(created));
+        bean.prepareCreateCorpus();
+        bean.setCorpusEditor(CorpusEditor.from(created));
 
         bean.createCorpus();
 
-        verify(thesaurusCorpusService, never()).createCorpus(any(), any());
+        verify(thesaurusCorpusService).createCorpus(eq("th17"), argThat(c -> "New".equals(c.corpusName())));
         assertEquals("New", bean.getCorpusList().get(0).getCorpusName());
-        assertTrue(bean.getCorpusMessage().contains("Enregistrer"));
+        assertFalse(bean.isCorpusDialogOpen());
+        assertEquals("Corpus ajouté", bean.getCorpusMessage());
     }
 
     @Test
-    void toggleCorpusActive_doesNotPersist() {
+    void createCorpus_keepsDialogOpenWhenSaveIsRefused() {
         grantEdit();
-        ReflectionTestUtils.setField(bean, "corpusList", new ArrayList<>(List.of(SettingTestFixtures.sampleCorpus())));
-        ReflectionTestUtils.setField(bean, "corpusLoaded", true);
-        ReflectionTestUtils.setField(bean, "corpusLoadedForThesaurus", "th17");
+        when(thesaurusCorpusService.listCorpus("th17")).thenReturn(List.of());
+        when(thesaurusCorpusService.createCorpus(eq("th17"), any()))
+                .thenThrow(new InvalidSettingDataException("Refus"));
+        bean.prepareCreateCorpus();
+        bean.setCorpusEditor(CorpusEditor.from(
+                new ThesaurusCorpus("New", "http://link", null, true, true, false, null)));
+
+        bean.createCorpus();
+
+        assertTrue(bean.isCorpusDialogOpen());
+        assertTrue(bean.isCorpusError());
+        assertEquals("Refus", bean.getCorpusMessage());
+        assertTrue(bean.getCorpusList().isEmpty());
+        assertEquals("New", bean.getCorpusEditor().getCorpusName());
+    }
+
+    @Test
+    void toggleCorpusActive_savesImmediately() {
+        grantEdit();
+        when(thesaurusCorpusService.listCorpus("th17")).thenReturn(List.of(SettingTestFixtures.sampleCorpus()));
 
         bean.toggleCorpusActive("Corpus A");
 
+        verify(thesaurusCorpusService).updateCorpus(eq("th17"), eq("Corpus A"), argThat(c -> !c.active()));
         verify(thesaurusCorpusService, never()).setCorpusActive(any(), any(), anyBoolean());
-        assertFalse(bean.getCorpusList().get(0).active());
     }
 
     @Test
@@ -137,17 +161,18 @@ class ThesaurusCorpusBeanTest {
     }
 
     @Test
-    void deleteCorpus_keepsRemovalInDraft() {
+    void deleteCorpus_savesImmediately() {
         grantEdit();
-        ReflectionTestUtils.setField(bean, "corpusList", new ArrayList<>(List.of(SettingTestFixtures.sampleCorpus())));
-        ReflectionTestUtils.setField(bean, "corpusLoaded", true);
-        ReflectionTestUtils.setField(bean, "corpusLoadedForThesaurus", "th17");
-        bean.prepareDeleteCorpus(SettingTestFixtures.sampleCorpus());
+        when(thesaurusCorpusService.listCorpus("th17"))
+                .thenReturn(List.of(SettingTestFixtures.sampleCorpus()), List.of());
+        bean.prepareDeleteCorpus(bean.getCorpusList().get(0));
 
         bean.deleteCorpus();
 
-        verify(thesaurusCorpusService, never()).deleteCorpus(any(), any());
+        verify(thesaurusCorpusService).deleteCorpus("th17", "Corpus A");
         assertTrue(bean.getCorpusList().isEmpty());
+        assertFalse(bean.isCorpusDialogOpen());
+        assertEquals("Corpus supprimé", bean.getCorpusMessage());
     }
 
     private void grantEdit() {

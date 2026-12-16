@@ -1,0 +1,16 @@
+/*
+ * Apostrophe U+02BC (ʼ, lettre modificative : translittérations, toponymes « dʼIdlib »…).
+ * Dans IBM Plex Sans et IBM Plex Serif ce glyphe est mal dessiné : chasse bien plus large que ’ et petite marque
+ * isolée au milieu, si bien que « dʼIdlib » se lit « d ʼ Idlib ». On le prend dans une police système où il a la
+ * forme de ’ (vérifié : Arial, Georgia, Times New Roman). unicode-range limite ces polices à ce seul caractère :
+ * le texte reste en Plex, et la donnée n'est pas modifiée. Sans aucune de ces polices, on retombe sur Plex.
+ * Aussi en tête des polices à chasse fixe (--mono) : dans IBM Plex Mono, ʼ occupe une cellule de lettre et se lit
+ * comme une espace (fil d'Ariane). Ce seul caractère perd la chasse fixe, sans gêne pour un libellé.
+ * Utilisation : mettre "OT Apostrophe" (ou "OT Apostrophe Serif") en tête de la pile de polices.
+ */
+@font-face{font-family:"OT Apostrophe";font-weight:100 500;font-style:normal;unicode-range:U+02BC;src:local("Arial"),local("ArialMT"),local("Helvetica Neue"),local("HelveticaNeue"),local("Segoe UI"),local("SegoeUI"),local("Roboto"),local("Roboto-Regular"),local("Liberation Sans"),local("LiberationSans"),local("DejaVu Sans"),local("DejaVuSans")}
+@font-face{font-family:"OT Apostrophe";font-weight:600 900;font-style:normal;unicode-range:U+02BC;src:local("Arial Bold"),local("Arial-BoldMT"),local("Helvetica Neue Bold"),local("HelveticaNeue-Bold"),local("Segoe UI Bold"),local("SegoeUI-Bold"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold"),local("LiberationSans-Bold"),local("DejaVu Sans Bold"),local("DejaVuSans-Bold")}
+@font-face{font-family:"OT Apostrophe";font-weight:100 900;font-style:italic;unicode-range:U+02BC;src:local("Arial Italic"),local("Arial-ItalicMT"),local("Helvetica Neue Italic"),local("HelveticaNeue-Italic"),local("Segoe UI Italic"),local("SegoeUI-Italic"),local("Roboto Italic"),local("Roboto-Italic"),local("Liberation Sans Italic"),local("LiberationSans-Italic"),local("DejaVu Sans Oblique"),local("DejaVuSans-Oblique")}
+@font-face{font-family:"OT Apostrophe Serif";font-weight:100 500;font-style:normal;unicode-range:U+02BC;src:local("Georgia"),local("Times New Roman"),local("TimesNewRomanPSMT"),local("Noto Serif"),local("NotoSerif"),local("Liberation Serif"),local("LiberationSerif-Regular"),local("DejaVu Serif"),local("DejaVuSerif")}
+@font-face{font-family:"OT Apostrophe Serif";font-weight:600 900;font-style:normal;unicode-range:U+02BC;src:local("Georgia Bold"),local("Georgia-Bold"),local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),local("Noto Serif Bold"),local("NotoSerif-Bold"),local("Liberation Serif Bold"),local("LiberationSerif-Bold"),local("DejaVu Serif Bold"),local("DejaVuSerif-Bold")}
+@font-face{font-family:"OT Apostrophe Serif";font-weight:100 900;font-style:italic;unicode-range:U+02BC;src:local("Georgia Italic"),local("Georgia-Italic"),local("Times New Roman Italic"),local("TimesNewRomanPS-ItalicMT"),local("Noto Serif Italic"),local("NotoSerif-Italic"),local("Liberation Serif Italic"),local("LiberationSerif-Italic"),local("DejaVu Serif Italic"),local("DejaVuSerif-Italic")}

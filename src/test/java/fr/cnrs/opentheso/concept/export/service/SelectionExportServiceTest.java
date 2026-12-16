@@ -307,7 +307,7 @@ class SelectionExportServiceTest {
     void export_writesZipForWholeThesaurus() throws Exception {
         StreamedContent streamed = mock(StreamedContent.class);
         when(streamed.getStream()).thenReturn(() -> new ByteArrayInputStream(new byte[]{4, 5}));
-        when(zipExportService.exportEachGroupAsSkosZip(eq("TH1"), any(), eq("rdf"), eq(false), anyList()))
+        when(zipExportService.exportEachGroupAsSkosZip(eq("TH1"), any(), eq("rdf"), eq(false), anyList(), eq(false)))
                 .thenReturn(streamed);
 
         service.export(requestZip("TH1", List.of(), true), job);
@@ -338,7 +338,7 @@ class SelectionExportServiceTest {
     ) {
         return new SelectionExportRequest(
                 thesaurusId, null, ids, format, descendants, whole,
-                clearHtml, false, false, false, List.of(), List.of(), ",", "hierarchical", null, null
+                clearHtml, false, false, false, List.of(), List.of(), ",", "hierarchical", null, null, false
         );
     }
 
@@ -351,14 +351,14 @@ class SelectionExportServiceTest {
     ) {
         return new SelectionExportRequest(
                 thesaurusId, null, ids, format, false, false,
-                false, false, filter, false, groups, List.of(), ",", "hierarchical", null, null
+                false, false, filter, false, groups, List.of(), ",", "hierarchical", null, null, false
         );
     }
 
     private static SelectionExportRequest requestZip(String thesaurusId, List<String> ids, boolean whole) {
         return new SelectionExportRequest(
                 thesaurusId, null, ids, "rdf", false, whole,
-                false, false, false, true, List.of(), List.of(), ",", "hierarchical", null, null
+                false, false, false, true, List.of(), List.of(), ",", "hierarchical", null, null, false
         );
     }
 

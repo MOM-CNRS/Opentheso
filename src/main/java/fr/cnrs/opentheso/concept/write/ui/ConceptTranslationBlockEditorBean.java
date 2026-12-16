@@ -12,6 +12,7 @@ import fr.cnrs.opentheso.concept.write.model.command.AddSynonymCommand;
 import fr.cnrs.opentheso.concept.write.model.command.AddTranslationCommand;
 import fr.cnrs.opentheso.concept.write.model.command.DeleteSynonymCommand;
 import fr.cnrs.opentheso.concept.write.model.command.DeleteTranslationCommand;
+import fr.cnrs.opentheso.concept.write.model.command.UpdateSynonymCommand;
 import fr.cnrs.opentheso.concept.write.model.command.UpdateTranslationCommand;
 import fr.cnrs.opentheso.concept.write.policy.ConceptWritePolicy;
 import fr.cnrs.opentheso.concept.write.service.ConceptLexicalMutationService;
@@ -75,6 +76,10 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
     private List<String> fieldAlts = new ArrayList<>();
+    /** Formes alternatives modifiées sur place dans la langue ouverte (ancienne valeur → nouvelle valeur). */
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private LinkedHashMap<String, String> fieldRenames = new LinkedHashMap<>();
     private String errorMessage;
     private String flashMessage;
     private String flashToken;
@@ -164,6 +169,14 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
 
     public void setFieldAltsJson(String json) {
         ConceptLabelBlockEditorBean.parseLabelsJson(json).ifPresent(parsed -> fieldAlts = new ArrayList<>(parsed));
+    }
+
+    public String getFieldRenamesJson() {
+        return ConceptLabelBlockEditorBean.toRenamesJson(fieldRenames);
+    }
+
+    public void setFieldRenamesJson(String json) {
+        fieldRenames = ConceptLabelBlockEditorBean.parseRenamesJson(json);
     }
 
     /**
@@ -452,10 +465,15 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
     }
 
     private boolean syncAlts(TranslationAltSync request) {
-        Set<String> oldSet = new LinkedHashSet<>(request.oldAlts());
+        List<String> oldAlts = new ArrayList<>(request.oldAlts());
+        DirtyUpdate renamed = applyAltRenames(request, oldAlts, request.dirty());
+        if (!renamed.ok) {
+            return false;
+        }
+        Set<String> oldSet = new LinkedHashSet<>(oldAlts);
         Set<String> newSet = new LinkedHashSet<>(request.newAlts());
-        boolean dirty = request.dirty();
-        for (String value : request.oldAlts()) {
+        boolean dirty = renamed.dirty;
+        for (String value : oldAlts) {
             DirtyUpdate next = deleteRemovedAlt(request, value, newSet, dirty);
             if (!next.ok) {
                 return false;
@@ -470,6 +488,34 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
             dirty = next.dirty;
         }
         return true;
+    }
+
+    /**
+     * Modifications sur place de la langue ouverte : le terme existant est mis à jour au lieu d'être
+     * supprimé puis recréé. Ignorée si l'ancienne forme est restée ou si la nouvelle n'est plus saisie.
+     */
+    private DirtyUpdate applyAltRenames(TranslationAltSync request, List<String> oldAlts, boolean dirty) {
+        if (fieldRenames == null || fieldRenames.isEmpty() || !fieldLang.equals(normalizeLang(request.lang()))) {
+            return DirtyUpdate.of(dirty);
+        }
+        List<String> newAlts = request.newAlts();
+        for (Map.Entry<String, String> rename : fieldRenames.entrySet()) {
+            String from = rename.getKey();
+            String to = rename.getValue();
+            if (!oldAlts.contains(from) || newAlts.contains(from) || !newAlts.contains(to) || oldAlts.contains(to)) {
+                continue;
+            }
+            MutationResult updated = conceptLexicalMutationService.updateSynonym(
+                    new UpdateSynonymCommand(
+                            request.ctx().thesaurusId(), request.ctx().conceptId(), request.lang(), from, to, false,
+                            request.ctx().userId(), request.ctx().contributor(), false));
+            if (!applyResult(updated, dirty)) {
+                return DirtyUpdate.fail();
+            }
+            dirty = true;
+            oldAlts.set(oldAlts.indexOf(from), to);
+        }
+        return DirtyUpdate.of(dirty);
     }
 
     private DirtyUpdate deleteRemovedAlt(
@@ -540,6 +586,7 @@ public class ConceptTranslationBlockEditorBean implements Serializable {
         field = "";
         fieldValue = "";
         fieldAlts = new ArrayList<>();
+        fieldRenames = new LinkedHashMap<>();
     }
 
     private void resetForm(boolean keepFlash) {

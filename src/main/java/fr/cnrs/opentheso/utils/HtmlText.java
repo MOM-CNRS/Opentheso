@@ -47,6 +47,62 @@ public final class HtmlText {
         return render(value, true);
     }
 
+    private static final Pattern WEB_ADDRESS = Pattern.compile("https?://[^\\s<>\"']+", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Texte brut (source d'une note…) en HTML sûr : tout est échappé, et chaque adresse http(s) du texte devient
+     * un lien qui s'ouvre dans un nouvel onglet. La ponctuation qui suit une adresse reste hors du lien.
+     */
+    public static String linkify(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+        String text = value.trim();
+        StringBuilder html = new StringBuilder();
+        var matcher = WEB_ADDRESS.matcher(text);
+        int last = 0;
+        while (matcher.find()) {
+            String address = trimTrailingPunctuation(matcher.group());
+            int end = matcher.start() + address.length();
+            html.append(escapeText(text.substring(last, matcher.start())));
+            String escaped = escapeText(address);
+            html.append("<a href=\"").append(escaped)
+                    .append("\" target=\"_blank\" rel=\"noopener noreferrer\">")
+                    .append(escaped).append("</a>");
+            last = end;
+        }
+        html.append(escapeText(text.substring(last)));
+        return html.toString();
+    }
+
+    private static String escapeText(String value) {
+        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+    }
+
+    private static String trimTrailingPunctuation(String address) {
+        String result = address;
+        while (!result.isEmpty()) {
+            char c = result.charAt(result.length() - 1);
+            boolean unmatchedParen = c == ')' && count(result, '(') < count(result, ')');
+            if (".,;:!?»]}".indexOf(c) >= 0 || unmatchedParen) {
+                result = result.substring(0, result.length() - 1);
+            } else {
+                break;
+            }
+        }
+        return result;
+    }
+
+    private static int count(String value, char c) {
+        int n = 0;
+        for (int i = 0; i < value.length(); i++) {
+            if (value.charAt(i) == c) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     private static String render(String value, boolean inline) {
         if (value == null || value.isBlank()) {
             return "";

@@ -124,7 +124,7 @@ public class SearchService {
 
     private String formatValue(String valueToSearch) {
         return fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(
-                fr.cnrs.opentheso.utils.StringUtils.convertString(valueToSearch));
+                fr.cnrs.opentheso.utils.StringUtils.searchQuery(valueToSearch));
     }
 
     private NodeElement toElement(NodeTermTraduction nodeTermTraduction) {
@@ -167,7 +167,7 @@ public class SearchService {
             return Collections.emptyList();
         }
 
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        value = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
         value = value.trim();
 
         boolean langSensitive = idLang != null && !idLang.isEmpty();
@@ -230,7 +230,7 @@ public class SearchService {
         if (StringUtils.isEmpty(value)) {
             return Collections.emptyList();
         }
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        value = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
         value = value.trim();
         List<NodeSearchMini> results = new ArrayList<>();
 
@@ -317,7 +317,7 @@ public class SearchService {
             return Collections.emptyList();
         }
 
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        value = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
         value = value.trim();
 
         List<NodeSearchMini> results = new ArrayList<>();
@@ -340,7 +340,7 @@ public class SearchService {
     public List<NodeSearchMini> searchFullText(String value, String idLang, String idThesaurus, int limit) {
 
         List<NodeSearchMini> results = new ArrayList<>();
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        value = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
         value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(value);
 
         // Requête sur termes préférés
@@ -387,7 +387,7 @@ public class SearchService {
      */
     public List<NodeSearchMini> searchExactMatch(String value, String idLang, String idTheso, boolean isPrivate) {
         List<NodeSearchMini> results = new ArrayList<>();
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        value = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
 
         List<Object[]> preferredResults = //isPrivate ?
        //         searchRepository.searchExactPreferredTermsPublic(idTheso, idLang, value) :
@@ -433,7 +433,7 @@ public class SearchService {
 
     public List<NodeSearchMini> searchExactTermForAutocompletion(String value, String lang, String thesaurusId) {
         List<NodeSearchMini> results = new ArrayList<>();
-        String cleanedValue = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        String cleanedValue = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
         cleanedValue = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(cleanedValue);
 
         List<Object[]> preferredTerms = searchRepository.searchPreferredTermsExact(cleanedValue, lang.isEmpty() ? null : lang, thesaurusId);
@@ -466,7 +466,7 @@ public class SearchService {
 
         // Normalisation du paramètre value
         value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(
-                fr.cnrs.opentheso.utils.StringUtils.convertString(value.trim())
+                fr.cnrs.opentheso.utils.StringUtils.searchQuery(value.trim())
         );
         value = fr.cnrs.opentheso.utils.StringUtils.addQuotes( value);
 
@@ -501,7 +501,7 @@ public class SearchService {
 
         // Normalisation du paramètre value
         value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(
-                fr.cnrs.opentheso.utils.StringUtils.convertString(value.trim())
+                fr.cnrs.opentheso.utils.StringUtils.searchQuery(value.trim())
         );
 
         // Constructions des filtres dynamiques
@@ -531,7 +531,7 @@ public class SearchService {
         List<String> nodeIds = new ArrayList<>();
 
         // Normalisation du paramètre
-        value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(fr.cnrs.opentheso.utils.StringUtils.convertString(value.trim()));
+        value = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(fr.cnrs.opentheso.utils.StringUtils.searchQuery(value.trim()));
 
         // Constructions des filtres dynamiques
         String multiValuesPT = buildLangAndGroupFilters("term.lang", "concept_group_concept.idgroup", idLang, idGroups)
@@ -788,7 +788,7 @@ public class SearchService {
 
     public List<String> searchNotationId(String value, String idThesaurus) {
         if (StringUtils.isEmpty(value)) return Collections.emptyList();
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        value = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
         return searchRepository.searchNotationId(value, idThesaurus);
     }
 
@@ -820,7 +820,7 @@ public class SearchService {
     public List<String> searchFullTextElasticId(String value, String idLang, String idThesaurus, boolean isPrivate) {
         if (StringUtils.isEmpty(value)) return Collections.emptyList();
 
-        value = fr.cnrs.opentheso.utils.StringUtils.convertString(value);
+        value = fr.cnrs.opentheso.utils.StringUtils.searchQuery(value);
 
         Set<String> conceptIds = new LinkedHashSet<>();
 

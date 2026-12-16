@@ -668,7 +668,7 @@ public class ConceptSearchQueryRepository {
             JOIN term t ON pt.id_term = t.id_term AND pt.id_thesaurus = t.id_thesaurus
             WHERE t.id_thesaurus = :thesaurusId
               AND t.lang = :lang
-              AND LOWER(t.lexical_value) = LOWER(:label)
+              AND translate(lower(t.lexical_value), '’ʼ‘', repeat(chr(39), 3)) = translate(lower(:label), '’ʼ‘', repeat(chr(39), 3))
               AND c.status NOT IN ('DEP', 'dep', 'CA')
             LIMIT 1
             """)
@@ -687,7 +687,7 @@ public class ConceptSearchQueryRepository {
             JOIN non_preferred_term npt ON pt.id_term = npt.id_term AND pt.id_thesaurus = npt.id_thesaurus
             WHERE npt.id_thesaurus = :thesaurusId
               AND npt.lang = :lang
-              AND LOWER(npt.lexical_value) = LOWER(:label)
+              AND translate(lower(npt.lexical_value), '’ʼ‘', repeat(chr(39), 3)) = translate(lower(:label), '’ʼ‘', repeat(chr(39), 3))
               AND LOWER(c.status) != LOWER('dep')
             LIMIT 1
             """)

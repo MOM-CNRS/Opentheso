@@ -15,7 +15,7 @@
   --ph-warn-soft:var(--se-warn-soft); --ph-warn-ink:color-mix(in oklab,var(--se-warn) 55%,#000);
   --ph-danger:var(--se-danger); --ph-danger-soft:var(--se-danger-soft); --ph-danger-ink:color-mix(in oklab,var(--se-danger) 75%,#000);
   --ph-r-pill:0; --ph-r-ctl:0; --ph-r-card:0; --ph-r-xs:0;
-  --ph-sans:"IBM Plex Sans",system-ui,sans-serif; --ph-serif:"IBM Plex Serif",Georgia,serif; --ph-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --ph-sans:"OT Apostrophe","IBM Plex Sans",system-ui,sans-serif; --ph-serif:"OT Apostrophe Serif","IBM Plex Serif",Georgia,serif; --ph-mono:"OT Apostrophe","IBM Plex Mono",ui-monospace,monospace;
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0}

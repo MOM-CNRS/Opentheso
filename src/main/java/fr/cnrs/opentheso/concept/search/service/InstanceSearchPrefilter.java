@@ -92,7 +92,7 @@ public class InstanceSearchPrefilter {
 
     /** Comme {@code ConceptSearchEngine#normalizeQuery}. */
     private static String normalize(String query) {
-        String converted = fr.cnrs.opentheso.utils.StringUtils.convertString(query);
+        String converted = fr.cnrs.opentheso.utils.StringUtils.searchQuery(query);
         return converted == null ? "" : converted.trim();
     }
 }

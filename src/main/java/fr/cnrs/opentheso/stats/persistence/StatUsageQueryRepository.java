@@ -27,6 +27,14 @@ import java.util.Map;
 public class StatUsageQueryRepository {
 
     /**
+     * Le ping de l'API (supervision, appelé en boucle) n'est pas un usage : il est écarté des stats,
+     * y compris pour les appels enregistrés avant qu'on cesse de le compter.
+     */
+    static final String NOT_PING =
+            "AND url NOT LIKE '%/openapi/v1/ping' AND url NOT LIKE '%/openapi/v1/ping/' AND url NOT LIKE '%/openapi/v1/ping?%'";
+
+
+    /**
      * Daily totals without double-counting: aggregated rows for dates already in
      * {@code stat_concept_view_daily}, raw events only for dates not yet aggregated
      * (typically today, or yesterday if the nightly job has not run).
@@ -165,6 +173,7 @@ public class StatUsageQueryRepository {
                     SELECT COUNT(*) FROM stat_log_event
                     WHERE event_type = 'API_CALL'
                       AND event_time >= ? AND event_time < ?
+                      """ + NOT_PING + """
                 ) AS api_calls,
                 (
                     SELECT COUNT(DISTINCT thesaurus_id) FROM (
@@ -307,6 +316,7 @@ public class StatUsageQueryRepository {
                 FROM stat_log_event
                 WHERE event_type = 'API_CALL'
                   AND event_time >= ? AND event_time < ?
+                  """ + NOT_PING + """
                 GROUP BY http_method, url
                 ORDER BY nb_appels DESC
                 LIMIT ?
@@ -338,6 +348,7 @@ public class StatUsageQueryRepository {
                 FROM stat_log_event
                 WHERE event_type = 'API_CALL'
                   AND event_time >= ? AND event_time < ?
+                  """ + NOT_PING + """
                 ORDER BY event_time DESC
                 """;
         jdbcTemplate.query(

@@ -300,6 +300,42 @@ function escapeHtml(value) {
     .replace(/'/g, "&#39;");
 }
 
+/* Texte brut en HTML sûr : les adresses http(s) du texte deviennent des liens (ponctuation finale exclue). */
+function linkifyText(value) {
+  const text = String(value == null ? "" : value);
+  let html = "";
+  let last = 0;
+  const pattern = /https?:\/\/[^\s<>"']+/gi;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    let address = match[0];
+    for (;;) {
+      const c = address.charAt(address.length - 1);
+      const opens = address.split("(").length - 1;
+      const closes = address.split(")").length - 1;
+      if (address && (".,;:!?»]}".indexOf(c) >= 0 || (c === ")" && opens < closes))) {
+        address = address.slice(0, -1);
+      } else {
+        break;
+      }
+    }
+    html += escapeHtml(text.slice(last, match.index))
+      + '<a href="' + escapeHtml(address) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(address) + "</a>";
+    last = match.index + address.length;
+    pattern.lastIndex = last;
+  }
+  return html + escapeHtml(text.slice(last));
+}
+
+/* Source d'une note : « Source : … » sous le texte, ses adresses web en liens. */
+function noteSourceHtml(source) {
+  const text = String(source == null ? "" : source).trim();
+  if (!text) return "";
+  const body = linkifyText(text);
+  return '<span class="note-src"><span class="note-src-l">' + escapeHtml(otT("js.noteSourceLabel")) + "</span> "
+    + body + "</span>";
+}
+
 window.OT = {
   $, $$, norm, SCREEN, IS_CONSULT, PAGE, SIDE, VIEW_LABEL, GROUPS, TREE_STATUS_DEFAULT, state,
   toast, showPanel, treePanel, treeMeta, thesaurusId, thesaurusLang,

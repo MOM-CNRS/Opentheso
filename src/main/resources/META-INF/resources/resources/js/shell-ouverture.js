@@ -229,7 +229,8 @@ function bindLabelFacetPicker() {
 }
 
 function termTagHidden(root) {
-  return root && root.querySelector("input[type='hidden']");
+  return root && (root.querySelector("input.term-tags-value")
+      || root.querySelector("input[type='hidden']:not(.term-tags-renames)"));
 }
 
 function termTagValues(root) {
@@ -261,8 +262,9 @@ function writeTermTags(root, values) {
   const hiddenKind = root.getAttribute("data-kind") === "hidden";
   chips.innerHTML = values.map((value, index) => {
     return '<span class="term-chip' + (hiddenKind ? " is-hidden" : "") + '">'
-      + escapeHtml(value)
-      + '<button type="button" data-act="term-tag-remove" data-index="' + index
+      + '<button type="button" class="term-chip-text" data-act="term-tag-edit" data-index="' + index
+      + '" title="' + otT("js.modifierCetteForme") + '">' + escapeHtml(value) + '</button>'
+      + '<button type="button" class="term-chip-remove" data-act="term-tag-remove" data-index="' + index
       + '" title="' + otT("js.retirer") + '" aria-label="' + otT("js.retirer") + '">×</button></span>';
   }).join("");
 }
@@ -287,7 +289,7 @@ function termTagMessage(root, text) {
   note.textContent = text;
 }
 
-function localTermDuplicate(root, value) {
+function localTermDuplicate(root, value, skipIndex) {
   const key = termFold(value);
   if (!key) return false;
   const block = root.closest("section.cblock") || root;
@@ -295,6 +297,7 @@ function localTermDuplicate(root, value) {
   for (let i = 0; i < lists.length; i++) {
     const values = termTagValues(lists[i]);
     for (let j = 0; j < values.length; j++) {
+      if (lists[i] === root && j === skipIndex) continue;
       if (termFold(values[j]) === key) return true;
     }
   }
@@ -360,11 +363,119 @@ function removeTermTag(root, index) {
   writeTermTags(root, values);
 }
 
+/* Renommages en attente {ancienne forme: nouvelle forme}, envoyés au serveur pour mettre à jour
+   le terme existant au lieu de le supprimer puis de le recréer (blocs Libellés et Traductions).
+   Sans ce champ, une modification est enregistrée comme retrait + ajout. */
+function termTagRenamesInput(root) {
+  const block = root && (root.closest("section.cblock") || root.parentNode);
+  return block ? block.querySelector(".term-tags-renames") : null;
+}
+
+function recordTermRename(root, from, to) {
+  const input = termTagRenamesInput(root);
+  if (!input || !from || !to || from === to) return;
+  let renames = {};
+  try {
+    renames = JSON.parse(input.value || "{}") || {};
+  } catch (e) {
+    renames = {};
+  }
+  let origin = from;
+  Object.keys(renames).forEach((key) => {
+    if (renames[key] === from) origin = key;
+  });
+  if (origin === to) {
+    delete renames[origin];
+  } else {
+    renames[origin] = to;
+  }
+  input.value = JSON.stringify(renames);
+}
+
+function startTermTagEdit(root, index) {
+  const at = parseInt(index, 10);
+  const values = termTagValues(root);
+  if (!root || !Number.isFinite(at) || at < 0 || at >= values.length) return;
+  const open = root.querySelector(".term-chip-input");
+  if (open) commitTermTagEdit(open, false);
+  const text = root.querySelectorAll(".term-chip-text")[at];
+  const chip = text && text.closest(".term-chip");
+  if (!chip) return;
+  const original = values[at];
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "term-chip-input";
+  input.value = original;
+  input.autocomplete = "off";
+  input.setAttribute("data-index", String(at));
+  input.setAttribute("data-original", original);
+  input.setAttribute("aria-label", otT("js.modifierCetteForme"));
+  const fit = () => { input.style.width = Math.max(3, input.value.length + 1) + "ch"; };
+  fit();
+  input.addEventListener("input", fit);
+  const addInput = root.querySelector(".term-tags-add input");
+  if (addInput) {
+    if (addInput.lang) input.lang = addInput.lang;
+    if (addInput.dir) input.dir = addInput.dir;
+  }
+  chip.classList.add("is-editing");
+  text.replaceWith(input);
+  termTagMessage(root, "");
+  input.focus();
+  input.select();
+}
+
+/* Valide (ou annule) la puce en cours d'édition. keepOpen : en cas de doublon,
+   garde le champ ouvert (Entrée) au lieu de rétablir l'ancienne valeur (perte de focus). */
+function commitTermTagEdit(input, keepOpen, cancel) {
+  if (!input || input.getAttribute("data-done")) return;
+  const root = input.closest(".term-tags");
+  const at = parseInt(input.getAttribute("data-index"), 10);
+  const original = input.getAttribute("data-original") || "";
+  const value = String(input.value || "").trim();
+  const values = termTagValues(root);
+  if (cancel || !value || value === original || values[at] !== original) {
+    input.setAttribute("data-done", "1");
+    writeTermTags(root, values);
+    return;
+  }
+  if (localTermDuplicate(root, value, at)) {
+    termTagMessage(root, otT("js.cetteFormeEstDejaUtiliseeSur"));
+    if (keepOpen) {
+      input.focus();
+      input.select();
+      return;
+    }
+    input.setAttribute("data-done", "1");
+    writeTermTags(root, values);
+    return;
+  }
+  input.setAttribute("data-done", "1");
+  values[at] = value;
+  writeTermTags(root, values);
+  recordTermRename(root, original, value);
+  termTagMessage(root, "");
+  if (termFold(value) === termFold(original)) return;
+  const token = String(++termDupSerial);
+  root.setAttribute("data-dup-token", token);
+  labelAlreadyUsed(root, value).then((used) => {
+    if (!used || !root.isConnected || root.getAttribute("data-dup-token") !== token) return;
+    const current = termTagValues(root);
+    const pos = current.indexOf(value);
+    if (pos < 0) return;
+    current[pos] = original;
+    writeTermTags(root, current);
+    recordTermRename(root, value, original);
+    termTagMessage(root, otT("js.labelIdentiqueExisteDeja"));
+  });
+}
+
 function bindTermTags() {
   document.querySelectorAll(".term-tags").forEach((root) => writeTermTags(root, termTagValues(root)));
 }
 
 function flushTermTagInputs() {
+  document.querySelectorAll(".term-chip-input").forEach((input) => commitTermTagEdit(input, false));
   document.querySelectorAll(".term-tags").forEach((root) => {
     const input = root.querySelector(".term-tags-add input");
     if (!input || !input.value.trim()) return;
@@ -398,6 +509,35 @@ document.addEventListener("keydown", (e) => {
   if (e.target.id === "labelFacetQuery") return;
   e.preventDefault();
   saveEditingLabelBlock(block);
+});
+
+document.addEventListener("keydown", (e) => {
+  const input = e.target && e.target.closest && e.target.closest(".term-chip-input");
+  if (!input) return;
+  if (e.isComposing) return;
+  if (e.key === "Enter") {
+    e.preventDefault();
+    e.stopPropagation();
+    const root = input.closest(".term-tags");
+    const at = input.getAttribute("data-index");
+    commitTermTagEdit(input, true);
+    if (input.isConnected) return;
+    const next = root && root.querySelectorAll(".term-chip-text")[parseInt(at, 10)];
+    if (next) next.focus();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation();
+    const root = input.closest(".term-tags");
+    const at = input.getAttribute("data-index");
+    commitTermTagEdit(input, false, true);
+    termTagMessage(root, "");
+    const back = root && root.querySelectorAll(".term-chip-text")[parseInt(at, 10)];
+    if (back) back.focus();
+  }
+}, true);
+document.addEventListener("focusout", (e) => {
+  const input = e.target && e.target.closest && e.target.closest(".term-chip-input");
+  if (input) commitTermTagEdit(input, false);
 });
 
 document.addEventListener("keydown", (e) => {

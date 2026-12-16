@@ -77,6 +77,8 @@ public class ThesaurusCsvWriter {
                 header.add(COL_ARK_ID);
 
                 List<String> langs = selectedLanguages.stream().map(NodeLangTheso::getCode).toList();
+                // Colonnes de sources seulement pour les types de notes qui en ont : un CSV sans source ne change pas.
+                Set<Integer> sourced = sourcedNoteProperties(xmlDocument);
                 //skos:prefLabel
                 langs.forEach(lang -> header.add("skos:prefLabel@" + lang));
 
@@ -88,24 +90,31 @@ public class ThesaurusCsvWriter {
 
                 //skos:definition
                 langs.forEach(lang -> header.add("skos:definition@" + lang));
+                addSourceHeaders(header, sourced, SKOSProperty.DEFINITION, langs);
 
                 //skos:scopeNote
                 langs.forEach(lang -> header.add("skos:scopeNote@" + lang));
+                addSourceHeaders(header, sourced, SKOSProperty.SCOPE_NOTE, langs);
 
                 //skos:note
                 langs.forEach(lang -> header.add("skos:note@" + lang));
+                addSourceHeaders(header, sourced, SKOSProperty.NOTE, langs);
 
                 //skos:historyNote
                 langs.forEach(lang -> header.add("skos:historyNote@" + lang));
+                addSourceHeaders(header, sourced, SKOSProperty.HISTORY_NOTE, langs);
 
                 //skos:editorialNote
                 langs.forEach(lang -> header.add("skos:editorialNote@" + lang));
+                addSourceHeaders(header, sourced, SKOSProperty.EDITORIAL_NOTE, langs);
 
                 //skos:changeNote
                 langs.forEach(lang -> header.add("skos:changeNote@" + lang));
+                addSourceHeaders(header, sourced, SKOSProperty.CHANGE_NOTE, langs);
 
                 //skos:example
                 langs.forEach(lang -> header.add("skos:example@" + lang));
+                addSourceHeaders(header, sourced, SKOSProperty.EXAMPLE, langs);
 
                 header.add("skos:notation");
                 header.add("skos:narrower");
@@ -149,7 +158,7 @@ public class ThesaurusCsvWriter {
                 // write concepts and collections
                 xmlDocument.getGroupList().forEach(groupe -> {
                     try {
-                        writeResource(csvRow, csvFilePrinter, groupe, "skos:Collection", langs);
+                        writeResource(csvRow, csvFilePrinter, groupe, "skos:Collection", langs, sourced);
                     } catch (IOException e) {
                         log.warn(CSV_EXPORT_ERROR, e);
                     }
@@ -157,7 +166,7 @@ public class ThesaurusCsvWriter {
                 // write Facettes
                 xmlDocument.getFacetList().forEach(facet -> {
                     try {
-                        writeResource(csvRow, csvFilePrinter, facet, "skos-thes:ThesaurusArray", langs);
+                        writeResource(csvRow, csvFilePrinter, facet, "skos-thes:ThesaurusArray", langs, sourced);
                     } catch (IOException e) {
                         log.warn(CSV_EXPORT_ERROR, e);
                     }
@@ -165,7 +174,7 @@ public class ThesaurusCsvWriter {
                 // write all concepts
                 xmlDocument.getConceptList().forEach(concept -> {
                     try {
-                        writeResource(csvRow, csvFilePrinter, concept, "skos:Concept", langs);
+                        writeResource(csvRow, csvFilePrinter, concept, "skos:Concept", langs, sourced);
                     } catch (IOException e) {
                         log.warn(CSV_EXPORT_ERROR, e);
                     }
@@ -179,7 +188,7 @@ public class ThesaurusCsvWriter {
     }
 
     private void writeResource(ArrayList<Object> csvRow, CSVPrinter csvFilePrinter,
-            SKOSResource skosResource, String type, List<String> langs) throws IOException {
+            SKOSResource skosResource, String type, List<String> langs, Set<Integer> sourced) throws IOException {
 
         csvRow.add(skosResource.getUri());
         csvRow.add(type);
@@ -201,13 +210,13 @@ public class ThesaurusCsvWriter {
             csvRow.add(getAltLabelValue(skosResource.getLabelsList(), lang, SKOSProperty.HIDDEN_LABEL));
         }
 
-        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.DEFINITION);
-        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.SCOPE_NOTE);
-        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.NOTE);
-        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.HISTORY_NOTE);
-        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.EDITORIAL_NOTE);
-        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.CHANGE_NOTE);
-        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.EXAMPLE);
+        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.DEFINITION, sourced);
+        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.SCOPE_NOTE, sourced);
+        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.NOTE, sourced);
+        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.HISTORY_NOTE, sourced);
+        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.EDITORIAL_NOTE, sourced);
+        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.CHANGE_NOTE, sourced);
+        addDocumentationColumns(csvRow, skosResource, langs, SKOSProperty.EXAMPLE, sourced);
 
         // notation
         csvRow.add(getNotation(skosResource.getNotationList()));
@@ -416,11 +425,45 @@ public class ThesaurusCsvWriter {
             ArrayList<Object> csvRow,
             SKOSResource skosResource,
             List<String> langs,
-            int property
+            int property,
+            Set<Integer> sourced
     ) {
         for (String lang : langs) {
             csvRow.add(sanitizeCsvNote(getDocumentationValue(skosResource.getDocumentationsList(), lang, property)));
         }
+        if (!sourced.contains(property)) {
+            return;
+        }
+        for (String lang : langs) {
+            csvRow.add(sanitizeCsvNote(getDocumentationSources(skosResource.getDocumentationsList(), lang, property)));
+        }
+    }
+
+    /** Sources dans le même ordre que les notes de la colonne voisine ; vide pour une note sans source. */
+    private String getDocumentationSources(ArrayList<SKOSDocumentation> documentations, String lang, int property) {
+        List<String> sources = documentations.stream()
+                .filter(document -> document.getProperty() == property && document.getLanguage().equals(lang))
+                .map(document -> StringUtils.defaultString(document.getSource()).trim())
+                .toList();
+        return sources.stream().allMatch(String::isEmpty) ? "" : String.join(DELIM_MULTI_DATAS, sources);
+    }
+
+    private static void addSourceHeaders(List<String> header, Set<Integer> sourced, int property, List<String> langs) {
+        if (sourced.contains(property)) {
+            langs.forEach(lang -> header.add(ThesaurusCsvNoteSources.sourceColumn(property, lang)));
+        }
+    }
+
+    private static Set<Integer> sourcedNoteProperties(SKOSXmlDocument document) {
+        Set<Integer> sourced = new HashSet<>();
+        java.util.stream.Stream.of(document.getGroupList(), document.getFacetList(), document.getConceptList())
+                .filter(java.util.Objects::nonNull)
+                .flatMap(List::stream)
+                .filter(resource -> resource != null && resource.getDocumentationsList() != null)
+                .flatMap(resource -> resource.getDocumentationsList().stream())
+                .filter(doc -> StringUtils.isNotBlank(doc.getSource()))
+                .forEach(doc -> sourced.add(doc.getProperty()));
+        return sourced;
     }
 
     private String sanitizeCsvNote(String def) {

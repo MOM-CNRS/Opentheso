@@ -592,7 +592,8 @@ public class ExportRdf4jHelperNew {
                 case "changeNote" -> SKOSProperty.CHANGE_NOTE;
                 default -> SKOSProperty.NOTE;
             };
-            resource.addDocumentation(note.getLexicalValue(), note.getLang(), prop);
+            resource.addDocumentation(note.getLexicalValue(), note.getLang(), prop, note.getNoteSource(),
+                    note.getCreated(), note.getModified());
         }
     }
 

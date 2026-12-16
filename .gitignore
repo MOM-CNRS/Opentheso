@@ -19,3 +19,5 @@
 /.claude/
 /src/main/resources/application-miled.yaml
 /src/test/java/API/testSSO3.html
+/src/main/resources/application-keycloak.yaml
+/src/main/resources/application-sso.yaml

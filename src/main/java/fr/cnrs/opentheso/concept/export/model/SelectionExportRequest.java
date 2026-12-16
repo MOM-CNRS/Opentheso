@@ -18,7 +18,8 @@ public record SelectionExportRequest(
         String csvDelimiter,
         String pdfType,
         String language1,
-        String language2
+        String language2,
+        boolean plainNotes
 ) {
     public SelectionExportRequest {
         conceptIds = conceptIds == null ? List.of() : List.copyOf(conceptIds);
@@ -51,7 +52,8 @@ public record SelectionExportRequest(
                 ",",
                 "hierarchical",
                 null,
-                null
+                null,
+                false
         );
     }
 }

@@ -4,7 +4,10 @@ import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.concept.alignment.model.AlignmentSourceItem;
 import fr.cnrs.opentheso.concept.alignment.service.ConceptAlignmentAdminService;
+import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
+import fr.cnrs.opentheso.setting.exception.SettingAccessDeniedException;
 import fr.cnrs.opentheso.setting.service.AlignmentPersistDraft;
+import fr.cnrs.opentheso.setting.service.ThesaurusSettingsPersistService;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import lombok.Getter;
@@ -31,6 +34,7 @@ public class ThesaurusAlignmentBean implements Serializable {
 
     private final transient SettingsAccess settingsAccess;
     private final transient ConceptAlignmentAdminService conceptAlignmentAdminService;
+    private final transient ThesaurusSettingsPersistService persistService;
 
     private List<AlignmentSourceItem> alignmentSources = new ArrayList<>();
     private List<AlignmentSourceItem> alignmentBaseline = new ArrayList<>();
@@ -77,6 +81,9 @@ public class ThesaurusAlignmentBean implements Serializable {
     private int editingAlignmentSourceId;
     @Getter
     private String alignmentDialogMode;
+    /** Vrai quand la source à supprimer est globale : elle est seulement retirée de ce thésaurus. */
+    @Getter
+    private boolean deletingGlobalSource;
 
     public void load() {
         alignmentSourcesLoaded = false;
@@ -159,7 +166,7 @@ public class ThesaurusAlignmentBean implements Serializable {
             return;
         }
         item.setSelected(!item.isSelected());
-        rebuildAlignmentPage();
+        commitAlignment(null);
     }
 
     public boolean isAlignmentFormDialog() {
@@ -245,6 +252,7 @@ public class ThesaurusAlignmentBean implements Serializable {
         }
         newAlignmentSourceName = StringUtils.defaultString(item.getLabel());
         editingAlignmentSourceId = item.getSourceId();
+        deletingGlobalSource = item.isGlobal();
         alignmentDialogMode = "delete";
         alignmentDialogOpen = true;
         alignmentMessage = null;
@@ -301,11 +309,12 @@ public class ThesaurusAlignmentBean implements Serializable {
             draftAlignmentRemoteThesaurusIds.put(draftId, newAlignmentSourceThesaurusId.trim());
         }
         alignmentSources.add(item);
+        if (!commitAlignment("java.ui.sourceAjoutee")) {
+            return;
+        }
         closeAlignmentSourceDialog();
         alignmentPager.go(alignmentPager.pageCount(alignmentSources.size()), alignmentSources.size());
         rebuildAlignmentPage();
-        alignmentError = false;
-        alignmentMessage = I18n.tr("java.ui.sourceAjouteeCliquezSurEnregistrerPour");
     }
 
     public void updateAlignmentSource() {
@@ -328,10 +337,10 @@ public class ThesaurusAlignmentBean implements Serializable {
         item.setUrl(newAlignmentSourceUri.trim());
         item.setSelected(newAlignmentSourceSelected);
         item.setDescription(StringUtils.defaultString(newAlignmentSourceDescription).trim());
+        if (!commitAlignment("java.ui.sourceModifiee")) {
+            return;
+        }
         closeAlignmentSourceDialog();
-        rebuildAlignmentPage();
-        alignmentError = false;
-        alignmentMessage = I18n.tr("java.ui.sourceModifieeCliquezSurEnregistrerPour");
     }
 
     public void deleteAlignmentSource() {
@@ -347,10 +356,29 @@ public class ThesaurusAlignmentBean implements Serializable {
         if (item.getSourceId() > 0) {
             alignmentIdsToDelete.add(item.getSourceId());
         }
-        closeAlignmentSourceDialog();
-        rebuildAlignmentPage();
-        alignmentError = false;
-        alignmentMessage = I18n.tr("java.ui.sourceSupprimeeCliquezSurEnregistrerPour");
+        if (commitAlignment(item.isGlobal() ? "java.ui.sourceRetireeDuThesaurus" : "java.ui.sourceSupprimee")) {
+            closeAlignmentSourceDialog();
+        }
+    }
+
+    /**
+     * Enregistre tout de suite la liste modifiée, puis la relit depuis la base.
+     * En cas de refus, la liste revient à l'état enregistré et le message d'erreur est affiché.
+     */
+    private boolean commitAlignment(String successKey) {
+        try {
+            persistService.saveAlignment(
+                    settingsAccess.getThesaurusId(), settingsAccess.currentUserId(), toPersistDraft());
+            refreshAlignmentSources();
+            alignmentError = false;
+            alignmentMessage = successKey != null ? I18n.tr(successKey) : null;
+            return true;
+        } catch (InvalidSettingDataException | SettingAccessDeniedException e) {
+            refreshAlignmentSources();
+            alignmentError = true;
+            alignmentMessage = e.getMessage();
+            return false;
+        }
     }
 
     private void ensureAlignmentSourcesLoaded() {
@@ -410,6 +438,7 @@ public class ThesaurusAlignmentBean implements Serializable {
         alignmentDialogOpen = false;
         alignmentDialogMode = null;
         editingAlignmentSourceId = 0;
+        deletingGlobalSource = false;
         resetAlignmentSourceEditor();
     }
 

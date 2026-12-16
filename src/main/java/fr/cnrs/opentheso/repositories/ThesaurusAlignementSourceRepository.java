@@ -20,6 +20,11 @@ public interface ThesaurusAlignementSourceRepository extends JpaRepository<Thesa
 
     @Modifying
     @Transactional
+    @Query("DELETE FROM ThesaurusAlignementSource t WHERE t.idAlignementSource = :idAlignementSource")
+    int deleteAllByAlignementSource(@Param("idAlignementSource") Integer idAlignementSource);
+
+    @Modifying
+    @Transactional
     @Query("UPDATE ThesaurusAlignementSource t SET t.idThesaurus = :newIdThesaurus WHERE t.idThesaurus = :oldIdThesaurus")
     void updateThesaurusId(@Param("newIdThesaurus") String newIdThesaurus, @Param("oldIdThesaurus") String oldIdThesaurus);
 

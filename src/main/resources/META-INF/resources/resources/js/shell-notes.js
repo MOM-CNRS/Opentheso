@@ -371,15 +371,16 @@ function paintConceptNoteCard(item, editable) {
       + (empty
         ? ""
         : '<div class="cv-def cv-html" lang="' + escapeHtml(note.lang) + '" dir="' + dir + '">' + formatRichHtml(note.value) + "</div>"
-          + (note.source ? '<span class="note-src">' + escapeHtml(note.source) + "</span>" : ""))
+          + noteSourceHtml(note.source))
       + "</div>";
   }
   return '<div class="note-c">'
     + '<div class="note-c-h">'
     + '<select class="note-c-type" data-cv-note="type" data-index="' + item.index + '" aria-label="Type">'
     + typeOpts + "</select>"
+    + '<label class="note-c-srcw"><span class="note-c-srcl">' + escapeHtml(otT("js.noteSourceField")) + "</span>"
     + '<input type="text" class="note-c-src" data-cv-note="source" data-index="' + item.index
-    + '" value="' + escapeHtml(note.source || "") + '" placeholder="' + escapeHtml(sourcePh) + '" autocomplete="off"/>'
+    + '" value="' + escapeHtml(note.source || "") + '" placeholder="' + escapeHtml(sourcePh) + '" autocomplete="off"/>' + "</label>"
     + '<button type="button" class="note-ed-x" data-act="cv-note-remove" data-index="' + item.index
     + '" title="' + escapeHtml(remove) + '" aria-label="' + escapeHtml(remove) + '">×</button>'
     + "</div>"

@@ -39,7 +39,7 @@ public interface TermRepository extends JpaRepository<Term, Integer> {
     @Query(value = """
                 SELECT CASE WHEN COUNT(*) > 0 THEN TRUE ELSE FALSE END 
                 FROM term 
-                WHERE f_unaccent(lower(lexical_value)) LIKE f_unaccent(lower(:title))
+                WHERE f_unaccent(lower(lexical_value)) = f_unaccent(lower(:title))
                 AND lang = :lang 
                 AND id_thesaurus = :idThesaurus
             """, nativeQuery = true)
@@ -95,7 +95,7 @@ public interface TermRepository extends JpaRepository<Term, Integer> {
     @Query(value = """
                 SELECT COUNT(*) > 0 
                 FROM term 
-                WHERE lexical_value ILIKE :title 
+                WHERE translate(lower(lexical_value), '’ʼ‘', repeat(chr(39), 3)) = translate(lower(:title), '’ʼ‘', repeat(chr(39), 3)) 
                 AND lang = :lang 
                 AND id_thesaurus = :idThesaurus
             """, nativeQuery = true)

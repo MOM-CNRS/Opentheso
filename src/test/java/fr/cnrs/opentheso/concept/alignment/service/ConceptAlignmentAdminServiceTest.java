@@ -223,15 +223,38 @@ class ConceptAlignmentAdminServiceTest {
     }
 
     @Test
-    void deleteLocalSource_returnsTrueWhenDeleted() {
-        when(alignementSourceRepository.deleteByIdAlignementSource(8)).thenReturn(1);
-        assertTrue(service.deleteLocalSource(8));
+    void removeSourceFromThesaurus_globalSourceIsOnlyUnassigned() {
+        when(alignementSourceRepository.findById(8)).thenReturn(java.util.Optional.of(
+                AlignementSource.builder().id(8).source("Wikidata").isGlobal(true).idThesaurusOwner("TH9").build()));
+
+        assertTrue(service.removeSourceFromThesaurus("TH1", 8));
+
+        verify(thesaurusAlignementSourceRepository).deleteByIdThesaurusAndIdAlignementSource("TH1", 8);
+        verify(thesaurusAlignementSourceRepository, never()).deleteAllByAlignementSource(any());
+        verify(alignementSourceRepository, never()).deleteByIdAlignementSource(org.mockito.ArgumentMatchers.anyInt());
     }
 
     @Test
-    void deleteLocalSource_returnsFalseOnError() {
-        when(alignementSourceRepository.deleteByIdAlignementSource(8)).thenThrow(new RuntimeException("db"));
-        assertFalse(service.deleteLocalSource(8));
+    void removeSourceFromThesaurus_localSourceIsDeletedByItsOwner() {
+        when(alignementSourceRepository.findById(8)).thenReturn(java.util.Optional.of(
+                AlignementSource.builder().id(8).source("Local").isGlobal(false).idThesaurusOwner("TH1").build()));
+        when(alignementSourceRepository.deleteByIdAlignementSource(8)).thenReturn(1);
+
+        assertTrue(service.removeSourceFromThesaurus("TH1", 8));
+
+        verify(thesaurusAlignementSourceRepository).deleteAllByAlignementSource(8);
+        verify(alignementSourceRepository).deleteByIdAlignementSource(8);
+    }
+
+    @Test
+    void removeSourceFromThesaurus_refusesLocalSourceOfAnotherThesaurus() {
+        when(alignementSourceRepository.findById(8)).thenReturn(java.util.Optional.of(
+                AlignementSource.builder().id(8).source("Local").isGlobal(false).idThesaurusOwner("TH2").build()));
+
+        assertFalse(service.removeSourceFromThesaurus("TH1", 8));
+
+        verify(alignementSourceRepository, never()).deleteByIdAlignementSource(org.mockito.ArgumentMatchers.anyInt());
+        verify(thesaurusAlignementSourceRepository, never()).deleteAllByAlignementSource(any());
     }
 
     @Test
@@ -359,6 +382,25 @@ class ConceptAlignmentAdminServiceTest {
         assertNull(service.addLocalSource("TH1", 7, "Local", "http://ex.org", "d", "Opentheso", true));
         verify(thesaurusAlignementSourceRepository).save(any());
         assertEquals("Le nom de la source est obligatoire !", service.addLocalSource("TH1", 7, " ", "http://x", "", "", false));
+    }
+
+    @Test
+    void addGlobalSource_savesGlobalSourceWithoutOwnerNorActivation() {
+        var saved = fr.cnrs.opentheso.entites.AlignementSource.builder().id(13).source("Biblissima").build();
+        when(alignementSourceRepository.save(any())).thenReturn(saved);
+
+        assertNull(service.addGlobalSource(7, "Biblissima", "https://x", "", "Wikidata_rest"));
+
+        verify(alignementSourceRepository).save(org.mockito.ArgumentMatchers.argThat(src ->
+                Boolean.TRUE.equals(src.getIsGlobal()) && src.getIdThesaurusOwner() == null
+                        && "Wikidata_rest".equals(src.getSourceFilter())));
+        verify(thesaurusAlignementSourceRepository, never()).save(any());
+    }
+
+    @Test
+    void openthesoSearchUrl_trimsTrailingSlash() {
+        assertEquals("https://ot.example/api/search?q=##value##&lang=##lang##&theso=th1",
+                ConceptAlignmentAdminService.openthesoSearchUrl(" https://ot.example/ ", " th1 "));
     }
 
     @Test

@@ -33,9 +33,11 @@ import org.apache.commons.lang3.Strings;
 import java.io.Serializable;
 import java.text.Normalizer;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -80,6 +82,13 @@ public class ConceptLabelBlockEditorBean implements Serializable {
     private String editingField = "";
     private List<String> altLabels = new ArrayList<>();
     private List<String> hiddenLabels = new ArrayList<>();
+    /**
+     * Formes alternatives ou cachées modifiées sur place (ancienne valeur → nouvelle valeur) : à l'enregistrement,
+     * le terme existant est mis à jour au lieu d'être supprimé puis recréé.
+     */
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
+    private LinkedHashMap<String, String> labelRenames = new LinkedHashMap<>();
     private List<FacetEditRow> selectedFacets = new ArrayList<>();
     private boolean duplicateWarning;
     private String errorMessage;
@@ -142,6 +151,7 @@ public class ConceptLabelBlockEditorBean implements Serializable {
         preferredLabel = editablePreferredLabel(detail);
         altLabels = copyLabels(detail.getSynonyms());
         hiddenLabels = copyLabels(detail.getHiddenSynonyms());
+        labelRenames = new LinkedHashMap<>();
         selectedFacets = copyFacets(detail.getFacets());
         duplicateWarning = false;
         errorMessage = "";
@@ -170,6 +180,14 @@ public class ConceptLabelBlockEditorBean implements Serializable {
 
     public void setHiddenLabelsJson(String json) {
         parseLabelsJson(json).ifPresent(parsed -> hiddenLabels = new ArrayList<>(parsed));
+    }
+
+    public String getLabelRenamesJson() {
+        return toRenamesJson(labelRenames);
+    }
+
+    public void setLabelRenamesJson(String json) {
+        labelRenames = parseRenamesJson(json);
     }
 
     public String getSelectedFacetsJson() {
@@ -296,12 +314,19 @@ public class ConceptLabelBlockEditorBean implements Serializable {
     }
 
     private DirtyUpdate syncSynonyms(ConceptDetail current, LabelWriteContext ctx, boolean dirty) {
+        List<String> oldAlts = new ArrayList<>(orEmpty(current.getSynonyms()));
+        List<String> oldHidden = new ArrayList<>(orEmpty(current.getHiddenSynonyms()));
+        DirtyUpdate next = applyRenames(ctx, oldAlts, oldHidden, dirty);
+        if (!next.ok) {
+            return DirtyUpdate.fail();
+        }
+        dirty = next.dirty;
         SynonymSets sets = SynonymSets.from(
-                orEmpty(current.getSynonyms()),
-                orEmpty(current.getHiddenSynonyms()),
+                oldAlts,
+                oldHidden,
                 orEmpty(altLabels),
                 orEmpty(hiddenLabels));
-        DirtyUpdate next = deleteRemovedSynonyms(ctx, sets, dirty);
+        next = deleteRemovedSynonyms(ctx, sets, dirty);
         if (!next.ok) {
             return DirtyUpdate.fail();
         }
@@ -321,6 +346,43 @@ public class ConceptLabelBlockEditorBean implements Serializable {
             return DirtyUpdate.fail();
         }
         return addMissingHidden(ctx, sets, next.dirty);
+    }
+
+    /**
+     * Applique les modifications sur place : l'ancienne forme doit exister et avoir disparu de la saisie,
+     * la nouvelle doit y figurer sans exister déjà. Les listes « anciennes » sont mises à jour pour que la
+     * synchronisation qui suit ne supprime ni ne recrée ces termes.
+     */
+    private DirtyUpdate applyRenames(
+            LabelWriteContext ctx, List<String> oldAlts, List<String> oldHidden, boolean dirty) {
+        if (labelRenames == null || labelRenames.isEmpty()) {
+            return DirtyUpdate.of(dirty);
+        }
+        List<String> newAlts = orEmpty(altLabels);
+        List<String> newHidden = orEmpty(hiddenLabels);
+        for (Map.Entry<String, String> rename : labelRenames.entrySet()) {
+            String from = rename.getKey();
+            String to = rename.getValue();
+            boolean wasHidden = oldHidden.contains(from);
+            boolean existed = wasHidden || oldAlts.contains(from);
+            boolean hidden = newHidden.contains(to);
+            boolean kept = newAlts.contains(from) || newHidden.contains(from);
+            boolean present = hidden || newAlts.contains(to);
+            boolean taken = oldAlts.contains(to) || oldHidden.contains(to);
+            if (!existed || kept || !present || taken) {
+                continue;
+            }
+            MutationResult updated = conceptLexicalMutationService.updateSynonym(new UpdateSynonymCommand(
+                    ctx.thesaurusId(), ctx.conceptId(), ctx.lang(), from, to, hidden,
+                    ctx.userId(), ctx.contributor(), ctx.forced()));
+            if (!applyResult(updated, dirty)) {
+                return DirtyUpdate.fail();
+            }
+            dirty = true;
+            (wasHidden ? oldHidden : oldAlts).remove(from);
+            (hidden ? oldHidden : oldAlts).add(to);
+        }
+        return DirtyUpdate.of(dirty);
     }
 
     private DirtyUpdate deleteRemovedSynonyms(LabelWriteContext ctx, SynonymSets sets, boolean dirty) {
@@ -575,6 +637,7 @@ public class ConceptLabelBlockEditorBean implements Serializable {
         preferredLabel = "";
         altLabels = new ArrayList<>();
         hiddenLabels = new ArrayList<>();
+        labelRenames = new LinkedHashMap<>();
         selectedFacets = new ArrayList<>();
         duplicateWarning = false;
         errorMessage = "";
@@ -649,6 +712,42 @@ public class ConceptLabelBlockEditorBean implements Serializable {
         } catch (Exception ignored) {
             return Optional.empty();
         }
+    }
+
+    static String toRenamesJson(Map<String, String> renames) {
+        if (renames == null || renames.isEmpty()) {
+            return "{}";
+        }
+        try {
+            return FACET_JSON.writeValueAsString(renames);
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    static LinkedHashMap<String, String> parseRenamesJson(String raw) {
+        LinkedHashMap<String, String> renames = new LinkedHashMap<>();
+        if (StringUtils.isBlank(raw)) {
+            return renames;
+        }
+        try {
+            JsonNode root = FACET_JSON.readTree(raw.trim());
+            if (root == null || !root.isObject()) {
+                return renames;
+            }
+            root.fields().forEachRemaining(entry -> {
+                String from = StringUtils.trimToEmpty(entry.getKey());
+                String to = entry.getValue() != null && entry.getValue().isTextual()
+                        ? StringUtils.trimToEmpty(entry.getValue().asText())
+                        : "";
+                if (!from.isEmpty() && !to.isEmpty() && !Strings.CS.equals(from, to)) {
+                    renames.put(from, to);
+                }
+            });
+        } catch (Exception ignored) {
+            renames.clear();
+        }
+        return renames;
     }
 
     private static List<String> copyLabels(List<String> values) {

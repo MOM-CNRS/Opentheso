@@ -4,6 +4,8 @@ import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.concept.write.ui.WriteUiMessages;
 import fr.cnrs.opentheso.setting.service.CorpusPersistDraft;
 import fr.cnrs.opentheso.setting.exception.InvalidSettingDataException;
+import fr.cnrs.opentheso.setting.exception.SettingAccessDeniedException;
+import fr.cnrs.opentheso.setting.service.ThesaurusSettingsPersistService;
 import fr.cnrs.opentheso.setting.model.ThesaurusCorpus;
 import fr.cnrs.opentheso.setting.service.ThesaurusCorpusService;
 import jakarta.faces.view.ViewScoped;
@@ -30,6 +32,7 @@ public class ThesaurusCorpusBean implements Serializable {
 
     private final transient SettingsAccess settingsAccess;
     private final transient ThesaurusCorpusService thesaurusCorpusService;
+    private final transient ThesaurusSettingsPersistService persistService;
 
     private List<ThesaurusCorpus> corpusList = new ArrayList<>();
     private List<ThesaurusCorpus> corpusBaseline = new ArrayList<>();
@@ -149,7 +152,7 @@ public class ThesaurusCorpusBean implements Serializable {
                 corpus.omekaS(),
                 corpus.sort()
         ), corpusOriginalNameByCurrent.get(corpus.corpusName()));
-        rebuildCorpusPage();
+        commitCorpus(null);
     }
 
     public void prepareCreateCorpus() {
@@ -218,11 +221,12 @@ public class ThesaurusCorpusBean implements Serializable {
             ensureUniqueCorpusName(created.corpusName(), null);
             ensureCorpusListMutable();
             corpusList.add(created);
+            if (!commitCorpus("java.ui.corpusAjoute")) {
+                return;
+            }
             closeCorpusDialog();
             corpusPager.go(corpusPager.pageCount(corpusList.size()), corpusList.size());
             rebuildCorpusPage();
-            corpusError = false;
-            corpusMessage = I18n.tr("java.ui.corpusAjouteCliquezSurEnregistrerPour");
         } catch (InvalidSettingDataException e) {
             corpusError = true;
             corpusMessage = e.getMessage();
@@ -244,10 +248,10 @@ public class ThesaurusCorpusBean implements Serializable {
             ensureUniqueCorpusName(updated.corpusName(), editingCorpusName);
             String originalName = corpusOriginalNameByCurrent.getOrDefault(editingCorpusName, null);
             replaceCorpus(editingCorpusName, updated, originalName);
+            if (!commitCorpus("java.ui.corpusModifie")) {
+                return;
+            }
             closeCorpusDialog();
-            rebuildCorpusPage();
-            corpusError = false;
-            corpusMessage = I18n.tr("java.ui.corpusModifieCliquezSurEnregistrerPour");
         } catch (InvalidSettingDataException e) {
             corpusError = true;
             corpusMessage = e.getMessage();
@@ -266,10 +270,9 @@ public class ThesaurusCorpusBean implements Serializable {
         ensureCorpusListMutable();
         corpusList.removeIf(item -> editingCorpusName.equals(item.corpusName()));
         corpusOriginalNameByCurrent.remove(editingCorpusName);
-        closeCorpusDialog();
-        rebuildCorpusPage();
-        corpusError = false;
-        corpusMessage = I18n.tr("java.ui.corpusSupprimeCliquezSurEnregistrerPour");
+        if (commitCorpus("java.ui.corpusSupprime")) {
+            closeCorpusDialog();
+        }
     }
 
     public boolean isCorpusFormDialog() {
@@ -282,6 +285,25 @@ public class ThesaurusCorpusBean implements Serializable {
 
     public boolean isCorpusDeleteDialog() {
         return corpusDialogOpen && "delete".equals(corpusDialogMode);
+    }
+
+    /**
+     * Enregistre tout de suite la liste modifiée, puis la relit depuis la base.
+     * En cas de refus, la liste revient à l'état enregistré et le message d'erreur est affiché.
+     */
+    private boolean commitCorpus(String successKey) {
+        try {
+            persistService.saveCorpus(settingsAccess.getThesaurusId(), toPersistDraft());
+            refreshCorpusList();
+            corpusError = false;
+            corpusMessage = successKey != null ? I18n.tr(successKey) : null;
+            return true;
+        } catch (InvalidSettingDataException | SettingAccessDeniedException e) {
+            refreshCorpusList();
+            corpusError = true;
+            corpusMessage = e.getMessage();
+            return false;
+        }
     }
 
     private void ensureCorpusListLoaded() {

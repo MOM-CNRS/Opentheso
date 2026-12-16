@@ -11,6 +11,7 @@ import fr.cnrs.opentheso.concept.write.model.command.AddSynonymCommand;
 import fr.cnrs.opentheso.concept.write.model.command.AddTranslationCommand;
 import fr.cnrs.opentheso.concept.write.model.command.DeleteSynonymCommand;
 import fr.cnrs.opentheso.concept.write.model.command.DeleteTranslationCommand;
+import fr.cnrs.opentheso.concept.write.model.command.UpdateSynonymCommand;
 import fr.cnrs.opentheso.concept.write.model.command.UpdateTranslationCommand;
 import fr.cnrs.opentheso.concept.write.policy.ConceptWritePolicy;
 import fr.cnrs.opentheso.concept.write.service.ConceptLexicalMutationService;
@@ -245,6 +246,30 @@ class ConceptTranslationBlockEditorBeanTest {
         verify(conceptLexicalMutationService, never()).deleteSynonym(any());
         verify(conceptLexicalMutationService, never()).updateTranslation(any());
         verify(conceptLexicalMutationService, never()).deleteTranslation(any());
+        assertFalse(bean.isEditing());
+    }
+
+    @Test
+    void saveField_altEditedInPlaceIsUpdated() {
+        when(thesaurusViewBean.getSelectedConcept()).thenReturn(detail(List.of(
+                new ConceptLabel("en", "Cat", true, false),
+                new ConceptLabel("en", "Kitty", false, false),
+                new ConceptLabel("de", "Katze", true, false))));
+        when(conceptLexicalMutationService.updateSynonym(any())).thenReturn(MutationResult.ok("ok"));
+
+        bean.startEditingField("en", "alts");
+        bean.setFieldAltsJson("[\"Kitten\"]");
+        bean.setFieldRenamesJson("{\"Kitty\":\"Kitten\"}");
+        bean.saveField();
+
+        ArgumentCaptor<UpdateSynonymCommand> updated = ArgumentCaptor.forClass(UpdateSynonymCommand.class);
+        verify(conceptLexicalMutationService).updateSynonym(updated.capture());
+        assertEquals("en", updated.getValue().lang());
+        assertEquals("Kitty", updated.getValue().oldValue());
+        assertEquals("Kitten", updated.getValue().newValue());
+        assertFalse(updated.getValue().hidden());
+        verify(conceptLexicalMutationService, never()).addSynonym(any());
+        verify(conceptLexicalMutationService, never()).deleteSynonym(any());
         assertFalse(bean.isEditing());
     }
 

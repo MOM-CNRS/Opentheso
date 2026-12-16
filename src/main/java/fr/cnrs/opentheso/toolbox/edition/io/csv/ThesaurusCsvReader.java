@@ -1484,29 +1484,49 @@ public class ThesaurusCsvReader {
             langs = new ArrayList<>();
         }
         for (String idLang1 : langs) {
-            addHashLabels(csvRecord, "skos:note@" + idLang1.trim(), idLang1, readEmptyData, true,
-                    conceptObject.getNote());
-            addHashLabels(csvRecord, "skos:definition@" + idLang1.trim(), idLang1, readEmptyData, true,
-                    conceptObject.getDefinitions());
-            addHashLabels(csvRecord, "skos:scopeNote@" + idLang1.trim(), idLang1, readEmptyData, true,
-                    conceptObject.getScopeNotes());
-            addHashLabels(csvRecord, "skos:example@" + idLang1.trim(), idLang1, readEmptyData, true,
-                    conceptObject.getExamples());
-            addHashLabels(csvRecord, "skos:historyNote@" + idLang1.trim(), idLang1, readEmptyData, true,
-                    conceptObject.getHistoryNotes());
-            addHashLabels(csvRecord, "skos:changeNote@" + idLang1.trim(), idLang1, readEmptyData, true,
-                    conceptObject.getChangeNotes());
-            addHashLabels(csvRecord, "skos:editorialNote@" + idLang1.trim(), idLang1, readEmptyData, true,
-                    conceptObject.getEditorialNotes());
+            String lang = idLang1.trim();
+            addNotes(csvRecord, "skos:note", lang, readEmptyData, conceptObject.getNote());
+            addNotes(csvRecord, "skos:definition", lang, readEmptyData, conceptObject.getDefinitions());
+            addNotes(csvRecord, "skos:scopeNote", lang, readEmptyData, conceptObject.getScopeNotes());
+            addNotes(csvRecord, "skos:example", lang, readEmptyData, conceptObject.getExamples());
+            addNotes(csvRecord, "skos:historyNote", lang, readEmptyData, conceptObject.getHistoryNotes());
+            addNotes(csvRecord, "skos:changeNote", lang, readEmptyData, conceptObject.getChangeNotes());
+            addNotes(csvRecord, "skos:editorialNote", lang, readEmptyData, conceptObject.getEditorialNotes());
         }
-        addHashLabels(csvRecord, "skos:note", "", readEmptyData, true, conceptObject.getNote());
-        addHashLabels(csvRecord, "skos:definition", "", readEmptyData, true, conceptObject.getDefinitions());
-        addHashLabels(csvRecord, "skos:scopeNote", "", readEmptyData, true, conceptObject.getScopeNotes());
-        addHashLabels(csvRecord, "skos:example", "", readEmptyData, true, conceptObject.getExamples());
-        addHashLabels(csvRecord, "skos:historyNote", "", readEmptyData, true, conceptObject.getHistoryNotes());
-        addHashLabels(csvRecord, "skos:changeNote", "", readEmptyData, true, conceptObject.getChangeNotes());
-        addHashLabels(csvRecord, "skos:editorialNote", "", readEmptyData, true, conceptObject.getEditorialNotes());
+        addNotes(csvRecord, "skos:note", "", readEmptyData, conceptObject.getNote());
+        addNotes(csvRecord, "skos:definition", "", readEmptyData, conceptObject.getDefinitions());
+        addNotes(csvRecord, "skos:scopeNote", "", readEmptyData, conceptObject.getScopeNotes());
+        addNotes(csvRecord, "skos:example", "", readEmptyData, conceptObject.getExamples());
+        addNotes(csvRecord, "skos:historyNote", "", readEmptyData, conceptObject.getHistoryNotes());
+        addNotes(csvRecord, "skos:changeNote", "", readEmptyData, conceptObject.getChangeNotes());
+        addNotes(csvRecord, "skos:editorialNote", "", readEmptyData, conceptObject.getEditorialNotes());
         return conceptObject;
+    }
+
+    /**
+     * Notes d'une colonne ({@code skos:definition@fr}) et leurs sources, prises au même rang dans la colonne
+     * {@code source(skos:definition)@fr} quand elle existe.
+     */
+    private void addNotes(CSVRecord csvRecord, String noteColumn, String lang, boolean readEmptyData,
+                          java.util.List<ThesaurusCsvConceptLabel> target) {
+        String column = lang.isEmpty() ? noteColumn : noteColumn + "@" + lang;
+        String value = optionalColumn(csvRecord, column);
+        if (value == null) {
+            return;
+        }
+        String sourceValue = optionalColumn(csvRecord, ThesaurusCsvNoteSources.sourceColumn(noteColumn, lang));
+        String[] sources = StringUtils.isBlank(sourceValue) ? new String[0] : sourceValue.split("##", -1);
+        String[] tokens = value.split("##");
+        for (int i = 0; i < tokens.length; i++) {
+            if (!readEmptyData && tokens[i].isEmpty()) {
+                continue;
+            }
+            ThesaurusCsvConceptLabel label = new ThesaurusCsvConceptLabel();
+            label.setLabel(tokens[i]);
+            label.setLang(lang);
+            label.setSource(i < sources.length ? StringUtils.trimToNull(sources[i]) : null);
+            target.add(label);
+        }
     }
     
     private ThesaurusCsvConceptObject getImages(ThesaurusCsvConceptObject conceptObject, CSVRecord csvRecord) {

@@ -537,7 +537,7 @@ function collectionNotesHtml(notes, workLang) {
         : '<span class="tr-code">' + escapeHtml(code) + "</span>";
       html += '<div class="note-line-b"><p class="cv-def" lang="' + escapeHtml(code) + '" dir="'
         + collectionTextDirection(code) + '">' + escapeHtml(note.value || "") + "</p>";
-      if (note.source) html += '<span class="note-src">' + escapeHtml(note.source) + "</span>";
+      html += noteSourceHtml(note.source);
       html += "</div></div>";
     });
     return html + "</div>";

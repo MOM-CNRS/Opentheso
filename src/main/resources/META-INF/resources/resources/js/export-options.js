@@ -140,6 +140,7 @@ function saveExportPrefs() {
     format: exportFormat(),
     descendants: exportIncludeDescendants(),
     clearHtml: exportSwitchOn("bulkExportHtml"),
+    plainNotes: exportSwitchOn("bulkExportPlainNotes"),
     delimiter: exportDelimiter(),
     pdfType: exportPdfType(),
     images: exportSwitchOn("bulkExportImg"),
@@ -280,6 +281,7 @@ function initExportPanel() {
   setExportFormat(prefs.format || "rdf");
   setExportSwitch("bulkExportDesc", prefs.descendants !== false);
   setExportSwitch("bulkExportHtml", !!prefs.clearHtml);
+  setExportSwitch("bulkExportPlainNotes", !!prefs.plainNotes);
   setExportSwitch("bulkExportGroup", false);
   setExportSwitch("bulkExportZip", false);
   setExportSwitch("bulkExportImg", !!prefs.images);
@@ -470,6 +472,7 @@ function applyExportOptionVisibility() {
   showExportFold($("#bulkExportPdfFmts"), pdf);
   showExportFold($("#bulkExportDescRow"), !whole && fmt !== "csv-structured");
   showExportFold($("#bulkExportHtmlRow"), skosOrCsvFull || pdf);
+  showExportFold($("#bulkExportPlainNotesRow"), kind === "skos");
   showExportFold($("#bulkExportZipRow"), whole && skosOrCsvFull);
   showExportFold($("#bulkExportDelimRow"), csv);
   showExportFold($("#bulkExportLangRow"), fmt === "csv");

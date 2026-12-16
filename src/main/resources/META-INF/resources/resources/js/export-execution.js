@@ -281,7 +281,8 @@ function startSelectionExportRequest(theso, whole, ids, filterByGroup, groupIds)
       csvDelimiter: exportDelimiter(),
       pdfType: exportPdfType(),
       language1: lang1 ? lang1.value : "",
-      language2: lang2 ? lang2.value : ""
+      language2: lang2 ? lang2.value : "",
+      plainNotes: exportKindOf(exportFormat()) === "skos" && exportSwitchOn("bulkExportPlainNotes")
     })
   }).then(res => {
     if (res.ok) return res.json();

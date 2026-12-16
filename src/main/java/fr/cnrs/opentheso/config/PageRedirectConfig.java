@@ -26,6 +26,7 @@ public class PageRedirectConfig implements WebMvcConfigurer {
         registry.addViewController("/admin/utilisateurs").setViewName("forward:/admin/utilisateurs.xhtml");
         registry.addViewController("/admin/bandeau").setViewName("forward:/admin/bandeau.xhtml");
         registry.addViewController("/admin/pied").setViewName("forward:/admin/pied.xhtml");
+        registry.addViewController("/admin/sources-alignement").setViewName("forward:/admin/sources-alignement.xhtml");
         registry.addViewController("/setting/preference").setViewName("forward:/setting/preference.xhtml");
         registry.addViewController("/setting/identifiants").setViewName("forward:/setting/identifiants.xhtml");
         registry.addViewController("/setting/corpus").setViewName("forward:/setting/corpus.xhtml");

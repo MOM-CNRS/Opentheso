@@ -17,6 +17,7 @@ import fr.cnrs.opentheso.models.nodes.NodeImage;
 import fr.cnrs.opentheso.models.skosapi.SKOSAgent;
 import fr.cnrs.opentheso.models.skosapi.SKOSDate;
 import fr.cnrs.opentheso.models.skosapi.SKOSDocumentation;
+import fr.cnrs.opentheso.shared.persistence.SkosNoteSourceImporter;
 import fr.cnrs.opentheso.models.skosapi.SKOSGPSCoordinates;
 import fr.cnrs.opentheso.models.skosapi.SKOSLabel;
 import fr.cnrs.opentheso.models.skosapi.SKOSMatch;
@@ -100,6 +101,7 @@ public class ThesaurusEditionSkosImportEngine {
     private final ConceptGroupLabelHistoriqueRepository conceptGroupLabelHistoriqueRepository;
     private final RelationGroupRepository relationGroupRepository;
     private final NoteRepository noteRepository;
+    private final SkosNoteSourceImporter skosNoteSourceImporter;
     private final ConceptReplacedByRepository conceptReplacedByRepository;
 
 
@@ -700,7 +702,8 @@ public class ThesaurusEditionSkosImportEngine {
     private void addGroupNotesFromResource(SKOSResource group, String idGroup, String idTheso) {
         for (SKOSDocumentation documentation : group.getDocumentationsList()) {
             addGroupNote(idGroup, documentation.getLanguage(), idTheso, documentation.getText(),
-                    toNoteTypeCode(documentation.getProperty()));
+                    toNoteTypeCode(documentation.getProperty()), documentation.getSource(),
+                    documentation.getCreated(), documentation.getModified());
         }
     }
 
@@ -781,6 +784,7 @@ public class ThesaurusEditionSkosImportEngine {
                 Dates.toSqlDate(dates.created()),
                 Dates.toSqlDate(dates.modified()),
                 buildSkosDcterms(conceptResource));
+        skosNoteSourceImporter.applySources(idTheso, idConcept, conceptResource.getDocumentationsList());
         addSkosReplaces(conceptResource, idTheso, idConcept);
         addExternalResources(idTheso, idConcept, conceptResource.getDcRelations());
     }
@@ -1122,6 +1126,7 @@ public class ThesaurusEditionSkosImportEngine {
                 buildFacetLabels(facetSKOSResource),
                 buildFacetMembers(facetSKOSResource),
                 buildFacetNotes(facetSKOSResource, idFacet));
+        skosNoteSourceImporter.applySources(idTheso, idFacet, facetSKOSResource.getDocumentationsList());
     }
 
     private String findSuperOrdinate(SKOSResource facetSKOSResource) {
@@ -1372,7 +1377,8 @@ public class ThesaurusEditionSkosImportEngine {
                 .build());
     }
 
-    private void addGroupNote(String idGroup, String idLang, String idTheso, String text, String noteTypeCode) {
+    private void addGroupNote(String idGroup, String idLang, String idTheso, String text, String noteTypeCode,
+                              String noteSource, java.util.Date created, java.util.Date modified) {
         // Import d'un thésaurus neuf : pas de find-before-insert (évite N+1)
         String lexicalValue = StringEscapeUtils.unescapeXml(
                 fr.cnrs.opentheso.utils.StringUtils.clearNoteFromP(
@@ -1383,10 +1389,10 @@ public class ThesaurusEditionSkosImportEngine {
                 .lang(idLang)
                 .lexicalValue(lexicalValue)
                 .identifier(idGroup)
-                .noteSource("")
+                .noteSource(StringUtils.defaultString(noteSource))
                 .idUser(idUser)
-                .created(Dates.nowUtilDate())
-                .modified(Dates.nowUtilDate())
+                .created(created != null ? created : Dates.nowUtilDate())
+                .modified(modified != null ? modified : created != null ? created : Dates.nowUtilDate())
                 .build());
     }
 

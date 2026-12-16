@@ -33,6 +33,7 @@ import fr.cnrs.opentheso.repositories.ThesaurusLabelRepository;
 import fr.cnrs.opentheso.shared.uri.SkosUriFragments;
 import fr.cnrs.opentheso.toolbox.edition.model.ThesaurusEditionExportOptions;
 import fr.cnrs.opentheso.toolbox.persistence.ToolboxPreferencePersistence;
+import fr.cnrs.opentheso.utils.SkosNoteSources;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -260,6 +261,7 @@ public class ThesaurusSkosDocumentBuilder {
             byUri.put(uri, resource);
             result.add(resource);
         }
+        attachNoteSources(result, idThesaurus);
         return result;
     }
 
@@ -323,6 +325,7 @@ public class ThesaurusSkosDocumentBuilder {
                 progress.accept(done, total);
             }
         }
+        attachNoteSources(result, idThesaurus);
         return result;
     }
 
@@ -408,7 +411,16 @@ public class ThesaurusSkosDocumentBuilder {
                 progress.accept(done, total);
             }
         }
+        attachNoteSources(result, thesaurusId);
         return result;
+    }
+
+    /** Une seule requête : la source des notes n'est pas remontée par {@code opentheso_get_concepts}. */
+    private void attachNoteSources(List<SKOSResource> resources, String thesaurusId) {
+        if (resources.isEmpty()) {
+            return;
+        }
+        SkosNoteSources.attach(resources, noteRepository.findAllWithSourceByIdThesaurus(thesaurusId));
     }
 
     private SKOSResource buildConceptFromProjection(
@@ -958,7 +970,8 @@ public class ThesaurusSkosDocumentBuilder {
                 case "changeNote" -> SKOSProperty.CHANGE_NOTE;
                 default -> SKOSProperty.NOTE;
             };
-            resource.addDocumentation(note.getLexicalValue(), note.getLang(), prop);
+            resource.addDocumentation(note.getLexicalValue(), note.getLang(), prop, note.getNoteSource(),
+                    note.getCreated(), note.getModified());
         });
 
         return resource;

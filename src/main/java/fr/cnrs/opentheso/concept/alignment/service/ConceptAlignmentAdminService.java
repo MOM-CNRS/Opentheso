@@ -172,14 +172,37 @@ public class ConceptAlignmentAdminService {
         }
     }
 
+    /**
+     * Retire une source d'alignement d'un thésaurus.
+     * <ul>
+     *   <li>Source globale ({@code is_global = true}) : elle reste disponible pour les autres thésaurus,
+     *       seule son affectation à ce thésaurus est supprimée.</li>
+     *   <li>Source locale : elle appartient au thésaurus {@code id_thesaurus_owner} ; seul ce thésaurus
+     *       peut la supprimer, et elle est alors effacée avec ses affectations.</li>
+     * </ul>
+     *
+     * @return {@code false} si la source n'existe pas ou appartient à un autre thésaurus
+     */
     @Transactional
-    public boolean deleteLocalSource(int sourceId) {
-        try {
-            return alignementSourceRepository.deleteByIdAlignementSource(sourceId) > 0;
-        } catch (Exception ex) {
-            log.error("Erreur lors de la suppression de la source d'alignement {}", sourceId, ex);
+    public boolean removeSourceFromThesaurus(String thesaurusId, int sourceId) {
+        if (StringUtils.isBlank(thesaurusId) || sourceId <= 0) {
             return false;
         }
+        fr.cnrs.opentheso.entites.AlignementSource source =
+                alignementSourceRepository.findById(sourceId).orElse(null);
+        if (source == null) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(source.getIsGlobal())) {
+            thesaurusAlignementSourceRepository.deleteByIdThesaurusAndIdAlignementSource(thesaurusId, sourceId);
+            return true;
+        }
+        if (!thesaurusId.equals(source.getIdThesaurusOwner())) {
+            return false;
+        }
+        // Retire d'abord les affectations de la source, sinon elles restent orphelines.
+        thesaurusAlignementSourceRepository.deleteAllByAlignementSource(sourceId);
+        return alignementSourceRepository.deleteByIdAlignementSource(sourceId) > 0;
     }
 
     @Transactional(readOnly = true)
@@ -733,6 +756,36 @@ public class ConceptAlignmentAdminService {
             String sourceFilter,
             boolean selected
     ) {
+        return saveSource(thesaurusId, userId, sourceName, requete, description, sourceFilter, selected, false);
+    }
+
+    /**
+     * Crée une source globale (super-administrateur) : proposée à tous les thésaurus,
+     * activée dans aucun tant que chacun ne l'active pas.
+     *
+     * @return {@code null} si la source est créée, sinon le message d'erreur
+     */
+    @Transactional
+    public String addGlobalSource(
+            int userId,
+            String sourceName,
+            String requete,
+            String description,
+            String sourceFilter
+    ) {
+        return saveSource(null, userId, sourceName, requete, description, sourceFilter, false, true);
+    }
+
+    private String saveSource(
+            String thesaurusId,
+            int userId,
+            String sourceName,
+            String requete,
+            String description,
+            String sourceFilter,
+            boolean selected,
+            boolean global
+    ) {
         if (StringUtils.isBlank(sourceName)) {
             return SOURCE_NAME_REQUIRED;
         }
@@ -749,7 +802,7 @@ public class ConceptAlignmentAdminService {
                     .idUser(userId)
                     .gps(false)
                     .sourceFilter(StringUtils.defaultIfBlank(sourceFilter, "Opentheso").trim())
-                    .isGlobal(false)
+                    .isGlobal(global)
                     .idThesaurusOwner(thesaurusId)
                     .build());
             if (selected && StringUtils.isNotBlank(thesaurusId) && saved.getId() != null) {
@@ -763,6 +816,15 @@ public class ConceptAlignmentAdminService {
             return SOURCE_DB_ERROR;
         }
         return null;
+    }
+
+    /** Adresse de recherche d'une source de type Opentheso, construite à partir du serveur et du thésaurus distant. */
+    public static String openthesoSearchUrl(String serverUri, String remoteThesaurusId) {
+        String uri = StringUtils.trimToEmpty(serverUri);
+        if (uri.endsWith("/")) {
+            uri = uri.substring(0, uri.length() - 1);
+        }
+        return uri + "/api/search?q=##value##&lang=##lang##&theso=" + StringUtils.trimToEmpty(remoteThesaurusId);
     }
 
     private String normalizeOpenthesoUri(String sourceUri) {

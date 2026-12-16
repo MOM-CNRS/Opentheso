@@ -406,7 +406,7 @@ public class CandidatMutationPersistence {
 
     public List<NodeIdValue> searchRelationTerms(String query, String lang, String thesaurusId) {
         var processedValue = fr.cnrs.opentheso.utils.StringUtils.unaccentLowerString(
-                fr.cnrs.opentheso.utils.StringUtils.convertString(query));
+                fr.cnrs.opentheso.utils.StringUtils.searchQuery(query));
         List<NodeIdValue> results = new ArrayList<>();
         for (Object[] row : searchRepository.searchPreferredLabels(processedValue, lang, thesaurusId)) {
             results.add(NodeIdValue.builder().id((String) row[0]).value((String) row[1]).build());

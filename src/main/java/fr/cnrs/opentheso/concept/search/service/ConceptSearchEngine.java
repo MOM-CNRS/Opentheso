@@ -461,7 +461,7 @@ public class ConceptSearchEngine {
     }
 
     private static String normalizeQuery(String query) {
-        return fr.cnrs.opentheso.utils.StringUtils.convertString(query).trim();
+        return fr.cnrs.opentheso.utils.StringUtils.searchQuery(query).trim();
     }
 
     private static String stringAt(Object[] row, int index) {

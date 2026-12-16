@@ -1,5 +1,6 @@
 package fr.cnrs.opentheso.skos.imports;
 
+import fr.cnrs.opentheso.shared.persistence.SkosNoteSourceImporter;
 import fr.cnrs.opentheso.shared.ui.I18n;
 import fr.cnrs.opentheso.entites.CandidatStatus;
 import fr.cnrs.opentheso.entites.ExternalResource;
@@ -112,6 +113,7 @@ public class ThesaurusSkosImportEngine {
     private final ThesaurusService thesaurusService;
     private final ConceptService conceptService;
     private final NoteService noteService;
+    private final SkosNoteSourceImporter skosNoteSourceImporter;
     private final FacetService facetService;
     private final ConceptAddService conceptAddService;
     private final ConceptRepository conceptRepository;
@@ -412,8 +414,11 @@ public class ThesaurusSkosImportEngine {
                 int prop = documentation.getProperty();
                 noteTypeCode = getString(noteTypeCode, prop);
 
-                noteService.addNote(idGroup, documentation.getLanguage(), idTheso, documentation.getText(), noteTypeCode, "", idUser);
+                noteService.addNote(idGroup, documentation.getLanguage(), idTheso, documentation.getText(), noteTypeCode,
+                        StringUtils.defaultString(documentation.getSource()), idUser);
             }
+            // dates des notes du fichier (addNote met la date du jour)
+            skosNoteSourceImporter.applySources(idTheso, idGroup, group.getDocumentationsList());
         }
         addGroupConceptGroup(idTheso);
     }
@@ -816,6 +821,7 @@ public class ThesaurusSkosImportEngine {
                 created == null ? null : new java.sql.Date(created.getTime()),
                 modified == null ? null : new java.sql.Date(modified.getTime()),
                 dcterms);
+        skosNoteSourceImporter.applySources(idTheso, idConcept, conceptResource.getDocumentationsList());
 
         addExternalResources(idTheso, idConcept, conceptResource.getDcRelations());
     }
@@ -934,6 +940,7 @@ public class ThesaurusSkosImportEngine {
             String safeLabels = StringUtils.isNotEmpty(labels) ? labels.replace("'", "''") : null;
             String safeNotes  = StringUtils.isNotEmpty(notes) ? notes.replace("'", "''") : null;
             conceptFacetRepository.addFacet(idFacet, idUser, idTheso, idConceptParent, safeLabels, membres, safeNotes);
+            skosNoteSourceImporter.applySources(idTheso, idFacet, facetSKOSResource.getDocumentationsList());
         }
     }
 
@@ -1202,7 +1209,8 @@ public class ThesaurusSkosImportEngine {
 
         for (NodeNote nodeNoteList1 : acs.nodeNotes) {
             noteService.addNote(acs.concept.getIdConcept(), nodeNoteList1.getLang(), idThesaurus,
-                    nodeNoteList1.getLexicalValue(), nodeNoteList1.getNoteTypeCode(), "", idUser);
+                    nodeNoteList1.getLexicalValue(), nodeNoteList1.getNoteTypeCode(),
+                    StringUtils.defaultString(nodeNoteList1.getNoteSource()), idUser);
         }
 
         for (NodeAlignment nodeAlignment : acs.nodeAlignments) {
@@ -1472,6 +1480,7 @@ public class ThesaurusSkosImportEngine {
             nodeNote.setLang(documentation.getLanguage());
             nodeNote.setLexicalValue(documentation.getText());
             nodeNote.setNoteTypeCode(noteTypeCode);
+            nodeNote.setNoteSource(documentation.getSource());
             acs.nodeNotes.add(nodeNote);
         }
     }

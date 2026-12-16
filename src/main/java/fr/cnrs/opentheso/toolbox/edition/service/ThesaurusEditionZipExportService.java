@@ -94,6 +94,17 @@ public class ThesaurusEditionZipExportService {
             boolean clearHtml,
             List<String> restrictGroupIds
     ) throws IOException {
+        return exportEachGroupAsSkosZip(thesaurusId, thesaurusTitle, formatCode, clearHtml, restrictGroupIds, false);
+    }
+
+    public StreamedContent exportEachGroupAsSkosZip(
+            String thesaurusId,
+            String thesaurusTitle,
+            String formatCode,
+            boolean clearHtml,
+            List<String> restrictGroupIds,
+            boolean plainNotes
+    ) throws IOException {
         var resolved = SkosRdfFormatSupport.resolveExportFormat(formatCode);
         return exportZip(
                 thesaurusId,
@@ -103,6 +114,7 @@ public class ThesaurusEditionZipExportService {
                 (groupId, groupLabel) -> {
                     try {
                         var document = thesaurusSkosDocumentBuilder.buildDocumentByGroup(thesaurusId, groupId, clearHtml);
+                        document.setPlainNotes(plainNotes);
                         try (var output = new ByteArrayOutputStream()) {
                             var serializer = new ThesaurusSkosSerializer(document);
                             Rio.write(serializer.getModel(), output, resolved.rdfFormat());

@@ -88,6 +88,8 @@ class ThesaurusEditionSkosImportEngineArkTest {
     private NoteRepository noteRepository;
     @Mock
     private ConceptReplacedByRepository conceptReplacedByRepository;
+    @Mock
+    private fr.cnrs.opentheso.shared.persistence.SkosNoteSourceImporter skosNoteSourceImporter;
 
     @InjectMocks
     private ThesaurusEditionSkosImportEngine engine;

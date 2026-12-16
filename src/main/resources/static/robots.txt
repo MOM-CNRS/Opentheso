@@ -1,2 +1,5 @@
 User-agent: *
 #Disallow: /
+# Ressources dynamiques PrimeFaces (anciennes images de QR code, téléchargements) : rien à indexer.
+Disallow: /jakarta.faces.resource/dynamiccontent
+Disallow: /javax.faces.resource/dynamiccontent

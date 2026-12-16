@@ -8,7 +8,7 @@
    ===================================================================== */
 
 .cvp{
-  --cvp-serif:"IBM Plex Serif",Georgia,"Times New Roman",serif;
+  --cvp-serif:"OT Apostrophe Serif","IBM Plex Serif",Georgia,"Times New Roman",serif;
   --cvp-card-pad:clamp(18px,2.4vw,28px);
   display:flex;flex-direction:column;gap:22px;
   padding:clamp(4px,.8vw,10px) clamp(14px,2.6vw,32px) 40px;

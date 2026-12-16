@@ -24,6 +24,9 @@ import fr.cnrs.opentheso.repositories.ConceptGroupRepository;
 import fr.cnrs.opentheso.repositories.ConceptRepository;
 import fr.cnrs.opentheso.repositories.ExternalResourcesRepository;
 import fr.cnrs.opentheso.repositories.NoteRepository;
+import fr.cnrs.opentheso.shared.persistence.SkosNoteSourceImporter;
+import fr.cnrs.opentheso.models.skosapi.SKOSDocumentation;
+import fr.cnrs.opentheso.models.skosapi.SKOSProperty;
 import fr.cnrs.opentheso.repositories.RelationGroupRepository;
 import fr.cnrs.opentheso.repositories.ThesaurusLabelRepository;
 import fr.cnrs.opentheso.repositories.UserGroupThesaurusRepository;
@@ -69,6 +72,7 @@ public class ThesaurusCsvImportEngine {
     private final ConceptGroupLabelHistoriqueRepository conceptGroupLabelHistoriqueRepository;
     private final ExternalResourcesRepository externalResourcesRepository;
     private final NoteRepository noteRepository;
+    private final SkosNoteSourceImporter skosNoteSourceImporter;
     private final RelationGroupRepository relationGroupRepository;
     private final ThesaurusLabelRepository thesaurusLabelRepository;
     private final UserGroupThesaurusRepository userGroupThesaurusRepository;
@@ -128,6 +132,44 @@ public class ThesaurusCsvImportEngine {
         appendConceptNotes(notes, conceptObject.getScopeNotes(), "scopeNote", idConcept, fallbackLang);
         appendConceptNotes(notes, conceptObject.getExamples(), "example", idConcept, fallbackLang);
         return stripLeadingSeparator(notes);
+    }
+
+    /**
+     * Notes du concept lu en CSV, sous la forme attendue pour renseigner leur source une fois créées
+     * (même langue de repli que {@link #notesPayload}).
+     */
+    static List<SKOSDocumentation> noteDocumentations(ThesaurusCsvConceptObject conceptObject) {
+        List<SKOSDocumentation> docs = new java.util.ArrayList<>();
+        String fallbackLang = fallbackNoteLanguage(conceptObject);
+        appendNoteDocumentations(docs, conceptObject.getNote(), SKOSProperty.NOTE, fallbackLang);
+        appendNoteDocumentations(docs, conceptObject.getDefinitions(), SKOSProperty.DEFINITION, fallbackLang);
+        appendNoteDocumentations(docs, conceptObject.getChangeNotes(), SKOSProperty.CHANGE_NOTE, fallbackLang);
+        appendNoteDocumentations(docs, conceptObject.getEditorialNotes(), SKOSProperty.EDITORIAL_NOTE, fallbackLang);
+        appendNoteDocumentations(docs, conceptObject.getHistoryNotes(), SKOSProperty.HISTORY_NOTE, fallbackLang);
+        appendNoteDocumentations(docs, conceptObject.getScopeNotes(), SKOSProperty.SCOPE_NOTE, fallbackLang);
+        appendNoteDocumentations(docs, conceptObject.getExamples(), SKOSProperty.EXAMPLE, fallbackLang);
+        return docs;
+    }
+
+    private static void appendNoteDocumentations(List<SKOSDocumentation> docs, List<ThesaurusCsvConceptLabel> labels,
+                                                 int property, String fallbackLang) {
+        if (CollectionUtils.isEmpty(labels)) {
+            return;
+        }
+        for (ThesaurusCsvConceptLabel label : labels) {
+            String text = SkosText.notePayloadPart(label.getLabel());
+            if (text.isEmpty()) {
+                continue;
+            }
+            String lang = SkosText.noteLanguage(label.getLang());
+            try {
+                SKOSDocumentation doc = new SKOSDocumentation(text, lang.isEmpty() ? fallbackLang : lang, property);
+                doc.setSource(StringUtils.trimToNull(label.getSource()));
+                docs.add(doc);
+            } catch (Exception ignored) {
+                // type de note toujours valide ici
+            }
+        }
     }
 
     private static String fallbackNoteLanguage(ThesaurusCsvConceptObject conceptObject) {
@@ -314,7 +356,7 @@ public class ThesaurusCsvImportEngine {
                     .lang(SkosText.noteLanguage(note.getLang()))
                     .lexicalValue(lexicalValue)
                     .identifier(identifier)
-                    .noteSource("")
+                    .noteSource(StringUtils.defaultString(StringUtils.trimToNull(note.getSource())))
                     .idUser(idUser)
                     .created(Dates.nowUtilDate())
                     .modified(Dates.nowUtilDate())
@@ -367,6 +409,7 @@ public class ThesaurusCsvImportEngine {
         var notes = getNotes(conceptObject);
 
         conceptFacetRepository.addFacet(conceptObject.getIdConcept(), idUser, idTheso, idConceptParent, labels.toString(), membres, notes);
+        skosNoteSourceImporter.applySources(idTheso, conceptObject.getIdConcept(), noteDocumentations(conceptObject));
     }    
 
     public boolean addConceptV2(String idTheso, ThesaurusCsvConceptObject conceptObject, int idUser, String formatDate) {
@@ -567,6 +610,7 @@ public class ThesaurusCsvImportEngine {
                 Dates.toSqlDate(parseToInstant(conceptObject.getCreated())),
                 Dates.toSqlDate(parseToInstant(conceptObject.getModified())),
                 dcTermsPayload(conceptObject));
+        skosNoteSourceImporter.applySources(idTheso, conceptObject.getIdConcept(), noteDocumentations(conceptObject));
         linkReplacements(idTheso, conceptObject);
     }
 

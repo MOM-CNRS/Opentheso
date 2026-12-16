@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
+                template="/includes/layout.xhtml">
+  <ui:param name="page" value="admin-instance"/>
+  <ui:define name="title">OpenTheso — #{localeBean.getMsg('admin.alignSources.title')}</ui:define>
+  <ui:define name="detail"/>
+  <ui:define name="main">
+    <ui:fragment rendered="#{not instanceAlignmentSourcesBean.accessAllowed}">
+      <ui:include src="/includes/access-denied.xhtml">
+        <ui:param name="deniedKicker" value="#{localeBean.getMsg('admin.accessDenied.kicker')}"/>
+        <ui:param name="deniedTitle" value="#{localeBean.getMsg('admin.accessDenied.title')}"/>
+        <ui:param name="deniedSub" value="#{localeBean.getMsg('admin.accessDenied.sub')}"/>
+        <ui:param name="deniedBackLabel" value="#{localeBean.getMsg('admin.accessDenied.back')}"/>
+      </ui:include>
+    </ui:fragment>
+
+    <h:form id="alignSourcesForm" prependId="false" styleClass="ia-form-root"
+            rendered="#{instanceAlignmentSourcesBean.accessAllowed}">
+      <div class="ia-shell">
+        <div class="bo bo-solo">
+          <nav class="bc" aria-label="#{localeBean.getMsg('concept.breadcrumb')}">
+            <a class="bc-lk" href="#{request.contextPath}/thesauri">#{localeBean.getMsg('picker.import.report.thesaurus')}</a>
+            <span class="bc-sep" aria-hidden="true">›</span>
+            <a class="bc-lk" href="#{request.contextPath}/admin/instance">#{localeBean.getMsg('admin.instance.title')}</a>
+            <span class="bc-sep" aria-hidden="true">›</span>
+            <span class="bc-cur" aria-current="page">#{localeBean.getMsg('admin.alignSources.title')}</span>
+          </nav>
+          <a class="bo-back" href="#{request.contextPath}/admin/instance" title="#{localeBean.getMsg('admin.back.admin')}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </a>
+          <div class="bo-head">
+            <div>
+              <h1 class="bo-title">#{localeBean.getMsg('admin.alignSources.title')}</h1>
+              <p class="bo-sub">#{localeBean.getMsg('admin.alignSources.sub')}</p>
+            </div>
+          </div>
+
+          <h:panelGroup id="asBox" layout="block" styleClass="bo-full ia-pane">
+            <h:panelGroup rendered="#{not empty instanceAlignmentSourcesBean.message}" layout="block"
+                          styleClass="ia-banner-msg#{instanceAlignmentSourcesBean.error ? ' is-err' : ' is-ok'}">
+              #{instanceAlignmentSourcesBean.message}
+            </h:panelGroup>
+            <div class="bo-card">
+              <div class="bo-card-h ia-card-h-users">
+                <span class="bo-card-t">#{localeBean.getMsg('admin.alignSources.count', instanceAlignmentSourcesBean.sources.size(), instanceAlignmentSourcesBean.globalCount, instanceAlignmentSourcesBean.localCount)}</span>
+                <div class="ia-toolbar">
+                  <h:commandLink id="asNew" styleClass="bo-btn primary sm as-new"
+                                 action="#{instanceAlignmentSourcesBean.openCreate}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                    <span>#{localeBean.getMsg('admin.alignSources.act.create')}</span>
+                    <f:ajax execute="@this" render="asBox asDialog"/>
+                  </h:commandLink>
+                  <h:selectOneMenu id="asScope" value="#{instanceAlignmentSourcesBean.scope}"
+                                   styleClass="st-input ia-select ia-filter-select"
+                                   pt:aria-label="#{localeBean.getMsg('admin.alignSources.col.scope')}">
+                    <f:selectItem itemValue="all" itemLabel="#{localeBean.getMsg('admin.alignSources.filter.all')}"/>
+                    <f:selectItem itemValue="global" itemLabel="#{localeBean.getMsg('admin.alignSources.filter.global')}"/>
+                    <f:selectItem itemValue="local" itemLabel="#{localeBean.getMsg('admin.alignSources.filter.local')}"/>
+                    <f:ajax event="change" execute="@this asQuery" render="asList"/>
+                  </h:selectOneMenu>
+                  <h:inputText id="asQuery" value="#{instanceAlignmentSourcesBean.query}"
+                               styleClass="st-input ia-q"
+                               pt:placeholder="#{localeBean.getMsg('admin.alignSources.search')}"
+                               pt:aria-label="#{localeBean.getMsg('admin.alignSources.search')}"
+                               pt:autocomplete="off">
+                    <f:ajax event="keyup" delay="300" execute="@this asScope" render="asList"/>
+                  </h:inputText>
+                </div>
+              </div>
+              <div class="bo-card-b">
+                <h:panelGroup id="asList" layout="block" styleClass="ia-scroll">
+                  <ui:fragment rendered="#{not empty instanceAlignmentSourcesBean.filteredSources}">
+                    <table class="st-table ia-tab as-table">
+                      <thead>
+                        <tr>
+                          <th class="as-name">#{localeBean.getMsg('admin.alignSources.col.source')}</th>
+                          <th class="as-type">#{localeBean.getMsg('admin.alignSources.col.type')}</th>
+                          <th class="as-scope">#{localeBean.getMsg('admin.alignSources.col.scope')}</th>
+                          <th class="as-used" title="#{localeBean.getMsg('admin.alignSources.col.usedHint')}">#{localeBean.getMsg('admin.alignSources.col.used')}</th>
+                          <th class="as-act"></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <ui:repeat value="#{instanceAlignmentSourcesBean.filteredSources}" var="s">
+                          <tr>
+                            <td class="as-name" title="#{s.url}">
+                              <b>#{s.label}</b>
+                              <ui:fragment rendered="#{not empty s.description}"><span class="as-desc">#{s.description}</span></ui:fragment>
+                            </td>
+                            <td class="as-type">#{empty s.sourceType ? '—' : s.sourceType}</td>
+                            <td class="as-scope">
+                              <ui:fragment rendered="#{s.global}">
+                                <span class="as-badge is-global">#{localeBean.getMsg('admin.alignSources.scope.global')}</span>
+                              </ui:fragment>
+                              <ui:fragment rendered="#{not s.global}">
+                                <span class="as-badge">#{localeBean.getMsg('admin.alignSources.scope.local')}</span>
+                                <span class="as-owner" title="#{s.ownerId}">#{empty s.ownerTitle ? '—' : s.ownerTitle}</span>
+                              </ui:fragment>
+                            </td>
+                            <td class="as-used">
+                              <h:outputText value="0" rendered="#{s.usageCount eq 0}" styleClass="as-zero"/>
+                              <h:commandLink rendered="#{s.usageCount gt 0}" styleClass="as-count"
+                                             action="#{instanceAlignmentSourcesBean.openUsage(s.id)}"
+                                             pt:title="#{localeBean.getMsg('admin.alignSources.usage.open')}">
+                                #{s.usageCount}
+                                <f:ajax execute="@this" render="asBox asDialog"/>
+                              </h:commandLink>
+                            </td>
+                            <td class="st-td-act as-act">
+                              <h:commandLink styleClass="bo-btn ghost sm" rendered="#{not s.global}"
+                                             action="#{instanceAlignmentSourcesBean.openMakeGlobal(s.id)}">
+                                #{localeBean.getMsg('admin.alignSources.act.global')}
+                                <f:ajax execute="@this" render="asBox asDialog"/>
+                              </h:commandLink>
+                              <h:commandLink styleClass="bo-btn ghost sm" rendered="#{s.global}"
+                                             action="#{instanceAlignmentSourcesBean.openMakeLocal(s.id)}">
+                                #{localeBean.getMsg('admin.alignSources.act.local')}
+                                <f:ajax execute="@this" render="asBox asDialog"/>
+                              </h:commandLink>
+                              <h:commandLink styleClass="st-icon del" title="#{localeBean.getMsg('btnDelete')}"
+                                             action="#{instanceAlignmentSourcesBean.openDelete(s.id)}">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                <f:ajax execute="@this" render="asBox asDialog"/>
+                              </h:commandLink>
+                            </td>
+                          </tr>
+                        </ui:repeat>
+                      </tbody>
+                    </table>
+                  </ui:fragment>
+                  <ui:fragment rendered="#{empty instanceAlignmentSourcesBean.filteredSources}">
+                    <div class="ia-empty">
+                      <div class="ia-empty-t">#{localeBean.getMsg('admin.alignSources.empty')}</div>
+                    </div>
+                  </ui:fragment>
+                </h:panelGroup>
+              </div>
+            </div>
+          </h:panelGroup>
+
+          <h:panelGroup id="asDialog" layout="block"
+                        styleClass="block-overlay confirm-overlay ia-confirm-overlay as-overlay#{instanceAlignmentSourcesBean.dialogOpen ? '' : ' is-off'}">
+            <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogOpen}">
+              <div class="confirm-modal st-align-modal as-modal#{instanceAlignmentSourcesBean.dialogMode eq 'delete' ? ' is-del' : ''}"
+                   role="dialog" aria-modal="true" aria-labelledby="asDialogTitle">
+                <div class="st-align-form">
+                  <div class="cv-dlg-head">
+                    <span class="th-create-ico" aria-hidden="true">
+                      <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'create'}">
+                        <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                      </ui:fragment>
+                      <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'global'}">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>
+                      </ui:fragment>
+                      <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'local'}">
+                        <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                      </ui:fragment>
+                      <ui:fragment rendered="#{instanceAlignmentSourcesBean.usageDialog}">
+                        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                      </ui:fragment>
+                      <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'delete'}">
+                        <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+                      </ui:fragment>
+                    </span>
+                    <div class="th-create-txt">
+                      <div class="confirm-h" id="asDialogTitle">
+                        #{localeBean.getMsg('admin.alignSources.dlg.'.concat(instanceAlignmentSourcesBean.dialogMode).concat('.title'))}
+                      </div>
+                      <p class="th-create-hint">
+                        #{localeBean.getMsg('admin.alignSources.dlg.'.concat(instanceAlignmentSourcesBean.dialogMode).concat('.text'), instanceAlignmentSourcesBean.target.label)}
+                      </p>
+                    </div>
+                    <ui:fragment rendered="#{instanceAlignmentSourcesBean.createDialog}">
+                      <ui:include src="/includes/help-toggle.xhtml">
+                        <ui:param name="helpId" value="asHelpGlobalSource"/>
+                      </ui:include>
+                    </ui:fragment>
+                  </div>
+                  <ui:fragment rendered="#{instanceAlignmentSourcesBean.createDialog}">
+                    <ui:include src="/includes/help-panel.xhtml">
+                      <ui:param name="helpId" value="asHelpGlobalSource"/>
+                      <ui:param name="helpKey" value="alignment.globalSource"/>
+                    </ui:include>
+                  </ui:fragment>
+
+                  <h:panelGroup layout="block" styleClass="st-align-error"
+                                rendered="#{not empty instanceAlignmentSourcesBean.dialogError}">
+                    #{instanceAlignmentSourcesBean.dialogError}
+                  </h:panelGroup>
+
+                  <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'create'}">
+                    <h:panelGroup id="asCreateFields" layout="block" styleClass="st-align-body">
+                      <label class="cv-dlg-field">
+                        <span>#{localeBean.getMsg('admin.alignSources.col.source')} <em class="st-req">*</em></span>
+                        <h:inputText id="asNewName" styleClass="st-input" value="#{instanceAlignmentSourcesBean.newName}"
+                                     pt:autocomplete="off" pt:placeholder="#{localeBean.getMsg('admin.alignSources.field.namePh')}"/>
+                      </label>
+                      <label class="cv-dlg-field">
+                        <span>#{localeBean.getMsg('admin.alignSources.col.type')}</span>
+                        <h:inputText id="asNewType" styleClass="st-input" value="#{instanceAlignmentSourcesBean.newType}"
+                                     pt:autocomplete="off" pt:placeholder="Opentheso"
+                                     pt:oninput="asToggleRemote(this)"/>
+                        <datalist id="asKnownTypes">
+                          <ui:repeat value="#{instanceAlignmentSourcesBean.knownTypes}" var="kt"><option value="#{kt}"/></ui:repeat>
+                        </datalist>
+                        <p class="st-align-hint">#{localeBean.getMsg('set.ui.openthesoPourAutreThesaurusAutre')}</p>
+                      </label>
+                      <label class="cv-dlg-field">
+                        <span>#{localeBean.getMsg('set.ui.urlBase')} <em class="st-req">*</em></span>
+                        <h:inputText id="asNewUrl" styleClass="st-input st-align-uri" value="#{instanceAlignmentSourcesBean.newUrl}"
+                                     pt:autocomplete="off" pt:placeholder="https://"/>
+                      </label>
+                      <h:panelGroup id="asRemote" layout="block"
+                                    styleClass="st-align-remote#{instanceAlignmentSourcesBean.remoteThesaurusVisible ? '' : ' is-off'}">
+                        <p class="st-align-note">#{localeBean.getMsg('set.ui.serveurEstVerifieViaOpenapi')}</p>
+                        <label class="cv-dlg-field">
+                          <span>#{localeBean.getMsg('set.ui.idThesaurus')} <em class="st-req">*</em></span>
+                          <h:inputText id="asNewRemote" styleClass="st-input" value="#{instanceAlignmentSourcesBean.newRemoteThesaurusId}"
+                                       pt:autocomplete="off"/>
+                        </label>
+                      </h:panelGroup>
+                      <label class="cv-dlg-field">
+                        <span>#{localeBean.getMsg('suggest.message')}</span>
+                        <h:inputText id="asNewDescription" styleClass="st-input" value="#{instanceAlignmentSourcesBean.newDescription}"
+                                     pt:autocomplete="off"/>
+                      </label>
+                      <p class="as-note">#{localeBean.getMsg('admin.alignSources.dlg.create.note')}</p>
+                    </h:panelGroup>
+                    <script>
+                      // Le bloc « thésaurus distant » ne concerne que le type Opentheso (ou vide) : bascule locale,
+                      // sans requête au serveur, pour ne rien effacer de la saisie en cours.
+                      function asToggleRemote(input) {
+                        var box = document.getElementById("asRemote");
+                        var type = (input.value || "").trim().toLowerCase();
+                        if (!box) return;
+                        if (type === "" || type === "opentheso") box.classList.remove("is-off");
+                        else box.classList.add("is-off");
+                      }
+                      (function () {
+                        var type = document.getElementById("asNewType");
+                        if (type) type.setAttribute("list", "asKnownTypes");
+                      })();
+                    </script>
+                  </ui:fragment>
+
+                  <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'local'}">
+                    <div class="st-align-body">
+                      <label class="cv-dlg-field">
+                        <span>#{localeBean.getMsg('admin.alignSources.dlg.local.owner')} <em class="st-req">*</em></span>
+                        <h:selectOneMenu id="asOwner" value="#{instanceAlignmentSourcesBean.ownerChoice}" styleClass="st-input">
+                          <f:selectItem itemValue="" itemLabel="#{localeBean.getMsg('admin.alignSources.dlg.local.choose')}" noSelectionOption="true"/>
+                          <f:selectItems value="#{instanceAlignmentSourcesBean.thesaurusOptions}" var="o"
+                                         itemValue="#{o.key}" itemLabel="#{o.value}"/>
+                          <f:ajax event="change" execute="@this" render="asLosing"/>
+                        </h:selectOneMenu>
+                      </label>
+                      <h:panelGroup id="asLosing" layout="block">
+                        <ui:fragment rendered="#{not empty instanceAlignmentSourcesBean.losingTitles}">
+                          <div class="as-impact">
+                            <p>#{localeBean.getMsg('admin.alignSources.dlg.local.losing', instanceAlignmentSourcesBean.losingTitles.size())}</p>
+                            <ul><ui:repeat value="#{instanceAlignmentSourcesBean.losingTitles}" var="t"><li>#{t}</li></ui:repeat></ul>
+                          </div>
+                        </ui:fragment>
+                      </h:panelGroup>
+                    </div>
+                  </ui:fragment>
+
+                  <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'delete' and not empty instanceAlignmentSourcesBean.usedByTitles}">
+                    <div class="as-impact is-danger">
+                      <p>#{localeBean.getMsg('admin.alignSources.dlg.delete.used', instanceAlignmentSourcesBean.usedByTitles.size())}</p>
+                      <ul><ui:repeat value="#{instanceAlignmentSourcesBean.usedByTitles}" var="t"><li>#{t}</li></ui:repeat></ul>
+                    </div>
+                  </ui:fragment>
+
+                  <ui:fragment rendered="#{instanceAlignmentSourcesBean.usageDialog}">
+                    <ui:fragment rendered="#{instanceAlignmentSourcesBean.usedBy.size() gt 6}">
+                      <!-- filtre local, sans requête : il ne fait que masquer les lignes -->
+                      <div class="as-usage-filter">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                        <input type="search" id="asUsageFilter" class="st-input" autocomplete="off"
+                               placeholder="#{localeBean.getMsg('admin.alignSources.usage.filter')}"
+                               aria-label="#{localeBean.getMsg('admin.alignSources.usage.filter')}"
+                               oninput="asFilterUsage(this.value)"
+                               onkeydown="if (event.key === 'Enter') event.preventDefault();"/>
+                        <span class="as-usage-n" id="asUsageCount">#{instanceAlignmentSourcesBean.usedBy.size()}</span>
+                      </div>
+                    </ui:fragment>
+                    <ul class="as-usage" id="asUsageList">
+                      <ui:repeat value="#{instanceAlignmentSourcesBean.usedBy}" var="t">
+                        <li data-q="#{t.title} #{t.id}">
+                          <a href="#{request.contextPath}/setting/preference?section=align&amp;idt=#{t.id}">
+                            <span class="as-usage-t">#{t.title}</span>
+                            <span class="as-usage-id">#{t.id}</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                          </a>
+                        </li>
+                      </ui:repeat>
+                    </ul>
+                    <p class="as-usage-none is-off" id="asUsageNone">#{localeBean.getMsg('admin.alignSources.usage.none')}</p>
+                    <script>
+                      function asFilterUsage(q) {
+                        var needle = (q || "").trim().toLowerCase();
+                        var shown = 0;
+                        document.querySelectorAll("#asUsageList li").forEach(function (li) {
+                          var hit = !needle || (li.getAttribute("data-q") || "").toLowerCase().indexOf(needle) &gt;= 0;
+                          li.hidden = !hit;
+                          if (hit) shown++;
+                        });
+                        var count = document.getElementById("asUsageCount");
+                        if (count) count.textContent = shown;
+                        var none = document.getElementById("asUsageNone");
+                        if (none) {
+                          if (shown === 0) none.classList.remove("is-off");
+                          else none.classList.add("is-off");
+                        }
+                      }
+                      (function () {
+                        var f = document.getElementById("asUsageFilter");
+                        if (f) f.focus();
+                      })();
+                    </script>
+                  </ui:fragment>
+
+                  <div class="confirm-actions st-align-actions">
+                    <h:commandLink id="asCancel" immediate="true" styleClass="st-align-btn st-align-cancel"
+                                   action="#{instanceAlignmentSourcesBean.closeDialog}">
+                      <f:ajax execute="@this" render="asBox asDialog"/>
+                      <span>#{localeBean.getMsg(instanceAlignmentSourcesBean.usageDialog ? 'admin.alignSources.usage.close' : 'picker.create.cancel')}</span>
+                    </h:commandLink>
+                    <h:commandLink id="asConfirm" rendered="#{not instanceAlignmentSourcesBean.usageDialog}"
+                                   styleClass="st-align-btn st-align-go#{instanceAlignmentSourcesBean.dialogMode eq 'delete' ? ' is-danger' : ''}"
+                                   action="#{instanceAlignmentSourcesBean.confirm}">
+                      <f:ajax execute="@this asOwner asNewName asNewType asNewUrl asNewRemote asNewDescription" render="asBox asDialog"/>
+                      <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode eq 'create'}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                      </ui:fragment>
+                      <ui:fragment rendered="#{instanceAlignmentSourcesBean.dialogMode ne 'create'}">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                      </ui:fragment>
+                      <span>#{localeBean.getMsg('admin.alignSources.dlg.'.concat(instanceAlignmentSourcesBean.dialogMode).concat('.ok'))}</span>
+                    </h:commandLink>
+                  </div>
+                </div>
+              </div>
+            </ui:fragment>
+          </h:panelGroup>
+        </div>
+      </div>
+    </h:form>
+  </ui:define>
+</ui:composition>

@@ -263,8 +263,25 @@ window.addEventListener("hashchange", () => {
   if (typeof scrollToPrefHash === "function") scrollToPrefHash();
 });
 
+// Pages à une seule liste (Sources d'alignement, Corpus) : la liste est ouverte dès l'arrivée, et le reste
+// après chaque enregistrement (restoreSettingsCards relit settingsOpenCards).
+const SETTINGS_OPEN_SECTIONS = ["align", "corpus"];
+
+function openSingleSectionCards() {
+  const scope = document.querySelector(".st-scope[data-only]");
+  const only = scope && scope.getAttribute("data-only");
+  if (SETTINGS_OPEN_SECTIONS.indexOf(only) < 0) return;
+  scope.querySelectorAll('.st-sec[data-st-sec="' + only + '"] .bo-card').forEach((card) => {
+    if (!card.querySelector(".bo-card-h .st-card-tog")) return;
+    applySettingsCardOpen(card, true);
+    const title = settingsCardTitle(card);
+    if (title) settingsOpenCards.add(title);
+  });
+}
+
 function bindSettingsCards() {
   if (SCREEN !== "preference") return;
+  openSingleSectionCards();
   document.addEventListener("click", (e) => {
     const tog = e.target.closest && e.target.closest(".st-card-tog");
     if (!tog || !tog.closest(".st-scope")) return;

@@ -8,6 +8,8 @@ import fr.cnrs.opentheso.models.skosapi.SKOSAgent;
 import fr.cnrs.opentheso.models.skosapi.SKOSDate;
 import fr.cnrs.opentheso.models.skosapi.SKOSDiscussion;
 import fr.cnrs.opentheso.models.skosapi.SKOSDocumentation;
+import fr.cnrs.opentheso.models.skosapi.SkosNotesMode;
+import fr.cnrs.opentheso.models.skosapi.SkosStructuredNotes;
 import fr.cnrs.opentheso.models.skosapi.SKOSGPSCoordinates;
 import fr.cnrs.opentheso.models.skosapi.SKOSLabel;
 import fr.cnrs.opentheso.models.skosapi.SKOSMatch;
@@ -238,25 +240,25 @@ public class ThesaurusSkosSerializer {
         for (SKOSDocumentation doc : resource.getDocumentationsList()) {
             switch (doc.getProperty()) {
                 case SKOSProperty.DEFINITION:
-                    builder.add(SKOS.DEFINITION, vf.createLiteral(doc.getText(), doc.getLanguage()));
+                    SkosStructuredNotes.add(builder, vf, resource.getUri(), SKOS.DEFINITION, doc, plainNotes());
                     break;
                 case SKOSProperty.SCOPE_NOTE:
-                    builder.add(SKOS.SCOPE_NOTE, vf.createLiteral(doc.getText(), doc.getLanguage()));
+                    SkosStructuredNotes.add(builder, vf, resource.getUri(), SKOS.SCOPE_NOTE, doc, plainNotes());
                     break;
                 case SKOSProperty.EXAMPLE:
-                    builder.add(SKOS.EXAMPLE, vf.createLiteral(doc.getText(), doc.getLanguage()));
+                    SkosStructuredNotes.add(builder, vf, resource.getUri(), SKOS.EXAMPLE, doc, plainNotes());
                     break;
                 case SKOSProperty.HISTORY_NOTE:
-                    builder.add(SKOS.HISTORY_NOTE, vf.createLiteral(doc.getText(), doc.getLanguage()));
+                    SkosStructuredNotes.add(builder, vf, resource.getUri(), SKOS.HISTORY_NOTE, doc, plainNotes());
                     break;
                 case SKOSProperty.EDITORIAL_NOTE:
-                    builder.add(SKOS.EDITORIAL_NOTE, vf.createLiteral(doc.getText(), doc.getLanguage()));
+                    SkosStructuredNotes.add(builder, vf, resource.getUri(), SKOS.EDITORIAL_NOTE, doc, plainNotes());
                     break;
                 case SKOSProperty.CHANGE_NOTE:
-                    builder.add(SKOS.CHANGE_NOTE, vf.createLiteral(doc.getText(), doc.getLanguage()));
+                    SkosStructuredNotes.add(builder, vf, resource.getUri(), SKOS.CHANGE_NOTE, doc, plainNotes());
                     break;
                 case SKOSProperty.NOTE:
-                    builder.add(SKOS.NOTE, vf.createLiteral(doc.getText(), doc.getLanguage()));
+                    SkosStructuredNotes.add(builder, vf, resource.getUri(), SKOS.NOTE, doc, plainNotes());
                     break;
                 default:
                     break;
@@ -636,4 +638,8 @@ public class ThesaurusSkosSerializer {
         }
     }
 
+
+    private boolean plainNotes() {
+        return SkosNotesMode.plainFor(xmlDocument);
+    }
 }

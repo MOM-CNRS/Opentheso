@@ -392,7 +392,6 @@ window.onPreviewCorpusDialog = function (data) {
   if (!msg) return;
   const text = (msg.textContent || "").trim();
   if (!text || msg.getAttribute("data-ok") !== "true") return;
-  markSettingsDraft();
   const el = $("#previewCorpusToast");
   const txt = $("#previewCorpusToastTxt");
   if (!el) return;
@@ -431,7 +430,6 @@ window.onPreviewAlignDialog = function (data) {
   if (!msg) return;
   const text = (msg.textContent || "").trim();
   if (!text || msg.getAttribute("data-ok") !== "true") return;
-  markSettingsDraft();
   const el = $("#previewAlignToast");
   const txt = $("#previewAlignToastTxt");
   if (!el) return;

@@ -34,6 +34,11 @@ public class SKOSXmlDocument {
     private ArrayList<SKOSResource> facetList;
     private ArrayList<SKOSResource> foafImage;
     private String title;
+    /**
+     * Notes en texte simple (compatibilité) : aucune note structurée, la source et les dates des notes ne sont pas
+     * écrites. Faux par défaut : les notes sourcées sont exportées en {@code rdf:value} + {@code dcterms:source}.
+     */
+    private boolean plainNotes;
     
 
     

@@ -74,6 +74,9 @@ public class OpenApiConfig {
                                     - `/api/**` : API REST publique (ARK, recherche, export RDF/JSON…)
                                     - `/Auth` : test d'authentification par clé API
 
+                                    Notes SKOS : en texte simple par défaut ; `?notes=structured` les donne avec leur
+                                    source et leurs dates (`rdf:value`, `dcterms:source`, `dcterms:created`, `dcterms:modified`).
+
                                     Authentification : en-tête `API-KEY`.
                                     """));
                     openApi.addSecurityItem(new io.swagger.v3.oas.models.security.SecurityRequirement()

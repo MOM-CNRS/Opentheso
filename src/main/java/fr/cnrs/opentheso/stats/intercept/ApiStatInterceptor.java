@@ -17,10 +17,19 @@ public class ApiStatInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        String uri = request.getRequestURI();
-        if (uri != null && (uri.contains("/openapi") || uri.contains("/api/v2"))) {
+        if (isCounted(request.getRequestURI())) {
             consultationViewLogger.logApiCall(request);
         }
         return true;
+    }
+
+    /** Appel d'API compté dans les stats. Le ping (supervision) n'est pas un usage : il n'est pas compté. */
+    static boolean isCounted(String uri) {
+        return uri != null && (uri.contains("/openapi") || uri.contains("/api/v2")) && !isPing(uri);
+    }
+
+    static boolean isPing(String uri) {
+        String path = uri.endsWith("/") ? uri.substring(0, uri.length() - 1) : uri;
+        return path.endsWith("/openapi/v1/ping");
     }
 }

@@ -233,7 +233,8 @@ public class SelectionExportService {
                     request.thesaurusTitle(),
                     format,
                     request.clearHtml(),
-                    groupIds
+                    groupIds,
+                    request.plainNotes()
             );
         }
         throwIfCancelled(job);
@@ -272,6 +273,7 @@ public class SelectionExportService {
             return;
         }
         var resolved = SkosRdfFormatSupport.resolveExportFormat(format);
+        document.setPlainNotes(request.plainNotes());
         var result = conceptSkosExportService.serialize(document, thesaurusId, List.of(), format);
         job.complete(
                 result.content(),
